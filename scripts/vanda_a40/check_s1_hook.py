@@ -9,7 +9,9 @@ script checks, bitwise, on long runs with many FR events and 40 save splits:
       for 'abf' and 'fr'.
     python scripts/vanda_a40/check_s1_hook.py        # prints HOOKCHECK PASS / FAIL
 """
+import atexit
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,6 +23,7 @@ NSCC_COMMIT = "a8173fef"
 for p in ("src", "scripts/mechanism", "scripts/final_campaign", "scripts/hybrid_short_T"):
     sys.path.insert(0, os.path.join(ROOT, p))
 TMP = tempfile.mkdtemp(prefix="s1hook_")
+atexit.register(shutil.rmtree, TMP, True)
 with open(os.path.join(TMP, "gateway_ladder_numba_nscc.py"), "w") as f:
     f.write(subprocess.run(["git", "-C", ROOT, "show", f"{NSCC_COMMIT}:src/gateway_ladder_numba.py"],
                            capture_output=True, text=True, check=True).stdout)

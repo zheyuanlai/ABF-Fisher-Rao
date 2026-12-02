@@ -1,0 +1,460 @@
+{
+ "route": {
+  "gateway": {
+   "1": {
+    "backend": "P1",
+    "cpu_route": "P1",
+    "gpu_speedup_vs_cpu_route": 0.0217927028458131,
+    "why": "P1 >= 5 % faster than S1 in every repeat; G1 0.02x vs P1: not routed"
+   },
+   "2": {
+    "backend": "P1",
+    "cpu_route": "P1",
+    "gpu_speedup_vs_cpu_route": 0.03966486559940948,
+    "why": "P1 >= 5 % faster than S1 in every repeat; G1 0.04x vs P1: not routed"
+   },
+   "4": {
+    "backend": "P1",
+    "cpu_route": "P1",
+    "gpu_speedup_vs_cpu_route": 0.07638228527578834,
+    "why": "P1 >= 5 % faster than S1 in every repeat; G1 0.08x vs P1: not routed"
+   },
+   "8": {
+    "backend": "P1",
+    "cpu_route": "P1",
+    "gpu_speedup_vs_cpu_route": 0.14577017716776206,
+    "why": "P1 >= 5 % faster than S1 in every repeat; G1 0.15x vs P1: not routed"
+   },
+   "16": {
+    "backend": "P2",
+    "cpu_route": "P2",
+    "gpu_speedup_vs_cpu_route": 0.24524787287755673,
+    "why": "P2 >= 5 % faster than S1 in every repeat; G1 0.25x vs P2: not routed"
+   },
+   "32": {
+    "backend": "P4",
+    "cpu_route": "P4",
+    "gpu_speedup_vs_cpu_route": 0.3068024449340877,
+    "why": "P4 >= 5 % faster than S1 in every repeat; G1 0.31x vs P4: not routed"
+   },
+   "64": {
+    "backend": "P8",
+    "cpu_route": "P8",
+    "gpu_speedup_vs_cpu_route": 0.2937825245492584,
+    "why": "P8 >= 5 % faster than S1 in every repeat; G1 0.29x vs P8: not routed"
+   },
+   "128": {
+    "backend": "P16",
+    "cpu_route": "P16",
+    "gpu_speedup_vs_cpu_route": 0.29994666046936896,
+    "why": "P16 >= 5 % faster than S1 in every repeat; G1 0.30x vs P16: not routed"
+   },
+   "256": {
+    "backend": "P16",
+    "cpu_route": "P16",
+    "gpu_speedup_vs_cpu_route": 0.49337540974975513,
+    "why": "P16 >= 5 % faster than S1 in every repeat; G1 0.49x vs P16: not routed"
+   },
+   "512": {
+    "backend": "P16",
+    "cpu_route": "P16",
+    "gpu_speedup_vs_cpu_route": 0.7750521719734047,
+    "why": "P16 >= 5 % faster than S1 in every repeat; G1 0.78x vs P16: not routed"
+   },
+   "1024": {
+    "backend": "G1",
+    "cpu_route": "P16",
+    "gpu_speedup_vs_cpu_route": 1.3447081295048802,
+    "why": "P16 >= 5 % faster than S1 in every repeat; G1 1.34x faster than P16 in every repeat"
+   },
+   "2048": {
+    "backend": "P16",
+    "cpu_route": "P16",
+    "why": "P16 >= 5 % faster than S1 in every repeat; no G1 entry; G1 ineligible (an arm of the rung does not fit the A40)"
+   }
+  },
+  "lta150": {
+   "1": {
+    "backend": "S1",
+    "cpu_route": "S1",
+    "gpu_speedup_vs_cpu_route": 0.07082803380483936,
+    "why": "P1 not >= 5 % faster; G1 0.07x vs S1: not routed"
+   },
+   "2": {
+    "backend": "S1",
+    "cpu_route": "S1",
+    "gpu_speedup_vs_cpu_route": 0.12570908797565425,
+    "why": "P1 not >= 5 % faster; G1 0.13x vs S1: not routed"
+   },
+   "4": {
+    "backend": "S1",
+    "cpu_route": "S1",
+    "gpu_speedup_vs_cpu_route": 0.25240516400043816,
+    "why": "P4 not >= 5 % faster; G1 0.25x vs S1: not routed"
+   },
+   "8": {
+    "backend": "P8",
+    "cpu_route": "P8",
+    "gpu_speedup_vs_cpu_route": 0.3144911588302158,
+    "why": "P8 >= 5 % faster than S1 in every repeat; G1 0.31x vs P8: not routed"
+   },
+   "16": {
+    "backend": "P8",
+    "cpu_route": "P8",
+    "gpu_speedup_vs_cpu_route": 0.39706278402102624,
+    "why": "P8 >= 5 % faster than S1 in every repeat; G1 0.40x vs P8: not routed"
+   },
+   "32": {
+    "backend": "P16",
+    "cpu_route": "P16",
+    "gpu_speedup_vs_cpu_route": 0.5016165280079828,
+    "why": "P16 >= 5 % faster than S1 in every repeat; G1 0.50x vs P16: not routed"
+   },
+   "64": {
+    "backend": "P16",
+    "cpu_route": "P16",
+    "gpu_speedup_vs_cpu_route": 0.6478938387740292,
+    "why": "P16 >= 5 % faster than S1 in every repeat; G1 0.65x vs P16: not routed"
+   },
+   "128": {
+    "backend": "P16",
+    "cpu_route": "P16",
+    "gpu_speedup_vs_cpu_route": 0.6531167600925201,
+    "why": "P16 >= 5 % faster than S1 in every repeat; G1 0.65x vs P16: not routed"
+   },
+   "256": {
+    "backend": "P16",
+    "cpu_route": "P16",
+    "gpu_speedup_vs_cpu_route": 0.6708435265624311,
+    "why": "P16 >= 5 % faster than S1 in every repeat; G1 0.67x vs P16: not routed"
+   },
+   "512": {
+    "backend": "P16",
+    "cpu_route": "P16",
+    "gpu_speedup_vs_cpu_route": 0.7219033135343154,
+    "why": "P16 >= 5 % faster than S1 in every repeat; G1 0.72x vs P16: not routed"
+   },
+   "1024": {
+    "backend": "P16",
+    "cpu_route": "P16",
+    "gpu_speedup_vs_cpu_route": 0.7063168230001055,
+    "why": "P16 >= 5 % faster than S1 in every repeat; G1 0.71x vs P16: not routed"
+   }
+  }
+ },
+ "deployment_optimised": {
+  "gateway": {
+   "1": {
+    "abf": "P1"
+   },
+   "2": {
+    "abf": "P1",
+    "fr": "P1"
+   },
+   "4": {
+    "abf": "P1",
+    "fr": "P1"
+   },
+   "8": {
+    "abf": "P1",
+    "fr": "P1"
+   },
+   "16": {
+    "abf": "P2",
+    "fr": "P2"
+   },
+   "32": {
+    "abf": "P4",
+    "fr": "P4"
+   },
+   "64": {
+    "abf": "P8",
+    "fr": "P8"
+   },
+   "128": {
+    "abf": "P16",
+    "fr": "P16"
+   },
+   "256": {
+    "abf": "P16",
+    "fr": "P16"
+   },
+   "512": {
+    "abf": "P16",
+    "fr": "P16"
+   },
+   "1024": {
+    "abf": "G1",
+    "fr": "G1"
+   },
+   "2048": {
+    "abf": "G1",
+    "fr": "P16"
+   }
+  },
+  "lta150": {
+   "1": {
+    "abf": "S1"
+   },
+   "2": {
+    "abf": "S1",
+    "fr": "S1"
+   },
+   "4": {
+    "abf": "S1",
+    "fr": "S1"
+   },
+   "8": {
+    "abf": "P8",
+    "fr": "P8"
+   },
+   "16": {
+    "abf": "P8",
+    "fr": "P8"
+   },
+   "32": {
+    "abf": "P16",
+    "fr": "P16"
+   },
+   "64": {
+    "abf": "P16",
+    "fr": "P16"
+   },
+   "128": {
+    "abf": "P16",
+    "fr": "P16"
+   },
+   "256": {
+    "abf": "P16",
+    "fr": "P16"
+   },
+   "512": {
+    "abf": "P16",
+    "fr": "P16"
+   },
+   "1024": {
+    "abf": "P16",
+    "fr": "P16"
+   }
+  }
+ },
+ "frozen_utc": "2026-12-02T16:02:49Z",
+ "engine_sources": {
+  "gateway:serial": {
+   "src/gateway_ladder_numba.py": "45e7e45ce9dc9ddf309b5810597e07a1ed6b1d5440d83384393a1f3768e1a8a3",
+   "scripts/mechanism/parallel_benchmark.py": "4b58c5955a0de017fca0c64abe640693f3cc0dada53fd369b37a1cad5e1ef991"
+  },
+  "gateway:parallel": {
+   "src/parallel/gateway_parallel.py": "615fde5748c9fc5624b4051e27f11b4468393b625ed560a85583750a5306e66c",
+   "src/parallel/gw_kernel.c": "e6199ce5687fac59b1d6b03aa1511e64a002af18e54d79e2249215871e879931",
+   "src/parallel/philox.py": "db996b3819dc06541a96d3b614abf14cd34fc21de320dc5c5e403bb12dcf7f59",
+   "src/parallel/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "src/gateway_ladder_numba.py": "45e7e45ce9dc9ddf309b5810597e07a1ed6b1d5440d83384393a1f3768e1a8a3"
+  },
+  "gateway:gpu": {
+   "src/gpu/gateway_gpu.py": "d0e151627df42ff850ab5099c25812986fe878f53d9d7fcb054c8217a2260cb0",
+   "src/gpu/gw_cuda.cu": "6256e911f28cc28ef4d66578ee9f5ed3e7f4a911df5a736a4ce38fad4ef2b5bc",
+   "src/gpu/gpu_common.cuh": "38b36b1d769f6546048e6e404e71fd91eb0dad35a2d9ddfd1c3af67c5424a216",
+   "src/gpu/gpu_build.py": "53e62aff603ddab330280dac0a4e4d5d2cdf7a910ae9afa05214af2f010e64ff"
+  },
+  "lta150:serial": {
+   "src/lta_ladder_numba.py": "ddf54ab19648ab1775dc3647be77616659c59e2cc9b120eb2e2201ad8fdc9e15",
+   "scripts/mechanism/parallel_benchmark.py": "4b58c5955a0de017fca0c64abe640693f3cc0dada53fd369b37a1cad5e1ef991"
+  },
+  "lta150:parallel": {
+   "src/parallel/lta_parallel.py": "83a82eadb7c9db6cef263181bb65cd5538c29fae9e3330023d01c6e0b4b954c4",
+   "src/parallel/philox.py": "db996b3819dc06541a96d3b614abf14cd34fc21de320dc5c5e403bb12dcf7f59",
+   "src/parallel/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "src/lta_ladder_numba.py": "ddf54ab19648ab1775dc3647be77616659c59e2cc9b120eb2e2201ad8fdc9e15"
+  },
+  "lta150:gpu": {
+   "src/gpu/lta_gpu.py": "fcefa3a0c71bc4fed835b4436814845598d7aae648889b60ffed45c12aa7b2bf",
+   "src/gpu/lta_cuda.cu": "1e9811e0708b812b69fd323dfd8a008320a053cfe9e2b08bcd50e265bf920c5e",
+   "src/gpu/gpu_common.cuh": "38b36b1d769f6546048e6e404e71fd91eb0dad35a2d9ddfd1c3af67c5424a216",
+   "src/gpu/gpu_build.py": "53e62aff603ddab330280dac0a4e4d5d2cdf7a910ae9afa05214af2f010e64ff"
+  }
+ },
+ "launch_table": {
+  "_rule": "per N: argmin ABF c_ss over the candidate launches on the 0.25-scaled benchmark window (scripts/vanda_a40/bench_gpu.py --sweep, on the A40); FR uses the same launch",
+  "gateway": {
+   "1": {
+    "blocks": 1,
+    "candidates": 6,
+    "helpers": 1,
+    "source": "interpolated from N = 16",
+    "threads": 64,
+    "wpt": 1
+   },
+   "1024": {
+    "blocks": 32,
+    "c_ss_ns": 5.113,
+    "candidates": 9,
+    "helpers": 1,
+    "source": "tune_gateway.jsonl",
+    "threads": 64,
+    "wpt": 1
+   },
+   "128": {
+    "blocks": 4,
+    "c_ss_ns": 41.663,
+    "candidates": 10,
+    "helpers": 1,
+    "source": "tune_gateway.jsonl",
+    "threads": 64,
+    "wpt": 1
+   },
+   "16": {
+    "blocks": 1,
+    "c_ss_ns": 201.053,
+    "candidates": 6,
+    "helpers": 1,
+    "source": "tune_gateway.jsonl",
+    "threads": 64,
+    "wpt": 1
+   },
+   "2": {
+    "blocks": 1,
+    "candidates": 6,
+    "helpers": 1,
+    "source": "interpolated from N = 16",
+    "threads": 64,
+    "wpt": 1
+   },
+   "2048": {
+    "blocks": 64,
+    "c_ss_ns": 2.652,
+    "candidates": 9,
+    "helpers": 1,
+    "source": "tune_gateway.jsonl",
+    "threads": 64,
+    "wpt": 1
+   },
+   "256": {
+    "blocks": 8,
+    "c_ss_ns": 20.586,
+    "candidates": 12,
+    "helpers": 1,
+    "source": "tune_gateway.jsonl",
+    "threads": 64,
+    "wpt": 1
+   },
+   "32": {
+    "blocks": 1,
+    "candidates": 6,
+    "helpers": 1,
+    "source": "interpolated from N = 16",
+    "threads": 64,
+    "wpt": 1
+   },
+   "4": {
+    "blocks": 1,
+    "candidates": 6,
+    "helpers": 1,
+    "source": "interpolated from N = 16",
+    "threads": 64,
+    "wpt": 1
+   },
+   "512": {
+    "blocks": 16,
+    "c_ss_ns": 10.207,
+    "candidates": 11,
+    "helpers": 1,
+    "source": "tune_gateway.jsonl",
+    "threads": 64,
+    "wpt": 1
+   },
+   "64": {
+    "blocks": 1,
+    "c_ss_ns": 68.412,
+    "candidates": 8,
+    "helpers": 1,
+    "source": "tune_gateway.jsonl",
+    "threads": 128,
+    "wpt": 1
+   },
+   "8": {
+    "blocks": 1,
+    "candidates": 6,
+    "helpers": 1,
+    "source": "interpolated from N = 16",
+    "threads": 64,
+    "wpt": 1
+   }
+  },
+  "lta": {
+   "1": {
+    "G": 128,
+    "WB": 1,
+    "c_ss_ns": 18159.775,
+    "candidates": 4,
+    "source": "tune_lta150.jsonl"
+   },
+   "1024": {
+    "G": 16,
+    "WB": 14,
+    "c_ss_ns": 161.1,
+    "candidates": 8,
+    "source": "tune_lta150.jsonl"
+   },
+   "128": {
+    "G": 128,
+    "WB": 2,
+    "candidates": 31,
+    "source": "interpolated from N = 64"
+   },
+   "16": {
+    "G": 128,
+    "WB": 1,
+    "c_ss_ns": 1321.206,
+    "candidates": 28,
+    "source": "tune_lta150.jsonl"
+   },
+   "2": {
+    "G": 128,
+    "WB": 1,
+    "candidates": 4,
+    "source": "interpolated from N = 1"
+   },
+   "256": {
+    "G": 32,
+    "WB": 4,
+    "c_ss_ns": 208.665,
+    "candidates": 23,
+    "source": "tune_lta150.jsonl"
+   },
+   "32": {
+    "G": 128,
+    "WB": 1,
+    "candidates": 28,
+    "source": "interpolated from N = 16"
+   },
+   "4": {
+    "G": 128,
+    "WB": 1,
+    "c_ss_ns": 5095.26,
+    "candidates": 12,
+    "source": "tune_lta150.jsonl"
+   },
+   "512": {
+    "G": 32,
+    "WB": 7,
+    "candidates": 23,
+    "source": "interpolated from N = 256"
+   },
+   "64": {
+    "G": 128,
+    "WB": 1,
+    "c_ss_ns": 337.808,
+    "candidates": 31,
+    "source": "tune_lta150.jsonl"
+   },
+   "8": {
+    "G": 128,
+    "WB": 1,
+    "candidates": 12,
+    "source": "interpolated from N = 4"
+   }
+  }
+ },
+ "rule": "the NSCC rule unchanged: per system and N, from the ABF benchmark (medians over the 3 repeats of c_ss): CPU route = P* (fastest thread count, ties within 3 % to fewer threads) iff median c_ss(P*) <= median c_ss(S1) / 1.05 and every P* repeat faster than every S1 repeat, else S1; then G1 iff median c_ss(G1) <= median c_ss(CPU route) / 1.05 and every G1 repeat faster than every CPU-route repeat, else the CPU route. ABF and FR at that N run on the routed backend"
+}

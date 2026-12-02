@@ -1,0 +1,1031 @@
+{
+ "rows": [
+  {
+   "system": "gateway",
+   "arm": "abf1024",
+   "seed": 610000,
+   "launch_a40": [
+    32,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 8,
+    "dyn_smem_bytes": 11568,
+    "helpers": 1,
+    "max_coresident_blocks": 216,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 256,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.2070555644726443e-16,
+   "W_mid_a40": Infinity,
+   "W_mid_a100": "inf",
+   "u_mid_a40": Infinity,
+   "u_mid_a100": Infinity,
+   "wall_ratio_a40_over_a100": 1.507927312579076
+  },
+  {
+   "system": "gateway",
+   "arm": "abf1024",
+   "seed": 610001,
+   "launch_a40": [
+    32,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 8,
+    "dyn_smem_bytes": 11568,
+    "helpers": 1,
+    "max_coresident_blocks": 216,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 256,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 1.4299450575453452e-16,
+   "W_mid_a40": Infinity,
+   "W_mid_a100": "inf",
+   "u_mid_a40": Infinity,
+   "u_mid_a100": Infinity,
+   "wall_ratio_a40_over_a100": 1.5214965983766104
+  },
+  {
+   "system": "gateway",
+   "arm": "abf1024",
+   "seed": 610002,
+   "launch_a40": [
+    32,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 8,
+    "dyn_smem_bytes": 11568,
+    "helpers": 1,
+    "max_coresident_blocks": 216,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 256,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.1846905646086452e-16,
+   "W_mid_a40": Infinity,
+   "W_mid_a100": "inf",
+   "u_mid_a40": Infinity,
+   "u_mid_a100": Infinity,
+   "wall_ratio_a40_over_a100": 1.5008837987594605
+  },
+  {
+   "system": "gateway",
+   "arm": "abf1024",
+   "seed": 610003,
+   "launch_a40": [
+    32,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 8,
+    "dyn_smem_bytes": 11568,
+    "helpers": 1,
+    "max_coresident_blocks": 216,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 256,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 1.831721616405715e-16,
+   "W_mid_a40": 5.4816951509565115,
+   "W_mid_a100": 3.6149983778595924,
+   "u_mid_a40": 0.9978839285714286,
+   "u_mid_a100": 0.9978839285714286,
+   "wall_ratio_a40_over_a100": 1.516388917337456
+  },
+  {
+   "system": "gateway",
+   "arm": "abf256",
+   "seed": 610000,
+   "launch_a40": [
+    8,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 1,
+    "dyn_smem_bytes": 15664,
+    "helpers": 1,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 512,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 1.6251096810877826e-16,
+   "W_mid_a40": 11.512780198361725,
+   "W_mid_a100": 5.335461833514273,
+   "u_mid_a40": 0.5238095238095238,
+   "u_mid_a100": 0.5238095238095238,
+   "wall_ratio_a40_over_a100": 2.163972700078133
+  },
+  {
+   "system": "gateway",
+   "arm": "abf256",
+   "seed": 610001,
+   "launch_a40": [
+    8,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 1,
+    "dyn_smem_bytes": 15664,
+    "helpers": 1,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 512,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.1690293737804782e-16,
+   "W_mid_a40": 8.144450813997537,
+   "W_mid_a100": 3.7722188103944063,
+   "u_mid_a40": 0.37074156746031744,
+   "u_mid_a100": 0.37074156746031744,
+   "wall_ratio_a40_over_a100": 2.1659012607857946
+  },
+  {
+   "system": "gateway",
+   "arm": "abf256",
+   "seed": 610002,
+   "launch_a40": [
+    8,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 1,
+    "dyn_smem_bytes": 15664,
+    "helpers": 1,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 512,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.204593310186139e-16,
+   "W_mid_a40": 10.82127555180341,
+   "W_mid_a100": 5.014460199512541,
+   "u_mid_a40": 0.49206349206349204,
+   "u_mid_a100": 0.49206349206349204,
+   "wall_ratio_a40_over_a100": 2.164386934177514
+  },
+  {
+   "system": "gateway",
+   "arm": "abf256",
+   "seed": 610003,
+   "launch_a40": [
+    8,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 1,
+    "dyn_smem_bytes": 15664,
+    "helpers": 1,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 512,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.2027170680274147e-16,
+   "W_mid_a40": 11.40668218024075,
+   "W_mid_a100": 5.317273101769388,
+   "u_mid_a40": 0.5191277281746032,
+   "u_mid_a100": 0.5191277281746032,
+   "wall_ratio_a40_over_a100": 2.156879213920817
+  },
+  {
+   "system": "gateway",
+   "arm": "fr1024",
+   "seed": 610000,
+   "launch_a40": [
+    32,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 8,
+    "dyn_smem_bytes": 65672,
+    "helpers": 1,
+    "max_coresident_blocks": 216,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 256,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.172273920781408e-16,
+   "W_mid_a40": 2.172189738135785,
+   "W_mid_a100": 1.4013642584905028,
+   "u_mid_a40": 0.3425079365079365,
+   "u_mid_a100": 0.3425079365079365,
+   "wall_ratio_a40_over_a100": 1.5726702385908424
+  },
+  {
+   "system": "gateway",
+   "arm": "fr1024",
+   "seed": 610001,
+   "launch_a40": [
+    32,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 8,
+    "dyn_smem_bytes": 65672,
+    "helpers": 1,
+    "max_coresident_blocks": 216,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 256,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.0660004215045764e-16,
+   "W_mid_a40": 4.505776210688055,
+   "W_mid_a100": 2.915193447843194,
+   "u_mid_a40": 0.7126507936507936,
+   "u_mid_a100": 0.7126507936507936,
+   "wall_ratio_a40_over_a100": 1.5566341028203616
+  },
+  {
+   "system": "gateway",
+   "arm": "fr1024",
+   "seed": 610002,
+   "launch_a40": [
+    32,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 8,
+    "dyn_smem_bytes": 65672,
+    "helpers": 1,
+    "max_coresident_blocks": 216,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 256,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.03462599239844e-16,
+   "W_mid_a40": 4.004973757080734,
+   "W_mid_a100": 2.570089738816023,
+   "u_mid_a40": 0.632813492063492,
+   "u_mid_a100": 0.632813492063492,
+   "wall_ratio_a40_over_a100": 1.5675958922185438
+  },
+  {
+   "system": "gateway",
+   "arm": "fr1024",
+   "seed": 610003,
+   "launch_a40": [
+    32,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 8,
+    "dyn_smem_bytes": 65672,
+    "helpers": 1,
+    "max_coresident_blocks": 216,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 256,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.167685751643256e-16,
+   "W_mid_a40": 3.6980166798457503,
+   "W_mid_a100": 2.4031489193439484,
+   "u_mid_a40": 0.5846220238095238,
+   "u_mid_a100": 0.5846220238095238,
+   "wall_ratio_a40_over_a100": 1.5574628100966623
+  },
+  {
+   "system": "gateway",
+   "arm": "fr256",
+   "seed": 610000,
+   "launch_a40": [
+    8,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 1,
+    "dyn_smem_bytes": 32176,
+    "helpers": 1,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 512,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.2069860431672573e-16,
+   "W_mid_a40": 4.689546100795269,
+   "W_mid_a100": 2.144919455051422,
+   "u_mid_a40": 0.1967279265873016,
+   "u_mid_a100": 0.1967279265873016,
+   "wall_ratio_a40_over_a100": 2.2074409475190877
+  },
+  {
+   "system": "gateway",
+   "arm": "fr256",
+   "seed": 610001,
+   "launch_a40": [
+    8,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 1,
+    "dyn_smem_bytes": 32176,
+    "helpers": 1,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 512,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 1.714914181167485e-16,
+   "W_mid_a40": 6.852594126015902,
+   "W_mid_a100": 3.15494732465595,
+   "u_mid_a40": 0.28659523809523807,
+   "u_mid_a100": 0.28659523809523807,
+   "wall_ratio_a40_over_a100": 2.2012132305334497
+  },
+  {
+   "system": "gateway",
+   "arm": "fr256",
+   "seed": 610002,
+   "launch_a40": [
+    8,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 1,
+    "dyn_smem_bytes": 32176,
+    "helpers": 1,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 512,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.0638970507959537e-16,
+   "W_mid_a40": 1.9532578056678176,
+   "W_mid_a100": 0.942148121073842,
+   "u_mid_a40": 0.08231101190476191,
+   "u_mid_a100": 0.08231101190476191,
+   "wall_ratio_a40_over_a100": 2.198972116481051
+  },
+  {
+   "system": "gateway",
+   "arm": "fr256",
+   "seed": 610003,
+   "launch_a40": [
+    8,
+    64,
+    1,
+    1
+   ],
+   "launch_a100": {
+    "blocks": 1,
+    "dyn_smem_bytes": 32176,
+    "helpers": 1,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 512,
+    "wpt": 1
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "M_all": true,
+    "save_step": true
+   },
+   "max_rel_dE": 2.082231883370161e-16,
+   "W_mid_a40": 6.202029575128108,
+   "W_mid_a100": 2.834289986640215,
+   "u_mid_a40": 0.259578125,
+   "u_mid_a100": 0.259578125,
+   "wall_ratio_a40_over_a100": 2.2053505666784954
+  },
+  {
+   "system": "lta150",
+   "arm": "abf128",
+   "seed": 630000,
+   "launch_a40": [
+    128,
+    2
+   ],
+   "launch_a100": {
+    "G": 128,
+    "WB": 2,
+    "blocks": 64,
+    "dyn_smem_bytes": 19784,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 12.550642582122236,
+   "W_mid_a100": 3.460706756450236,
+   "u_mid_a40": 0.4155844155844156,
+   "u_mid_a100": 0.4155844155844156,
+   "wall_ratio_a40_over_a100": 3.634074849808973
+  },
+  {
+   "system": "lta150",
+   "arm": "abf128",
+   "seed": 630001,
+   "launch_a40": [
+    128,
+    2
+   ],
+   "launch_a100": {
+    "G": 128,
+    "WB": 2,
+    "blocks": 64,
+    "dyn_smem_bytes": 19784,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 7.2595079792663455,
+   "W_mid_a100": 2.005293977446854,
+   "u_mid_a40": 0.23981060606060606,
+   "u_mid_a100": 0.23981060606060606,
+   "wall_ratio_a40_over_a100": 3.6351379612324757
+  },
+  {
+   "system": "lta150",
+   "arm": "abf128",
+   "seed": 630002,
+   "launch_a40": [
+    128,
+    2
+   ],
+   "launch_a100": {
+    "G": 128,
+    "WB": 2,
+    "blocks": 64,
+    "dyn_smem_bytes": 19784,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 12.094472692813724,
+   "W_mid_a100": 3.394199836999178,
+   "u_mid_a40": 0.40130303030303033,
+   "u_mid_a100": 0.40130303030303033,
+   "wall_ratio_a40_over_a100": 3.604384025009536
+  },
+  {
+   "system": "lta150",
+   "arm": "abf128",
+   "seed": 630003,
+   "launch_a40": [
+    128,
+    2
+   ],
+   "launch_a100": {
+    "G": 128,
+    "WB": 2,
+    "blocks": 64,
+    "dyn_smem_bytes": 19784,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 8.49580321693793,
+   "W_mid_a100": 2.336351024918258,
+   "u_mid_a40": 0.2809761904761905,
+   "u_mid_a100": 0.2809761904761905,
+   "wall_ratio_a40_over_a100": 3.64303180558276
+  },
+  {
+   "system": "lta150",
+   "arm": "abf256",
+   "seed": 630000,
+   "launch_a40": [
+    64,
+    4
+   ],
+   "launch_a100": {
+    "G": 64,
+    "WB": 4,
+    "blocks": 64,
+    "dyn_smem_bytes": 20096,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 14.877978411037475,
+   "W_mid_a100": 2.919594275765121,
+   "u_mid_a40": 0.5963138528138529,
+   "u_mid_a100": 0.5963138528138529,
+   "wall_ratio_a40_over_a100": 5.11191466989573
+  },
+  {
+   "system": "lta150",
+   "arm": "abf256",
+   "seed": 630001,
+   "launch_a40": [
+    64,
+    4
+   ],
+   "launch_a100": {
+    "G": 64,
+    "WB": 4,
+    "blocks": 64,
+    "dyn_smem_bytes": 20096,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 23.27955333236605,
+   "W_mid_a100": 4.574871109798551,
+   "u_mid_a40": 0.935064935064935,
+   "u_mid_a100": 0.935064935064935,
+   "wall_ratio_a40_over_a100": 5.091426640425693
+  },
+  {
+   "system": "lta150",
+   "arm": "abf256",
+   "seed": 630002,
+   "launch_a40": [
+    64,
+    4
+   ],
+   "launch_a100": {
+    "G": 64,
+    "WB": 4,
+    "blocks": 64,
+    "dyn_smem_bytes": 20096,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 20.368765596766025,
+   "W_mid_a100": 4.0036179246380925,
+   "u_mid_a40": 0.8181818181818182,
+   "u_mid_a100": 0.8181818181818182,
+   "wall_ratio_a40_over_a100": 5.091122876677796
+  },
+  {
+   "system": "lta150",
+   "arm": "abf256",
+   "seed": 630003,
+   "launch_a40": [
+    64,
+    4
+   ],
+   "launch_a100": {
+    "G": 64,
+    "WB": 4,
+    "blocks": 64,
+    "dyn_smem_bytes": 20096,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 15.792638578917831,
+   "W_mid_a100": 3.145575975999236,
+   "u_mid_a40": 0.6328138528138528,
+   "u_mid_a100": 0.6328138528138528,
+   "wall_ratio_a40_over_a100": 5.055717819368761
+  },
+  {
+   "system": "lta150",
+   "arm": "fr128",
+   "seed": 630000,
+   "launch_a40": [
+    128,
+    2
+   ],
+   "launch_a100": {
+    "G": 128,
+    "WB": 2,
+    "blocks": 64,
+    "dyn_smem_bytes": 30616,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 6.866865914314985,
+   "W_mid_a100": 2.1984460623934865,
+   "u_mid_a40": 0.181745670995671,
+   "u_mid_a100": 0.181745670995671,
+   "wall_ratio_a40_over_a100": 3.094567600674769
+  },
+  {
+   "system": "lta150",
+   "arm": "fr128",
+   "seed": 630001,
+   "launch_a40": [
+    128,
+    2
+   ],
+   "launch_a100": {
+    "G": 128,
+    "WB": 2,
+    "blocks": 64,
+    "dyn_smem_bytes": 30616,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 5.065062436740845,
+   "W_mid_a100": 1.6149339275434613,
+   "u_mid_a40": 0.1350400432900433,
+   "u_mid_a100": 0.1350400432900433,
+   "wall_ratio_a40_over_a100": 3.0885705779475674
+  },
+  {
+   "system": "lta150",
+   "arm": "fr128",
+   "seed": 630002,
+   "launch_a40": [
+    128,
+    2
+   ],
+   "launch_a100": {
+    "G": 128,
+    "WB": 2,
+    "blocks": 64,
+    "dyn_smem_bytes": 30616,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 8.863288129214197,
+   "W_mid_a100": 2.843831093981862,
+   "u_mid_a40": 0.23376623376623376,
+   "u_mid_a100": 0.23376623376623376,
+   "wall_ratio_a40_over_a100": 3.0991359049110736
+  },
+  {
+   "system": "lta150",
+   "arm": "fr128",
+   "seed": 630003,
+   "launch_a40": [
+    128,
+    2
+   ],
+   "launch_a100": {
+    "G": 128,
+    "WB": 2,
+    "blocks": 64,
+    "dyn_smem_bytes": 30616,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 6.091432905755937,
+   "W_mid_a100": 1.955461542122066,
+   "u_mid_a40": 0.16138528138528138,
+   "u_mid_a100": 0.16138528138528138,
+   "wall_ratio_a40_over_a100": 3.090452024840149
+  },
+  {
+   "system": "lta150",
+   "arm": "fr256",
+   "seed": 630000,
+   "launch_a40": [
+    64,
+    4
+   ],
+   "launch_a100": {
+    "G": 64,
+    "WB": 4,
+    "blocks": 64,
+    "dyn_smem_bytes": 36104,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 9.411881709937006,
+   "W_mid_a100": 2.2310157790780067,
+   "u_mid_a40": 0.31642424242424244,
+   "u_mid_a100": 0.31642424242424244,
+   "wall_ratio_a40_over_a100": 4.155648873757686
+  },
+  {
+   "system": "lta150",
+   "arm": "fr256",
+   "seed": 630001,
+   "launch_a40": [
+    64,
+    4
+   ],
+   "launch_a100": {
+    "G": 64,
+    "WB": 4,
+    "blocks": 64,
+    "dyn_smem_bytes": 36104,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 26.599758606869727,
+   "W_mid_a100": 6.390168568119407,
+   "u_mid_a40": 0.8831168831168831,
+   "u_mid_a100": 0.8831168831168831,
+   "wall_ratio_a40_over_a100": 4.161719282935483
+  },
+  {
+   "system": "lta150",
+   "arm": "fr256",
+   "seed": 630002,
+   "launch_a40": [
+    64,
+    4
+   ],
+   "launch_a100": {
+    "G": 64,
+    "WB": 4,
+    "blocks": 64,
+    "dyn_smem_bytes": 36104,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 21.029626877978444,
+   "W_mid_a100": 5.058610325679183,
+   "u_mid_a40": 0.6986774891774892,
+   "u_mid_a100": 0.6986774891774892,
+   "wall_ratio_a40_over_a100": 4.151756746108299
+  },
+  {
+   "system": "lta150",
+   "arm": "fr256",
+   "seed": 630003,
+   "launch_a40": [
+    64,
+    4
+   ],
+   "launch_a100": {
+    "G": 64,
+    "WB": 4,
+    "blocks": 64,
+    "dyn_smem_bytes": 36104,
+    "max_coresident_blocks": 108,
+    "source": "configs/nscc_a100/gpu_launch.json",
+    "threads": 288
+   },
+   "bitwise": true,
+   "arrays_identical": {
+    "C_all": true,
+    "C_prod": true,
+    "M_all": true,
+    "M_prod": true,
+    "save_step": true
+   },
+   "max_rel_dE": 0.0,
+   "W_mid_a40": 8.82102292496711,
+   "W_mid_a100": 2.1457818234339356,
+   "u_mid_a40": 0.29817316017316015,
+   "u_mid_a100": 0.29817316017316015,
+   "wall_ratio_a40_over_a100": 4.138331236093719
+  }
+ ],
+ "n": 32,
+ "n_bitwise": 32,
+ "utc": "2026-12-02T20:03:06Z"
+}

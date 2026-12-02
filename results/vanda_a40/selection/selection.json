@@ -1,0 +1,34 @@
+{
+ "rule": "per system: best ABF arm and best FR arm = argmin over the eligible arms of the median W_mid over the production seeds (censored = inf; ties to the smaller N); written to results/vanda_a40/selection/selection.json before any confirmation run",
+ "systems": {
+  "gateway": {
+   "abf": {
+    "N": 32,
+    "backend": "P4",
+    "median_W_mid": 2.21071185474284,
+    "arm": "abf32"
+   },
+   "fr": {
+    "N": 128,
+    "backend": "P16",
+    "median_W_mid": 1.029377703089267,
+    "arm": "fr128"
+   }
+  },
+  "lta150": {
+   "abf": {
+    "N": 64,
+    "backend": "P16",
+    "median_W_mid": 5.919469085987657,
+    "arm": "abf64"
+   },
+   "fr": {
+    "N": 64,
+    "backend": "P16",
+    "median_W_mid": 3.904371756594628,
+    "arm": "fr64"
+   }
+  }
+ },
+ "frozen_utc": "2026-12-02T18:23:05Z"
+}
