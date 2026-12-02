@@ -1,0 +1,27 @@
+#!/bin/bash
+# One A40 + 36 cores (one socket) of a Vanda GPU node; runs the task script TASK (bash) from the repo root and tees
+# a progress log.  Free queue: auto_free routes ngpus >= 1 to 'gpu' (max 2 running jobs, 36 cores, 48 h).
+#   qsub -v TASK=scripts/vanda_a40/tasks/<name>.sh scripts/vanda_a40/pbs/gpu_task.pbs
+#PBS -N va_gpu
+#PBS -q auto_free
+#PBS -l select=1:ncpus=36:ngpus=1:mem=200gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+#PBS -o /home/svu/e1297740/abffr_vanda_logs/
+set -uo pipefail
+: "${TASK:?pass TASK via qsub -v}"
+source $HOME/ABF-Fisher-Rao/scripts/vanda_a40/env.sh
+JOB=${PBS_JOBID%%.*}
+LOG=$ABFFR_LOGS/$(basename "$TASK" .sh)_${JOB}.log
+{
+    echo "job $PBS_JOBID task $TASK host $(hostname) start $(date -u +%FT%TZ) commit $ABFFR_GIT_COMMIT"
+    echo "cpus $(taskset -pc $$ | sed 's/.*: //')  CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"
+    nvidia-smi --query-gpu=index,name,uuid,clocks.sm,clocks.max.sm,power.draw,temperature.gpu,utilization.gpu,ecc.mode.current,mig.mode.current,driver_version --format=csv
+    nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv
+    lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Socket|NUMA node|L3|MHz' | head -12
+    uptime
+} 2>&1 | tee "$LOG"
+bash "$TASK" 2>&1 | tee -a "$LOG"
+rc=${PIPESTATUS[0]}
+echo "TASK_EXIT $rc $(date -u +%FT%TZ)" | tee -a "$LOG"
+exit $rc

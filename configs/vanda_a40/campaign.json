@@ -1,0 +1,79 @@
+{
+ "_frozen": "Written 2026-12-02 after the A40 launch-tuning sweep and the LTA 150 K Stage I gates (the gateway Stage I gates run first in the pipeline, before any benchmark), BEFORE any benchmark, reproduction, production or confirmation run of this study (docs/vanda_a40/PREREGISTRATION.md). Edits after the freeze go into a dated amendment in the preregistration, never silently here.",
+ "study": "vanda_a40",
+ "replicates": "the NSCC A100 wall-clock study (docs/nscc_a100/, configs/nscc_a100/campaign.json), systems gateway and LTA 150 K only",
+ "question": "On NUS HPC Vanda, with an NVIDIA A40 instead of the NSCC A100 and Vanda Xeon cores instead of the NSCC EPYC 7713, does the best hardware-aware ABF+FR deployment (any N of the ladder, any of: one core (S1), the walker-parallel CPU engine on up to 16 cores (P_t), one A40 (G1)) reach the frozen free-energy accuracy faster in measured wall-clock time than the best hardware-aware ABF deployment?  NSCC answered: LTA 150 K FR faster (R_W 0.72 [0.64, 0.83]); gateway unresolved (R_W 0.87 [0.65, 1.23]).",
+ "science_source": "configs/hybrid_short_T/campaign.json systems gateway and lta150 (h, B, N ladders, thresholds, save grids, benchmark windows) and configs/equal_budget_v2/{gateway,lta_150K}_production.json engine_cfg, read programmatically through scripts/hybrid_short_T/hst_common.system_spec, never retyped (identical to the NSCC study)",
+ "hardware": {
+  "gpu": "one NVIDIA A40 per simulation (GA102, compute capability 8.6, 84 SMs, max SM clock 1740 MHz, 48 GB GDDR6, ECC on, 99 KB shared memory per block opt-in) in a Vanda GPU node gn-a40-* (2 x A40, 2 x Intel Xeon Platinum 8452Y, 36 cores each, no SMT); driver 575.57.08 (CUDA 12.9), nvcc 12.9.86; PBS queue auto_free -> gpu, select=1:ncpus=36:ngpus=1: the job holds one A40 and the 36 cores of the socket it is attached to (cpuset enforced, discovery job 1676042)",
+  "gpu_short": "one NVIDIA A40",
+  "cpu": "the 36 Intel Xeon Platinum 8452Y cores (Sapphire Rapids, no SMT, one L3 per socket) of the socket the job's A40 is attached to: CPU and GPU arms run in the same PBS allocation (one GPU-node socket = one A40 + 36 cores). The free CPU pool (cpu_parallel) was found unsuitable for timing in the discovery job 1676050: it is mostly shared Xeon Gold 6438N nodes (in-*, load average ~53 of 64 cores) whose cpusets scatter a job's cores over both sockets, so the CPU model and the neighbours of a run would vary between benchmark, production and confirmation",
+  "cpu_short": "Xeon Platinum 8452Y",
+  "gpu_isolation": "GPU runs one at a time on the job's A40, the child pinned to two cores of the socket; no CPU run of the same job meanwhile (within a stage a job runs its GPU phase, then its CPU phase); nvidia-smi state logged at job start. The node's other A40 and socket may hold the study's other pipeline job or other users' jobs",
+  "cpu_isolation": "every timed CPU run holds an exclusive slot of 8 consecutive cores of the job's socket (t <= 8) or two slots (t = 16), pinned with taskset to the first t cores of its slots; at most 4 concurrent CPU runs per job (32 of the 36 cores; the slots share the socket's L3, unlike NSCC's EPYC CCDs); the A40 is idle meanwhile",
+  "jobs": "two concurrent PBS jobs (the free queue's limit), each running scripts/vanda_a40/tasks/pipeline.sh: they share every job list through atomic claims (runner.py --claims), wait for each other at the stage barriers (wait_stage.py), and the frozen decisions (routing, selection) are taken once by the preregistered rules",
+  "cpu_threads": [1, 2, 4, 8, 16],
+  "precision": "float64 everywhere (the A40 executes FP64 at 1/64 of its FP32 rate, the A100 at 1/2: the A40 is a much weaker FP64 device)"
+ },
+ "backends": {
+  "S1": "validated serial numba engine, its replay noise, one core (expB_common.run_serial)",
+  "P_t": "validated walker-parallel CPU engine (src/parallel/), counter-mode Philox noise, t threads (expB_common.run_parallel)",
+  "G1": "the NSCC study's GPU engine, source files byte-identical to the NSCC freeze (src/gpu/), built with nvcc 12.9 for sm_86 (--fmad=false), run on one A40; the A40 launch configuration (timing only) from configs/vanda_a40/gpu_launch.json is passed explicitly with every job"
+ },
+ "engine_identity": "src/gpu/*, src/parallel/*, cache/lta/framework.npz and the references are byte-identical to the NSCC selection freeze (results/nscc_a100/freeze/selection.json). src/gateway_ladder_numba.py and src/lta_ladder_numba.py gained an opt-in 'laplacian' method after that freeze (commits 46986e4d, faabe29a); the 'abf' and 'fr' code paths are unchanged, which the Stage I gates and the reproduction check test",
+ "g1_infeasible": {
+  "arms": [["gateway", "fr", 2048]],
+  "why": "the gateway engine keeps the FR working area in every block's shared memory: 111 712 bytes at N = 2048 (base + gw_fr_layout(2048, L = 4259, cap = 163)), over the A40's 101 376-byte opt-in limit (the A100 allows 163 840). Every other (system, method, N) fits (gateway FR at N = 1024: 61 576 bytes; LTA FR at N = 1024: ~72 KB)",
+  "rule": "G1 is eligible at (system, N) only if both ABF and FR (N >= 2) run on it (common-backend routing); infeasible G1 arms are not benchmarked, and the routing chooses among the CPU backends there. The gateway Stage I FR and TRAJ gates use N = 1024 where NSCC used 2048"
+ },
+ "stage1_gates": "the NSCC gates (configs/nscc_a100/campaign.json stage1_gates) RNG1, RNG2, FORCE (LTA), FR, TRAJ, INV, DET, CTR, run on the A40 by scripts/vanda_a40/validate_gpu.py with unchanged tolerances; a failing gate removes G1 for that system",
+ "reproduction_check": {
+  "replaces": "the V4 law check of the NSCC study (GPU vs CPU law on validation seeds)",
+  "jobs": "NSCC A100 production G1 jobs re-run on the A40 with the same seed, N, budget and save grid: gateway N in {256, 1024}, LTA 150 K N in {128, 256}, ABF and FR, seeds 610000-610003 / 630000-630003 (32 runs); gateway with the A40 launch (gateway results are bitwise launch-invariant), LTA with NSCC's threads per walker G (LTA results are bitwise invariant to WB at fixed G)",
+  "report": "fraction of runs whose every scored array is bitwise identical to the NSCC record (science sha256), max relative e_F difference, u_mid both ways; reported, not gating (Stage I is the correctness gate). Bitwise identity would mean the A40 reproduces the A100 free-energy estimates exactly, so only the wall-clock differs between the two machines"
+ },
+ "launch_tuning": {
+  "rule": "the NSCC rule on the A40: per system and N, the ABF benchmark-window c_ss (window scaled by 0.25) of every candidate launch (scripts/vanda_a40/bench_gpu.py; LTA candidates capped at 84 blocks, one per SM) on bench seed 0; the minimum is frozen in configs/vanda_a40/gpu_launch.json; FR uses the same launch; untuned rungs interpolated as in NSCC (plan.py launch)",
+  "note": "timing-only knob: gateway results are bitwise independent of it; LTA results are bitwise independent of WB and ulp-level dependent on G"
+ },
+ "benchmark": {
+  "window": "hst_common.bench_window (the hybrid short-T windows), as NSCC",
+  "configs": "every N of the ladder, ABF at every N and FR at N >= 2; backends G1, S1 and P_t for t <= min(16, N)",
+  "repeats": 3,
+  "seeds": "bench_seeds of configs/hybrid_short_T/campaign.json (repeat r uses bench_seeds[r]), as NSCC"
+ },
+ "routing": {
+  "rule": "the NSCC rule unchanged: per system and N, from the ABF benchmark (medians over the 3 repeats of c_ss): CPU route = P* (fastest thread count, ties within 3 % to fewer threads) iff median c_ss(P*) <= median c_ss(S1) / 1.05 and every P* repeat faster than every S1 repeat, else S1; then G1 iff median c_ss(G1) <= median c_ss(CPU route) / 1.05 and every G1 repeat faster than every CPU-route repeat, else the CPU route. ABF and FR at that N run on the routed backend",
+  "min_gain": 1.05,
+  "tie_frac": 0.03,
+  "secondary": "deployment-optimised: the same rule on each method's own benchmark",
+  "freeze": "results/vanda_a40/routing/routing.json written once from the benchmark summary with the engine source hashes, before any production run"
+ },
+ "systems": {
+  "gateway": {"prod_seeds": [612000, 612023], "confirm_seeds": [613000, 613127]},
+  "lta150":  {"prod_seeds": [632000, 632023], "confirm_seeds": [633000, 633127]}
+ },
+ "seed_note": "inclusive ranges, fresh: no label in 612000-613127 or 632000-633127 appears in any config, script or result path of the repository (checked 2026-12-02); the NSCC blocks were 610000-611127 (gateway) and 630000-631127 (LTA 150 K)",
+ "production": {
+  "configs": "every N of the ladder on its routed backend: ABF at every N, ABF+FR at N >= 2",
+  "seeds": "prod_seeds (24 per arm, fresh)",
+  "order": "seed-major blocks; within a seed the arms in the order default_rng(20261202 + seed).permutation; GPU arms run in a GPU job, CPU arms in a CPU job"
+ },
+ "selection": "per system: best ABF arm and best FR arm = argmin over the eligible arms of the median W_mid over the production seeds (censored = inf; ties to the smaller N); written to results/vanda_a40/selection/selection.json before any confirmation run",
+ "confirmation": {
+  "seeds": "confirm_seeds: 128 per arm (gateway, LTA 150 K)",
+  "statistic": "R_W = median W_mid(best FR) / median W_mid(best ABF) and R_e2e the same on W_mid_e2e; 10 000-resample unpaired bootstrap (seed 20261202), percentile 95 % CI and bootstrap p-values",
+  "decision": "'FR faster' iff the CIs of BOTH R_W and R_e2e lie below 1; 'ABF faster' iff both lie above 1; otherwise 'unresolved'; Holm over the two systems (both primary) on the bootstrap p-values (max of the two ratios' p-values per system)"
+ },
+ "analysis": {
+  "scorer": "hst_common.Scorer (the frozen equal-budget e_F scorer), as NSCC",
+  "time_to_accuracy": "hst_common.run_endpoints, as NSCC: W = wall at the first persistence-grid save after which e_F stays <= the threshold, since the engine's timed start; W_e2e from process start; censored = inf",
+  "threshold_sweep": "secondary, descriptive: the same persistent-accuracy wall time on a log grid of 25 thresholds from strict / 2 to 2 x loose (plus the three frozen thresholds), per arm (production), exploratory best arm per method at each threshold, and R(eps) with bootstrap CIs for the frozen confirmation arms",
+  "comparison_with_nscc": "descriptive: per-N medians, best allocations and confirmatory ratios side by side with results/nscc_a100/analysis/ (different machines and seeds; never paired)"
+ },
+ "guards": {
+  "gpu_card_hours_cap": 60.0,
+  "cpu_core_hours_cap": 1500.0,
+  "run_timeout_s": 7200
+ }
+}

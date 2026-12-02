@@ -1,0 +1,182 @@
+{
+ "_rule": "per N: argmin ABF c_ss over the candidate launches on the 0.25-scaled benchmark window (scripts/vanda_a40/bench_gpu.py --sweep, on the A40); FR uses the same launch",
+ "gateway": {
+  "1": {
+   "blocks": 1,
+   "candidates": 6,
+   "helpers": 1,
+   "source": "interpolated from N = 16",
+   "threads": 64,
+   "wpt": 1
+  },
+  "1024": {
+   "blocks": 32,
+   "c_ss_ns": 5.113,
+   "candidates": 9,
+   "helpers": 1,
+   "source": "tune_gateway.jsonl",
+   "threads": 64,
+   "wpt": 1
+  },
+  "128": {
+   "blocks": 4,
+   "c_ss_ns": 41.663,
+   "candidates": 10,
+   "helpers": 1,
+   "source": "tune_gateway.jsonl",
+   "threads": 64,
+   "wpt": 1
+  },
+  "16": {
+   "blocks": 1,
+   "c_ss_ns": 201.053,
+   "candidates": 6,
+   "helpers": 1,
+   "source": "tune_gateway.jsonl",
+   "threads": 64,
+   "wpt": 1
+  },
+  "2": {
+   "blocks": 1,
+   "candidates": 6,
+   "helpers": 1,
+   "source": "interpolated from N = 16",
+   "threads": 64,
+   "wpt": 1
+  },
+  "2048": {
+   "blocks": 64,
+   "c_ss_ns": 2.652,
+   "candidates": 9,
+   "helpers": 1,
+   "source": "tune_gateway.jsonl",
+   "threads": 64,
+   "wpt": 1
+  },
+  "256": {
+   "blocks": 8,
+   "c_ss_ns": 20.586,
+   "candidates": 12,
+   "helpers": 1,
+   "source": "tune_gateway.jsonl",
+   "threads": 64,
+   "wpt": 1
+  },
+  "32": {
+   "blocks": 1,
+   "candidates": 6,
+   "helpers": 1,
+   "source": "interpolated from N = 16",
+   "threads": 64,
+   "wpt": 1
+  },
+  "4": {
+   "blocks": 1,
+   "candidates": 6,
+   "helpers": 1,
+   "source": "interpolated from N = 16",
+   "threads": 64,
+   "wpt": 1
+  },
+  "512": {
+   "blocks": 16,
+   "c_ss_ns": 10.207,
+   "candidates": 11,
+   "helpers": 1,
+   "source": "tune_gateway.jsonl",
+   "threads": 64,
+   "wpt": 1
+  },
+  "64": {
+   "blocks": 1,
+   "c_ss_ns": 68.412,
+   "candidates": 8,
+   "helpers": 1,
+   "source": "tune_gateway.jsonl",
+   "threads": 128,
+   "wpt": 1
+  },
+  "8": {
+   "blocks": 1,
+   "candidates": 6,
+   "helpers": 1,
+   "source": "interpolated from N = 16",
+   "threads": 64,
+   "wpt": 1
+  }
+ },
+ "lta": {
+  "1": {
+   "G": 128,
+   "WB": 1,
+   "c_ss_ns": 18159.775,
+   "candidates": 4,
+   "source": "tune_lta150.jsonl"
+  },
+  "1024": {
+   "G": 16,
+   "WB": 14,
+   "c_ss_ns": 161.1,
+   "candidates": 8,
+   "source": "tune_lta150.jsonl"
+  },
+  "128": {
+   "G": 128,
+   "WB": 2,
+   "candidates": 31,
+   "source": "interpolated from N = 64"
+  },
+  "16": {
+   "G": 128,
+   "WB": 1,
+   "c_ss_ns": 1321.206,
+   "candidates": 28,
+   "source": "tune_lta150.jsonl"
+  },
+  "2": {
+   "G": 128,
+   "WB": 1,
+   "candidates": 4,
+   "source": "interpolated from N = 1"
+  },
+  "256": {
+   "G": 32,
+   "WB": 4,
+   "c_ss_ns": 208.665,
+   "candidates": 23,
+   "source": "tune_lta150.jsonl"
+  },
+  "32": {
+   "G": 128,
+   "WB": 1,
+   "candidates": 28,
+   "source": "interpolated from N = 16"
+  },
+  "4": {
+   "G": 128,
+   "WB": 1,
+   "c_ss_ns": 5095.26,
+   "candidates": 12,
+   "source": "tune_lta150.jsonl"
+  },
+  "512": {
+   "G": 32,
+   "WB": 7,
+   "candidates": 23,
+   "source": "interpolated from N = 256"
+  },
+  "64": {
+   "G": 128,
+   "WB": 1,
+   "c_ss_ns": 337.808,
+   "candidates": 31,
+   "source": "tune_lta150.jsonl"
+  },
+  "8": {
+   "G": 128,
+   "WB": 1,
+   "candidates": 12,
+   "source": "interpolated from N = 4"
+  }
+ }
+}
