@@ -161,4 +161,23 @@ between benchmark, production and confirmation.
 
 ## Amendments
 
-(none yet)
+**Amendment 1 (2026-12-02, 15:43 UTC, during the benchmark, before the routing freeze).** Every gateway ABF + FR
+benchmark run on S1 failed within one second (ValueError, no result written). Cause: the save-clock hook in
+`scripts/mechanism/parallel_benchmark.py`, which splits the gateway serial kernel `_advance` at the save steps to
+stamp the wall clock, unpacked the kernel's arguments by position. The LRS commit 46986e4d inserted two parameters
+(`selection_rule`, `laplacian_scale`) after `is_fr`. For ABF the hook passed every argument through unchanged
+(correct results). For FR it read an array as `fr_internal` and crashed. So section 2's "the new parameters are
+appended at the end of the parameter arrays" holds for the LTA engine and the gateway parameter arrays, but not for
+the gateway `_advance` signature.
+
+* **Fix:** the hook finds its arguments by name in the kernel's signature, and passes every argument through
+  unchanged except step0 / step1 and the FR-uniform offset. No other file changed.
+* **Check** (`scripts/vanda_a40/check_s1_hook.py`, output in `results/vanda_a40/validation/s1_hook_check.txt`):
+  bitwise on 5 long runs (FR at N = 2, 64, 512, 2048 with 116-546 FR events each; ABF at N = 16), 40 save splits:
+  * fixed hook == plain `run_arm`;
+  * current engine == the NSCC-freeze engine (git a8173fef).
+* **Records:** the job signature hashes `parallel_benchmark.py`. So the 40 S1 benchmark records written before the
+  fix (36 gateway ABF, 4 LTA) were moved to `results/vanda_a40/superseded/s1_hook_fix/` and re-run with the fixed
+  hook in the same jobs. All gateway FR S1 benchmark runs ran after the fix.
+* **Not affected:** the design, the rules and every threshold. No production or confirmation run had started. Only
+  ABF benchmark results existed, none of which had been looked at.

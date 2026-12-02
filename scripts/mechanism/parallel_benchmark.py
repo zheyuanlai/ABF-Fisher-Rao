@@ -95,6 +95,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import inspect
 import json
 import math
 import os
@@ -528,29 +529,40 @@ def gateway_numba_clock(E, clock):
     A save at completed-step count k fires at the end of step k - 1, i.e. at the end of a sub-call [., k).  FR
     uniforms: opportunity j of a call reads block j of ubuf, so a sub-call starting at s reads ubuf from block
     (#FR steps in [step0, s)).  The kernel state lives in the arrays passed (mutated in place) and in numba's MT
-    stream, which continues across calls in this thread; tests prove bitwise equality with the plain run."""
+    stream, which continues across calls in this thread; tests prove bitwise equality with the plain run.
+    The arguments the hook needs are located by name in the kernel's signature (the LRS commit 46986e4d inserted
+    selection_rule and laplacian_scale after is_fr, which broke a positional hook for FR); every argument is passed
+    through unchanged except step0 / step1 and the ubuf offset."""
     orig = E._advance
     saves = clock.steps
+    names = list(inspect.signature(getattr(orig, "py_func", orig)).parameters)
+    i_N, i_fr, i_fe, i_ub, i_blk, i_int = (names.index(k) for k in ("N", "is_fr", "fr_every", "ubuf", "ublk",
+                                                                      "fr_internal"))
 
-    def hooked(step0, step1, N, h, beta, H, oout, oin, s, nb, min_count, is_fr, gamma, ramp_steps, fr_every,
-               score_clip, cap, kern, r_eta, dx, ubuf, ublk, fr_internal, *rest):
+    def hooked(*args):
+        step0, step1 = args[0], args[1]
+        ubuf, ublk = args[i_ub], args[i_blk]
         ks = saves[(saves > step0) & (saves <= step1)]
         cur = int(step0)
-        uses_blocks = bool(is_fr) and int(N) >= 2 and not fr_internal
-        fe = int(fr_every)
+        uses_blocks = bool(args[i_fr]) and int(args[i_N]) >= 2 and not args[i_int]
+        fe = int(args[i_fe])
         off = 0
+
+        def call(s0, s1, off):
+            b = list(args)
+            b[0], b[1] = s0, s1
+            b[i_ub] = ubuf[off * ublk:] if uses_blocks else ubuf
+            orig(*b)
+
         for k in ks.tolist():
             if k > cur:
-                orig(cur, k, N, h, beta, H, oout, oin, s, nb, min_count, is_fr, gamma, ramp_steps, fr_every,
-                     score_clip, cap, kern, r_eta, dx, ubuf[off * ublk:] if uses_blocks else ubuf, ublk, fr_internal,
-                     *rest)
+                call(cur, k, off)
                 if uses_blocks:
                     off += (-(-k // fe)) - (-(-cur // fe))
                 cur = k
             clock.stamp(k)
         if cur < step1:
-            orig(cur, step1, N, h, beta, H, oout, oin, s, nb, min_count, is_fr, gamma, ramp_steps, fr_every,
-                 score_clip, cap, kern, r_eta, dx, ubuf[off * ublk:] if uses_blocks else ubuf, ublk, fr_internal, *rest)
+            call(cur, step1, off)
 
     E._advance = hooked
     try:

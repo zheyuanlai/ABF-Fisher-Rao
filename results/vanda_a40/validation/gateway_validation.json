@@ -1,0 +1,135 @@
+{
+ "RNG1": {
+  "n": 1048576,
+  "bitwise": true,
+  "passed": true
+ },
+ "RNG2": {
+  "n": 204800,
+  "frac_bitwise": 0.8622314453125,
+  "max_abs": 4.440892098500626e-16,
+  "max_rel": 4.235609523617108e-16,
+  "passed": true
+ },
+ "FR": {
+  "cases": [
+   {
+    "N": 16,
+    "n_opp": 150
+   },
+   {
+    "N": 64,
+    "n_opp": 150
+   },
+   {
+    "N": 512,
+    "n_opp": 150
+   },
+   {
+    "N": 1024,
+    "n_opp": 150
+   }
+  ],
+  "mismatches": 0,
+  "opportunities_with_events": 221,
+  "passed": true
+ },
+ "TRAJ": {
+  "rows": [
+   {
+    "N": 64,
+    "method": "abf",
+    "n_steps": 40000,
+    "saves": 40,
+    "max_rel_dM_while_C_equal": 6.372236072138548e-11,
+    "first_save_C_differs": null,
+    "C_identical_all": true,
+    "fr_deaths_identical": true,
+    "max_abs_dX_final": 1.3944401189291966e-13,
+    "deaths_cpu": 0,
+    "deaths_gpu": 0,
+    "wall_cpu": 0.11038533598184586,
+    "wall_gpu": 0.17494897218421102,
+    "max_rel_dM_first_quarter": 6.372236072138548e-11,
+    "passed": true
+   },
+   {
+    "N": 64,
+    "method": "fr",
+    "n_steps": 40000,
+    "saves": 40,
+    "max_rel_dM_while_C_equal": 6.372236072138548e-11,
+    "first_save_C_differs": null,
+    "C_identical_all": true,
+    "fr_deaths_identical": true,
+    "max_abs_dX_final": 2.7333690866271354e-13,
+    "deaths_cpu": 2,
+    "deaths_gpu": 2,
+    "wall_cpu": 0.10640043998137116,
+    "wall_gpu": 0.18584436504170299,
+    "max_rel_dM_first_quarter": 6.372236072138548e-11,
+    "passed": true
+   },
+   {
+    "N": 512,
+    "method": "fr",
+    "n_steps": 20000,
+    "saves": 40,
+    "max_rel_dM_while_C_equal": 4.479687574609715e-11,
+    "first_save_C_differs": null,
+    "C_identical_all": true,
+    "fr_deaths_identical": true,
+    "max_abs_dX_final": 3.4638958368304884e-14,
+    "deaths_cpu": 7,
+    "deaths_gpu": 7,
+    "wall_cpu": 0.09906538482755423,
+    "wall_gpu": 0.11527714692056179,
+    "max_rel_dM_first_quarter": 4.479687574609715e-11,
+    "passed": true
+   },
+   {
+    "N": 1024,
+    "method": "fr",
+    "n_steps": 12000,
+    "saves": 40,
+    "max_rel_dM_while_C_equal": 3.70846230148434e-11,
+    "first_save_C_differs": null,
+    "C_identical_all": true,
+    "fr_deaths_identical": true,
+    "max_abs_dX_final": 5.5067062021407764e-14,
+    "deaths_cpu": 1,
+    "deaths_gpu": 1,
+    "wall_cpu": 0.10528322495520115,
+    "wall_gpu": 0.07170423213392496,
+    "max_rel_dM_first_quarter": 3.70846230148434e-11,
+    "passed": true
+   }
+  ],
+  "passed": true
+ },
+ "INV": {
+  "configs": [
+   "(1, 512, 1, 0)",
+   "(2, 256, 1, 0)",
+   "(4, 128, 1, 0)",
+   "(1, 256, 2, 0)",
+   "(8, 64, 1, 0)",
+   "(2, 512, 1, 1)",
+   "(4, 256, 1, 1)",
+   "(2, 256, 2, 1)"
+  ],
+  "identical": true,
+  "passed": true
+ },
+ "DET": {
+  "identical": true,
+  "passed": true
+ },
+ "CTR": {
+  "passed": true,
+  "note": "check_contract passed on every TRAJ GPU run"
+ },
+ "wall_s": 15.690035104751587,
+ "host": "GN-A40-002",
+ "finished_utc": "2026-12-02T14:58:25Z"
+}
