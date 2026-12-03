@@ -23,11 +23,31 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run_alanine_study import (A_ATOMS, enforce_gpu_policy, git_provenance, init_c7eq,   # noqa: E402
                                run_id, run_is_valid, save_atomic)
 from alanine.basins import from_reference                                                # noqa: E402
-from alanine.core1d_ala import Ala1DSimConfig, BackboneCV1D, run_sampler_ala1d            # noqa: E402
+from alanine.core1d_ala import (Ala1DSimConfig, BackboneCV1D, FourierBias,                # noqa: E402
+                                marginal_reference_1d, run_sampler_ala1d)
 from alanine.dynamics import KB, SeedFailure                                             # noqa: E402
 from alanine.forcefield import TorchFF, extract_parameters, parameter_hash               # noqa: E402
 from alanine.graphed import GraphedCV, GraphedForces                                     # noqa: E402
 from alanine.system import reference_minimum                                             # noqa: E402
+
+
+def build_frozen_bias(sim, ref_path):
+    """``frozen_label = "ref1d_fourier<K>"``: the K-mode least-squares Fourier fit of the FULL 1-D
+    marginal of the 2-D MBAR reference for this CV; its exact derivative is the frozen bias force."""
+    import re
+    mt = re.fullmatch(r"ref1d_fourier(\d+)", sim.frozen_label)
+    if mt is None:
+        raise SystemExit(f"unsupported frozen_label {sim.frozen_label!r} (expected ref1d_fourier<K>)")
+    refd = np.load(ref_path, allow_pickle=True)
+    rmeta = json.load(open(os.path.join(os.path.dirname(ref_path), "meta.json")))
+    kT, n = float(rmeta["kT_kJ"]), int(rmeta["n_grid"])
+    if n != sim.n_grid:
+        raise SystemExit(f"reference grid {n} != n_grid {sim.n_grid}")
+    grid = -np.pi + (np.arange(n) + 0.5) * 2 * np.pi / n
+    F1 = marginal_reference_1d(refd["F"], kT, 0 if sim.cv == "phi" else 1)
+    fb = FourierBias(F1, grid, int(mt.group(1)))
+    return fb, dict(label=sim.frozen_label, n_modes=fb.n_modes, a0=fb.a0, a=fb.a.tolist(), b=fb.b.tolist(),
+                    fit_residual_rms=fb.fit_residual_rms, reference=ref_path, kT=kT)
 
 
 def main():
@@ -48,7 +68,9 @@ def main():
     os.makedirs(os.path.join(out_root, "raw", "_failures"), exist_ok=True)
     dtype = torch.float64
     N = int(base["n_replicas"]); seeds = list(st["seeds"]); R = len(seeds)
-    est_peak = 1.35e-3 * R * N
+    # measured 1-D peak: 1.05 GiB at R*N = 16*2048, 0.26 GiB at 4*2048 (the 2-D engine's 1.35e-3 GiB per walker
+    # overstated it ~40x and refused launches on a shared GPU with plenty of room)
+    est_peak = 4.0e-5 * R * N
     if a.cpu:
         device, vis, free_gib = "cpu", "", 0.0
     else:
@@ -64,6 +86,10 @@ def main():
     keys = {f.name for f in Ala1DSimConfig.__dataclass_fields__.values()}
     sim = Ala1DSimConfig(**{k: v for k, v in base.items() if k in keys})
     cv = BackboneCV1D(sim.cv)
+    frozen_bias, frozen_meta = None, {}
+    if sim.bias_mode == "frozen":
+        frozen_bias, frozen_meta = build_frozen_bias(sim, ref_path)
+        print(f"  frozen bias {sim.frozen_label}: Fourier fit residual {frozen_meta['fit_residual_rms']:.3f} kJ/mol", flush=True)
     methods = list(st["methods"]); init_mode = st.get("init", "c7eq"); prov = git_provenance()
     print(f"stage={stage_name} cv={sim.cv} methods={methods} init={init_mode} N={N} seeds={seeds} steps={sim.n_steps} "
           f"device={device} CUDA_VISIBLE_DEVICES={vis!r} free={free_gib:.1f} GiB", flush=True)
@@ -106,7 +132,8 @@ def main():
         try:
             t0 = time.perf_counter()
             out = run_sampler_ala1d(m, tff, cv_run, sim, seeds, init, labels, device, dtype=dtype,
-                                    dump_dir=os.path.join(out_root, "raw", "_failures"), force_fn=force_fn)
+                                    dump_dir=os.path.join(out_root, "raw", "_failures"), force_fn=force_fn,
+                                    frozen_bias=frozen_bias)
             payload = {k: v for k, v in out.items() if isinstance(v, (np.ndarray, np.generic))}
             payload["meta"] = json.dumps(dict(spec, run_id=rid, param_hash=phash, config_hash=sim.config_hash(), reference=ref_path,
                                               cuda_visible_devices=vis, device=device, dtype="float64", basin_names=bm.names,
@@ -114,7 +141,8 @@ def main():
                                               ms_per_step=out["ms_per_step"], peak_cuda_gib=out["peak_cuda_gib"],
                                               clip_fraction=out["clip_fraction"], force_evaluations=out["force_evaluations"],
                                               aggregate_simulated_ps=out["aggregate_simulated_ps"], init_cache=a.init_cache,
-                                              cuda_graph=bool(a.cuda_graph), **{k: getattr(sim, k) for k in keys}), default=float)
+                                              cuda_graph=bool(a.cuda_graph), frozen=frozen_meta,
+                                              **{k: getattr(sim, k) for k in keys}), default=float)
             save_atomic(path, **payload)
             manifest.append(dict(spec, run_id=rid, status="ok", path=path, wall_seconds=time.perf_counter() - t0, ms_per_step=out["ms_per_step"]))
         except SeedFailure as e:

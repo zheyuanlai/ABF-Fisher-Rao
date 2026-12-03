@@ -22,6 +22,20 @@ Estimator (1-D, periodic, cell-centred 97-bin grid, ``alkanes.periodic``):
 The mean force itself is den Otter's 1-D instantaneous force for a single dihedral
 (``alkanes.cv.DihedralCV``): NOT the phi-component of the 2-D vector mean force, because the
 two dihedrals share three atoms and their gradients are not orthogonal.
+
+v2 options (2026-12, docs/ALANINE_1D_V2.md).  Every default reproduces the v1 engine bit for bit
+and is left out of ``config_hash`` at its default, so v1 run ids are unchanged:
+  * ``abf_project_periodic``  apply the 1-D Poisson (Helmholtz) projection of the trust-masked
+                   mean force, ``g - mean(g)``, so the APPLIED force is the derivative of the
+                   reported periodic PMF (v1 removed the circular mean only when reconstructing
+                   the PMF and applied the raw force, whose circulation is a constant torque);
+  * ``abf_forget_rate``       per-step exponential forgetting of the (fs, cs) accumulators;
+  * ``bias_mode="frozen"``    no adaptation: the caller's ``frozen_bias(z)`` (e.g. the Fourier fit
+                   of the reference F'(xi)) is applied at full strength from step 0, while the
+                   estimator keeps accumulating passively (an oracle / estimator check);
+  * bit-inert diagnostics: the net winding of the CV (sum over walkers of the wrapped CV
+    increment of every dynamics step; FR relocations are not steps) and the circular mean of
+    the raw and of the applied mean force, at every save.
 """
 from __future__ import annotations
 
@@ -117,14 +131,24 @@ class Ala1DSimConfig:
     store_accumulators: bool = False
     store_snapshots: int = 0               # movie record (see core2d_ala); 0 = off
     snapshot_seed_index: int = 0
+    # --- v2 options (defaults = v1, dropped from the hash at their defaults) ---
+    abf_project_periodic: bool = False     # apply g - mean(g) (1-D Poisson projection)
+    abf_forget_rate: float = 0.0           # per-step exponential forgetting of fs, cs
+    bias_mode: str = "adaptive"            # "adaptive" | "frozen" (caller supplies frozen_bias)
+    frozen_label: str = ""                 # names the frozen bias (e.g. "ref_fourier24")
 
     _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index")
+    _V2_DEFAULTS = dict(abf_project_periodic=False, abf_forget_rate=0.0, bias_mode="adaptive",
+                        frozen_label="")
 
     def config_hash(self):
         import hashlib, json
         d = asdict(self)
         for k in self._HASH_ALWAYS_DROP:
             d.pop(k)
+        for k, v in self._V2_DEFAULTS.items():
+            if d[k] == v:
+                d.pop(k)
         return hashlib.md5(json.dumps(d, sort_keys=True).encode()).hexdigest()[:12]
 
 
@@ -178,13 +202,79 @@ def bias_value_at(profile, grid, dphi, phi, estimator):
     return per.circular_interp(profile, grid, phi)
 
 
+def project_periodic(profile):
+    """1-D Poisson (Helmholtz) projection of a periodic force field on a uniform grid.
+
+    ``argmin_{A periodic} int |A' - g|^2`` gives ``A' = g - mean(g)``: the unique gradient field
+    closest to ``g``.  Untrusted bins enter as zeros (the 2-D engine's convention before its FFT
+    projection), so they carry ``-mean(g)``; once every bin is trusted this is plain mean removal.
+    ``free_energy_from_mean_force`` performs the same subtraction, so the projected field is the
+    exact derivative of the reported PMF.
+    """
+    return profile - profile.mean(-1, keepdim=True)
+
+
+class FourierBias:
+    """Smooth periodic fit ``F(z) = a0 + sum_k a_k cos kz + b_k sin kz`` of a profile on the grid.
+
+    ``derivative(z)`` is the exact ``F'(z)`` at arbitrary angles; it has zero circular mean by
+    construction, so the frozen bias it defines is conservative.  ``__call__`` = ``derivative``.
+    """
+
+    def __init__(self, F, grid, n_modes):
+        F = np.asarray(F, float); z = np.asarray(grid, float)
+        if not np.isfinite(F).all():
+            raise ValueError("FourierBias needs a finite profile on every grid cell")
+        K = int(n_modes)
+        if not (1 <= K <= (len(z) - 1) // 2):
+            raise ValueError(f"n_modes must be in 1..{(len(z) - 1) // 2}, got {K}")
+        k = np.arange(1, K + 1)
+        X = np.concatenate([np.ones((len(z), 1)), np.cos(np.outer(z, k)), np.sin(np.outer(z, k))], 1)
+        coef, *_ = np.linalg.lstsq(X, F, rcond=None)
+        self.n_modes = K
+        self.a0, self.a, self.b = float(coef[0]), coef[1:K + 1], coef[K + 1:]
+        self.fit_residual_rms = float(np.sqrt(np.mean((X @ coef - F) ** 2)))
+        self._t = None
+
+    def _tensors(self, like):
+        if self._t is None or self._t[0].device != like.device or self._t[0].dtype != like.dtype:
+            mk = lambda x: torch.as_tensor(np.asarray(x, float), device=like.device, dtype=like.dtype)
+            self._t = (mk(np.arange(1, self.n_modes + 1)), mk(self.a), mk(self.b))
+        return self._t
+
+    def value(self, z):
+        k, a, b = self._tensors(z)
+        kz = z[..., None] * k
+        return self.a0 + (a * torch.cos(kz) + b * torch.sin(kz)).sum(-1)
+
+    def derivative(self, z):
+        k, a, b = self._tensors(z)
+        kz = z[..., None] * k
+        return (k * (b * torch.cos(kz) - a * torch.sin(kz))).sum(-1)
+
+    __call__ = derivative
+
+
 # ----------------------------------------------------------------------------- sampler
 def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds, init_positions,
                       basin_labels, device, dtype=torch.float64, dump_dir=None, force_fn=None,
-                      rare_basin=2, verbose=True):
-    """``R = len(seeds)`` matched-seed replicas of ``method`` with the 1-D CV ``cv``."""
+                      rare_basin=2, verbose=True, frozen_bias=None):
+    """``R = len(seeds)`` matched-seed replicas of ``method`` with the 1-D CV ``cv``.
+
+    ``frozen_bias`` (required iff ``sim.bias_mode == "frozen"``): callable ``z (R, N) -> F'(z)``,
+    applied at full strength from step 0 instead of the adaptive estimate.
+    """
     if method not in METHODS:
         raise ValueError(f"unknown method {method!r}; expected one of {METHODS}")
+    if sim.bias_mode not in ("adaptive", "frozen"):
+        raise ValueError(f"unknown bias_mode {sim.bias_mode!r}")
+    is_frozen = sim.bias_mode == "frozen"
+    if is_frozen != (frozen_bias is not None):
+        raise ValueError("frozen_bias must be given exactly when bias_mode == 'frozen'")
+    if is_frozen and not sim.frozen_label:
+        raise ValueError("bias_mode 'frozen' needs a frozen_label (it is part of the config hash)")
+    if not (0.0 <= sim.abf_forget_rate < 1.0):
+        raise ValueError(f"abf_forget_rate must be in [0, 1), got {sim.abf_forget_rate}")
     base_cv = getattr(cv, "cv", cv)            # GraphedCV wraps the CV; read names from the base
     if getattr(base_cv, "name", None) != sim.cv:
         raise ValueError(f"cv object is {getattr(base_cv, 'name', None)!r} but the config says {sim.cv!r}")
@@ -234,7 +324,8 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                             "ess_perm", "ess_age", "n_unique", "wmax", "wmax_rare", "ess_age_rare",
                             "events_cum", "trust_frac", "clip_frac", "temperature",
                             "score_std", "score_absmax", "marg_hist", "kl_uniform",
-                            "joint_hist", "hist_level_mean", "hist_untrusted_frac")}
+                            "joint_hist", "hist_level_mean", "hist_untrusted_frac",
+                            "winding", "circ_raw", "circ_applied")}
     if sim.store_accumulators:
         diag["acc_fs"] = []; diag["acc_cs"] = []
     snap_every = int(sim.store_snapshots or 0)
@@ -266,15 +357,23 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
         raise SeedFailure(f"{why} in method={method} cv={sim.cv} at step {step}; dump -> {path}",
                           int(torch.argmax(n_nonfinite).item()), step, path)
 
+    def _applied(profile):
+        return project_periodic(profile) if sim.abf_project_periodic else profile
+
     def _bias(profile, phi_t, gfull_t, ramp):
         z = torch.nan_to_num(phi_t.reshape(R, N), 0.0, 0.0, 0.0)
-        c = ramp * bias_value_at(profile, grid, dphi, z, sim.abf_estimator)
+        if is_frozen:
+            c = frozen_bias(z)
+        else:
+            c = ramp * bias_value_at(profile, grid, dphi, z, sim.abf_estimator)
         nclip = (c.abs() > sim.abf_force_clip).sum()
         c = c.clamp(-sim.abf_force_clip, sim.abf_force_clip)
         cart = (c.reshape(R * N)[:, None, None] * gfull_t).reshape(R, N, A, 3)
         return cart, z, nclip
 
     profile = torch.zeros(R, n, device=device, dtype=dtype)
+    wind = torch.zeros(R, device=device, dtype=torch.float64)       # net CV winding (bit-inert)
+    circ_frozen = (float(frozen_bias(grid[None]).mean()) if is_frozen else 0.0)
     trust_frac = 0.0
     for step in range(sim.n_steps + 1):
         okm = (torch.isfinite(floc) & torch.isfinite(phi)).reshape(R, N)
@@ -283,9 +382,12 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
         okd = okm.to(dtype)
         f1 = torch.nan_to_num(floc.reshape(R, N), 0.0, 0.0, 0.0) * okd
         z = torch.nan_to_num(phi.reshape(R, N), 0.0, 0.0, 0.0)
+        if sim.abf_forget_rate > 0.0:
+            fs.mul_(1.0 - sim.abf_forget_rate); cs.mul_(1.0 - sim.abf_forget_rate)
         fs += per.bin_sum(z, f1, n)
         cs += per.bin_sum(z, okd, n)
         profile, den, level_map, trust = mean_force_1d(fs, cs, sim, K_abf)
+        applied = _applied(profile)
         trust_frac = float(trust.to(dtype).mean())
         if level_map is not None:
             tr = level_map >= 0
@@ -293,7 +395,7 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
             hist_level_mean = ((level_map.to(dtype) * tr.to(dtype)).sum(-1)
                                / tr.to(dtype).sum(-1).clamp_min(1.0))
         ramp = min(1.0, step / max(sim.abf_warmup_steps, 1))
-        bias_cart, z, nc = _bias(profile, phi, gfull, ramp)
+        bias_cart, z, nc = _bias(applied, phi, gfull, ramp)
         n_clip += nc
 
         # ---- basin bookkeeping on the FULL (phi, psi) grid: the hidden angle is measured ----
@@ -358,6 +460,10 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
             diag["joint_hist"].append(jh.reshape(R, n, n).cpu().numpy())
             diag["hist_level_mean"].append(hist_level_mean.cpu().numpy())
             diag["hist_untrusted_frac"].append(hist_untrusted.cpu().numpy())
+            diag["winding"].append(wind.cpu().numpy())
+            diag["circ_raw"].append(profile.mean(-1).cpu().numpy())
+            diag["circ_applied"].append(np.full(R, circ_frozen) if is_frozen
+                                        else (ramp * applied.mean(-1)).cpu().numpy())
             if sim.store_accumulators:
                 diag["acc_fs"].append(fs.to(torch.float32).cpu().numpy()); diag["acc_cs"].append(cs.to(torch.float32).cpu().numpy())
             Tsum = torch.zeros((), device=device, dtype=dtype); n_T = 0
@@ -365,6 +471,7 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
             break
 
         # ---- BAOAB (= 2-D engine) ----
+        phi_before = phi
         v = v + (0.5 * sim.dt) * (f_phys + bias_cart) / m
         q = q + (0.5 * sim.dt) * v
         v = c1 * v + c2 * torch.randn(v.shape, generator=gen_dyn, device=device, dtype=dtype) * sigma_v
@@ -373,7 +480,10 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
         f_phys = phys(qf).reshape(R, N, A, 3)
         n_force_eval += R * N
         floc, phi, gfull = cv.local_mean_force(qf, f_phys.reshape(R * N, A, 3), beta)
-        bias_new, _, nc2 = _bias(profile, phi, gfull, ramp)
+        wind += per.circular_distance(torch.nan_to_num(phi.reshape(R, N), 0.0, 0.0, 0.0),
+                                      torch.nan_to_num(phi_before.reshape(R, N), 0.0, 0.0, 0.0)
+                                      ).to(torch.float64).sum(1)
+        bias_new, _, nc2 = _bias(applied, phi, gfull, ramp)
         n_clip += nc2
         v = v + (0.5 * sim.dt) * (f_phys + bias_new) / m
         Tsum = Tsum + (m * v * v).sum() / (3.0 * R * N * A * KB); n_T += 1
@@ -421,6 +531,8 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                grid=grid.cpu().numpy(), dphi=float(dphi), n_grid=n, rare_basin=int(rare_basin),
                final_pmf=per.free_energy_from_mean_force(profile, grid, dphi).cpu().numpy(),
                final_mean_force=profile.cpu().numpy(), final_fs=fs.cpu().numpy(), final_cs=cs.cpu().numpy(),
+               final_applied_mean_force=(frozen_bias(grid[None].expand(R, n)).cpu().numpy() if is_frozen
+                                         else applied.cpu().numpy()),
                first_hit=first_hit.cpu().numpy(), trans_matrix=trans.cpu().numpy(),
                total_events=n_events.cpu().numpy(),
                clip_fraction=float(n_clip.item()) / max(float(n_force_eval.item()), 1.0),

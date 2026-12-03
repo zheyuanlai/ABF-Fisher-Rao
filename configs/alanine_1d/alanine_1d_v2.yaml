@@ -1,0 +1,133 @@
+# Alanine 1-D (incomplete CV) v2: implementation audit of the v1 study (docs/ALANINE_1D_V2.md).
+# Base = the v1 base exactly (configs/alanine_1d/alanine_1d.yaml); v2 knobs are switched on per stage:
+#   abf_project_periodic  apply g - mean(g) (the 1-D Poisson projection) instead of the raw bin force
+#   bias_mode frozen      oracle: frozen -F_ref(xi), F_ref = 12-mode Fourier fit of the full 1-D reference
+#   abf_forget_rate       exponential forgetting of the accumulators (diagnostic only)
+# Same seeds, init cache and rng_seed as v1, so every v2 arm is seed-paired with its v1 counterpart.
+experiment_name: alanine_1d_v2
+output_root: results/alanine_1d_v2
+reference: results/alanine/reference/reference.npz
+stage: psi_pabf
+base:
+  cv: psi
+  dt: 0.001
+  gamma: 1.0
+  temperature: 300.0
+  save_every: 1000
+  rng_seed: 20260903
+  init_equil_ps: 20.0
+  n_grid: 97
+  abf_estimator: histogram
+  abf_hist_levels: 4
+  abf_hist_fixed: false
+  abf_min_count: 800.0
+  abf_bandwidth: 0.08
+  abf_force_clip: 200.0
+  abf_warmup_steps: 5000
+  kde_bandwidth: 0.15
+  fr_rate: 0.02
+  score_clip: 2.0
+  fr_start_steps: 0
+  fr_every: 500
+  max_event_fraction: 0.05
+  lineage_reset_steps: 6000
+  store_accumulators: true
+  n_steps: 100000
+  n_replicas: 2048
+stages:
+  # ---- R0: does the committed engine reproduce the stored v1 run? (first 3 ps of v1 psi_abf)
+  repro_psi_abf_3ps:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: psi, n_steps: 3000}
+  # ---- A: frozen oracle bias -F_ref(psi), no adaptation, no FR
+  psi_oracle_c7eq:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: psi, bias_mode: frozen, frozen_label: ref1d_fourier12}
+  psi_oracle_eq:
+    methods: [abf]
+    seeds: [0, 1, 2, 3]
+    init: oracle_eq_psi
+    init_seed: 4243
+    overrides: {cv: psi, bias_mode: frozen, frozen_label: ref1d_fourier12, n_steps: 50000, init_equil_ps: 0.0}
+  phi_oracle_c7eq:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, bias_mode: frozen, frozen_label: ref1d_fourier12}
+  # ---- B: projected (circulation-free) ABF, else = v1
+  psi_pabf:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: psi, abf_project_periodic: true}
+  phi_pabf:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_project_periodic: true}
+  # ---- B+FR: the v1 FR arms re-run on projected ABF (no other knob changed)
+  psi_pabf_u02:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: psi, abf_project_periodic: true, fr_start_steps: 0, fr_rate: 0.02}
+  psi_pabf_u15:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: psi, abf_project_periodic: true, fr_start_steps: 0, fr_rate: 0.15}
+  phi_pabf_u02:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_project_periodic: true, fr_start_steps: 0, fr_rate: 0.02}
+  phi_pabf_u15:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_project_periodic: true, fr_start_steps: 0, fr_rate: 0.15}
+  # ---- C: estimator memory (diagnostic): projected ABF with a ~10 ps exponential memory
+  psi_pabf_forget10:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: psi, abf_project_periodic: true, abf_forget_rate: 1.0e-4}
+  # ---- D: long horizon, seeds 0-3 (same initial configurations as seeds 0-3 above)
+  psi_abf_long:
+    methods: [abf]
+    seeds: [0, 1, 2, 3]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: psi, n_steps: 1000000, save_every: 5000}
+  psi_pabf_long:
+    methods: [abf]
+    seeds: [0, 1, 2, 3]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: psi, abf_project_periodic: true, n_steps: 1000000, save_every: 5000}
+  psi_pabf_forget_long:      # C at the 1 ns horizon (added 2026-12-03 08:50 UTC after psi_pabf_long showed
+    methods: [abf]           # e_xi rising 0.09 -> 0.20 while phi>0 mass rose to 0.34; replaces forget10)
+    seeds: [0, 1, 2, 3]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: psi, abf_project_periodic: true, abf_forget_rate: 1.0e-4, n_steps: 1000000, save_every: 5000}
+  psi_oracle_c7eq_long:
+    methods: [abf]
+    seeds: [0, 1, 2, 3]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: psi, bias_mode: frozen, frozen_label: ref1d_fourier12, n_steps: 1000000, save_every: 5000}

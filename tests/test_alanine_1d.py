@@ -121,3 +121,64 @@ def test_arms_equal_at_zero_rate_and_fr_fires(rig, name):
     assert np.isfinite(k["final_pmf"]).all() and np.isnan(k["hist_level_mean"]).all()
     with pytest.raises(ValueError):
         run_sampler_ala1d("abf", tff, BackboneCV1D("psi" if name == "phi" else "phi"), _cfg(cv=name), [0, 1], init, lab, "cpu", verbose=False)
+
+
+# ----------------------------------------------------------------------------- v2 options (docs/ALANINE_1D_V2.md)
+def test_v2_defaults_keep_v1_config_hashes():
+    from alanine.core1d_ala import Ala1DSimConfig as C
+    # the eight v1 stage hashes recorded in results/alanine_1d/*/run_manifest.json
+    base = dict(cv="phi", store_accumulators=True)
+    assert C(**base).config_hash() == "8090ac4d8992"
+    assert C(**dict(base, cv="psi")).config_hash() == "a004d4e5ad7f"
+    assert C(**dict(base, cv="psi", fr_rate=0.15)).config_hash() == "ee0602cf41c2"
+    assert C(**dict(base, cv="psi", abf_project_periodic=True)).config_hash() != "a004d4e5ad7f"
+    assert C(**dict(base, cv="psi", abf_forget_rate=1e-4)).config_hash() != "a004d4e5ad7f"
+
+
+def test_projection_and_fourier_bias():
+    from alanine.core1d_ala import FourierBias, project_periodic
+    n = 97
+    grid, dphi = per.periodic_grid(n)
+    g = (torch.sin(grid) + 0.7)[None]                               # circulation 0.7
+    gp = project_periodic(g)
+    assert abs(float(gp.mean())) < 1e-14 and torch.allclose(gp, torch.sin(grid)[None] - torch.sin(grid).mean(), atol=1e-14)
+    # the projected field is the derivative of the reported PMF: re-differencing the PMF recovers it
+    F = per.free_energy_from_mean_force(g, grid, dphi)
+    assert torch.allclose(per.free_energy_from_mean_force(gp, grid, dphi), F, atol=1e-13)
+    Fref = 3.0 * np.cos(grid.numpy()) + 0.5 * np.sin(2 * grid.numpy())
+    fb = FourierBias(Fref, grid.numpy(), 4)
+    z = torch.linspace(-np.pi, np.pi, 1001)
+    assert fb.fit_residual_rms < 1e-12
+    assert torch.allclose(fb.derivative(z), -3.0 * torch.sin(z) + torch.cos(2 * z), atol=1e-12)
+    assert torch.allclose(fb.value(z), 3.0 * torch.cos(z) + 0.5 * torch.sin(2 * z), atol=1e-12)
+    with pytest.raises(ValueError):
+        FourierBias(np.where(np.arange(n) == 3, np.inf, Fref), grid.numpy(), 4)
+
+
+@needs_ref
+def test_v2_projection_frozen_forget_run(rig):
+    from alanine.core1d_ala import FourierBias
+    tff, _, X0, bm, _ = rig
+    lab = bm.label_tensor()
+    init = _init_dispersed(X0, 2, 16)
+    cv = BackboneCV1D("psi")
+    p = run_sampler_ala1d("abf", tff, cv, _cfg(cv="psi", abf_project_periodic=True), [0, 1], init, lab, "cpu", verbose=False)
+    assert np.abs(p["final_applied_mean_force"].mean(-1)).max() < 1e-12          # applied field is circulation-free
+    assert np.abs(np.asarray(p["circ_applied"])).max() < 1e-12
+    assert np.allclose(p["circ_raw"][-1], p["final_mean_force"].mean(-1))
+    raw = run_sampler_ala1d("abf", tff, cv, _cfg(cv="psi"), [0, 1], init, lab, "cpu", verbose=False)
+    assert np.array_equal(raw["final_applied_mean_force"], raw["final_mean_force"])  # v1: raw force applied
+    assert np.array_equal(raw["joint_hist"][0], p["joint_hist"][0])                  # same start
+    grid = per.periodic_grid(97)[0].numpy()
+    fb = FourierBias(2.0 * np.cos(grid), grid, 2)
+    with pytest.raises(ValueError):
+        run_sampler_ala1d("abf", tff, cv, _cfg(cv="psi", bias_mode="frozen", frozen_label="x"), [0, 1], init, lab, "cpu", verbose=False)
+    with pytest.raises(ValueError):
+        run_sampler_ala1d("abf", tff, cv, _cfg(cv="psi", bias_mode="frozen"), [0, 1], init, lab, "cpu", verbose=False, frozen_bias=fb)
+    fz = run_sampler_ala1d("abf", tff, cv, _cfg(cv="psi", bias_mode="frozen", frozen_label="cos2"), [0, 1], init, lab,
+                           "cpu", verbose=False, frozen_bias=fb)
+    assert np.allclose(fz["final_applied_mean_force"][0], -2.0 * np.sin(grid), atol=1e-12)
+    assert np.isfinite(fz["final_pmf"]).all() and np.abs(np.asarray(fz["circ_applied"])).max() < 1e-12
+    fg = run_sampler_ala1d("abf", tff, cv, _cfg(cv="psi", abf_forget_rate=0.01), [0, 1], init, lab, "cpu", verbose=False)
+    assert fg["final_cs"].sum(-1).max() < raw["final_cs"].sum(-1).min()             # forgetting shrinks the counts
+    assert np.isfinite(fg["winding"]).all()
