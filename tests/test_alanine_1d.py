@@ -182,3 +182,26 @@ def test_v2_projection_frozen_forget_run(rig):
     fg = run_sampler_ala1d("abf", tff, cv, _cfg(cv="psi", abf_forget_rate=0.01), [0, 1], init, lab, "cpu", verbose=False)
     assert fg["final_cs"].sum(-1).max() < raw["final_cs"].sum(-1).min()             # forgetting shrinks the counts
     assert np.isfinite(fg["winding"]).all()
+
+
+# ----------------------------------------------------------------------------- burn-in study (docs/ALANINE_BURNIN.md)
+def test_fr_stop_default_hash_and_cutoff(rig):
+    from alanine.core1d_ala import Ala1DSimConfig as C
+    from alanine.core2d_ala import AlaSimConfig as C2
+    base = dict(cv="phi", store_accumulators=True)
+    assert C(**base).config_hash() == "8090ac4d8992"                                 # v1 hash survives
+    assert C(**dict(base, abf_project_periodic=True)).config_hash() == C(**dict(base, abf_project_periodic=True,
+                                                                                  fr_stop_steps=0)).config_hash()
+    assert C(**dict(base, fr_stop_steps=50000)).config_hash() != C(**base).config_hash()
+    assert C2().config_hash() == C2(fr_stop_steps=0).config_hash() != C2(fr_stop_steps=10).config_hash()
+    tff, _, X0, bm, _ = rig
+    lab = bm.label_tensor()
+    init = _init_dispersed(X0, 2, 16)
+    cv = BackboneCV1D("phi")
+    full = run_sampler_ala1d("fr_uniform", tff, cv, _cfg(fr_rate=200.0), [0, 1], init, lab, "cpu", verbose=False)
+    stop = run_sampler_ala1d("fr_uniform", tff, cv, _cfg(fr_rate=200.0, fr_stop_steps=31), [0, 1], init, lab, "cpu",
+                             verbose=False)
+    # saves at 0/30/60 (a save at step s sees the event at nxt = s); events at nxt 20, 30 kept, 40, 50 dropped
+    assert np.array_equal(full["pmf"][1], stop["pmf"][1]) and np.array_equal(full["events_cum"][1], stop["events_cum"][1])
+    assert np.array_equal(stop["events_cum"][1], stop["events_cum"][2])             # no event after the stop
+    assert int(full["events_cum"][2].sum()) > int(full["events_cum"][1].sum())

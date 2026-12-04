@@ -1,0 +1,226 @@
+# Alanine burn-in / FR-timing study, 1-D arms (docs/ALANINE_BURNIN.md; design frozen before any run).
+# Base = configs/alanine_1d/alanine_1d_v2.yaml base + abf_project_periodic (the corrected 1-D engine).
+# Stage W/T: seeds 0-15, init cache results/fr_start_timing/alanine/init_c7eq_seeds0-15_N2048.npz, rng 20260903,
+# so every arm is seed-paired with the v2 arms phi_pabf (ramp 5 ps), phi_pabf_u02, phi_pabf_u15.
+# Stage C (confirmation): fresh seeds in two blocks of 16 (labels 100-115 / 116-131, init_seed 5151 / 5152,
+# rng_seed 20261203 / 20261204); stages appended after the frozen selection rule has chosen the knobs.
+experiment_name: alanine_burnin
+output_root: results/alanine_burnin
+reference: results/alanine/reference/reference.npz
+stage: W_abf_w1
+base:
+  cv: phi
+  dt: 0.001
+  gamma: 1.0
+  temperature: 300.0
+  save_every: 1000
+  rng_seed: 20260903
+  init_equil_ps: 20.0
+  n_grid: 97
+  abf_estimator: histogram
+  abf_hist_levels: 4
+  abf_hist_fixed: false
+  abf_min_count: 800.0
+  abf_bandwidth: 0.08
+  abf_force_clip: 200.0
+  abf_warmup_steps: 5000
+  abf_project_periodic: true
+  kde_bandwidth: 0.15
+  fr_rate: 0.02
+  score_clip: 2.0
+  fr_start_steps: 0
+  fr_every: 500
+  max_event_fraction: 0.05
+  lineage_reset_steps: 6000
+  store_accumulators: true
+  n_steps: 100000
+  n_replicas: 2048
+stages:
+  # ---- Stage W: ABF ramp x FR dose on phi (FR from its first opportunity, 0.5 ps)
+  W_abf_w0:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 0}
+  W_abf_w1:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 1000}
+  W_abf_w2:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 2000}
+  W_u02_w0:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 0, fr_rate: 0.02}
+  W_u02_w1:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 1000, fr_rate: 0.02}
+  W_u02_w2:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 2000, fr_rate: 0.02}
+  # W_u05_w0 runs only if W_abf_w0 is admissible (no failed seed, clip fraction < 1e-3)
+  W_u05_w0:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 0, fr_rate: 0.05}
+  W_u05_w1:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 1000, fr_rate: 0.05}
+  W_u05_w2:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 2000, fr_rate: 0.05}
+  W_u05_w5:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 5000, fr_rate: 0.05}
+  # ---- Stage T and Stage C are appended below after the selection rule has run
+  # ---- Amendment A2 (2026-12-03 14:45 UTC): ramp 10 ps, after W_abf_w0 / W_abf_w1 showed shorter ramps harmful
+  W_abf_w10:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 10000}
+  W_u02_w10:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 10000, fr_rate: 0.02}
+  # ---- Amendment A3 (2026-12-03 15:20 UTC): bracket the ABF ramp above 10 ps; dose at the new w* = 10
+  W_abf_w20:
+    methods: [abf]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 20000}
+  W_u05_w10:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 10000, fr_rate: 0.05}
+  # ---- Amendment A4 (2026-12-03 16:10 UTC): bracket the dose between 0.05 and 0.15 at ramp 5
+  W_u10_w5:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 5000, fr_rate: 0.1}
+  # ---- Stage T at w* = 5 ps, r* = 0.05 (from bi:W_u05_w5) (appended 2026-12-03T16:09Z by scripts/alanine_burnin/plan_next.py)
+  T_start2:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 2000}
+  T_start5:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 5000}
+  T_start10:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 10000}
+  T_stop20:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 5000, fr_rate: 0.05, fr_stop_steps: 20000}
+  T_stop50:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+    overrides: {cv: phi, abf_warmup_steps: 5000, fr_rate: 0.05, fr_stop_steps: 50000}
+  # ---- Stage C, 1-D, selected FR = bi:W_u05_w5, best ABF = bi:W_abf_w10 (appended 2026-12-03T18:02Z by scripts/alanine_burnin/plan_next.py)
+  C_phi_fr_A:
+    methods: [fr_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {cv: phi, rng_seed: 20261203, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 0}
+  C_phi_abf_w10_A:
+    methods: [abf]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {cv: phi, rng_seed: 20261203, abf_warmup_steps: 10000}
+  C_phi_abf_w5_A:
+    methods: [abf]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {cv: phi, rng_seed: 20261203, abf_warmup_steps: 5000}
+  C_psi_fr_A:
+    methods: [fr_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {cv: psi, rng_seed: 20261203, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 0}
+  C_psi_abf_A:
+    methods: [abf]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {cv: psi, rng_seed: 20261203, abf_warmup_steps: 5000}
+  C_phi_fr_B:
+    methods: [fr_uniform]
+    seeds: [116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131]
+    init: c7eq
+    init_seed: 5152
+    overrides: {cv: phi, rng_seed: 20261204, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 0}
+  C_phi_abf_w10_B:
+    methods: [abf]
+    seeds: [116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131]
+    init: c7eq
+    init_seed: 5152
+    overrides: {cv: phi, rng_seed: 20261204, abf_warmup_steps: 10000}
+  C_phi_abf_w5_B:
+    methods: [abf]
+    seeds: [116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131]
+    init: c7eq
+    init_seed: 5152
+    overrides: {cv: phi, rng_seed: 20261204, abf_warmup_steps: 5000}
+  C_psi_fr_B:
+    methods: [fr_uniform]
+    seeds: [116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131]
+    init: c7eq
+    init_seed: 5152
+    overrides: {cv: psi, rng_seed: 20261204, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 0}
+  C_psi_abf_B:
+    methods: [abf]
+    seeds: [116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131]
+    init: c7eq
+    init_seed: 5152
+    overrides: {cv: psi, rng_seed: 20261204, abf_warmup_steps: 5000}

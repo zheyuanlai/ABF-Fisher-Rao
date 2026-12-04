@@ -136,10 +136,12 @@ class Ala1DSimConfig:
     abf_forget_rate: float = 0.0           # per-step exponential forgetting of fs, cs
     bias_mode: str = "adaptive"            # "adaptive" | "frozen" (caller supplies frozen_bias)
     frozen_label: str = ""                 # names the frozen bias (e.g. "ref_fourier24")
+    # --- burn-in study (docs/ALANINE_BURNIN.md): FR stops at this step (events at nxt < stop); 0 = never ---
+    fr_stop_steps: int = 0
 
     _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index")
     _V2_DEFAULTS = dict(abf_project_periodic=False, abf_forget_rate=0.0, bias_mode="adaptive",
-                        frozen_label="")
+                        frozen_label="", fr_stop_steps=0)
 
     def config_hash(self):
         import hashlib, json
@@ -446,7 +448,7 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
             diag["ess_perm"].append((ess_p / N).cpu().numpy()); diag["ess_age"].append((ess_a / N).cpu().numpy())
             diag["ess_age_rare"].append((ess_a_rare / N).cpu().numpy())
             diag["n_unique"].append(nuq.cpu().numpy()); diag["wmax"].append(wmx.cpu().numpy())
-            diag["wmax_rare"].append(wmax_rare.cpu().numpy()); diag["events_cum"].append(n_events.cpu().numpy())
+            diag["wmax_rare"].append(wmax_rare.cpu().numpy()); diag["events_cum"].append(n_events.cpu().numpy().copy())
             diag["trust_frac"].append(trust_frac)
             diag["clip_frac"].append(float(n_clip.item()) / max(float(n_force_eval.item()), 1.0))
             diag["temperature"].append(float(Tsum / max(n_T, 1)) if n_T else float("nan"))
@@ -460,7 +462,7 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
             diag["joint_hist"].append(jh.reshape(R, n, n).cpu().numpy())
             diag["hist_level_mean"].append(hist_level_mean.cpu().numpy())
             diag["hist_untrusted_frac"].append(hist_untrusted.cpu().numpy())
-            diag["winding"].append(wind.cpu().numpy())
+            diag["winding"].append(wind.cpu().numpy().copy())
             diag["circ_raw"].append(profile.mean(-1).cpu().numpy())
             diag["circ_applied"].append(np.full(R, circ_frozen) if is_frozen
                                         else (ramp * applied.mean(-1)).cpu().numpy())
@@ -494,7 +496,8 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
         # ---- Fisher--Rao birth--death on the 1-D marginal (uniform target on the circle) ----
         if is_fr:
             nxt = step + 1
-            if nxt >= sim.fr_start_steps and (nxt - sim.fr_start_steps) % sim.fr_every == 0:
+            if (nxt >= sim.fr_start_steps and (nxt - sim.fr_start_steps) % sim.fr_every == 0
+                    and (sim.fr_stop_steps <= 0 or nxt < sim.fr_stop_steps)):
                 z1 = torch.nan_to_num(phi.reshape(R, N), 0.0, 0.0, 0.0)
                 p_hat = per.kde_marginal(z1, K_kde, n, dphi)
                 p_at = per.circular_interp(p_hat, grid, z1)

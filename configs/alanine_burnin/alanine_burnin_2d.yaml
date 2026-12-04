@@ -1,0 +1,65 @@
+# Alanine burn-in study, 2-D (phi, psi) arms (docs/ALANINE_BURNIN.md).  Base = configs/alanine_histogram/alanine.yaml
+# base with the selected c_min 800 (the closed histogram study's frozen selection).  The check stage chk_u02_w5 is
+# never run: its config hash must equal results/alanine_histogram/hu02_t0 (seeds 0-15, ramp 5, FR 0.02 from 0.5 ps).
+# Stage C blocks: labels 100-115 / 116-131, init_seed 5151 / 5152, rng_seed 20261203 / 20261204 (= the 1-D blocks).
+experiment_name: alanine_burnin_2d
+output_root: results/alanine_burnin
+reference: results/alanine/reference/reference.npz
+stage: chk_u02_w5
+base:
+  dt: 0.001
+  gamma: 1.0
+  temperature: 300.0
+  save_every: 1000
+  rng_seed: 20260903
+  init_equil_ps: 20.0
+  n_grid: 97
+  abf_estimator: histogram
+  abf_hist_levels: 4
+  abf_hist_fixed: false
+  abf_bandwidth: 0.08
+  kde_bandwidth: 0.15
+  abf_min_count: 800.0
+  abf_force_clip: 200.0
+  project_every: 50
+  estimator_stride: 1
+  abf_warmup_steps: 5000
+  fr_start_steps: 0
+  fr_every: 500
+  fr_rate: 0.02
+  score_clip: 2.0
+  max_event_fraction: 0.05
+  lineage_reset_steps: 6000
+  n_steps: 100000
+  n_replicas: 2048
+stages:
+  chk_u02_w5:
+    methods: [fr_uniform]
+    seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    init: c7eq
+    init_seed: 4242
+  # ---- Stage C, 2-D, same knobs as the selected 1-D FR arm bi:W_u05_w5 (appended 2026-12-03T18:02Z by scripts/alanine_burnin/plan_next.py)
+  D2_C_fr_A:
+    methods: [fr_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {rng_seed: 20261203, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 0}
+  D2_C_abf_A:
+    methods: [abf]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {rng_seed: 20261203, abf_warmup_steps: 5000}
+  D2_C_fr_B:
+    methods: [fr_uniform]
+    seeds: [116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131]
+    init: c7eq
+    init_seed: 5152
+    overrides: {rng_seed: 20261204, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 0}
+  D2_C_abf_B:
+    methods: [abf]
+    seeds: [116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131]
+    init: c7eq
+    init_seed: 5152
+    overrides: {rng_seed: 20261204, abf_warmup_steps: 5000}

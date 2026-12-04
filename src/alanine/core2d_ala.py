@@ -101,9 +101,10 @@ class AlaSimConfig:
     max_event_fraction: float = 0.05
     lineage_reset_steps: int = 6_000       # 6 ps age-aware genealogy window
     fr_support_min_count: float = 1.0      # fr_support only: a cell is "visited" at this count
+    fr_stop_steps: int = 0                 # FR events only at nxt < fr_stop_steps; 0 = never stop
 
     _HASH_DEFAULT_DROP = ("abf_estimator", "abf_hist_levels", "abf_hist_fixed",
-                          "fr_support_min_count")
+                          "fr_support_min_count", "fr_stop_steps")
     _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index")   # output-only
 
     def config_hash(self):
@@ -540,7 +541,7 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
             diag["n_unique"].append(nuq.cpu().numpy())
             diag["wmax"].append(wmx.cpu().numpy())
             diag["wmax_rare"].append(wmax_rare.cpu().numpy())
-            diag["events_cum"].append(n_events.cpu().numpy())
+            diag["events_cum"].append(n_events.cpu().numpy().copy())
             diag["trust_frac"].append(trust_frac)
             diag["clip_frac"].append(float(n_clip.item()) / max(float(n_force_eval.item()), 1.0))
             diag["temperature"].append(Tnow)
@@ -612,7 +613,8 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
         # ---- Fisher--Rao birth--death (the ONLY difference between the arms) ----
         if is_fr:
             nxt = step + 1
-            if nxt >= sim.fr_start_steps and (nxt - sim.fr_start_steps) % sim.fr_every == 0:
+            if (nxt >= sim.fr_start_steps and (nxt - sim.fr_start_steps) % sim.fr_every == 0
+                    and (sim.fr_stop_steps <= 0 or nxt < sim.fr_stop_steps)):
                 z1 = torch.nan_to_num(phi[:, 0].reshape(R, N), 0.0, 0.0, 0.0)
                 z2 = torch.nan_to_num(phi[:, 1].reshape(R, N), 0.0, 0.0, 0.0)
                 p_hat = d2.kde2(z1, z2, Kk1, Kk2, n, n, dz1, dz2)
