@@ -358,8 +358,9 @@ def draw_frame(job):
     axC = [fig.add_axes([x, yb - ch, cw, ch]) for x in cx]
     _convergence(axC, a, b, tnow, d)
     cvl = {"phi": "\\phi", "psi": "\\psi", "2d": "(\\phi,\\psi)"}[d["case"]]
-    speed = "" if tnow <= SLOW_UNTIL + 1e-9 else "   ($5\\times$ faster)"
-    fig.text(0.5, 1.0 - 0.36 / H, f"$\\xi={cvl}$,   $t={tnow:5.1f}$ ps{speed}", ha="center", va="center", fontsize=20)
+    fig.text(0.5, 1.0 - 0.36 / H, f"$\\xi={cvl}$,   $t={tnow:5.1f}$ ps", ha="center", va="center", fontsize=20)
+    if tnow > SLOW_UNTIL + 1e-9:                                   # corner note: never collides with the column labels
+        fig.text(0.985, 1.0 - 0.36 / H, "playback $5\\times$ faster", ha="right", va="center", fontsize=13, color="0.35")
     s = d["summary"]
     fig.text(0.5, 0.012, f"alanine dipeptide, 300 K, {d['N']} walkers; ABF ramp 5 ps, FR rate 0.05 (uniform target on $\\xi$). "
              f"Seed {s['seed']} = median of {s['n_seeds']}; its $\\Delta I_F$ {100 * s['dI_F_movie_seed']:+.1f} %, "

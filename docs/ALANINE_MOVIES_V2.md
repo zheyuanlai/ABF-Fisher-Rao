@@ -7,8 +7,8 @@ before the 1-D engine fix (`docs/ALANINE_1D_V2_AUDIT.md`) and at a different FR 
 | movie | what it shows | 16-seed contrast (paired ΔI_F[1, 100], FR vs ABF) |
 |---|---|---|
 | `results/alanine_movie_v2/phi/alanine_phi_abf_vs_fr.mp4` (1280×1480, 28.6 s) | the C7ax → C5 reallocation and why it fixes the C5–C7eq shoulder's mean force | −12.6 % [−13.9, −10.9], 16/16 |
-| `results/alanine_movie_v2/psi/alanine_psi_abf_vs_fr.mp4` | hidden φ: does FR change how the walkers find φ > 0? (**pending**: runs in progress at the first commit, 2026-12-04) | pending; Stage C (32 seeds): +0.3 %, neutral |
-| `results/alanine_movie_v2/2d/alanine_2d_abf_vs_fr.mp4` | the full Ramachandran plane, where nothing is hidden (**pending**: runs in progress at the first commit) | pending; Stage C (32 seeds): −0.0 %, neutral |
+| `results/alanine_movie_v2/psi/alanine_psi_abf_vs_fr.mp4` (1280×1120, 28.6 s) | an incomplete CV: FR flattens ψ but cannot move the hidden φ, and slows it | +0.4 % [+0.4, +0.5], 1/16 (neutral on F; hidden φ > 0 mass −22 %, 16/16) |
+| `results/alanine_movie_v2/2d/alanine_2d_abf_vs_fr.mp4` (1280×1120, 28.6 s) | the full CV: the same island flood and the same FR flow, but nothing hidden for FR to supply | −0.1 % [−0.9, +1.2], 8/16 (neutral) |
 
 Analysis and predictions: `docs/ALANINE_BURNIN.md` §§10–11. Provenance accounting:
 `results/alanine_movie_v2/provenance/PROVENANCE.md`.
@@ -24,8 +24,8 @@ Analysis and predictions: `docs/ALANINE_BURNIN.md` §§10–11. Provenance accou
   against the best ABF (ramp 10): −11.6 % on ξ = φ, 32/32 (§9.2).
 * **Movie seed.** Chosen before the runs (`results/alanine_burnin/movie_seed_choice.json`): the seed whose Stage C
   paired ΔI_F is closest to the block median. Its walkers are saved every 0.1 ps.
-* **Frames.** Every 0.1 ps up to 40 ps (slow motion), then every 0.5 ps ("5× faster" in the title); 20 fps; the
-  last frame is held for 2.5 s.
+* **Frames.** Every 0.1 ps up to 40 ps (slow motion), then every 0.5 ps ("playback 5× faster" at the top right);
+  20 fps; the last frame is held for 2.5 s.
 
 ## What each panel shows
 
@@ -78,17 +78,44 @@ Analysis and predictions: `docs/ALANINE_BURNIN.md` §§10–11. Provenance accou
 
 ## ξ = ψ: what to watch (seed 111)
 
-Pending: the V_psi runs were still running at the first commit (2026-12-04 07:30 UTC). This section is
-written when the movie is rendered.
+Here φ is hidden: the bias acts on ψ only. There is no mechanism row; the box at the bottom left of each plane gives
+the share of walkers at φ > 0. The FR counters still split deaths and births by the φ regions of the ξ = φ movie
+("island" = 45° ≤ φ < 90°, "C5" by φ). The numbers below are 16-seed medians from these runs.
+
+1. **The walkers stay at φ < 0.** ABF flattens ψ within the C5/C7eq/αR basin. The C7ax island (φ ≈ 75°,
+   ψ ≈ −65°) can only be reached across φ barriers that the bias does not touch. At 100 ps 8.7 % of ABF's walkers
+   are at φ > 0.
+2. **FR flattens ψ faster.** TV to uniform −12.4 % over 5–30 ps, 16/16 seeds (watch ABF's histogram humps at
+   10–30 ps).
+3. **The free energy does not improve.** e_F +0.4 %, e_F′ +0.9 % (1/16 seeds better). Both arms sit at
+   e_F ≈ 2.2 kJ/mol: they learn the φ < 0 conditional of F(ψ), not F(ψ) itself, and only crossing in φ fixes
+   that.
+4. **FR slows the hidden coordinate.** φ > 0 mass −21.9 % integrated over the run, 16/16 seeds; 0.087 vs 0.063 at
+   100 ps (Stage C: 0.090 vs 0.064). Birth–death on ψ leaves the φ-distribution within each ψ bin unchanged, so it
+   cannot carry walkers over the φ barrier; it only reshuffles them along ψ (`docs/ALANINE_BURNIN.md` §9.2–9.3).
+5. So ξ = ψ is the counterexample in its plainest form: a flatter marginal with no better free energy.
 
 ## ξ = (φ, ψ): what to watch (seed 104)
 
-Pending: the V2d runs were still running at the first commit (2026-12-04 07:30 UTC). This section is
-written when the movie is rendered.
+Both angles are biased. The second row is a 12 × 12 heat map of log₂(histogram / uniform); much of the torus is
+sterically excluded, so the marginal's TV floor (dotted, 0.105) is higher than in 1-D. The numbers below are 16-seed
+medians from these runs.
+
+1. **The same flood.** At 12 ps, 85 % (ABF) and 84 % (FR) of the movie seed's walkers are at φ > 0, as in the
+   ξ = φ movie.
+2. **The same kind of FR flow.** FR kills walkers in the over-filled island (469 of the seed's 1 314 deaths) and
+   gives birth in C5 (542 births) and elsewhere.
+3. **No effect on anything that is scored.** e_F −0.1 % (8/16), e_F′ −0.5 % (9/16), TV +0.2 % (6/16); the
+   uniformly weighted e_F is +1.5 % (4/16). Both marginals reach the TV floor by about 30 ps.
+4. **Why the ξ = φ mechanism does not carry over.** With ψ in the CV, the shoulder's β/α mix is resolved by the
+   grid: each (φ, ψ) cell has its own mean force, and the coordinates left unbiased relax fast. Walkers born in C5
+   bring no information the estimator lacks, so moving them sooner changes nothing. This is the condition in
+   `docs/ALANINE_BURNIN.md` §10.4: FR helps only when the region it fills carries hidden-coordinate information the
+   estimator is missing.
 
 ## Reproduce
 
-Runs (one GPU each, about 40 min for a 1-D pair arm, longer for a 2-D arm; `abffr` env):
+Runs (one GPU each, about 40 min for a 1-D arm, about 50 min for a 2-D arm; `abffr` env):
 
 ```bash
 python -u scripts/run_alanine_1d_study.py --config configs/alanine_movie/alanine_movie_v2.yaml --stage V_phi_fr --init-cache results/alanine_burnin/init/init_c7eq_seeds100-115_N2048.npz --cuda-graph

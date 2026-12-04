@@ -569,8 +569,7 @@ pair.
 
 ### 11.3 Results, ξ = φ (runs 06:10–06:54 UTC, GPUs 2–3; `results/alanine_movie_v2/provenance/PROVENANCE.md`)
 
-The ψ and (φ, ψ) movie runs were still running when this section was first committed; their movies and a
-short note follow in a later commit. Movie guide: `docs/ALANINE_MOVIES_V2.md`.
+The ψ and (φ, ψ) results are in §11.5. Movie guide: `docs/ALANINE_MOVIES_V2.md`.
 
 **Replicate check.** Paired ΔI_F[1, 100] in these runs: −12.6 % [−13.9, −10.9], 16/16 (Stage C block A median
 −12.0 %). The provenance record is bit-inert (unit test), so these runs are a fresh statistical replicate of Stage C,
@@ -658,3 +657,30 @@ Paired change vs the matched ABF (ramp 5), median, with the number of seeds wher
   uniform-weighted penalty and keeps the full ν-weighted gain.
 * Against the best ABF (ramp 10), the integrated uniform-weighted error is −11.8 % (16/16) for FR, because ramp 10's
   uniform error is large early. After 30 ps it is +17 % to +28 % (0/16). The full table is in STOP_WEIGHTING.md.
+
+### 11.5 ξ = ψ and ξ = (φ, ψ) movie runs
+
+* **ψ (V_psi, 06:54–08:18 UTC, GPU 2).** ΔI_F +0.4 % [+0.4, +0.5], 1/16; e_F′ +0.9 %, 1/16; TV over 5–30 ps
+  −12.4 %, 16/16; hidden φ > 0 mass −21.9 % integrated, 16/16 (0.087 vs 0.063 at 100 ps). All replicate Stage C
+  (§9.2). Movie seed 111: ΔI_F −0.2 % (block median +0.4 %).
+* **(φ, ψ) (V2d, 06:49–08:32 UTC, GPU 3).** ΔI_F −0.1 % [−0.9, +1.2], 8/16; e_F′ −0.5 %, 9/16; TV +0.2 %, 6/16;
+  uniformly weighted e_F (uniform8) +1.5 %, 4/16. Neutral, as in Stage C (−0.0 %). Movie seed 104: ΔI_F −0.2 %
+  (block median −0.1 %). The island floods (85 % at φ > 0 at 12 ps) and FR moves walkers out of it exactly as in
+  1-D, but with ψ in the CV the shoulder's ψ mix is resolved by the grid, so there is nothing hidden for those
+  walkers to supply.
+* **Operational note.** A waiter script's PID lookup matched its own shell, so V2d_abf first started at 07:00 on
+  GPU 3 beside V2d_fr. It was killed after 5 min with no output written and re-run alone from 07:42 (driver.log).
+  The analysed V2d_abf is the clean re-run.
+
+### 11.6 Answer to section 11
+
+* **The C7ax → C5 reallocation is real, and it is what carries the ξ = φ gain at the shoulder.** FR's deaths are on
+  the φ > 0 side, its births are in C5 and the shoulder, and walkers born in C5 carry 72 % of FR's excess β-ψ samples
+  and 62 % of its shoulder mean-force advantage (accounting; no intervention arm).
+* **The gain is ν-weighted.** Uniformly weighted, ABF + FR's F(φ) is worse (+10.5 %, 0/16), from the island's
+  barriers. Stopping FR at 20 ps trades part of one error for part of the other; no stop time removes both (§11.4).
+* **Three CVs, one rule.** φ: the refill supplies a hidden ψ mix the estimator lacks, so FR helps. ψ: φ is hidden
+  but FR cannot move along it, so FR flattens ψ and slows φ. (φ, ψ): nothing is hidden, so the same flow does
+  nothing.
+* Movies and the panel guide: `docs/ALANINE_MOVIES_V2.md`.
+
