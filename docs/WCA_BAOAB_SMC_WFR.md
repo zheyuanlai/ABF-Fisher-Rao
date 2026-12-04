@@ -145,7 +145,7 @@ What the tilt does not depend on (tilt = D between the FR and ABF pooled limits,
 | varied | tilt |
 |---|---|
 | population | K 256: 0.092 / 0.099; K 1024: 0.091 / 0.099 |
-| time step (16 seeds each) | dt 0.01: 0.092 / 0.099; dt 0.005: 0.100 / 0.105; dt 0.0025: 0.091 / 0.100 |
+| time step (32 seeds at dt 0.01, 16 at the others) | dt 0.01: 0.092 / 0.099; dt 0.005: 0.100 / 0.105; dt 0.0025: 0.091 / 0.100 |
 | momentum of the clone | copied: 0.096; refreshed: 0.101 (SMC-WFR, calibration seeds) |
 | selection scheme | birth-death and SMC-WFR agree within 10 % everywhere |
 
@@ -173,7 +173,7 @@ Where the selection acts (second half of the runs, `results/wca_baoab/openloop_g
 * Leaving the walkers outside the domain alone (`inside_only`) removes these deaths, cuts the tilt by about
   two thirds and the harm on I_F from +41 % / +42 % to +11.5 % [+4.5, +21.0] / +15.0 % [+12.2, +27.7]. It is
   still harmful. What remains is births on the compact side and deaths on the stretched side inside the domain.
-* On top of a frozen exact bias the same selection gives a five times smaller tilt. There the pile beyond the
+* On top of a frozen exact bias the same selection gives a five to six times smaller tilt. There the pile beyond the
   right wall is 5 % instead of 11 %, and the shift of the sampled force is not fed back into the bias.
 
 ![tilt](../results/wca_baoab/figures/fig_tilt_inside_g1.png)
