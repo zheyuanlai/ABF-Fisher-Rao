@@ -1,0 +1,322 @@
+# Alanine dipeptide: ABF vs ABF + birth-death Fisher-Rao vs ABF + SMC-WFR for ξ = φ, ψ and (φ, ψ)
+
+*2026-12-04/05. Design frozen in `configs/alanine_smc_wfr/prereg.json` (commit e41b0e8b) before any SMC run.
+Engines `src/alanine/core1d_ala.py` and `src/alanine/core2d_ala.py` (method `smc_uniform`), tests
+`tests/test_alanine_smc_wfr.py`, stage configs `configs/alanine_smc_wfr/`, queue worker
+`scripts/alanine_smc_wfr/run_queue.sh`, analyzer `scripts/analyze_alanine_smc_wfr.py`, outputs under
+`results/alanine_smc_wfr/analysis/` (`SCOREBOARD.md`, `summary.json`, three figures).*
+
+## 1. Result
+
+The sequential Monte Carlo approximation of the Fisher-Rao step (SMC-WFR: weights from the exact Fisher-Rao
+solution on a histogram, then systematic resampling) reproduces the accepted birth-death scheme on alanine
+dipeptide for all three collective variables. 32 paired seeds, 2048 walkers, 100 ps; I_F is the free-energy
+error integrated over [1, 100] ps; brackets are BCa 95 % intervals of the per-seed paired change.
+
+| ξ | birth-death vs ABF: ΔI_F | SMC-WFR vs ABF: ΔI_F | SMC-WFR vs birth-death: ΔI_F | verdict of both schemes vs ABF |
+|---|---|---|---|---|
+| φ | −13.0 % [−14.9, −11.8], 32/32 | −13.4 % [−15.5, −12.2], 32/32 | −1.3 % [−2.6, +0.5] | safe accelerator |
+| ψ | +0.3 % [+0.2, +0.6] | +0.3 % [+0.2, +0.4] | −0.1 % [−0.2, +0.0] | neutral |
+| (φ, ψ) | −0.0 % [−0.8, +0.8] | −0.2 % [−1.8, +0.4] | −0.1 % [−1.0, +0.5] | neutral |
+
+* **φ.** SMC-WFR accelerates ABF by the same amount as birth-death: −13.4 % on I_F and −27.8 % [−29.7, −26.4] on
+  the error at 100 ps, lower on 32 of 32 seeds. Against birth-death it is equivalent under the frozen margin
+  (±10 % on I_F, ±25 % at 100 ps).
+* **ψ.** Both schemes are neutral on F(ψ) (the error stays at 2.2 kJ/mol) and both slow the hidden φ coordinate
+  by the same amount: the walker mass at φ > 0 at 100 ps is 28.1 % [−31.1, −25.5] below ABF under SMC-WFR and
+  28.8 % [−32.5, −24.7] below under birth-death.
+* **(φ, ψ).** Both schemes are neutral.
+* **Turnover.** At the same Fisher-Rao rate SMC-WFR replaces 11–13 % more walkers than birth-death on every CV.
+  The extra events buy no measurable gain.
+* **Frozen rule R3 (the SMC approximation reproduces birth-death Fisher-Rao on alanine): met.** The five primary
+  predictions held (§5).
+* **Selection cells (exploratory, 16 seeds).** The number of cells does not matter: 12, 24 and 48 bins on φ and
+  12 × 12 or 24 × 24 cells on (φ, ψ) give the same error. Finer cells only raise the turnover.
+* **Rate (exploratory, 16 seeds, φ).** 0.05 ps⁻¹ is the best of three. At 0.02 the gain is −8.3 %
+  [−11.2, −6.6]. At 0.10 it is almost gone: −1.4 % [−6.4, −0.6] on I_F, and +5.4 % [−0.2, +7.6] at 100 ps.
+  Birth-death had the same optimum.
+* **Cost.** 11 runs, 8.9 GPU-hours on two shared GPUs, 0.40 GB of raw output.
+
+## 2. Algorithm
+
+The three arms share the dynamics (BAOAB, 1 fs, friction 1 ps⁻¹, 300 K), the histogram ABF estimator (97 bins
+per angle, adaptive box with c_min 800, projected bias, 5 ps ramp), the initial ensemble (2048 walkers in C7eq)
+and the Langevin noise stream of each seed. They differ only at the Fisher-Rao opportunities, every 0.5 ps from
+0.5 ps on.
+
+**ABF + birth-death** (the accepted law, unchanged). Reflected KDE of the walkers' ξ with bandwidth 0.15 rad;
+score s = log(p̂/u) − KL(p̂|u), recentred over the walkers and clipped at ±2; a walker with s > 0 dies with
+probability 1 − exp(−0.05 · s · 0.5) and is replaced by a copy of a walker drawn with probability ∝ max(−s, 0);
+at most 5 % of the walkers are replaced per opportunity.
+
+**ABF + SMC-WFR** (new). With b_k the selection cell of walker k and H_j the number of walkers in cell j:
+
+1. α = exp(−0.05 · 0.5) = 0.9753;
+2. w_k ∝ H_{b_k}^(α−1). This is the exact solution over 0.5 ps of the Fisher-Rao flow
+   ∂_t p = −0.05 · p · (log(p/u) − KL(p|u)) towards the uniform law on the occupied cells: the expected new cell
+   masses are H_j^α / Σ_i H_i^α;
+3. systematic resampling on the walkers ordered by cell, with a random order inside each cell: one uniform number
+   places K equally spaced points on the cumulative weights. Every walker gets ⌊K w_k⌋ or ⌈K w_k⌉ copies and
+   every cell stays within one walker of its expected population. A walker with at least one copy keeps its slot
+   and its momenta; extra copies overwrite the walkers with no copy.
+
+There is no KDE, no score clip and no cap. In both selection arms a clone takes the parent's position and fresh
+Maxwell momenta. The two schemes are compared at **the same Fisher-Rao rate (0.05 ps⁻¹) and the same
+opportunities, not at matched turnover**.
+
+Selection cells, fixed before the runs: 24 equal bins of 15° for ξ = φ and ξ = ψ, 12 × 12 equal cells of 30° for
+ξ = (φ, ψ). These are the cells on which the distance of the walker marginal from uniform has been scored since
+the burn-in study. For comparison, a Gaussian KDE of bandwidth 0.15 rad has the sampling noise of a histogram
+with cells of 2√π · 0.15 rad = 30.5° per angle.
+
+Engine checks (`tests/test_alanine_smc_wfr.py`, 7 test functions, 9 cases): offspring counts sum to K, every walker gets ⌊K w⌋ or
+⌈K w⌉ copies, every cell is within one walker of K H^α / Σ H^α and the counts are unbiased (S1); repeated
+selection without dynamics follows m_j(t) ∝ m_j(0)^(α^t) (S2); the new population is the old one with those
+multiplicities, survivors keep slot and momenta, children get fresh momenta (S3); in both engines `smc_uniform`
+at rate 0 equals ABF bit for bit and the recorders are inert (S4, S5); config hashes of the existing arms are
+unchanged (S6). The existing ABF and birth-death arms are bitwise unchanged by the edit (9 CPU reference runs,
+1-D and 2-D, compared before and after; the 46 tests of the alanine engines pass).
+
+## 3. Design
+
+System and settings are those of the confirmed Stage C of the burn-in study (`docs/ALANINE_BURNIN.md` §9.2):
+Ace-Ala-Nme in vacuum, 300 K, 2048 walkers started in C7eq, 100 ps, saves every 1 ps.
+
+| arm | ξ = φ | ξ = ψ | ξ = (φ, ψ) | status |
+|---|---|---|---|---|
+| ABF (ramp 5 ps) | `C_phi_abf_w5_A/B` | `C_psi_abf_A/B` | `D2_C_abf_A/B` | existing runs of 2026-12-03 |
+| ABF + birth-death, 0.05 ps⁻¹ from 0.5 ps | `C_phi_fr_A/B` | `C_psi_fr_A/B` | `D2_C_fr_A/B` | existing runs of 2026-12-03 |
+| ABF + SMC-WFR, 0.05 ps⁻¹ from 0.5 ps | `S_phi_smc_A/B` | `S_psi_smc_A/B` | `D2_S_smc_A/B` | new, 2026-12-04 |
+
+* **Seeds.** Block A = seeds 100–115, block B = seeds 116–131; 32 seeds per arm and CV. The SMC runs read the
+  same initial-ensemble caches and the same noise seeds as the existing arms. The analyzer asserts, block by
+  block, that the three arms have the same seeds, initial cache and knobs and differ in the method only.
+* **Pairing.** By seed. The GPU engine is not bitwise reproducible across processes, so the pairing is
+  statistical, as it always was between the ABF and birth-death arms.
+* **Metrics** (`docs/ALANINE_BURNIN.md` §5, unchanged). e_F(t): equilibrium-weighted aligned L2 distance of the
+  estimated free energy from the reference, in kJ/mol. Primary: I_F = ∫₁¹⁰⁰ e_F dt. Also e_F(100), the
+  mean-force error, and the total-variation distance of the walker histogram of ξ from uniform. For ξ = ψ, the
+  walker mass at the hidden φ > 0.
+* **Statistic.** Per-seed (b − a)/a, median, BCa 95 % interval, number of seeds where b is lower.
+* **Rules** (frozen).
+  * R1, each scheme against ABF: the verdict function of the burn-in study. Accelerator if the median ΔI_F is
+    ≤ −10 % with the interval below 0, and safe if the median change at 100 ps is ≤ +5 %. Neutral if the median
+    |ΔI_F| is below 10 % and the endpoint is within 5 %. Genealogy floors: ancestor ESS ≥ 0.30 K, largest family
+    ≤ 5 %, fewer than 5 % of the walkers replaced per opportunity.
+  * R2, SMC-WFR against birth-death: equivalent if the 95 % interval of ΔI_F lies inside (−10 %, +10 %); the same
+    at 100 ps with a margin of 25 %.
+  * R3: the SMC approximation reproduces birth-death Fisher-Rao if, on each CV, both schemes get the same R1
+    class and R2 is equivalent on ΔI_F.
+* **Exploratory runs** (block A only, 16 seeds, never used for R1–R3): ξ = φ with 12 and 48 selection bins and
+  with rates 0.02 and 0.10 ps⁻¹; ξ = (φ, ψ) with 24 × 24 cells.
+* **Not run.** No sham or matched-turnover arm.
+
+## 4. Primary results (32 seeds)
+
+![convergence](../results/alanine_smc_wfr/analysis/fig_convergence_grid.png)
+
+*Median and interquartile band over 32 seeds. Rows: ξ = φ, ψ, (φ, ψ). Columns: free-energy error, mean-force
+error, distance of the walker histogram from uniform. The birth-death and SMC-WFR curves overlap in all nine
+panels.*
+
+Medians per arm:
+
+| ξ | arm | I_F | e_F(20) | e_F(50) | e_F(100) | mean-force error at 100 ps | replaced walkers per seed | per opportunity | min ancestor ESS / K |
+|---|---|---|---|---|---|---|---|---|---|
+| φ | ABF | 93.97 | 0.843 | 0.545 | 0.294 | 0.313 | 0 | | |
+| φ | ABF + birth-death | 81.88 | 0.851 | 0.333 | 0.212 | 0.177 | 1389 | 6.9 | 0.76 |
+| φ | ABF + SMC-WFR | 80.89 | 0.865 | 0.326 | 0.212 | 0.175 | 1532 | 7.7 | 0.77 |
+| ψ | ABF | 219.50 | 2.265 | 2.194 | 2.152 | 3.432 | 0 | | |
+| ψ | ABF + birth-death | 220.19 | 2.266 | 2.204 | 2.170 | 3.487 | 634 | 3.2 | 0.89 |
+| ψ | ABF + SMC-WFR | 220.21 | 2.266 | 2.204 | 2.171 | 3.490 | 723 | 3.6 | 0.90 |
+| (φ, ψ) | ABF | 95.36 | 0.783 | 0.582 | 0.545 | 0.781 | 0 | | |
+| (φ, ψ) | ABF + birth-death | 94.86 | 0.772 | 0.581 | 0.543 | 0.772 | 1350 | 6.8 | 0.82 |
+| (φ, ψ) | ABF + SMC-WFR | 94.99 | 0.774 | 0.580 | 0.542 | 0.774 | 1495 | 7.5 | 0.81 |
+
+Errors in kJ/mol (mean force in kJ/mol/rad), I_F in kJ/mol·ps.
+
+Paired contrasts:
+
+| ξ | contrast | ΔI_F | Δe_F(100) | ΔI mean force | ΔI TV to uniform | verdict |
+|---|---|---|---|---|---|---|
+| φ | birth-death vs ABF | −13.0 % [−14.9, −11.8] 32/32 | −27.7 % [−29.7, −25.6] 32/32 | −28.4 % [−31.7, −27.4] 32/32 | +0.9 % [−0.3, +2.1] | SAFE_ACCELERATOR |
+| φ | SMC-WFR vs ABF | −13.4 % [−15.5, −12.2] 32/32 | −27.8 % [−29.7, −26.4] 32/32 | −30.5 % [−31.8, −27.9] 32/32 | +0.6 % [−0.5, +2.0] | SAFE_ACCELERATOR |
+| φ | SMC-WFR vs birth-death | −1.3 % [−2.6, +0.5] 20/32 | −1.2 % [−4.1, +2.0] 17/32 | −1.5 % [−5.6, +1.5] 17/32 | −0.3 % [−1.3, +1.2] | EQUIVALENT (I_F and endpoint) |
+| ψ | birth-death vs ABF | +0.3 % [+0.2, +0.6] 3/32 | +0.9 % [+0.6, +1.1] 0/32 | +0.7 % [+0.5, +0.9] 1/32 | −8.1 % [−9.5, −6.8] 32/32 | NEUTRAL_SIG |
+| ψ | SMC-WFR vs ABF | +0.3 % [+0.2, +0.4] 3/32 | +0.8 % [+0.7, +1.1] 0/32 | +0.8 % [+0.6, +1.0] 4/32 | −9.1 % [−10.7, −7.2] 32/32 | NEUTRAL_SIG |
+| ψ | SMC-WFR vs birth-death | −0.1 % [−0.2, +0.0] 20/32 | −0.0 % [−0.1, +0.2] 17/32 | +0.0 % [−0.3, +0.4] 14/32 | −0.0 % [−2.0, +0.9] | EQUIVALENT (I_F and endpoint) |
+| (φ, ψ) | birth-death vs ABF | −0.0 % [−0.8, +0.8] 17/32 | −0.1 % [−0.4, +0.3] 17/32 | −2.0 % [−2.5, −1.2] 26/32 | −0.1 % [−1.0, +0.7] | NEUTRAL |
+| (φ, ψ) | SMC-WFR vs ABF | −0.2 % [−1.8, +0.4] 16/32 | −0.3 % [−0.7, +0.1] 21/32 | −1.0 % [−1.7, −0.2] 22/32 | −0.9 % [−1.4, −0.2] 22/32 | NEUTRAL |
+| (φ, ψ) | SMC-WFR vs birth-death | −0.1 % [−1.0, +0.5] 17/32 | −0.0 % [−0.7, +0.1] 17/32 | +1.0 % [+0.2, +2.1] 9/32 | −0.2 % [−1.1, +0.1] | EQUIVALENT (I_F and endpoint) |
+
+![ratios](../results/alanine_smc_wfr/analysis/fig_ratio_grid.png)
+
+*Per-seed ratio of each Fisher-Rao arm to ABF (median, interquartile band) and of SMC-WFR to birth-death (dashed,
+median).*
+
+### 4.1 ξ = φ
+
+* The gain of both schemes sits after 20 ps. Over [1, 20] ps the change is −0.2 % [−1.3, +0.5] for birth-death
+  and −0.8 % [−2.0, −0.2] for SMC-WFR; over [20, 50] ps −26.3 % and −27.9 %; over [50, 100] ps −34.2 % and
+  −34.5 %.
+* The mean-force error falls by 28–31 % integrated and by about 40 % at 100 ps under both schemes.
+* The φ marginal of the walkers is not flatter on average under either scheme (+0.9 % and +0.6 % on the
+  integrated TV). As found in the burn-in study, the gain does not come through the marginal.
+* Against the best ABF ramp of the burn-in study (10 ps, `C_phi_abf_w10`, same seeds; a secondary contrast that
+  was not preregistered here): birth-death −11.6 % [−13.0, −9.2] 32/32 and SMC-WFR −11.3 % [−13.6, −10.4] 32/32
+  on I_F; at 100 ps −8.1 % [−11.4, −6.1] and −8.4 % [−12.2, −6.4].
+
+Where the walkers are (instantaneous walker histograms, 32 seeds):
+
+| quantity | ABF | birth-death | SMC-WFR | SMC-WFR vs birth-death |
+|---|---|---|---|---|
+| β-type ψ fraction of the walkers at the φ shoulder, 15–30 ps (target 0.446) | 0.301 | 0.426 | 0.424 | −2.0 % [−3.2, +5.2] |
+| walker mass in C5, mean over 5–30 ps | 0.110 | 0.139 | 0.143 | +0.8 % [−1.0, +3.8] |
+| walker mass in the C7ax island, mean over 5–30 ps | 0.354 | 0.342 | 0.339 | −0.9 % [−2.1, −0.2] |
+| walker mass in the C7ax island at 100 ps | 0.135 | 0.146 | 0.147 | +0.7 % [−1.7, +3.2] |
+| walker mass in C5 at 100 ps | 0.346 | 0.312 | 0.309 | −0.3 % [−3.3, +2.8] |
+
+SMC-WFR moves the walkers the way birth-death does: out of the C7ax island and the barriers, into C5, early in
+the run. This is the reallocation that the movie study identified as the source of the φ gain
+(`docs/ALANINE_BURNIN.md` §11).
+
+### 4.2 ξ = ψ
+
+* Both schemes flatten the ψ marginal (integrated TV −8.1 % and −9.1 %, 32/32) and leave F(ψ) unchanged: the
+  error stays at 2.15–2.17 kJ/mol, the bias of an estimate conditioned on φ < 0. Both are 0.3 % worse than ABF on
+  I_F with an interval that excludes 0.
+* Both slow the hidden coordinate. Walker mass at φ > 0 at 100 ps: ABF 0.0896, birth-death 0.0645, SMC-WFR
+  0.0630. SMC-WFR vs ABF −28.1 % [−31.1, −25.5] 32/32; SMC-WFR vs birth-death −2.2 % [−6.3, +0.8].
+
+### 4.3 ξ = (φ, ψ)
+
+* Both schemes are neutral on I_F and at 100 ps. The error at 100 ps (0.54 kJ/mol) is at the noise floor of the
+  2-D reference (0.56 kJ/mol), so the endpoint cannot separate any pair of arms.
+* The one contrast between the schemes whose interval excludes 0: the integrated mean-force error is 1.0 %
+  [+0.2, +2.1] higher under SMC-WFR than under birth-death. Both are below ABF (−1.0 % and −2.0 %).
+
+### 4.4 Turnover and genealogy
+
+![turnover](../results/alanine_smc_wfr/analysis/fig_turnover.png)
+
+| ξ | replaced walkers per seed, birth-death | SMC-WFR | per-seed ratio SMC / birth-death: median [2.5, 97.5 percentile] |
+|---|---|---|---|
+| φ | 1389 | 1532 | 1.11 [1.01, 1.19] |
+| ψ | 634 | 723 | 1.13 [1.02, 1.27] |
+| (φ, ψ) | 1350 | 1495 | 1.11 [1.05, 1.18] |
+
+* SMC-WFR replaces 11–13 % more walkers at the same rate. The excess is present in every part of the run: the
+  ratio of the median counts is 1.05–1.24 in each of the windows [0, 10], [10, 30], [30, 60] and [60, 100] ps on
+  each CV.
+* The birth-death cap is not the cause: it never binds. The cap is 102 walkers per opportunity, and no seed
+  replaced more than 56 walkers in any 1 ps (two opportunities). Count noise in the selection cells contributes:
+  the turnover rises with the number of cells (§6). The contributions of the KDE smoothing and of the score clip
+  were not separated.
+* The genealogy floors hold with a wide margin in both schemes: ancestor ESS ≥ 0.76 K, largest family ≤ 1.5 % of
+  the walkers, under 0.4 % of the walkers replaced per opportunity.
+* Seed-to-seed spread (exploratory): the interquartile range of I_F and of e_F(100) over seeds does not differ
+  between the schemes on any CV (ratios 0.83–1.17, every interval contains 1; `SCOREBOARD.md`). The lower
+  resampling variance of the systematic scheme is not visible in the outcome.
+
+## 5. Predictions (frozen before the runs)
+
+| | prediction | outcome | |
+|---|---|---|---|
+| P1 | φ: SMC-WFR vs ABF ΔI_F between −18 % and −6 % | −13.4 % | holds |
+| P2 | φ: SMC-WFR vs birth-death equivalent on ΔI_F | −1.3 % [−2.6, +0.5] | holds |
+| P3 | ψ: SMC-WFR neutral on ΔI_F, and walker mass at φ > 0 at 100 ps below ABF | +0.3 %; −28.1 % | holds |
+| P4 | (φ, ψ): SMC-WFR vs ABF, median ΔI_F within ±5 % | −0.2 % | holds |
+| P5 | SMC-WFR replaces 0.9 to 1.5 times as many walkers as birth-death on every CV | 1.11, 1.13, 1.11 | holds |
+| P6 | exploratory. φ: median I_F with 12 and 48 bins within 5 % of 24 bins; (φ, ψ): 24 × 24 cells not better than 12 × 12 | +1.0 %, +1.7 %; +0.0 % [−1.0, +0.8] | holds |
+| P7 | exploratory. φ: rate 0.05 not worse than 0.02 and 0.10 by more than 5 % on median I_F | 0.05 has the lowest median (81.0 vs 88.1 and 91.6) | holds |
+
+R3: on each CV the two schemes get the same R1 class (accelerator on φ, neutral on ψ and on (φ, ψ)) and are
+equivalent on ΔI_F. **The SMC approximation reproduces birth-death Fisher-Rao on alanine dipeptide.**
+
+## 6. Exploratory: selection cells and rate (block A, 16 seeds)
+
+These runs use block A only (seeds 100–115) and were never part of R1–R3. Contrasts are against the block-A ABF
+arm and the block-A primary SMC-WFR arm.
+
+| ξ | SMC-WFR arm | I_F | e_F(100) | replaced walkers per seed | min ancestor ESS / K | vs ABF: ΔI_F | vs ABF: Δe_F(100) | vs primary SMC-WFR: ΔI_F |
+|---|---|---|---|---|---|---|---|---|
+| φ | 24 bins, 0.05 ps⁻¹ (primary) | 81.04 | 0.214 | 1532 | 0.77 | −12.4 % [−15.6, −11.9] 16/16 | −26.9 % [−29.4, −24.5] 16/16 | |
+| φ | 12 bins | 81.82 | 0.214 | 1492 | 0.79 | −12.6 % [−15.5, −10.6] 16/16 | −26.3 % [−29.2, −24.1] 16/16 | +0.8 % [−1.7, +4.6] 6/16 |
+| φ | 48 bins | 82.40 | 0.208 | 1632 | 0.78 | −13.0 % [−15.7, −12.2] 16/16 | −30.0 % [−31.6, −25.8] 16/16 | −1.0 % [−1.5, +0.9] 10/16 |
+| φ | rate 0.02 ps⁻¹ | 88.14 | 0.259 | 574 | 0.92 | −8.3 % [−11.2, −6.6] 16/16 | −12.6 % [−15.3, −10.6] 14/16 | +6.8 % [+3.6, +8.5] 0/16 |
+| φ | rate 0.10 ps⁻¹ | 91.59 | 0.307 | 3505 | 0.60 | −1.4 % [−6.4, −0.6] 13/16 | +5.4 % [−0.2, +7.6] 4/16 | +12.8 % [+10.4, +13.5] 0/16 |
+| (φ, ψ) | 12 × 12 cells (primary) | 94.42 | 0.542 | 1510 | 0.81 | +0.3 % [−1.8, +0.5] 7/16 | −0.1 % [−0.6, +0.3] 10/16 | |
+| (φ, ψ) | 24 × 24 cells | 94.17 | 0.541 | 2068 | 0.83 | −1.1 % [−1.9, −0.2] 12/16 | −0.6 % [−1.0, −0.0] 11/16 | +0.0 % [−1.0, +0.8] 8/16 |
+
+* **Cell width is immaterial between 7.5° and 30°.** On φ, 12 and 48 bins are within the paired interval of 24
+  bins, and all three are accelerators on 16 of 16 seeds. On (φ, ψ), 24 × 24 cells give the same I_F as 12 × 12.
+* **Finer cells raise the turnover, not the gain.** Replaced walkers per seed: 1492, 1532, 1632 for 12, 24, 48
+  bins on φ; 1510 and 2068 for 144 and 576 cells on (φ, ψ). Counts in smaller cells are noisier, and the weights
+  read that noise as non-uniformity.
+* **The rate has an interior optimum.** Against the 0.05 ps⁻¹ arm, I_F is 6.8 % [+3.6, +8.5] higher at 0.02 and
+  12.8 % [+10.4, +13.5] higher at 0.10, on 16 of 16 seeds each. At 0.10 the walkers are replaced 2.3 times as
+  often, the ancestor ESS falls to 0.60 K, the I_F gain against ABF shrinks to −1.4 %, and the error at 100 ps is
+  5.4 % [−0.2, +7.6] above ABF's (lower on 4 of 16 seeds). SMC-WFR has no cap, so nothing limits the turnover at
+  a higher rate.
+* **Birth-death had the same optimum.** In Stage W of the burn-in study (seeds 0–15, same ramp) birth-death gave
+  −5.7 %, −13.5 %, −5.0 % and +14.4 % at 0.02, 0.05, 0.10 and 0.15 ps⁻¹. Those are other seeds, so the two
+  ladders are not paired.
+
+## 7. Reading
+
+* On alanine the outcome does not depend on how the Fisher-Rao step is discretised. A scheme with a KDE score, a
+  clip and a cap, and a scheme with histogram weights and systematic resampling give the same error curves, the
+  same reallocation of walkers and the same side effect on the hidden coordinate.
+* What the SMC form removes is tuning, not error: there is no bandwidth, clip or cap, and the only numerical
+  choice is the selection cell.
+* What it does not change is the regime map. Fisher-Rao selection helps where ABF is limited by the
+  establishment of walkers along a good CV (φ), is neutral on a complete CV ((φ, ψ)), and on an incomplete CV (ψ)
+  flattens the marginal without improving the free energy while slowing the hidden coordinate. The gateway
+  study found the same equivalence of the two schemes on a system where Fisher-Rao helps
+  (`docs/GATEWAY_SMC_WFR.md`); the WCA dimer under BAOAB found it where Fisher-Rao hurts
+  (`docs/WCA_BAOAB_SMC_WFR.md`).
+
+## 8. Limits
+
+* The ABF and birth-death arms are the existing runs of 2026-12-03. Their numbers on these 32 seeds were known
+  when the design was frozen, so only the SMC arm is a prediction. The prior comparison of the two schemes was
+  on other systems (gateway, WCA).
+* The three arms ran in separate processes on shared GPUs. They share initial ensembles and noise seeds but not
+  trajectories, so the pairing is statistical.
+* One rate (0.05 ps⁻¹), one opportunity interval (0.5 ps), one population (2048), one run length (100 ps) in
+  the primary comparison. The equivalence is established inside ±10 % on I_F; on φ the interval is [−2.6, +0.5].
+* The cell and rate ladders are exploratory: 16 seeds, block A, and the rate ladder exists for φ only. The two
+  schemes were compared head to head at 0.05 ps⁻¹ only.
+* The rate 0.05 ps⁻¹ was selected for birth-death in the burn-in study. SMC-WFR inherits it; it was not tuned
+  separately beyond the three-point ladder.
+* Equivalence at 100 ps on (φ, ψ) is uninformative, because all three arms sit at the reference noise floor.
+* The schemes are compared at the same rate, not at the same turnover; no matched-turnover arm was run.
+* Vacuum alanine dipeptide only.
+
+## 9. Reproduce
+
+```bash
+# tests (project environment)
+CUDA_VISIBLE_DEVICES="" /home/zheyuanlai/miniconda3/envs/abffr/bin/python -m pytest tests/test_alanine_smc_wfr.py -q
+```
+
+```bash
+# one stage (1-D); the stage names are in configs/alanine_smc_wfr/alanine_smc_wfr.yaml
+CUDA_VISIBLE_DEVICES=<gpu> python -u scripts/run_alanine_1d_study.py --config configs/alanine_smc_wfr/alanine_smc_wfr.yaml \
+  --stage S_phi_smc_A --init-cache results/alanine_burnin/init/init_c7eq_seeds100-115_N2048.npz --cuda-graph
+```
+
+```bash
+# one stage (2-D)
+CUDA_VISIBLE_DEVICES=<gpu> python -u scripts/run_alanine_study.py --config configs/alanine_smc_wfr/alanine_smc_wfr_2d.yaml \
+  --stage D2_S_smc_A --init-cache results/alanine_burnin/init/init_c7eq_seeds100-115_N2048.npz --cuda-graph
+```
+
+```bash
+# analysis: scoreboard, summary and figures
+python scripts/analyze_alanine_smc_wfr.py
+```
+
+The ABF and birth-death arms are read from `results/alanine_burnin/` (Stage C). Raw `.npz` outputs stay local
+(`results/alanine_smc_wfr/SHA256SUMS.raw.txt` lists them); run manifests, logs and the analysis are in the
+repository.

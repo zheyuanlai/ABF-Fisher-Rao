@@ -1,0 +1,6 @@
+stage=S_psi_smc_A cv=psi methods=['smc_uniform'] init=c7eq N=2048 seeds=[100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115] steps=100000 device=cuda CUDA_VISIBLE_DEVICES='3' free=80.9 GiB
+  config_hash=5d95512d669c param_hash=6ffd00dc241f git=e41b0e8b+dirty
+  init[c7eq] loaded from results/alanine_burnin/init/init_c7eq_seeds100-115_N2048.npz
+  cuda graphs captured in 1.1s
+  smc_uniform cv=psi R=16 N=2048: 2213.6s  22.14 ms/step  events=11388  clip=0.00e+00  peak=1.05 GiB
+wrote results/alanine_smc_wfr/S_psi_smc_A/run_manifest.json
