@@ -1,0 +1,97 @@
+192 jobs
+[1/192] dt 0.005 seed 9861: 819 s
+[2/192] dt 0.005 seed 9838: 820 s
+[3/192] dt 0.005 seed 9833: 820 s
+[4/192] dt 0.005 seed 9849: 822 s
+[5/192] dt 0.005 seed 9862: 823 s
+[6/192] dt 0.005 seed 9800: 827 s
+[7/192] dt 0.005 seed 9863: 827 s
+[8/192] dt 0.005 seed 9846: 831 s
+[9/192] dt 0.005 seed 9813: 832 s
+[10/192] dt 0.005 seed 9805: 834 s
+[11/192] dt 0.005 seed 9816: 834 s
+[12/192] dt 0.005 seed 9824: 835 s
+[13/192] dt 0.005 seed 9815: 835 s
+[14/192] dt 0.005 seed 9859: 836 s
+[15/192] dt 0.005 seed 9806: 836 s
+[16/192] dt 0.005 seed 9848: 836 s
+[17/192] dt 0.005 seed 9827: 838 s
+[18/192] dt 0.005 seed 9829: 838 s
+[19/192] dt 0.005 seed 9810: 840 s
+[20/192] dt 0.005 seed 9832: 840 s
+[21/192] dt 0.005 seed 9817: 841 s
+[22/192] dt 0.005 seed 9819: 844 s
+[23/192] dt 0.005 seed 9821: 845 s
+[24/192] dt 0.005 seed 9842: 845 s
+[25/192] dt 0.005 seed 9837: 846 s
+[26/192] dt 0.005 seed 9835: 848 s
+[27/192] dt 0.005 seed 9843: 848 s
+[28/192] dt 0.005 seed 9808: 848 s
+[29/192] dt 0.005 seed 9845: 848 s
+[30/192] dt 0.005 seed 9841: 849 s
+[31/192] dt 0.005 seed 9803: 851 s
+[32/192] dt 0.005 seed 9831: 851 s
+[33/192] dt 0.005 seed 9839: 853 s
+[34/192] dt 0.005 seed 9853: 854 s
+[35/192] dt 0.005 seed 9828: 855 s
+[36/192] dt 0.005 seed 9847: 856 s
+[37/192] dt 0.005 seed 9811: 862 s
+[38/192] dt 0.005 seed 9854: 862 s
+[39/192] dt 0.005 seed 9830: 864 s
+[40/192] dt 0.005 seed 9858: 865 s
+[41/192] dt 0.005 seed 9825: 867 s
+[42/192] dt 0.005 seed 9860: 869 s
+[43/192] dt 0.005 seed 9834: 870 s
+[44/192] dt 0.005 seed 9802: 871 s
+[45/192] dt 0.005 seed 9807: 871 s
+[46/192] dt 0.005 seed 9804: 871 s
+[47/192] dt 0.005 seed 9856: 872 s
+[48/192] dt 0.005 seed 9814: 873 s
+[49/192] dt 0.005 seed 9809: 874 s
+[50/192] dt 0.005 seed 9851: 876 s
+[51/192] dt 0.005 seed 9852: 876 s
+[52/192] dt 0.005 seed 9840: 877 s
+[53/192] dt 0.005 seed 9823: 877 s
+[54/192] dt 0.005 seed 9822: 879 s
+[55/192] dt 0.005 seed 9857: 879 s
+[56/192] dt 0.005 seed 9801: 884 s
+[57/192] dt 0.005 seed 9836: 886 s
+[58/192] dt 0.005 seed 9826: 887 s
+[59/192] dt 0.005 seed 9820: 891 s
+[60/192] dt 0.005 seed 9855: 897 s
+[61/192] dt 0.005 seed 9844: 909 s
+[62/192] dt 0.005 seed 9850: 919 s
+[63/192] dt 0.005 seed 9812: 928 s
+[64/192] dt 0.005 seed 9818: 941 s
+[65/192] dt 0.01 seed 9802: 436 s
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/home/zheyuanlai/miniconda3/lib/python3.13/concurrent/futures/process.py", line 254, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "/home/zheyuanlai/ABF-Fisher-Rao/scripts/wca_baoab/run_validation.py", line 21, in job
+    res = wb.run(seed, N, T, arms, cfg, save_every=T / 4.0, bias_tables={"flat": table})
+  File "/home/zheyuanlai/ABF-Fisher-Rao/src/wca_baoab_numba.py", line 517, in run
+    arm_every = np.array([max(1, steps_of(g(a, "fr_interval"), dt)) for a in arms], dtype=np.int64)
+                                 ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zheyuanlai/ABF-Fisher-Rao/src/wca_baoab_numba.py", line 471, in steps_of
+    assert abs(s * float(dt) - float(t)) < 1e-9 * max(1.0, abs(float(t))), f"{t} is not a multiple of dt {dt}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0.01 is not a multiple of dt 0.02
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/zheyuanlai/ABF-Fisher-Rao/scripts/wca_baoab/run_validation.py", line 56, in <module>
+    main()
+    ~~~~^^
+  File "/home/zheyuanlai/ABF-Fisher-Rao/scripts/wca_baoab/run_validation.py", line 50, in main
+    dt, s, w = fu.result()
+               ~~~~~~~~~^^
+  File "/home/zheyuanlai/miniconda3/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/zheyuanlai/miniconda3/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+AssertionError: 0.01 is not a multiple of dt 0.02

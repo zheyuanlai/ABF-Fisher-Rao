@@ -8,7 +8,7 @@ One process per seed; all arms of a seed start from the same positions and momen
 import argparse
 import time
 
-from common import OUT, commit, dumps, np, os
+from common import OUT, commit, dumps, mc_bin_mean_force, np, os
 
 from blocks import BLOCKS
 
@@ -19,7 +19,11 @@ def job(args):
     b = BLOCKS[block]
     t0 = time.perf_counter()
     cfg = dict(wb.DEFAULT_CFG, **b["cfg"])
-    res = wb.run(seed, b["N"], b["T"], b["arms"], cfg, save_every=b.get("save_every", 2.5))
+    tables = None
+    if any(a["kind"] == "frozen" or a.get("frozen_bias", False) for a in b["arms"]):
+        tab, _ = mc_bin_mean_force()                # the exact per-bin mean force (Metropolis reference)
+        tables = {a["name"]: tab for a in b["arms"] if a["kind"] == "frozen" or a.get("frozen_bias", False)}
+    res = wb.run(seed, b["N"], b["T"], b["arms"], cfg, save_every=b.get("save_every", 2.5), bias_tables=tables)
     res["meta_json"] = dumps(dict(block=block, seed=seed, N=b["N"], T=b["T"], arms=b["arms"], commit=commit(),
                                   wall_s=time.perf_counter() - t0, device="cpu", precision="float64"))
     p = os.path.join(OUT, block, "raw", f"s{seed}.npz")

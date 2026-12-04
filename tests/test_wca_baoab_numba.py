@@ -60,8 +60,8 @@ def test_b2_frozen_zero_bias_is_the_validated_baoab_chain():
     intp = np.array([1, 0, 800, 0], dtype=np.int64)
     i64 = lambda v: np.array([v], dtype=np.int64)
     out = wb.simulate(1, n, i64(wb.FROZEN), i64(160), i64(20), np.array([0.0]), i64(0), i64(-1), i64(1), i64(0), 160,
-                      physp, simp, intp, np.linspace(-0.2, 1.2, 160), q0[None], p0[None], i64(n), g, (g,), np.zeros((1, 160)))
-    q_fin = out[-3][0, 0]
+                      physp, simp, intp, np.linspace(-0.2, 1.2, 160), q0[None], p0[None], i64(n), g, (g,), np.zeros((1, 160)), i64(1), i64(0))
+    q_fin = out[-7][0, 0]
     d = np.abs(q_fin - ref["q_final"])
     d = np.minimum(d, L - d)
     assert d.max() < 1e-7, d.max()
@@ -147,3 +147,46 @@ def test_b7_accepted_readout_smoke():
     sc = wb.score(res, "abf", ref)
     assert np.all(np.isfinite(sc["l2_f_t"])) and sc["l2_f"] > 0 and len(sc["times"]) == 11
     assert abs(sc["times"][-1] - 10.0) < 1e-12
+
+
+def test_b8_frozen_bias_selection_arm_and_selection_diagnostics():
+    """A BD / SMC arm with ``frozen_bias`` is driven by the given table (the open-loop diagnostic): with a zero
+    rate it is bitwise the FROZEN arm of the same table; the late birth / death histograms count exactly the
+    replacements of the second half of the run and do not change any trajectory."""
+    cfg = dict(CFG, max_event_fraction=0.2)
+    N, T = 24, 4.0
+    tab = np.linspace(-3.0, 3.0, 160)
+    arms = [dict(name="fz", kind="frozen"), dict(name="smc0", kind="smc", fr_rate=0.0, fr_start_time=0.0, frozen_bias=True),
+            dict(name="smc", kind="smc", fr_rate=3.0, fr_start_time=0.0, frozen_bias=True),
+            dict(name="bd", kind="bd", fr_rate=3.0, fr_start_time=0.0, frozen_bias=True),
+            dict(name="smc_ad", kind="smc", fr_rate=3.0, fr_start_time=0.0)]
+    res = wb.run(11, N, T, arms, cfg, save_every=1.0, bias_tables={"fz": tab, "smc0": tab, "smc": tab, "bd": tab})
+    assert np.array_equal(res["q_final"][0], res["q_final"][1]) and np.array_equal(res["M_bias"][0], res["M_bias"][1])
+    assert list(res["arm_frozen"]) == [1, 1, 1, 1, 0]
+    assert res["repl_cumulative"][2, -1] > 0 and res["repl_cumulative"][3, -1] > 0
+    assert not np.array_equal(res["q_final"][2], res["q_final"][0])
+    half = int(np.searchsorted(res["save_at"], res["n_steps"] // 2))
+    for a in (2, 3, 4):
+        late = res["repl_cumulative"][a, -1] - res["repl_cumulative"][a, half]
+        # the save at step n/2 is taken before that step's selection, the histogram counts steps >= n/2
+        assert res["death_hist_late"][a].sum() == late == res["birth_hist_late"][a].sum()
+    assert res["death_hist_late"][:2].sum() == 0
+    assert np.all(res["occ_outside_late"][:, 2] == N * (res["n_steps"] - res["n_steps"] // 2 + 1))
+
+
+def test_b9_inside_only_selection_leaves_the_walls_alone():
+    """``inside_only``: walkers beyond the restraint walls are neither killed nor cloned; the accepted treatment
+    (edge bins) does both.  A strong flat-ish frozen bias pushes walkers against the right wall."""
+    cfg = dict(CFG, max_event_fraction=0.2, boundary_wall_strength=20.0)
+    N, T = 32, 6.0
+    tab = np.full(160, 12.0)                       # constant push towards large z: a pile beyond z_max
+    kw = dict(fr_rate=5.0, fr_start_time=0.0, frozen_bias=True)
+    arms = [dict(name="smc", kind="smc", **kw), dict(name="smc_in", kind="smc", inside_only=True, **kw),
+            dict(name="bd", kind="bd", **kw), dict(name="bd_in", kind="bd", inside_only=True, **kw)]
+    res = wb.run(13, N, T, arms, cfg, save_every=2.0, bias_tables={a["name"]: tab for a in arms})
+    assert list(res["arm_inside"]) == [0, 1, 0, 1]
+    assert np.all(res["occ_outside_late"][:, 1] > 0)                       # walkers do sit beyond the right wall
+    so = res["sel_outside_late"]
+    assert so[0].sum() > 0 and so[2].sum() > 0                             # accepted law selects there
+    assert so[1].sum() == 0 and so[3].sum() == 0                           # inside-only never does
+    assert res["death_hist_late"][1].sum() > 0 and res["death_hist_late"][3].sum() > 0

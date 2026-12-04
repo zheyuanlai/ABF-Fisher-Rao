@@ -16,7 +16,8 @@ def job(args):
     dt, gamma, seed, table = args
     import wca_baoab_numba as wb
     t0 = time.perf_counter()
-    cfg = dict(wb.DEFAULT_CFG, dt=dt, gamma=gamma, estimator_burn_in_time=BURN, abf_warmup_time=BURN)
+    cfg = dict(wb.DEFAULT_CFG, dt=dt, gamma=gamma, estimator_burn_in_time=BURN, abf_warmup_time=BURN,
+               fr_interval=max(0.01, dt))           # unused by FROZEN arms; must be a multiple of dt
     arms = [dict(name="unbiased", kind="frozen"), dict(name="flat", kind="frozen")]
     res = wb.run(seed, N, T, arms, cfg, save_every=T / 4.0, bias_tables={"flat": table})
     meta = dict(dt=dt, gamma=gamma, seed=seed, N=N, T=T, burn=BURN, arms=[a["name"] for a in arms], commit=commit(),

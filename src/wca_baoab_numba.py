@@ -158,7 +158,8 @@ def _wrap(x, L):
 # ---------------------------------------------------------------------------------------------
 @njit(cache=True)
 def simulate(N, n_steps, arm_kind, arm_nb, arm_frbins, arm_rate, arm_start, arm_stop, arm_every, arm_refresh,
-             max_bins, physp, simp, intp, grid, q0, p0, save_at, rng_noise, rng_arms, bias_tab):
+             max_bins, physp, simp, intp, grid, q0, p0, save_at, rng_noise, rng_arms, bias_tab, arm_frozen,
+             arm_inside):
     """All arms of one job.
 
     physp = [L, sigma, eps, h, w, beta, r_c]
@@ -168,6 +169,12 @@ def simulate(N, n_steps, arm_kind, arm_nb, arm_frbins, arm_rate, arm_start, arm_
             opportunity step, opportunity spacing in steps, clone-momentum refresh flag.
     rng_arms: tuple of Generators, one per arm (selection randomness; unused by ABF / FROZEN arms).
     bias_tab: (A, max_bins) frozen bias of FROZEN arms (ignored otherwise).
+    arm_frozen: 1 = the arm is driven by bias_tab instead of its adaptive estimate (always for FROZEN arms;
+            optional for BD / SMC arms: selection on top of a fixed bias, the open-loop diagnostic).  The
+            accumulators are filled as usual, so M / C is the mean force SAMPLED under that fixed bias.
+    arm_inside: 1 = the selection of a BD / SMC arm acts only among the walkers INSIDE the domain
+            [z_min, z_max]; walkers beyond the restraint walls are neither killed nor cloned (they are outside
+            the support of the uniform target).  0 = the accepted treatment: they count in the edge bins.
     """
     L, sig, eps, h, w, beta, rc = physp[0], physp[1], physp[2], physp[3], physp[4], physp[5], physp[6]
     dt, gamma, z_min, z_max, wall = simp[0], simp[1], simp[2], simp[3], simp[4]
@@ -210,6 +217,12 @@ def simulate(N, n_steps, arm_kind, arm_nb, arm_frbins, arm_rate, arm_start, arm_
     sum_p2 = np.zeros(A); sum_p4 = np.zeros(A); n_p = np.zeros(A)
     fl_absmax = np.zeros(A); rmin2 = np.full(A, 1e300); n_close = np.zeros(A)
     nonfinite = np.zeros(A, dtype=np.int64)
+    # diagnostics of the second half of the run (the stationary regime): where selection kills and clones
+    # (per estimator bin; walkers outside the domain fall in the edge bins and are also counted apart)
+    half = n_steps // 2
+    death_h = np.zeros((A, max_bins)); birth_h = np.zeros((A, max_bins))
+    sel_out = np.zeros((A, 4))            # deaths z < z_min, deaths z > z_max, births z < z_min, births z > z_max
+    occ_out = np.zeros((A, 3))            # walker-steps with z < z_min, with z > z_max, all
 
     # ---- outputs ----
     o_Mb = np.zeros((A, S_n, max_bins)); o_Cb = np.zeros((A, S_n, max_bins))
@@ -239,6 +252,7 @@ def simulate(N, n_steps, arm_kind, arm_nb, arm_frbins, arm_rate, arm_start, arm_
     s_order = np.empty(N, dtype=np.int64); s_sorted = np.empty(N, dtype=np.int64)
     s_start = np.empty(nbmax, dtype=np.int64); s_off = np.empty(N, dtype=np.int64)
     s_sel = np.empty(N, dtype=np.int64); s_dead = np.empty(N, dtype=np.int64); s_extra = np.empty(N, dtype=np.int64)
+    zin = np.empty(N); idx_in = np.empty(N, dtype=np.int64)
 
     ptr = 0
     for step in range(n_steps + 1):
@@ -291,6 +305,12 @@ def simulate(N, n_steps, arm_kind, arm_nb, arm_frbins, arm_rate, arm_start, arm_
                     fl_absmax[a] = abs(fl)
                 j = wn.hist_bin(z, z_min, delta, nb)
                 jb[i] = j
+                if step >= half:
+                    occ_out[a, 2] += 1.0
+                    if z < z_min:
+                        occ_out[a, 0] += 1.0
+                    elif z > z_max:
+                        occ_out[a, 1] += 1.0
                 Cb[a, j] += 1.0
                 Mb[a, j] += fl
                 if step >= burn_in:
@@ -334,28 +354,55 @@ def simulate(N, n_steps, arm_kind, arm_nb, arm_frbins, arm_rate, arm_start, arm_
                 if (step - arm_start[a]) % ev == 0 and (arm_stop[a] < 0 or step < arm_stop[a]):
                     n_opp[a] += 1
                     dt_eff = dt * ev
-                    if kind == 1:
-                        k, n_cand = wn.fr_uniform_event(zc, N, grid, kde_bw, z_min, z_max, score_clip, arm_rate[a],
+                    zsel = zc
+                    nsel = N
+                    if arm_inside[a] == 1:
+                        nsel = 0
+                        for i in range(N):
+                            if zc[i] >= z_min and zc[i] <= z_max:
+                                zin[nsel] = zc[i]
+                                idx_in[nsel] = i
+                                nsel += 1
+                        zsel = zin
+                    if nsel < 2:
+                        k = 0
+                    elif kind == 1:
+                        k, n_cand = wn.fr_uniform_event(zsel, nsel, grid, kde_bw, z_min, z_max, score_clip, arm_rate[a],
                                                         dt_eff, cap, rng_arms[a], pk, qk, Sc, dprob, bwt,
                                                         deaths, sources, cum)
                         if n_cand > k:
                             n_cap_bind[a] += 1
                     else:
-                        nrep = gs.smc_wfr_select(zc, N, arm_frbins[a], z_min, z_max, arm_rate[a] * dt_eff, 0,
+                        nrep = gs.smc_wfr_select(zsel, nsel, arm_frbins[a], z_min, z_max, arm_rate[a] * dt_eff, 0,
                                                  rng_arms[a], s_bins, s_H, s_fac, s_order, s_sorted, s_start,
                                                  s_off, s_sel, s_dead, s_extra, cum)
                         k = 0
                         if nrep > 0:
-                            for i in range(N):
+                            for i in range(nsel):
                                 if s_sel[i] != i:
                                     deaths[k] = i
                                     sources[k] = s_sel[i]
                                     k += 1
+                    if arm_inside[a] == 1:
+                        for t in range(k):
+                            deaths[t] = idx_in[deaths[t]]
+                            sources[t] = idx_in[sources[t]]
                     if k > 0:
                         n_event_opp[a] += 1
                         for t in range(k):
                             d = deaths[t]
                             s = sources[t]
+                            if step >= half:
+                                death_h[a, jb[d]] += 1.0
+                                birth_h[a, jb[s]] += 1.0
+                                if zc[d] < z_min:
+                                    sel_out[a, 0] += 1.0
+                                elif zc[d] > z_max:
+                                    sel_out[a, 1] += 1.0
+                                if zc[s] < z_min:
+                                    sel_out[a, 2] += 1.0
+                                elif zc[s] > z_max:
+                                    sel_out[a, 3] += 1.0
                             for p in range(P):
                                 q[a, d, p, 0] = q[a, s, p, 0]; q[a, d, p, 1] = q[a, s, p, 1]
                                 Fph[d, p, 0] = Fph[s, p, 0]; Fph[d, p, 1] = Fph[s, p, 1]
@@ -395,7 +442,7 @@ def simulate(N, n_steps, arm_kind, arm_nb, arm_frbins, arm_rate, arm_start, arm_
             Ksum = 0.0
             for i in range(N):
                 j = jb[i]
-                if kind == 3:
+                if kind == 3 or arm_frozen[a] == 1:
                     mfz = bias_tab[a, j]
                 else:
                     den = Cb[a, j] + min_count
@@ -459,7 +506,8 @@ def simulate(N, n_steps, arm_kind, arm_nb, arm_frbins, arm_rate, arm_start, arm_
             ptr += 1
     return (o_Mb, o_Cb, o_Mp, o_Cp, o_zhist, o_frac, o_repl, o_nev, o_ess, o_wmax, o_ess_w, o_min_ess_w,
             o_c2s, o_s2c, o_U, o_K, bias_absmax, clip_n, eval_n, sumU, nU, sumK, nK, sum_p2, sum_p4, n_p,
-            fl_absmax, rmin2, n_close, nonfinite, min_ess_w, n_opp, n_cap_bind, q, pm, anc)
+            fl_absmax, rmin2, n_close, nonfinite, min_ess_w, n_opp, n_cap_bind, q, pm, anc,
+            death_h, birth_h, sel_out, occ_out)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -540,16 +588,19 @@ def run(seed, N, T, arms, cfg=None, save_every=5.0, q0=None, p0=None, noise_seed
     rng_arms = tuple(arm_stream(noise_seed, nm) for nm in names)
     max_bins = int(arm_nb.max())
     tab = np.zeros((A, max_bins))
+    arm_frozen = np.array([1 if (a["kind"] == "frozen" or a.get("frozen_bias", False)) else 0 for a in arms], dtype=np.int64)
+    arm_inside = np.array([1 if a.get("inside_only", False) else 0 for a in arms], dtype=np.int64)
     for i, a in enumerate(arms):
-        if a["kind"] == "frozen":
+        if arm_frozen[i]:
             b = np.asarray((bias_tables or {}).get(a["name"], np.zeros(arm_nb[i])), dtype=np.float64)
             assert b.shape == (arm_nb[i],)
             tab[i, :arm_nb[i]] = b
     out = simulate(int(N), int(n_steps), arm_kind, arm_nb, arm_frb, arm_rate, arm_start, arm_stop, arm_every,
-                   arm_refresh, max_bins, physp, simp, intp, grid, q0, p0, save_at, rng_noise, rng_arms, tab)
+                   arm_refresh, max_bins, physp, simp, intp, grid, q0, p0, save_at, rng_noise, rng_arms, tab,
+                   arm_frozen, arm_inside)
     (Mb, Cb, Mp, Cp, zhist, frac, repl, nev, ess, wmax, ess_w, min_ess_w_t, c2s, s2c, U_t, K_t, bias_absmax, clip_n,
      eval_n, sumU, nU, sumK, nK, sum_p2, sum_p4, n_p, fl_absmax, rmin2, n_close, nonfinite, min_ess_w, n_opp,
-     n_cap_bind, q_fin, p_fin, anc) = out
+     n_cap_bind, q_fin, p_fin, anc, death_h, birth_h, sel_out, occ_out) = out
     prod = save_at >= intp[1]
     sel = (arm_kind == BD) | (arm_kind == SMC)
     return dict(arms=names, arm_kind=arm_kind, arm_nbins=arm_nb, arm_frbins=arm_frb, arm_rate=arm_rate,
@@ -568,6 +619,8 @@ def run(seed, N, T, arms, cfg=None, save_every=5.0, q0=None, p0=None, noise_seed
                 fl_absmax=fl_absmax, rmin=np.sqrt(rmin2), n_close=n_close,
                 n_force_evals=float(N) * float(n_steps + 1),
                 nonfinite=nonfinite, n_opportunities=n_opp, n_cap_binding=n_cap_bind,
+                arm_frozen=arm_frozen, arm_inside=arm_inside, bias_table=tab, death_hist_late=death_h, birth_hist_late=birth_h,
+                sel_outside_late=sel_out, occ_outside_late=occ_out,
                 q_final=q_fin, p_final=p_fin, ancestors_final=anc)
 
 

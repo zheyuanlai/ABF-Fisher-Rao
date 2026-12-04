@@ -238,7 +238,7 @@ def main():
     pairs = [tuple(x.split(":")) for x in a.pairs.split(",") if x]
     S, R, P, E = analyze(a.block, a.workers, want, pairs=pairs)
     plot = [x for x in a.plot.split(",") if x] or S["arms"][:6]
-    figure(S, a.block, plot)
+    figure(S, a.block, plot, labels={"abf": "ABF", "bd": "ABF + FR (birth-death)", "smc": "ABF + SMC-WFR"})
 
 
 if __name__ == "__main__":

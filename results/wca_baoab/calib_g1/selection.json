@@ -1,0 +1,118 @@
+{
+ "rule": "campaign_prereg.json R3",
+ "block": "calib_g1",
+ "seeds": "6000-6015",
+ "selection": {
+  "bd": {
+   "primary": "bd_r0.1_s0_stop20",
+   "I_F": {
+    "median": -16.419318863448574,
+    "lo": -18.63854130272187,
+    "hi": -11.085990064480544,
+    "wins": 16,
+    "n": 16
+   },
+   "secondary": null,
+   "I_post_of_secondary": null,
+   "ranking_I_F": [
+    [
+     "bd_r0.1_s0_stop20",
+     -16.4
+    ],
+    [
+     "bd_r0.1_s40",
+     35.6
+    ],
+    [
+     "bd_r0.1_s0",
+     50.8
+    ],
+    [
+     "bd_r0.3_s40",
+     63.5
+    ],
+    [
+     "bd_r0.3_s0",
+     83.6
+    ],
+    [
+     "bd_r1_s40",
+     95.7
+    ],
+    [
+     "bd_r1_s0",
+     116.8
+    ]
+   ]
+  },
+  "smc": {
+   "primary": "smc_r1_s0_stop20",
+   "I_F": {
+    "median": -22.228056212868673,
+    "lo": -29.85015340336542,
+    "hi": -16.91534738073017,
+    "wins": 16,
+    "n": 16
+   },
+   "secondary": "smc_r0.1_s0_stop20",
+   "I_post_of_secondary": {
+    "median": -18.06645169563302,
+    "lo": -23.326709045109254,
+    "hi": -4.880561070718076,
+    "wins": 12,
+    "n": 16
+   },
+   "ranking_I_F": [
+    [
+     "smc_r1_s0_stop20",
+     -22.2
+    ],
+    [
+     "smc_r0.1_s0_stop20",
+     -16.1
+    ],
+    [
+     "smc_b10_r0.1_s40",
+     33.7
+    ],
+    [
+     "smc_r0.1_s40",
+     35.1
+    ],
+    [
+     "smc_r0.1_s40_refresh",
+     37.2
+    ],
+    [
+     "smc_r0.1_s0_refresh",
+     41.7
+    ],
+    [
+     "smc_b40_r0.1_s40",
+     44.8
+    ],
+    [
+     "smc_r0.1_s0",
+     52.0
+    ],
+    [
+     "smc_r0.3_s40",
+     67.3
+    ],
+    [
+     "smc_r0.3_s0",
+     78.5
+    ],
+    [
+     "smc_r1_s40",
+     93.2
+    ],
+    [
+     "smc_r1_s0",
+     114.5
+    ]
+   ]
+  }
+ },
+ "note": "selected before any confirm_g1 file existed; the calibration numbers are exploratory"
+}
