@@ -138,10 +138,16 @@ class Ala1DSimConfig:
     frozen_label: str = ""                 # names the frozen bias (e.g. "ref_fourier24")
     # --- burn-in study (docs/ALANINE_BURNIN.md): FR stops at this step (events at nxt < stop); 0 = never ---
     fr_stop_steps: int = 0
+    # --- marginal diagnostic (docs/ALANINE_BURNIN.md section 10): one-time discount of the ABF accumulators fs, cs by
+    #     abf_discount_factor at step abf_discount_steps (before that step's sample; the mean force fs/cs is unchanged
+    #     at that instant, only the weight of the older samples drops); 0 = never ---
+    abf_discount_steps: int = 0
+    abf_discount_factor: float = 1.0
+    record_fr_hist: bool = False           # bin counts of the CV just before / after every FR opportunity (no RNG)
 
-    _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index")
+    _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index", "record_fr_hist")
     _V2_DEFAULTS = dict(abf_project_periodic=False, abf_forget_rate=0.0, bias_mode="adaptive",
-                        frozen_label="", fr_stop_steps=0)
+                        frozen_label="", fr_stop_steps=0, abf_discount_steps=0, abf_discount_factor=1.0)
 
     def config_hash(self):
         import hashlib, json
@@ -330,6 +336,9 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                             "winding", "circ_raw", "circ_applied")}
     if sim.store_accumulators:
         diag["acc_fs"] = []; diag["acc_cs"] = []
+    if sim.record_fr_hist and is_fr:
+        diag["fr_hist_step"] = []; diag["fr_hist_pre"] = []; diag["fr_hist_post"] = []
+        diag["fr_kl_pre"] = []; diag["fr_kl_post"] = []; diag["fr_events"] = []
     snap_every = int(sim.store_snapshots or 0)
     if snap_every > 0:
         r0 = int(sim.snapshot_seed_index)
@@ -386,6 +395,8 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
         z = torch.nan_to_num(phi.reshape(R, N), 0.0, 0.0, 0.0)
         if sim.abf_forget_rate > 0.0:
             fs.mul_(1.0 - sim.abf_forget_rate); cs.mul_(1.0 - sim.abf_forget_rate)
+        if sim.abf_discount_steps > 0 and step == sim.abf_discount_steps:
+            fs.mul_(sim.abf_discount_factor); cs.mul_(sim.abf_discount_factor)
         fs += per.bin_sum(z, f1, n)
         cs += per.bin_sum(z, okd, n)
         profile, den, level_map, trust = mean_force_1d(fs, cs, sim, K_abf)
@@ -526,6 +537,15 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                 if int(ne.sum()) > 0:
                     qf = q.reshape(R * N, A, 3)
                     floc, phi, gfull = cv.local_mean_force(qf, f_phys.reshape(R * N, A, 3), beta)
+                if sim.record_fr_hist:                 # read-only: no RNG draw, no state change
+                    z2 = torch.nan_to_num(phi.reshape(R, N), 0.0, 0.0, 0.0)
+                    p2 = per.kde_marginal(z2, K_kde, n, dphi)
+                    kl2 = (p2 * (torch.log(p2.clamp_min(EPS)) - torch.log(q_uniform.clamp_min(EPS)))).sum(-1) * dphi
+                    diag["fr_hist_step"].append(nxt)
+                    diag["fr_hist_pre"].append(per.bin_counts(z1, n).to(torch.float32).cpu().numpy())
+                    diag["fr_hist_post"].append(per.bin_counts(z2, n).to(torch.float32).cpu().numpy())
+                    diag["fr_kl_pre"].append(kl.cpu().numpy()); diag["fr_kl_post"].append(kl2.cpu().numpy())
+                    diag["fr_events"].append(ne.cpu().numpy().copy())
 
     if int(n_nonfinite.sum().item()) > 0:
         _abort(sim.n_steps, "non-finite detected")

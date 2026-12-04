@@ -311,3 +311,205 @@ neutral on (φ, ψ). The secondary half of P2 (best FR vs best ABF within ±7 %)
   * Endpoint caveat: on seeds 0–15, ABF ramp 20 reaches 0.200 at 100 ps vs FR's 0.210, but at a 44 % worse I_F.
     Ramp 20 was not re-run on the fresh seeds.
   * The exact-bias oracle (I_F 31) is far below both methods, so there is room left for something better.
+
+## 10. Why is the φ marginal of ABF + FR *less* uniform than ABF's? (opened 2026-12-04 ~01:00 UTC)
+
+The user noticed the third panel of the φ row: ABF + FR's TV distance to uniform is below ABF's at 5–25 ps and above
+it at 30–60 ps (ΔI_TV +0.9 % [−0.3, +2.1]; vs ABF ramp 10, ΔTV(100) +12.3 % [+4.9, +22.9]). Meanwhile e_F is
+−13 % and the mean force −28 %. The working hypothesis had been: FR gives a flatter marginal, hence a better mean
+force. Offline diagnostics on the Stage C φ arms (32 seeds, `scripts/diag_alanine_phi_marginal.py`) come first. Two
+GPU runs then test the explanation those diagnostics suggest.
+
+### 10.1 Pre-registration of the two runs (written before either started)
+
+Both runs use seeds 100–115 (block A, the same init and RNG as `C_phi_*_A`), FR 0.05 or ABF, ramp 5 ps.
+
+* **`M_fr_rec_A`**: the `C_phi_fr_A` configuration, run to 60 ps with `record_fr_hist` on. The recorder keeps the
+  φ bin counts just before and just after every FR opportunity; it draws no random number and changes no state.
+  * Check: its saves are bitwise equal to `C_phi_fr_A` for 0–60 ps.
+  * P-M1: the FR step itself lowers the binned TV (24 bins of 15°) and the KDE KL to uniform at ≥ 95 % of
+    opportunities after 5 ps. Its direct effect is small: |ΔTV| per opportunity ≤ events / N ≈ 0.003.
+* **`M_abf_disc_A`, `M_fr_disc_A`**: ABF and FR with the ABF accumulators fs and cs multiplied once by 0.05 at
+  10 ps. The mean force fs/cs is unchanged at that instant; the 0–10 ps transient samples then weigh like 0.5 ps of
+  new samples.
+  * Explanation under test: FR's later barrier samples are nearly unbiased, while ABF's are biased in the direction
+    that cancels the 0–10 ps contamination (§10.2). Hence:
+  * P-M2a: FR + discount has a smaller uniform-weighted F error and a smaller barrier error at 30–60 ps than
+    plain FR (`C_phi_fr_A`).
+  * P-M2b: FR + discount's marginal TV over [30, 60] ps is no longer above ABF + discount's
+    (median ΔI_TV[30, 60] ≤ 0).
+  * P-M2c: FR + discount keeps an e_F advantage over ABF + discount (median ΔI_F[1, 100] < 0).
+  * Falsifier: if FR + discount still has the larger TV in [30, 60] with barrier errors like plain FR's, the
+    transient-memory explanation is wrong.
+
+### 10.2 Offline diagnostics (Stage C φ arms, 32 seeds; `results/alanine_burnin/marginal_diag/`)
+
+Tables are in `DIAG.md`; the figure is `fig_marginal_mechanism.png`. Read in order:
+
+1. **The gap is real, and confined to 30–60 ps.** Paired over the window [30, 60] ps, FR's per-seed TV is **+25.4 %
+   [+22.4, +29.0], 0/32**. Over [5, 25] ps it is −7.0 % (32/32), so the full-run integral (+0.9 %) hides both.
+2. **The gap is not finite-K noise or clone correlation.** The histogram pooled over all 32 seeds has a floor of about
+   0.008 and shows the same gap: 0.063 vs 0.105 at 40 ps.
+3. **The gap sits in the bias, not in the walkers' lag behind it.** Take the equilibrium marginal of each arm's
+   current bias, exp(−(F − B_t)/kT): FR's is less uniform, +45 % over [30, 60]. FR's walkers sit *closer* to the
+   equilibrium of their own bias: the TV between the walkers and that marginal is −30 % over [30, 60] and −18 % over
+   [5, 25], 32/32 both. So FR does relax the walker population faster, but towards the current bias's equilibrium,
+   which is not uniform while the bias is still wrong.
+4. **The two panels weight φ differently.** e_F weights by the equilibrium ν; TV weights uniformly. With uniform
+   weighting, FR's F error is +27 % over [30, 60]; with ν weighting it is −36 %. ν is about 98 % on φ < 0. Uniformly
+   weighted, more than half the circle is two barriers (38 and 62 kJ/mol) around the φ > 0 island (C7ax/αL).
+5. **Where FR wins: the C5–C7eq shoulder, φ ≈ −100°.** At 30 ps, the bin at −98° carries 0.41 of ABF's total
+   ν-weighted squared mean-force error of 0.74; FR's is 0.09.
+   * FR has no more samples there (ratio 1.00–1.03); its samples are better.
+   * The force there depends on the hidden ψ. At equilibrium, 38 % of walkers at φ ≈ −98° have β-type ψ, which comes
+     from C5.
+   * At 20–30 ps ABF has 27–30 % and FR 40–44 %. FR adds 12–21 % more samples to the under-populated C5 basin, and
+     those walkers feed the shoulder with the missing ψ population.
+6. **Where FR loses: the two barriers around the φ > 0 island.** Both carry ±12–30 kJ/mol of error from samples
+   taken in the first 10 ps, while the walkers were being driven across them.
+   * The cumulative estimator never forgets those samples.
+   * After 15 ps, FR's new barrier samples are nearly unbiased (|error| ≤ 0.5 kJ/mol per window), so the transient
+     error only dilutes away.
+   * ABF's new barrier samples are biased by −0.6 to −0.9 (φ ≈ 0) and +1.3 to +2.7 kJ/mol (φ ≈ 120°), exactly the
+     direction that cancels the transient. ABF's walkers are still draining the over-filled island against their
+     bias.
+   * At 30 ps the far-barrier error is −0.38 (ABF) vs −2.19 kJ/mol (FR). FR's bias holds the island about 2 kJ/mol
+     too low in F, so FR's walkers over-fill it: 0.105 vs 0.063 seed-pooled TV at 40 ps.
+   * The island has ν ≈ 1 %, so e_F barely registers this.
+7. **The same mechanism appears in both regions.** FR's later samples are closer to conditional equilibrium
+   everywhere. In the shoulder, ABF's sample bias has the same sign as the transient error and causes the plateau.
+   On the barriers, ABF's sample bias has the opposite sign and cancels it.
+
+**Revised mechanism (for alanine ξ = φ).** The chain is not "FR → flatter marginal → better mean force". It is:
+FR → walker population closer to the equilibrium of the current bias → force samples closer to conditional
+equilibrium, including the hidden ψ mix → better mean force where ν lives. The marginal's distance to *uniform* is
+dominated by how fast the ν ≈ 0 barriers forget the 0–10 ps transient, and there ABF's lag happens to help. §10.1
+tests this.
+
+### 10.3 Results of the two runs (2026-12-04, 03:14–04:49 UTC, GPU 3; seeds 100–115)
+
+Tables are in `DIAG.md` (sections "Discount test" and "FR-event recorder"). The figures are
+`fig_marginal_discount.png` and `fig_fr_step.png`.
+
+**Bitwise check: FAILED, and the recorder is not the cause.** `M_fr_rec_A` differs from `C_phi_fr_A` by
+8.9e-16 kJ/mol in the PMF at save 0, before any FR event, and the difference grows chaotically to 0.23 at 9 ps.
+* The two discount arms run the reference code path exactly until 10 ps. They show the same divergence: 6.7e-16
+  at save 0 and 0.16–0.24 at 9 ps.
+* The cause is cross-process GPU round-off (float64 atomic adds in the histogram accumulation), not the new code.
+  The CPU test `test_fr_hist_recorder_and_discount` shows the recorder is bit-inert within one process.
+* The check as pre-registered assumed cross-process determinism, which this engine does not have on the GPU.
+  Arms with the same seeds are therefore paired statistically, not bitwise. That has always been true of the
+  Stage C contrasts too.
+* As a statistical replicate, the recorder run matches `C_phi_fr_A`: ΔI TV[5, 60] +0.0 % [−1.1, +0.5], ΔI e_F
+  −0.5 % [−1.3, −0.0].
+
+**P-M1: PASS.** After 5 ps, 1744 of 1760 FR opportunities fire at least one event.
+* The FR step lowers the binned TV in 99.8 % of them and the KDE KL in 100 %.
+* The size prediction was off: the median ΔTV is −0.0039 per step, not ≤ 0.003. The median step has 8 events and
+  8/2048 = 0.0039, so the bound events/N holds; my "≈ 0.003" assumed about 6 events.
+* Summed over 5–60 ps, FR's own pushes lower the TV by 0.483 (seed median). The MD between FR steps raises it by
+  0.345 net. By window (MD / FR):
+  * 5–10 ps: +0.418 / −0.071. This is the transient right after the ramp ends, when the walkers flood the island.
+  * 10–30 ps: −0.102 / −0.256.
+  * 30–60 ps: +0.044 / −0.155. Here the dynamics pull the walkers back toward their bias's equilibrium, undoing
+    about a third of FR's pushes.
+* So the non-uniformity of FR's marginal is made between FR steps, by the dynamics under the bias, never by the FR
+  step itself.
+
+**Where FR moves walkers (new, recorder).** Net change of a region's walker fraction per FR step, in units of
+1e-4 of N (seed median):
+
+| region | uniform share | 5–15 ps | 15–30 ps | 30–45 ps | 45–60 ps |
+|---|---|---|---|---|---|
+| C5 (φ < −105° or > 135°) | 0.333 | +37.6 | +35.9 | +19.4 | +9.0 |
+| shoulder/C7eq (−105° to −30°) | 0.208 | +11.5 | +20.9 | +12.0 | +7.6 |
+| barrier0 (−30° to 45°) | 0.208 | +10.0 | −3.0 | −5.0 | −3.1 |
+| C7ax island (45° to 90°) | 0.125 | −63.6 | −42.0 | −19.4 | −11.4 |
+| barrier120 (90° to 135°) | 0.125 | +3.8 | −10.3 | −6.2 | −2.9 |
+
+* **15–30 ps.** Both arms' walkers under-fill C5 (−0.206 ABF, −0.173 FR against uniform) and over-fill the island
+  (+0.175 / +0.165). FR removes walkers from the island and puts them into C5 and the shoulder.
+* That move crosses the 62 kJ/mol barrier at φ ≈ 120–135° (and the 38 kJ/mol one at φ ≈ 0). ABF's walkers have to
+  drain the island by diffusing over those barriers. This is the "FR walkers closer to their own bias's
+  equilibrium" result of §10.2 (tv_lag −18 % at 5–25 ps): FR shortcuts that barrier-limited drain.
+* **30–60 ps.** FR's walkers sit at the equilibrium of FR's bias:
+  * C5 −0.051 vs −0.054;
+  * island +0.056 vs +0.060.
+
+  ABF's walkers look almost uniform (C5 −0.006, island +0.036), but ABF's own bias equilibrium already *favours* C5
+  (+0.051). ABF's walkers are still lagging behind it. ABF's flatter marginal at 30–60 ps is a snapshot of a lag,
+  not of a better bias.
+
+**Discount arms (P-M2).**
+
+| contrast | ΔI e_F [1,100] | ΔI e_F [30,60] | ΔI e_F uniform [30,60] | ΔI mean force [10,30] | ΔI mean force [30,60] | ΔI TV [30,60] |
+|---|---|---|---|---|---|---|
+| FR+disc vs FR | +11.6 % [+7.8, +14.2] 1/16 | +47.3 % 0/16 | −9.2 % [−16.7, −4.9] 14/16 | +47.4 % 0/16 | +46.0 % 1/16 | −6.5 % [−9.5, −0.8] 12/16 |
+| ABF+disc vs ABF | −0.4 % [−1.8, +1.2] 9/16 | −16.4 % 16/16 | +6.8 % 3/16 | +53.9 % 0/16 | −31.7 % 16/16 | +75.8 % 0/16 |
+| **FR+disc vs ABF+disc** | **−3.8 % [−8.1, +1.7] 11/16** | +9.2 % [−3.9, +17.5] 6/16 | +4.1 % 4/16 | −23.9 % [−30.5, −20.5] 16/16 | +15.0 % [+1.5, +31.0] 4/16 | **−33.4 % [−36.5, −28.9] 16/16** |
+| FR vs ABF (block A) | −12.0 % [−14.2, −10.7] 16/16 | −35.7 % 16/16 | +32.5 % 0/16 | −19.6 % 16/16 | −43.2 % 16/16 | +26.3 % 0/16 |
+
+* **P-M2a: PARTIAL.**
+  * FR + discount has the smaller uniform-weighted F error at 30–60 ps (−9.2 %, 14/16).
+  * barrier0's error shrinks: +1.91 → −0.76 kJ/mol at 30 ps.
+  * barrier120's error keeps its size but flips sign: −2.25 → +2.33 at 30 ps, −0.96 → +1.05 at 60 ps.
+* **P-M2b: PASS.** With the 0–10 ps samples discounted, FR's marginal is *more* uniform than ABF's over [30, 60]:
+  −33.4 %, 16/16. The equilibrium marginal of FR's bias is no longer less uniform than ABF's (+4.9 % [−0.3, +18.4],
+  against +54.6 % without the discount). The TV gap of §10.2 is caused by how each arm's estimator carries the
+  0–10 ps transient.
+* **P-M2c: FAIL.** FR + discount keeps no clear e_F advantage: −3.8 % [−8.1, +1.7], 11/16. Its mean-force
+  advantage survives at 10–30 ps (−23.9 %, 16/16) but reverses at 30–60 ps (+15.0 % [+1.5, +31.0], 4/16).
+* **Falsifier: not triggered.** FR + discount does not have the larger TV, and its barrier errors are not FR's.
+
+**Caveat: the discount is not a clean removal of the transient.**
+* At 11 ps both discounted arms briefly reach e_F ≈ 0.2 kJ/mol, then climb to about 2 kJ/mol at 15 ps (left panel
+  of `fig_marginal_discount.png`).
+* The estimator, now dominated by a few picoseconds of samples, reacts fast and sets off a second transient. The
+  bias over-corrects and over-fills C5 in both arms:
+  * walkers +0.199 / +0.116 against uniform at 15–30 ps;
+  * bias equilibrium +0.112 / +0.121 at 30–60 ps.
+* The shoulder's β-ψ fraction falls to 0.18 / 0.20 at 15 ps, against 0.46 / 0.56 without the discount.
+* Window mean forces at 10–15 ps err by −3.7 / −2.6 kJ/mol (shoulder) and +7.6 / +5.6 (barrier120).
+* So P-M2c tests FR in a *different* regime, one with an over-filled C5. It is not a test of a cleaner version of the
+  same run.
+
+**What the discount arms add.**
+* In that regime C5 has no deficit for FR to fill. FR now moves walkers *out* of C5: cumulative C5 samples are
+  0.87–0.90 of ABF + discount's, against 1.17 without the discount.
+* The shoulder's β-ψ fraction is the same in both arms (0.43–0.44 vs 0.46–0.48 at 30–45 ps; equilibrium 0.38).
+* FR's mean-force advantage is gone after 30 ps.
+* FR flattens the marginal by a third here and buys nothing for the mean force at 30–60 ps. That is a direct
+  counterexample to "flatter marginal ⇒ better mean force" as a global statement.
+
+### 10.4 Answer to section 10
+
+1. **Each FR step makes the marginal more uniform** (99.8 % of steps). FR's less-uniform marginal at 30–60 ps comes
+   from the dynamics under the bias, between FR steps.
+2. **The hypothesis holds in a local, time-resolved form.**
+   * Between 5 and 25 ps FR's marginal *is* flatter (TV −7.0 %, 32/32). The mean-force gain is built in this window:
+     FR's window samples at the shoulder err by −0.24 to +0.48 kJ/mol over 15–30 ps, against ABF's −1.1 to −1.7.
+   * FR moves walkers out of the over-filled C7ax island, past the barriers that ABF's walkers must diffuse over,
+     into the under-filled C5 basin and the shoulder.
+   * The C5 walkers bring the β-ψ population that the shoulder's mean force needs: FR 0.40–0.46 vs ABF 0.27–0.31 at
+     20–30 ps, equilibrium 0.38.
+   * So faster marginal relaxation does drive the mean-force gain. The relevant target is the bias's equilibrium in
+     the regions where ν lives, not global uniformity.
+3. **After 30 ps the TV ordering flips for reasons e_F cannot see.**
+   * FR's walkers sit at the equilibrium of a bias that still remembers the 0–10 ps error at the island's barriers.
+     FR's later barrier samples are nearly unbiased, so nothing cancels that error.
+   * ABF's walkers look uniform only because they lag a bias that already over-corrects toward C5.
+   * The island and its barriers hold about 1 % of ν, so this shows in TV and in the uniform-weighted F error, not
+     in e_F.
+4. **A flatter marginal is not sufficient.** In the discount regime FR flattens the marginal by 33 % and gains
+   nothing in mean force after 30 ps, because the region it fills does not lack a conditional population.
+
+**Revised statement.** FR accelerates the mean force when it moves walkers into an under-filled region whose
+walkers carry conditional (hidden-coordinate) information the estimator is missing, faster than barrier crossing
+would. Global TV to uniform is not a progress measure for this. It can rise while the gain accrues, from bias
+error at ν ≈ 0 barriers (plain arms after 30 ps). It can fall with no gain at all (discount arms). For ξ = φ the
+convergence figure's third panel should therefore be read only together with the uniform- and ν-weighted F
+errors. The time-resolved TV contrast ([5, 25] vs [30, 60]) is the honest summary, not the full-run integral.
+
+The evidence that the C5 refill is what carries the shoulder gain is associational: two regimes, one with a C5
+deficit and a gain and one without either. No arm intervened on the C5 refill alone. Per the project rule, no
+matched-turnover arm was run.

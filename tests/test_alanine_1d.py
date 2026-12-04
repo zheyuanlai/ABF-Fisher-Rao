@@ -205,3 +205,31 @@ def test_fr_stop_default_hash_and_cutoff(rig):
     assert np.array_equal(full["pmf"][1], stop["pmf"][1]) and np.array_equal(full["events_cum"][1], stop["events_cum"][1])
     assert np.array_equal(stop["events_cum"][1], stop["events_cum"][2])             # no event after the stop
     assert int(full["events_cum"][2].sum()) > int(full["events_cum"][1].sum())
+
+
+def test_fr_hist_recorder_and_discount(rig):
+    """record_fr_hist is read-only (bitwise-identical run, same hash); abf_discount_* is inert at default, leaves every
+    save before the discount step untouched and changes the estimate after it (docs/ALANINE_BURNIN.md section 10)."""
+    from alanine.core1d_ala import Ala1DSimConfig as C
+    base = dict(cv="phi", store_accumulators=True)
+    assert C(**base).config_hash() == "8090ac4d8992"
+    assert C(**dict(base, record_fr_hist=True)).config_hash() == C(**base).config_hash()
+    assert C(**dict(base, abf_discount_steps=0, abf_discount_factor=1.0)).config_hash() == C(**base).config_hash()
+    assert C(**dict(base, abf_discount_steps=10000, abf_discount_factor=0.05)).config_hash() != C(**base).config_hash()
+    tff, _, X0, bm, _ = rig
+    lab = bm.label_tensor()
+    init = _init_dispersed(X0, 2, 16)
+    cv = BackboneCV1D("phi")
+    a = run_sampler_ala1d("fr_uniform", tff, cv, _cfg(fr_rate=200.0), [0, 1], init, lab, "cpu", verbose=False)
+    b = run_sampler_ala1d("fr_uniform", tff, cv, _cfg(fr_rate=200.0, record_fr_hist=True), [0, 1], init, lab, "cpu",
+                          verbose=False)
+    for k in ("pmf", "mean_force", "events_cum", "marg_hist"):
+        assert np.array_equal(a[k], b[k]), k
+    assert b["fr_hist_pre"].shape[1:] == (2, 97) and len(b["fr_hist_step"]) == b["fr_hist_pre"].shape[0] > 0
+    assert np.allclose(b["fr_hist_pre"].sum(-1), 16) and np.allclose(b["fr_hist_post"].sum(-1), 16)
+    moved = np.abs(b["fr_hist_post"] - b["fr_hist_pre"]).sum(-1) / 2                    # walkers that changed bin
+    assert np.all(moved <= b["fr_events"] + 1e-9)
+    d = run_sampler_ala1d("abf", tff, cv, _cfg(abf_discount_steps=31, abf_discount_factor=0.25), [0, 1], init, lab,
+                          "cpu", verbose=False)
+    e = run_sampler_ala1d("abf", tff, cv, _cfg(), [0, 1], init, lab, "cpu", verbose=False)
+    assert np.array_equal(d["pmf"][1], e["pmf"][1]) and not np.array_equal(d["counts"][2], e["counts"][2])

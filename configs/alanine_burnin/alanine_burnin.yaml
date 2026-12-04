@@ -224,3 +224,22 @@ stages:
     init: c7eq
     init_seed: 5152
     overrides: {cv: psi, rng_seed: 20261204, abf_warmup_steps: 5000}
+  # ---- section 10 marginal diagnostic (appended 2026-12-04 by hand; docs/ALANINE_BURNIN.md section 10.1)
+  M_fr_rec_A:
+    methods: [fr_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {cv: phi, rng_seed: 20261203, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 0, record_fr_hist: true, n_steps: 60000}
+  M_abf_disc_A:
+    methods: [abf]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {cv: phi, rng_seed: 20261203, abf_warmup_steps: 5000, abf_discount_steps: 10000, abf_discount_factor: 0.05}
+  M_fr_disc_A:
+    methods: [fr_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {cv: phi, rng_seed: 20261203, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 0, abf_discount_steps: 10000, abf_discount_factor: 0.05}
