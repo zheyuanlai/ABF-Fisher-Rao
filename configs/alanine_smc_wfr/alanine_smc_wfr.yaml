@@ -1,0 +1,156 @@
+# Alanine dipeptide, ABF vs ABF + birth-death Fisher-Rao vs ABF + SMC-WFR, 1-D CVs (docs/ALANINE_SMC_WFR.md;
+# design frozen in configs/alanine_smc_wfr/prereg.json before any run of this file's primary stages).
+# Base = the base block of configs/alanine_burnin/alanine_burnin.yaml, unchanged.  The ABF and birth-death arms
+# are the confirmed Stage C runs of the burn-in study (results/alanine_burnin/C_{phi,psi}_*_{A,B}); the stages
+# below add the SMC-WFR arm on the same 32 seeds, initial ensembles and dynamics streams.
+experiment_name: alanine_smc_wfr
+output_root: results/alanine_smc_wfr
+reference: results/alanine/reference/reference.npz
+stage: S_phi_smc_A
+base:
+  cv: phi
+  dt: 0.001
+  gamma: 1.0
+  temperature: 300.0
+  save_every: 1000
+  rng_seed: 20260903
+  init_equil_ps: 20.0
+  n_grid: 97
+  abf_estimator: histogram
+  abf_hist_levels: 4
+  abf_hist_fixed: false
+  abf_min_count: 800.0
+  abf_bandwidth: 0.08
+  abf_force_clip: 200.0
+  abf_warmup_steps: 5000
+  abf_project_periodic: true
+  kde_bandwidth: 0.15
+  fr_rate: 0.02
+  score_clip: 2.0
+  fr_start_steps: 0
+  fr_every: 500
+  max_event_fraction: 0.05
+  lineage_reset_steps: 6000
+  store_accumulators: true
+  n_steps: 100000
+  n_replicas: 2048
+stages:
+  S_phi_smc_A:
+    methods:
+    - smc_uniform
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides:
+      rng_seed: 20261203
+      abf_warmup_steps: 5000
+      fr_start_steps: 0
+      cv: phi
+      fr_rate: 0.05
+      smc_bins: 24
+  S_psi_smc_A:
+    methods:
+    - smc_uniform
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides:
+      rng_seed: 20261203
+      abf_warmup_steps: 5000
+      fr_start_steps: 0
+      cv: psi
+      fr_rate: 0.05
+      smc_bins: 24
+  S_phi_smc_B:
+    methods:
+    - smc_uniform
+    seeds: [116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131]
+    init: c7eq
+    init_seed: 5152
+    overrides:
+      rng_seed: 20261204
+      abf_warmup_steps: 5000
+      fr_start_steps: 0
+      cv: phi
+      fr_rate: 0.05
+      smc_bins: 24
+  S_psi_smc_B:
+    methods:
+    - smc_uniform
+    seeds: [116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131]
+    init: c7eq
+    init_seed: 5152
+    overrides:
+      rng_seed: 20261204
+      abf_warmup_steps: 5000
+      fr_start_steps: 0
+      cv: psi
+      fr_rate: 0.05
+      smc_bins: 24
+  X_phi_smc_b12_A:
+    methods:
+    - smc_uniform
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides:
+      rng_seed: 20261203
+      abf_warmup_steps: 5000
+      fr_start_steps: 0
+      cv: phi
+      fr_rate: 0.05
+      smc_bins: 12
+  X_phi_smc_b48_A:
+    methods:
+    - smc_uniform
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides:
+      rng_seed: 20261203
+      abf_warmup_steps: 5000
+      fr_start_steps: 0
+      cv: phi
+      fr_rate: 0.05
+      smc_bins: 48
+  X_phi_smc_r02_A:
+    methods:
+    - smc_uniform
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides:
+      rng_seed: 20261203
+      abf_warmup_steps: 5000
+      fr_start_steps: 0
+      cv: phi
+      fr_rate: 0.02
+      smc_bins: 24
+  X_phi_smc_r10_A:
+    methods:
+    - smc_uniform
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides:
+      rng_seed: 20261203
+      abf_warmup_steps: 5000
+      fr_start_steps: 0
+      cv: phi
+      fr_rate: 0.1
+      smc_bins: 24
+  smoke_phi:
+    methods:
+    - smc_uniform
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides:
+      rng_seed: 20261203
+      abf_warmup_steps: 5000
+      fr_start_steps: 0
+      cv: phi
+      fr_rate: 0.05
+      smc_bins: 24
+      n_steps: 2000
+      record_fr_hist: true

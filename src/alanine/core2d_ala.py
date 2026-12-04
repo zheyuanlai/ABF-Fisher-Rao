@@ -52,8 +52,8 @@ from .projection import clip_magnitude, require_odd_grid
 EPS = 1.0e-12
 TWO_PI = 2.0 * math.pi
 
-METHODS = ("abf", "fr_oracle", "fr_uniform", "fr_support")
-FR_METHODS = ("fr_oracle", "fr_uniform", "fr_support")
+METHODS = ("abf", "fr_oracle", "fr_uniform", "fr_support", "smc_uniform")
+FR_METHODS = ("fr_oracle", "fr_uniform", "fr_support", "smc_uniform")
 
 
 @dataclass(frozen=True)
@@ -102,9 +102,11 @@ class AlaSimConfig:
     lineage_reset_steps: int = 6_000       # 6 ps age-aware genealogy window
     fr_support_min_count: float = 1.0      # fr_support only: a cell is "visited" at this count
     fr_stop_steps: int = 0                 # FR events only at nxt < fr_stop_steps; 0 = never stop
+    # smc_uniform only (docs/ALANINE_SMC_WFR.md): selection cells per axis on the torus (12 = 30 deg cells)
+    smc_bins: int = 12
 
     _HASH_DEFAULT_DROP = ("abf_estimator", "abf_hist_levels", "abf_hist_fixed",
-                          "fr_support_min_count", "fr_stop_steps")
+                          "fr_support_min_count", "fr_stop_steps", "smc_bins")
     _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index")   # output-only
 
     def config_hash(self):
@@ -617,19 +619,29 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
                     and (sim.fr_stop_steps <= 0 or nxt < sim.fr_stop_steps)):
                 z1 = torch.nan_to_num(phi[:, 0].reshape(R, N), 0.0, 0.0, 0.0)
                 z2 = torch.nan_to_num(phi[:, 1].reshape(R, N), 0.0, 0.0, 0.0)
-                p_hat = d2.kde2(z1, z2, Kk1, Kk2, n, n, dz1, dz2)
-                if method == "fr_oracle":
-                    q_tgt = _oracle_target(F_ref_t, B, beta, dz1, dz2)
-                elif method == "fr_support":
-                    q_tgt = _support_target(csum, sim.fr_support_min_count, dz1, dz2)
-                else:
-                    q_tgt = _uniform_target(R, n, dz1, dz2, device, dtype)
-                score, _ = d2.fr_score_2d(z1, z2, p_hat, q_tgt, g1c, g2c, dz1, dz2, sim.score_clip)
-                score_std = score.std(1)
-                score_absmax = score.abs().amax(1)
                 rec = [] if snap_every > 0 else None
-                q, v, f_phys, anc, anc_age, ne = _birth_death_ala(
-                    q, v, f_phys, score, anc, anc_age, gens_fr, sim, sigma_v, record=rec)
+                if method == "smc_uniform":
+                    # SMC-WFR: exact Fisher--Rao step towards the uniform marginal on the cell histogram,
+                    # w_k = H_cell(k)^(alpha - 1), then grouped systematic resampling (no KDE, clip or cap)
+                    nb = int(sim.smc_bins)
+                    cell = smc_cell_index(z1, nb) * nb + smc_cell_index(z2, nb)
+                    q, v, f_phys, anc, anc_age, ne, lw = _smc_wfr_ala(
+                        q, v, f_phys, cell, nb * nb, anc, anc_age, gens_fr, sim, sigma_v, record=rec)
+                    score_std = lw.std(1)              # log(N w_k): the SMC analogue of the birth-death score
+                    score_absmax = lw.abs().amax(1)
+                else:
+                    p_hat = d2.kde2(z1, z2, Kk1, Kk2, n, n, dz1, dz2)
+                    if method == "fr_oracle":
+                        q_tgt = _oracle_target(F_ref_t, B, beta, dz1, dz2)
+                    elif method == "fr_support":
+                        q_tgt = _support_target(csum, sim.fr_support_min_count, dz1, dz2)
+                    else:
+                        q_tgt = _uniform_target(R, n, dz1, dz2, device, dtype)
+                    score, _ = d2.fr_score_2d(z1, z2, p_hat, q_tgt, g1c, g2c, dz1, dz2, sim.score_clip)
+                    score_std = score.std(1)
+                    score_absmax = score.abs().amax(1)
+                    q, v, f_phys, anc, anc_age, ne = _birth_death_ala(
+                        q, v, f_phys, score, anc, anc_age, gens_fr, sim, sigma_v, record=rec)
                 n_events += ne.to(n_events.device)
                 if rec:
                     for (rr, di, src) in rec:
@@ -729,3 +741,72 @@ def _birth_death_ala(q, v, f, score, anc, anc_age, gens, sim, sigma_v, record=No
         vn[r, di] = vfresh[:k]                # fresh Maxwell momenta for the child
         ne[r] = k
     return qn, vn, fn, an, ag, ne
+
+
+# ----------------------------------------------------------------------------- SMC-WFR selection
+def smc_cell_index(z, n_bins):
+    """Equal cells on the circle: angle ``z`` in [-pi, pi) -> index 0..n_bins-1."""
+    return torch.floor((z + math.pi) / (TWO_PI / n_bins)).long().clamp_(0, n_bins - 1)
+
+
+def smc_wfr_offspring(cell, n_cells, alpha, u0, keys):
+    """Offspring counts of one SMC-WFR selection step for one population.
+
+    ``cell`` (N,) long: selection cell of every walker; ``H_j`` = its occupation.  The exact solution over one
+    interval of the Fisher--Rao flow ``dp/dt = -rate p (log(p/u) - KL(p|u))`` towards the uniform law ``u`` on
+    the occupied cells is ``p_j -> p_j^alpha / sum_i p_i^alpha`` with ``alpha = exp(-rate * interval)``, i.e.
+    walker weights ``w_k ~ H_cell(k)^(alpha - 1)``.  Resampling is systematic on walkers ordered by cell (random
+    order inside a cell, ``keys`` (N,) uniform): one uniform number ``u0`` places N equally spaced points on the
+    cumulative weights, so every walker gets floor(N w_k) or ceil(N w_k) copies and every cell stays within one
+    walker of its expected population.  Returns ``(counts (N,) long, log(N w) (N,))``.
+    """
+    N = cell.numel()
+    H = torch.bincount(cell, minlength=n_cells).to(keys.dtype)
+    w = H[cell] ** (alpha - 1.0)
+    w = w / w.sum()
+    order = torch.argsort(cell.to(keys.dtype) + keys)
+    c = torch.cumsum(w[order], 0)
+    c = c * (N / c[-1])
+    m = (torch.floor(c - u0).long() + 1).clamp_(0, N)     # number of points u0 + k (k = 0..N-1) at or below c_i
+    m[-1] = N
+    cnt = torch.zeros(N, dtype=torch.long, device=cell.device)
+    cnt[order] = torch.diff(m, prepend=m.new_zeros(1))
+    return cnt, torch.log(N * w)
+
+
+def _smc_wfr_ala(q, v, f, cell, n_cells, anc, anc_age, gens, sim, sigma_v, record=None):
+    """SMC-WFR selection of the full state (the counterpart of ``_birth_death_ala``; same clone convention:
+    the child takes the parent's position, cached physical force and genealogy, and fresh Maxwell momenta).
+    A walker with at least one copy keeps its slot and its momenta; extra copies overwrite the slots of the
+    walkers with no copy.  Fixed RNG consumption per opportunity and seed (1 + N uniforms, N x A x 3 normals).
+    Returns ``(q, v, f, anc, anc_age, n_replaced (R,), log(N w) (R, N))``."""
+    R, N = cell.shape
+    alpha = math.exp(-sim.fr_rate * sim.dt * sim.fr_every)
+    qn, vn, fn = q.clone(), v.clone(), f.clone()
+    an, ag = anc.clone(), anc_age.clone()
+    ne = torch.zeros(R, dtype=torch.long, device=q.device)
+    lw = torch.zeros(R, N, device=q.device, dtype=q.dtype)
+    A = q.shape[-2]
+    idx = torch.arange(N, device=q.device)
+    for r in range(R):
+        g = gens[r]
+        u0 = torch.rand(1, generator=g, device=q.device, dtype=q.dtype)
+        keys = torch.rand(N, generator=g, device=q.device, dtype=q.dtype)
+        vfresh = torch.randn((N, A, 3), generator=g, device=q.device, dtype=q.dtype) * sigma_v
+        if sim.fr_rate <= 0.0:
+            continue
+        cnt, lw[r] = smc_wfr_offspring(cell[r], n_cells, alpha, u0, keys)
+        di = torch.nonzero(cnt == 0, as_tuple=False).flatten()
+        k = int(di.numel())
+        if k == 0:
+            continue
+        src = torch.repeat_interleave(idx, (cnt - 1).clamp_min(0))
+        if record is not None:
+            record.append((r, di.clone(), src.clone()))
+        qn[r, di] = q[r, src]
+        fn[r, di] = f[r, src]
+        an[r, di] = anc[r, src]
+        ag[r, di] = anc_age[r, src]
+        vn[r, di] = vfresh[:k]
+        ne[r] = k
+    return qn, vn, fn, an, ag, ne, lw

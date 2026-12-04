@@ -1,0 +1,61 @@
+{
+  "study": "alanine dipeptide: ABF vs ABF + birth-death Fisher-Rao vs ABF + SMC-WFR, CVs phi, psi and (phi, psi)",
+  "frozen_utc": "2026-12-04T16:50Z",
+  "frozen_before": "any run of the primary or exploratory stages (two 2 ps GPU smoke runs of the SMC arm were made and deleted; their only use was to check that the code path runs and that turnover is of the birth-death order)",
+  "question": "Does the SMC approximation of the Fisher-Rao flow (histogram weights + systematic resampling) reproduce the outcome of the accepted birth-death scheme on alanine dipeptide for each choice of CV?",
+  "system": "Ace-Ala-Nme in vacuum, 300 K, BAOAB dt 1 fs, friction 1 /ps, 2048 walkers, 100 ps, all walkers start in C7eq; projected histogram ABF (1-D: 97 bins, c_min 800, ramp 5 ps; 2-D: 97 x 97 bins, c_min 800, ramp 5 ps)",
+  "arms": {
+    "abf": "the confirmed Stage C runs of the burn-in study: results/alanine_burnin/{C_phi_abf_w5, C_psi_abf, D2_C_abf}_{A,B}",
+    "bd": "ABF + birth-death Fisher-Rao (accepted law: reflected KDE bandwidth 0.15 rad, score clip 2, cap 5 % of the walkers per opportunity, rate 0.05 /ps, opportunities every 0.5 ps from 0.5 ps): results/alanine_burnin/{C_phi_fr, C_psi_fr, D2_C_fr}_{A,B}",
+    "smc": "ABF + SMC-WFR (new runs): at the same opportunities, weights w_k ~ H_b(k)^(alpha - 1) with H the walker histogram on the selection cells and alpha = exp(-0.05 * 0.5) = 0.9753 (the exact Fisher-Rao step towards uniform on the histogram at the birth-death rate), then systematic resampling on walkers grouped by cell; no KDE, no clip, no cap; clones take the parent's position and fresh Maxwell momenta, as in the birth-death arm"
+  },
+  "selection_cells_primary": {
+    "phi": "24 equal bins of 15 deg",
+    "psi": "24 equal bins of 15 deg",
+    "2d": "12 x 12 equal cells of 30 deg"
+  },
+  "selection_cells_rationale": "fixed a priori as the cells on which the distance of the marginal to uniform has been scored since the burn-in study (15 deg in 1-D, 30 deg x 30 deg in 2-D); not tuned",
+  "seeds": "32 per CV in two 16-seed blocks: A = 100-115 (init_seed 5151, rng_seed 20261203), B = 116-131 (init_seed 5152, rng_seed 20261204); the SMC arm uses the initial ensembles and dynamics streams of the ABF and birth-death arms",
+  "known_before_the_runs": "the ABF and birth-death results on these seeds (birth-death vs ABF, matched ramp: phi dI_F -13.0 % 32/32 SAFE_ACCELERATOR, (phi, psi) -0.0 % NEUTRAL, psi +0.3 % NEUTRAL_SIG with hidden phi > 0 mass -28.8 %); no SMC result on any alanine seed",
+  "pairing": "by seed; the GPU engine is not bitwise reproducible across processes, so arms share the initial ensemble and the noise stream but are paired statistically, as the ABF and birth-death arms always were",
+  "metrics": "those of scripts/analyze_alanine_burnin.py, unchanged: e_F(t) = equilibrium-weighted aligned L2 error of the free energy against the reference; I_F = integral of e_F over [1, 100] ps (primary); e_F(100 ps) (endpoint); mean-force error; TV distance of the instantaneous xi marginal from uniform; psi only: walker mass at hidden phi > 0. Statistic: per-seed (b - a) / a, median, BCa 95 % interval, wins",
+  "rules": {
+    "R1_vs_ABF": "per CV, the frozen verdict of the burn-in study (scripts/analyze_fr_start_timing.verdict): SAFE_ACCELERATOR / ACCELERATION_POSITIVE (median dI_F <= -10 % and interval below 0; safe if endpoint median <= +5 %), NEUTRAL (|median dI_F| < 10 % and endpoint within 5 %; suffix _SIG if the interval excludes 0), HARMFUL, INCONCLUSIVE; genealogy floors ESS_age >= 0.30, w_max <= 0.05, mean replaced fraction per opportunity < 5 %",
+    "R2_SMC_vs_BD": "per CV on dI_F: EQUIVALENT if the 95 % interval lies inside (-10 %, +10 %) (suffix _SIG if it excludes 0); else SMC_BETTER if the interval is below 0, SMC_WORSE if above 0, else UNRESOLVED. Same on e_F(100) with margin 25 %",
+    "R3_overall": "the SMC approximation REPRODUCES birth-death Fisher-Rao on alanine if, for each of the three CVs, the R1 class of the SMC arm (positive / neutral / harmful) equals that of the birth-death arm and R2 is EQUIVALENT on dI_F"
+  },
+  "predictions": {
+    "P1": "phi: SMC vs ABF dI_F between -18 % and -6 % (birth-death: -13.0 %)",
+    "P2": "phi: SMC vs birth-death EQUIVALENT on dI_F",
+    "P3": "psi: SMC vs ABF NEUTRAL on dI_F and walker mass at hidden phi > 0 at 100 ps below ABF (birth-death: -28.8 %)",
+    "P4": "(phi, psi): SMC vs ABF |median dI_F| < 5 %",
+    "P5": "SMC replaces between 0.9 and 1.5 times as many walkers as birth-death on every CV",
+    "P6": "exploratory, phi: 12 and 48 selection bins within 5 % of 24 bins on median I_F; (phi, psi): 24 x 24 cells not better than 12 x 12",
+    "P7": "exploratory, phi: SMC at rate 0.05 not worse than rates 0.02 and 0.10 by more than 5 % on median I_F"
+  },
+  "stages": {
+    "primary": [
+      "S_phi_smc_A",
+      "S_phi_smc_B",
+      "S_psi_smc_A",
+      "S_psi_smc_B",
+      "D2_S_smc_A",
+      "D2_S_smc_B"
+    ],
+    "exploratory_block_A_only": [
+      "X_phi_smc_b12_A",
+      "X_phi_smc_b48_A",
+      "X_phi_smc_r02_A",
+      "X_phi_smc_r10_A",
+      "D2_X_smc_b24_A"
+    ],
+    "configs": [
+      "configs/alanine_smc_wfr/alanine_smc_wfr.yaml",
+      "configs/alanine_smc_wfr/alanine_smc_wfr_2d.yaml"
+    ]
+  },
+  "exploratory_reading": "16 seeds, one block, no confirmation: reported as sensitivity of the SMC arm, not used to choose the primary arm",
+  "not_run": "no sham / matched-turnover arm (standing rule); no multinomial resampling arm (harmful on the gateway)",
+  "compute": "GPU, at most 2 devices, one process each (every device is shared with other users); about 9 GPU-hours",
+  "engine": "method smc_uniform in src/alanine/core1d_ala.py and core2d_ala.py; the existing arms are bitwise unchanged on CPU (9 reference runs) and tests/test_alanine_smc_wfr.py passes"
+}

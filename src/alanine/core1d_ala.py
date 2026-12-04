@@ -50,12 +50,13 @@ from alkanes import periodic as per
 from alkanes.core import _recentered_clipped_score
 from alkanes.cv import DihedralCV
 
-from .core2d_ala import EPS, _ancestor_stats_t, _birth_death_ala, _dihedral_iupac_t
+from .core2d_ala import (EPS, _ancestor_stats_t, _birth_death_ala, _dihedral_iupac_t, _smc_wfr_ala,
+                         smc_cell_index)
 from .cv2d import rb_to_iupac
 from .dynamics import KB, SeedFailure
 
 TWO_PI = 2.0 * math.pi
-METHODS = ("abf", "fr_uniform")
+METHODS = ("abf", "fr_uniform", "smc_uniform")
 CV_ATOMS = {"phi": (4, 6, 8, 14), "psi": (6, 8, 14, 16)}
 
 
@@ -149,11 +150,14 @@ class Ala1DSimConfig:
     #     Per-step ABF-sample accumulators split by tag (count, force sum, count with beta-type hidden psi) and the
     #     regions of every death / birth.  Pure output: no RNG draw, no state change. ---
     record_provenance: bool = False
+    # --- smc_uniform only (docs/ALANINE_SMC_WFR.md): number of equal selection bins on the circle (24 = 15 deg) ---
+    smc_bins: int = 24
 
     _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index", "record_fr_hist",
                          "record_provenance")
     _V2_DEFAULTS = dict(abf_project_periodic=False, abf_forget_rate=0.0, bias_mode="adaptive",
-                        frozen_label="", fr_stop_steps=0, abf_discount_steps=0, abf_discount_factor=1.0)
+                        frozen_label="", fr_stop_steps=0, abf_discount_steps=0, abf_discount_factor=1.0,
+                        smc_bins=24)
 
     def config_hash(self):
         import hashlib, json
@@ -292,7 +296,8 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
     base_cv = getattr(cv, "cv", cv)            # GraphedCV wraps the CV; read names from the base
     if getattr(base_cv, "name", None) != sim.cv:
         raise ValueError(f"cv object is {getattr(base_cv, 'name', None)!r} but the config says {sim.cv!r}")
-    is_fr = method == "fr_uniform"
+    is_smc = method == "smc_uniform"
+    is_fr = method in ("fr_uniform", "smc_uniform")
     R, N = len(seeds), sim.n_replicas
     A = tff.n_atoms
     beta = 1.0 / (KB * sim.temperature)
@@ -546,14 +551,23 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                 q_at = per.circular_interp(q_uniform, grid, z1)
                 log_ratio = torch.log(p_hat.clamp_min(EPS)) - torch.log(q_uniform.clamp_min(EPS))
                 kl = (p_hat * log_ratio).sum(-1) * dphi
-                raw = torch.log(p_at.clamp_min(EPS)) - torch.log(q_at.clamp_min(EPS)) - kl[:, None]
-                score = _recentered_clipped_score(raw, sim.score_clip)
-                score_std = score.std(1); score_absmax = score.abs().amax(1)
                 rec = [] if (snap_every > 0 or prov) else None
                 hid_ev = (_dihedral_iupac_t(q.reshape(R * N, A, 3), hidden_atoms).reshape(R, N)
                           if snap_every > 0 else None)
-                q, v, f_phys, anc, anc_age, ne = _birth_death_ala(
-                    q, v, f_phys, score, anc, anc_age, gens_fr, sim, sigma_v, record=rec)
+                if is_smc:
+                    # SMC-WFR: exact Fisher--Rao step towards uniform on the walker histogram, w_k =
+                    # H_bin(k)^(alpha - 1), grouped systematic resampling.  The KDE above only feeds the
+                    # diagnostics (kl, record_fr_hist); the selection uses no KDE, no clip and no cap.
+                    q, v, f_phys, anc, anc_age, ne, lw = _smc_wfr_ala(
+                        q, v, f_phys, smc_cell_index(z1, int(sim.smc_bins)), int(sim.smc_bins), anc, anc_age,
+                        gens_fr, sim, sigma_v, record=rec)
+                    score_std = lw.std(1); score_absmax = lw.abs().amax(1)
+                else:
+                    raw = torch.log(p_at.clamp_min(EPS)) - torch.log(q_at.clamp_min(EPS)) - kl[:, None]
+                    score = _recentered_clipped_score(raw, sim.score_clip)
+                    score_std = score.std(1); score_absmax = score.abs().amax(1)
+                    q, v, f_phys, anc, anc_age, ne = _birth_death_ala(
+                        q, v, f_phys, score, anc, anc_age, gens_fr, sim, sigma_v, record=rec)
                 n_events += ne.to(n_events.device)
                 if rec and snap_every > 0:
                     for (rr, di, src) in rec:
