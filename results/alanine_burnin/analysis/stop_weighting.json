@@ -1,0 +1,749 @@
+{
+ "arms": {
+  "ABF ramp 5 (matched)": "results/alanine_1d_v2/phi_pabf",
+  "ABF ramp 10 (best ABF)": "results/alanine_burnin/W_abf_w10",
+  "FR, never stopped": "results/alanine_burnin/W_u05_w5",
+  "FR, stop at 50 ps": "results/alanine_burnin/T_stop50",
+  "FR, stop at 20 ps": "results/alanine_burnin/T_stop20"
+ },
+ "windows": [
+  [
+   1,
+   100
+  ],
+  [
+   5,
+   25
+  ],
+  [
+   30,
+   60
+  ],
+  [
+   60,
+   100
+  ]
+ ],
+ "contrasts": {
+  "FR, never stopped vs ABF ramp 5 (matched) nu I(1, 100)": {
+   "median": -0.13470711868993476,
+   "lo": -0.14945999617880662,
+   "hi": -0.11887930809198516,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) nu I(5, 25)": {
+   "median": -0.015514192059837107,
+   "lo": -0.021006802262936383,
+   "hi": -0.00602163643564743,
+   "win_rate": 0.75,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) nu I(30, 60)": {
+   "median": -0.36903653679956167,
+   "lo": -0.39835780448770886,
+   "hi": -0.34691892647119216,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) nu I(60, 100)": {
+   "median": -0.31521609013908425,
+   "lo": -0.36965787917408066,
+   "hi": -0.2725220098367006,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) nu t30": {
+   "median": -0.26197871042500576,
+   "wins": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) nu t60": {
+   "median": -0.37491757983501595,
+   "wins": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) nu t100": {
+   "median": -0.23864637097350871,
+   "wins": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) uni I(1, 100)": {
+   "median": 0.08048903645871441,
+   "lo": 0.05997594775412164,
+   "hi": 0.10253487800950789,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) uni I(5, 25)": {
+   "median": 0.0530561513065778,
+   "lo": 0.03630701749758427,
+   "hi": 0.06579933966717105,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) uni I(30, 60)": {
+   "median": 0.29297235793782433,
+   "lo": 0.16333689996017242,
+   "hi": 0.3477917257137852,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) uni I(60, 100)": {
+   "median": 0.24458533062869975,
+   "lo": 0.16217738498156453,
+   "hi": 0.3002341282127561,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) uni t30": {
+   "median": 0.4663633482057752,
+   "wins": 0
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) uni t60": {
+   "median": 0.24089434860220083,
+   "wins": 0
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) uni t100": {
+   "median": 0.2363186858069426,
+   "wins": 0
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) mf I(1, 100)": {
+   "median": -0.2815630054838174,
+   "lo": -0.3160376090567779,
+   "hi": -0.24079236252615865,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) mf I(5, 25)": {
+   "median": -0.1491003714580642,
+   "lo": -0.19513381060776636,
+   "hi": -0.13603774918240016,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) mf I(30, 60)": {
+   "median": -0.40826856119996546,
+   "lo": -0.4679805506390502,
+   "hi": -0.36914636425135505,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) mf I(60, 100)": {
+   "median": -0.4016692746187426,
+   "lo": -0.445077424608346,
+   "hi": -0.3544284273934343,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) mf t30": {
+   "median": -0.3460679015297865,
+   "wins": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) mf t60": {
+   "median": -0.4457109359135678,
+   "wins": 16
+  },
+  "FR, never stopped vs ABF ramp 5 (matched) mf t100": {
+   "median": -0.3570024940106269,
+   "wins": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) nu I(1, 100)": {
+   "median": -0.13710488865909798,
+   "lo": -0.15765049269098466,
+   "hi": -0.12319254159873431,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) nu I(5, 25)": {
+   "median": -0.010293627055178636,
+   "lo": -0.025960635107112898,
+   "hi": -0.0006098492232315175,
+   "win_rate": 0.75,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) nu I(30, 60)": {
+   "median": -0.377325540589879,
+   "lo": -0.4142343003588029,
+   "hi": -0.3452692563799625,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) nu I(60, 100)": {
+   "median": -0.3214154049079424,
+   "lo": -0.35871526841605,
+   "hi": -0.25970592289762723,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) nu t30": {
+   "median": -0.2679693349937038,
+   "wins": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) nu t60": {
+   "median": -0.3805702123289587,
+   "wins": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) nu t100": {
+   "median": -0.2576370811400338,
+   "wins": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) uni I(1, 100)": {
+   "median": 0.07994404323557967,
+   "lo": 0.057332069310724446,
+   "hi": 0.08724623132494755,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) uni I(5, 25)": {
+   "median": 0.05785233821906231,
+   "lo": 0.029997199949040203,
+   "hi": 0.06902638013805024,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) uni I(30, 60)": {
+   "median": 0.2612796659731711,
+   "lo": 0.14719945725398828,
+   "hi": 0.34773347534072274,
+   "win_rate": 0.0625,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) uni I(60, 100)": {
+   "median": 0.19158635398268054,
+   "lo": 0.11687752234315915,
+   "hi": 0.2590374552418789,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) uni t30": {
+   "median": 0.45198770675585975,
+   "wins": 0
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) uni t60": {
+   "median": 0.181594889763256,
+   "wins": 1
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) uni t100": {
+   "median": 0.18662838458924202,
+   "wins": 0
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) mf I(1, 100)": {
+   "median": -0.28153016704246314,
+   "lo": -0.31555537134320594,
+   "hi": -0.26280156517531195,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) mf I(5, 25)": {
+   "median": -0.14520992489074025,
+   "lo": -0.18754990332179308,
+   "hi": -0.13659477967291994,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) mf I(30, 60)": {
+   "median": -0.4413306315124641,
+   "lo": -0.48700475134242993,
+   "hi": -0.3894438197712137,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) mf I(60, 100)": {
+   "median": -0.391730978816601,
+   "lo": -0.4322345213823826,
+   "hi": -0.3344716524936501,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) mf t30": {
+   "median": -0.3738742523250742,
+   "wins": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) mf t60": {
+   "median": -0.4285531649353864,
+   "wins": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 5 (matched) mf t100": {
+   "median": -0.34574717566788804,
+   "wins": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) nu I(1, 100)": {
+   "median": -0.09791334778276273,
+   "lo": -0.12418758494286447,
+   "hi": -0.08995020745976585,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) nu I(5, 25)": {
+   "median": -0.016035277835130902,
+   "lo": -0.024134970554888925,
+   "hi": 0.002158163240880311,
+   "win_rate": 0.6875,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) nu I(30, 60)": {
+   "median": -0.2917541368067538,
+   "lo": -0.36646772861292753,
+   "hi": -0.2732794105819367,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) nu I(60, 100)": {
+   "median": -0.21101992259757243,
+   "lo": -0.25133157679609003,
+   "hi": -0.18396786307371085,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) nu t30": {
+   "median": -0.25710174447908063,
+   "wins": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) nu t60": {
+   "median": -0.2428485368601152,
+   "wins": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) nu t100": {
+   "median": -0.1647977784325163,
+   "wins": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) uni I(1, 100)": {
+   "median": 0.046860825071027554,
+   "lo": 0.014450464164404873,
+   "hi": 0.06545834445529043,
+   "win_rate": 0.0625,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) uni I(5, 25)": {
+   "median": 0.05660436039989477,
+   "lo": 0.027914377490225847,
+   "hi": 0.06787376501713552,
+   "win_rate": 0.0625,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) uni I(30, 60)": {
+   "median": 0.08003379121553136,
+   "lo": 0.018754953425231143,
+   "hi": 0.14857457261481932,
+   "win_rate": 0.1875,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) uni I(60, 100)": {
+   "median": 0.05197805908698074,
+   "lo": -0.013435318947172013,
+   "hi": 0.07290090168434524,
+   "win_rate": 0.4375,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) uni t30": {
+   "median": 0.3357455822727906,
+   "wins": 0
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) uni t60": {
+   "median": 0.018203792679087005,
+   "wins": 7
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) uni t100": {
+   "median": 0.05214558384140444,
+   "wins": 4
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) mf I(1, 100)": {
+   "median": -0.21539251690213618,
+   "lo": -0.23621503542791616,
+   "hi": -0.18477701483823739,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) mf I(5, 25)": {
+   "median": -0.14285306127577982,
+   "lo": -0.1866884842405337,
+   "hi": -0.12809031316677782,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) mf I(30, 60)": {
+   "median": -0.3177004203403648,
+   "lo": -0.3429268484770336,
+   "hi": -0.26210524053327944,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) mf I(60, 100)": {
+   "median": -0.24453427331203856,
+   "lo": -0.33995694404077315,
+   "hi": -0.20148477451524244,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) mf t30": {
+   "median": -0.29578454037431756,
+   "wins": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) mf t60": {
+   "median": -0.27153827831942534,
+   "wins": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 5 (matched) mf t100": {
+   "median": -0.27336834419416256,
+   "wins": 15
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) nu I(1, 100)": {
+   "median": -0.12813158044191114,
+   "lo": -0.14527705388865697,
+   "hi": -0.10571055298687065,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) nu I(5, 25)": {
+   "median": -0.2853004692290643,
+   "lo": -0.30211662273528067,
+   "hi": -0.27276029481293124,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) nu I(30, 60)": {
+   "median": 0.003986061988294592,
+   "lo": -0.048556771550312586,
+   "hi": 0.08739704690339187,
+   "win_rate": 0.5,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) nu I(60, 100)": {
+   "median": -0.11709810713096766,
+   "lo": -0.1570560531318964,
+   "hi": -0.051613977706672434,
+   "win_rate": 0.75,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) nu t30": {
+   "median": 0.0651722808305979,
+   "wins": 0
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) nu t60": {
+   "median": -0.09637100000937604,
+   "wins": 11
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) nu t100": {
+   "median": -0.11281231934110147,
+   "wins": 13
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) uni I(1, 100)": {
+   "median": -0.1176479932662688,
+   "lo": -0.13898586630939538,
+   "hi": -0.10663289530901307,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) uni I(5, 25)": {
+   "median": -0.29472833412957766,
+   "lo": -0.30736264660810597,
+   "hi": -0.27515722260439457,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) uni I(30, 60)": {
+   "median": 0.16747010808317184,
+   "lo": 0.10469800649341035,
+   "hi": 0.2843298577054983,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) uni I(60, 100)": {
+   "median": 0.2777745090178948,
+   "lo": 0.213518556500443,
+   "hi": 0.3685831004142879,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) uni t30": {
+   "median": -0.03779962014102478,
+   "wins": 9
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) uni t60": {
+   "median": 0.3038560927220679,
+   "wins": 0
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) uni t100": {
+   "median": 0.2517992892463332,
+   "wins": 0
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) mf I(1, 100)": {
+   "median": -0.12350981099976356,
+   "lo": -0.16981531269883376,
+   "hi": -0.07407477808098287,
+   "win_rate": 0.9375,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) mf I(5, 25)": {
+   "median": -0.13836522092469922,
+   "lo": -0.16729396397957663,
+   "hi": -0.10463936450913788,
+   "win_rate": 0.9375,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) mf I(30, 60)": {
+   "median": -0.04485634268439691,
+   "lo": -0.09899524079981342,
+   "hi": 0.07741063000083402,
+   "win_rate": 0.625,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) mf I(60, 100)": {
+   "median": -0.18220513586004622,
+   "lo": -0.2828303359683089,
+   "hi": -0.046798374145402735,
+   "win_rate": 0.75,
+   "n": 16
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) mf t30": {
+   "median": 0.16958731663009075,
+   "wins": 3
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) mf t60": {
+   "median": -0.1739425332324125,
+   "wins": 12
+  },
+  "FR, never stopped vs ABF ramp 10 (best ABF) mf t100": {
+   "median": -0.17703928689851134,
+   "wins": 12
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) nu I(1, 100)": {
+   "median": -0.1381037272315599,
+   "lo": -0.14752838646137145,
+   "hi": -0.10767042733252702,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) nu I(5, 25)": {
+   "median": -0.2854487426571556,
+   "lo": -0.29797097075413287,
+   "hi": -0.2741339511496911,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) nu I(30, 60)": {
+   "median": -0.0006144750152166094,
+   "lo": -0.02954141634349415,
+   "hi": 0.06974325639834451,
+   "win_rate": 0.5,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) nu I(60, 100)": {
+   "median": -0.13779909195354553,
+   "lo": -0.17403814844334858,
+   "hi": -0.05590583258906551,
+   "win_rate": 0.75,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) nu t30": {
+   "median": 0.075721515755927,
+   "wins": 1
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) nu t60": {
+   "median": -0.11969246060059313,
+   "wins": 12
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) nu t100": {
+   "median": -0.11682696515854252,
+   "wins": 12
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) uni I(1, 100)": {
+   "median": -0.13036229834166368,
+   "lo": -0.14446057555635483,
+   "hi": -0.11969375553274,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) uni I(5, 25)": {
+   "median": -0.2967151595626891,
+   "lo": -0.30746510539140726,
+   "hi": -0.2852346623688725,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) uni I(30, 60)": {
+   "median": 0.17704641923868575,
+   "lo": 0.09297059932010118,
+   "hi": 0.25292970601659637,
+   "win_rate": 0.0625,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) uni I(60, 100)": {
+   "median": 0.23631825558811076,
+   "lo": 0.17821547395359916,
+   "hi": 0.27474656826912564,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) uni t30": {
+   "median": -0.03612482159476227,
+   "wins": 11
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) uni t60": {
+   "median": 0.267056359992095,
+   "wins": 0
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) uni t100": {
+   "median": 0.17843124362555507,
+   "wins": 0
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) mf I(1, 100)": {
+   "median": -0.1433157005943357,
+   "lo": -0.18753808863700877,
+   "hi": -0.09944510403448217,
+   "win_rate": 0.8125,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) mf I(5, 25)": {
+   "median": -0.1376383901101395,
+   "lo": -0.16341373831181882,
+   "hi": -0.1080219759861013,
+   "win_rate": 0.9375,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) mf I(30, 60)": {
+   "median": -0.10663928393287729,
+   "lo": -0.15574478877511272,
+   "hi": -0.0026630571842302733,
+   "win_rate": 0.6875,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) mf I(60, 100)": {
+   "median": -0.2258333703252668,
+   "lo": -0.3124984233574952,
+   "hi": -0.10295336829396062,
+   "win_rate": 0.8125,
+   "n": 16
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) mf t30": {
+   "median": 0.09740708052467406,
+   "wins": 4
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) mf t60": {
+   "median": -0.20780493664141475,
+   "wins": 12
+  },
+  "FR, stop at 50 ps vs ABF ramp 10 (best ABF) mf t100": {
+   "median": -0.1927556440819116,
+   "wins": 13
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) nu I(1, 100)": {
+   "median": -0.10581623215865636,
+   "lo": -0.11613475945966109,
+   "hi": -0.08871008137484822,
+   "win_rate": 0.875,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) nu I(5, 25)": {
+   "median": -0.2876177642276231,
+   "lo": -0.2961127333835101,
+   "hi": -0.2771209138071795,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) nu I(30, 60)": {
+   "median": 0.08824357984913273,
+   "lo": 0.030763693749326478,
+   "hi": 0.15922697699200364,
+   "win_rate": 0.125,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) nu I(60, 100)": {
+   "median": 0.011952074999105437,
+   "lo": -0.04659651316980325,
+   "hi": 0.10033724528441172,
+   "win_rate": 0.375,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) nu t30": {
+   "median": 0.07805838497111783,
+   "wins": 1
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) nu t60": {
+   "median": 0.035163256136165444,
+   "wins": 5
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) nu t100": {
+   "median": 0.013434948229001709,
+   "wins": 7
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) uni I(1, 100)": {
+   "median": -0.1558033273710614,
+   "lo": -0.16622498877549213,
+   "hi": -0.15007586791090577,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) uni I(5, 25)": {
+   "median": -0.2971867059384199,
+   "lo": -0.3052420300037123,
+   "hi": -0.2823406622045466,
+   "win_rate": 1.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) uni I(30, 60)": {
+   "median": 0.010547592591147587,
+   "lo": -0.050394964810852615,
+   "hi": 0.04123277495479605,
+   "win_rate": 0.4375,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) uni I(60, 100)": {
+   "median": 0.05511327553579203,
+   "lo": 0.03688902628161713,
+   "hi": 0.0686558649432257,
+   "win_rate": 0.0,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) uni t30": {
+   "median": -0.10434874017941209,
+   "wins": 14
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) uni t60": {
+   "median": 0.062017173282155724,
+   "wins": 1
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) uni t100": {
+   "median": 0.05060538631089706,
+   "wins": 2
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) mf I(1, 100)": {
+   "median": -0.03324514863166736,
+   "lo": -0.09827321587342036,
+   "hi": -0.006945030387897597,
+   "win_rate": 0.6875,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) mf I(5, 25)": {
+   "median": -0.12689439146004253,
+   "lo": -0.1555028318697437,
+   "hi": -0.09968472052088426,
+   "win_rate": 0.9375,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) mf I(30, 60)": {
+   "median": 0.17068829609825298,
+   "lo": 0.06389017461027874,
+   "hi": 0.2054699427330611,
+   "win_rate": 0.25,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) mf I(60, 100)": {
+   "median": 0.04205432992758943,
+   "lo": -0.09693178545158586,
+   "hi": 0.08560647552241135,
+   "win_rate": 0.3125,
+   "n": 16
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) mf t30": {
+   "median": 0.22821358639657596,
+   "wins": 2
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) mf t60": {
+   "median": 0.11691290402554921,
+   "wins": 4
+  },
+  "FR, stop at 20 ps vs ABF ramp 10 (best ABF) mf t100": {
+   "median": -0.0008106171053878786,
+   "wins": 8
+  }
+ }
+}

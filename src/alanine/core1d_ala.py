@@ -144,8 +144,14 @@ class Ala1DSimConfig:
     abf_discount_steps: int = 0
     abf_discount_factor: float = 1.0
     record_fr_hist: bool = False           # bin counts of the CV just before / after every FR opportunity (no RNG)
+    # --- walker provenance (docs/ALANINE_BURNIN.md section 11; cv = phi only): every walker carries a tag, 0 = never
+    #     replaced by FR, else the phi region where FR gave birth to it (1 = C5, 2 = shoulder/C7eq, 3 = elsewhere).
+    #     Per-step ABF-sample accumulators split by tag (count, force sum, count with beta-type hidden psi) and the
+    #     regions of every death / birth.  Pure output: no RNG draw, no state change. ---
+    record_provenance: bool = False
 
-    _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index", "record_fr_hist")
+    _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index", "record_fr_hist",
+                         "record_provenance")
     _V2_DEFAULTS = dict(abf_project_periodic=False, abf_forget_rate=0.0, bias_mode="adaptive",
                         frozen_label="", fr_stop_steps=0, abf_discount_steps=0, abf_discount_factor=1.0)
 
@@ -339,12 +345,23 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
     if sim.record_fr_hist and is_fr:
         diag["fr_hist_step"] = []; diag["fr_hist_pre"] = []; diag["fr_hist_post"] = []
         diag["fr_kl_pre"] = []; diag["fr_kl_post"] = []; diag["fr_events"] = []
+    prov = bool(sim.record_provenance)
+    if prov:
+        if not cv_is_phi:
+            raise ValueError("record_provenance is defined for cv = phi (hidden psi) only")
+        ptag = torch.zeros(R, N, device=device, dtype=torch.long)
+        pcs = torch.zeros(R, 4, n, device=device, dtype=dtype); pfs = torch.zeros_like(pcs); pcb = torch.zeros_like(pcs)
+        pdie = torch.zeros(R, 5, device=device, dtype=torch.float64); pbirth = torch.zeros_like(pdie)
+        tag_of_region = torch.tensor(PROV_TAG_OF_REGION, device=device, dtype=torch.long)
+        beta_lo, beta_hi = (math.radians(x) for x in PSI_BETA_DEG)
+        for k in ("prov_cs", "prov_fs", "prov_cb", "prov_die", "prov_birth", "prov_ntag"):
+            diag[k] = []
     snap_every = int(sim.store_snapshots or 0)
     if snap_every > 0:
         r0 = int(sim.snapshot_seed_index)
         if not (0 <= r0 < R):
             raise ValueError(f"snapshot_seed_index {r0} outside 0..{R - 1}")
-        sn = {k: [] for k in ("step", "cv", "hidden", "wid", "pmf", "basin")}
+        sn = {k: [] for k in ("step", "cv", "hidden", "wid", "pmf", "basin") + (("tag",) if prov else ())}
         sn_die, sn_birth = [], []
         wid = torch.arange(N, device=device, dtype=torch.long)
         next_id = N
@@ -414,6 +431,12 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
         # ---- basin bookkeeping on the FULL (phi, psi) grid: the hidden angle is measured ----
         hid = _dihedral_iupac_t(q.reshape(R * N, A, 3), hidden_atoms).reshape(R, N)
         a_phi, a_psi = (z, hid) if cv_is_phi else (hid, z)
+        if prov:                                   # the same samples fs, cs just took, split by walker tag
+            hb = ((hid >= beta_lo) | (hid < beta_hi)).to(dtype)
+            for c in range(4):
+                mc = (ptag == c).to(dtype) * okd
+                pcs[:, c] += per.bin_sum(z, mc, n); pfs[:, c] += per.bin_sum(z, f1 * mc, n)
+                pcb[:, c] += per.bin_sum(z, mc * hb, n)
         bi = torch.floor((a_phi + math.pi) / dphi).long().clamp(0, n - 1)
         bj = torch.floor((a_psi + math.pi) / dphi).long().clamp(0, n - 1)
         cur = basin_labels[bi, bj]
@@ -434,6 +457,8 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
             sn["wid"].append(wid.clone())
             sn["pmf"].append(per.free_energy_from_mean_force(profile[r0:r0 + 1], grid, dphi)[0].detach().clone())
             sn["basin"].append(cur[r0].clone())
+            if prov:
+                sn["tag"].append(ptag[r0].clone())
 
         if step % sim.save_every == 0 or step == sim.n_steps:
             if int(n_nonfinite.sum().item()) > 0:
@@ -479,6 +504,12 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                                         else (ramp * applied.mean(-1)).cpu().numpy())
             if sim.store_accumulators:
                 diag["acc_fs"].append(fs.to(torch.float32).cpu().numpy()); diag["acc_cs"].append(cs.to(torch.float32).cpu().numpy())
+            if prov:
+                diag["prov_cs"].append(pcs.to(torch.float32).cpu().numpy())
+                diag["prov_fs"].append(pfs.to(torch.float32).cpu().numpy())
+                diag["prov_cb"].append(pcb.to(torch.float32).cpu().numpy())
+                diag["prov_die"].append(pdie.cpu().numpy().copy()); diag["prov_birth"].append(pbirth.cpu().numpy().copy())
+                diag["prov_ntag"].append(torch.stack([(ptag == c).sum(1) for c in range(4)], 1).cpu().numpy())
             Tsum = torch.zeros((), device=device, dtype=dtype); n_T = 0
         if step == sim.n_steps:
             break
@@ -518,13 +549,13 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                 raw = torch.log(p_at.clamp_min(EPS)) - torch.log(q_at.clamp_min(EPS)) - kl[:, None]
                 score = _recentered_clipped_score(raw, sim.score_clip)
                 score_std = score.std(1); score_absmax = score.abs().amax(1)
-                rec = [] if snap_every > 0 else None
+                rec = [] if (snap_every > 0 or prov) else None
                 hid_ev = (_dihedral_iupac_t(q.reshape(R * N, A, 3), hidden_atoms).reshape(R, N)
                           if snap_every > 0 else None)
                 q, v, f_phys, anc, anc_age, ne = _birth_death_ala(
                     q, v, f_phys, score, anc, anc_age, gens_fr, sim, sigma_v, record=rec)
                 n_events += ne.to(n_events.device)
-                if rec:
+                if rec and snap_every > 0:
                     for (rr, di, src) in rec:
                         if rr != r0:
                             continue
@@ -534,6 +565,12 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                         wid = wid.clone()
                         wid[di] = next_id + torch.arange(di.numel(), device=device, dtype=torch.long)
                         next_id += int(di.numel())
+                if prov and rec:                       # read-only bookkeeping of where each death / birth happened
+                    for (rr, di, src) in rec:
+                        reg_b = prov_region5(z1[rr, src]); reg_d = prov_region5(z1[rr, di])
+                        ptag[rr, di] = tag_of_region[reg_b]
+                        pdie[rr] += torch.bincount(reg_d, minlength=5).to(pdie.dtype)
+                        pbirth[rr] += torch.bincount(reg_b, minlength=5).to(pbirth.dtype)
                 if int(ne.sum()) > 0:
                     qf = q.reshape(R * N, A, 3)
                     floc, phi, gfull = cv.local_mean_force(qf, f_phys.reshape(R * N, A, 3), beta)
@@ -576,6 +613,8 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
         out["snap_wid"] = torch.stack(sn["wid"]).to(torch.int32).cpu().numpy()
         out["snap_pmf"] = torch.stack(sn["pmf"]).to(torch.float32).cpu().numpy()
         out["snap_basin"] = torch.stack(sn["basin"]).to(torch.int8).cpu().numpy()
+        if prov:
+            out["snap_tag"] = torch.stack(sn["tag"]).to(torch.int8).cpu().numpy()
         out["snap_ev_die"] = (torch.cat(sn_die).cpu().numpy() if sn_die else np.zeros((0, 3))).astype(np.float32)
         out["snap_ev_birth"] = (torch.cat(sn_birth).cpu().numpy() if sn_birth else np.zeros((0, 3))).astype(np.float32)
     if verbose:
@@ -583,6 +622,20 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
               f"events={int(n_events.sum())}  clip={out['clip_fraction']:.2e}  peak={out['peak_cuda_gib']:.2f} GiB",
               flush=True)
     return out
+
+
+# ----------------------------------------------------------------------------- provenance (section 11)
+PROV_EDGES_DEG = (-105.0, -30.0, 45.0, 90.0, 135.0)   # C5 | shoulder/C7eq | barrier0 | C7ax island | barrier120 | C5
+PROV_REGIONS = ("C5", "shoulder/C7eq", "barrier0", "C7ax island", "barrier120")
+PROV_TAG_OF_REGION = (1, 2, 3, 3, 3)                   # tag of a walker born in that region
+PSI_BETA_DEG = (110.0, -150.0)                         # beta-type psi: psi >= 110 deg or psi < -150 deg
+
+
+def prov_region5(phi):
+    """phi (rad) -> region index 0..4 of PROV_REGIONS (phi > 135 deg wraps to C5)."""
+    edges = torch.tensor(PROV_EDGES_DEG, device=phi.device, dtype=phi.dtype) * (math.pi / 180.0)
+    k = torch.bucketize(phi, edges, right=True)
+    return torch.where(k == 5, torch.zeros_like(k), k)
 
 
 # ----------------------------------------------------------------------------- reference

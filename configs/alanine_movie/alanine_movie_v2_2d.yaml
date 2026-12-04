@@ -1,0 +1,48 @@
+# Alanine movies v2 (docs/ALANINE_MOVIES_V2.md; docs/ALANINE_BURNIN.md section 11).  Each stage is a Stage C block-A
+# arm of configs/alanine_burnin/alanine_burnin_2d.yaml with output-only records switched on: store_snapshots (one seed,
+# snapshot_seed_index chosen BEFORE these runs by results/alanine_burnin/movie_seed_choice.json = the block-A seed
+# whose Stage C paired dI_F is closest to the block median) and, on phi, record_provenance (1-D file).  Both records are dropped
+# from the config hash, so every stage hashes equal to its Stage C arm.
+experiment_name: alanine_movie_v2_2d
+output_root: results/alanine_movie_v2
+reference: results/alanine/reference/reference.npz
+stage: V2d_abf
+base:
+  dt: 0.001
+  gamma: 1.0
+  temperature: 300.0
+  save_every: 1000
+  rng_seed: 20260903
+  init_equil_ps: 20.0
+  n_grid: 97
+  abf_estimator: histogram
+  abf_hist_levels: 4
+  abf_hist_fixed: false
+  abf_bandwidth: 0.08
+  kde_bandwidth: 0.15
+  abf_min_count: 800.0
+  abf_force_clip: 200.0
+  project_every: 50
+  estimator_stride: 1
+  abf_warmup_steps: 5000
+  fr_start_steps: 0
+  fr_every: 500
+  fr_rate: 0.02
+  score_clip: 2.0
+  max_event_fraction: 0.05
+  lineage_reset_steps: 6000
+  n_steps: 100000
+  n_replicas: 2048
+stages:
+  V2d_abf:
+    methods: [abf]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {rng_seed: 20261203, abf_warmup_steps: 5000, store_snapshots: 100, snapshot_seed_index: 4}
+  V2d_fr:
+    methods: [fr_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {rng_seed: 20261203, abf_warmup_steps: 5000, fr_rate: 0.05, fr_start_steps: 0, store_snapshots: 100, snapshot_seed_index: 4}

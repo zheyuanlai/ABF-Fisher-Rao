@@ -233,3 +233,36 @@ def test_fr_hist_recorder_and_discount(rig):
                           "cpu", verbose=False)
     e = run_sampler_ala1d("abf", tff, cv, _cfg(), [0, 1], init, lab, "cpu", verbose=False)
     assert np.array_equal(d["pmf"][1], e["pmf"][1]) and not np.array_equal(d["counts"][2], e["counts"][2])
+
+
+def test_provenance_record_is_inert_and_partitions_the_samples(rig):
+    """record_provenance is read-only (bitwise-identical run, same hash); its per-tag accumulators partition the ABF
+    samples exactly; tags count FR births only, and every death / birth is assigned to one region
+    (docs/ALANINE_BURNIN.md section 11)."""
+    from alanine.core1d_ala import Ala1DSimConfig as C, prov_region5
+    base = dict(cv="phi", store_accumulators=True)
+    assert C(**dict(base, record_provenance=True)).config_hash() == C(**base).config_hash() == "8090ac4d8992"
+    z = torch.deg2rad(torch.tensor([-170.0, -106.0, -105.0, -60.0, 0.0, 60.0, 100.0, 134.9, 135.0, 179.0]))
+    assert prov_region5(z).tolist() == [0, 0, 1, 1, 2, 3, 4, 4, 0, 0]
+    tff, _, X0, bm, _ = rig
+    lab = bm.label_tensor()
+    init = _init_dispersed(X0, 2, 16)
+    cv = BackboneCV1D("phi")
+    kw = dict(fr_rate=200.0, store_snapshots=10, snapshot_seed_index=1)
+    a = run_sampler_ala1d("fr_uniform", tff, cv, _cfg(**kw), [0, 1], init, lab, "cpu", verbose=False)
+    b = run_sampler_ala1d("fr_uniform", tff, cv, _cfg(record_provenance=True, **kw), [0, 1], init, lab, "cpu",
+                          verbose=False)
+    for k in ("pmf", "mean_force", "events_cum", "marg_hist", "snap_cv", "snap_wid", "snap_ev_birth"):
+        assert np.array_equal(a[k], b[k]), k
+    assert b["prov_cs"].shape[1:] == (2, 4, 97)
+    assert np.allclose(b["prov_cs"].sum(2), b["counts"], atol=1e-4)
+    assert np.allclose(b["prov_fs"][-1].sum(1), b["final_fs"], rtol=1e-5, atol=1e-3)
+    assert np.all(b["prov_cb"] <= b["prov_cs"] + 1e-6)
+    ev = b["events_cum"][-1]
+    assert np.allclose(b["prov_die"][-1].sum(-1), ev) and np.allclose(b["prov_birth"][-1].sum(-1), ev)
+    assert ev.sum() > 0 and np.all(b["prov_ntag"].sum(-1) == 16)
+    assert np.all(b["prov_ntag"][-1][:, 1:].sum(-1) <= ev)
+    born = b["snap_wid"] >= 16                                         # snapshot ids >= N are FR births
+    assert np.array_equal(born, b["snap_tag"] > 0)
+    c = run_sampler_ala1d("abf", tff, cv, _cfg(record_provenance=True), [0, 1], init, lab, "cpu", verbose=False)
+    assert np.all(c["prov_cs"][:, :, 1:] == 0) and np.all(c["prov_ntag"][:, :, 0] == 16)

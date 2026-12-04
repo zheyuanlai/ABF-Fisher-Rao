@@ -146,10 +146,20 @@ def metrics(d, R, warm_ps):
 
 
 def eq_beta_psi(R, b):
+    """beta-type psi fraction in pooled bin b under the UNBIASED equilibrium (nu-weighted over the bin's phi cells)."""
     deg = R["deg"]
     beta = (deg >= 110) | (deg < -150)
     h = R["P2"][R["idx"] == b, :].sum(0)
     return float(h[beta].sum() / h.sum())
+
+
+def target_beta_psi(R, b):
+    """beta-type psi fraction in pooled bin b that a flat-phi biased ensemble should show: psi at conditional equilibrium
+    in each phi cell, phi uniform over the bin's cells.  This, not eq_beta_psi, is what the walkers converge to."""
+    deg = R["deg"]
+    beta = (deg >= 110) | (deg < -150)
+    P = R["P2"][R["idx"] == b, :]
+    return float(np.mean(P[:, beta].sum(1) / P.sum(1)))
 
 
 def at(m, key, tt):

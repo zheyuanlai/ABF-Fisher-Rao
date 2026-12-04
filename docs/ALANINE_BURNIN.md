@@ -361,8 +361,8 @@ Tables are in `DIAG.md`; the figure is `fig_marginal_mechanism.png`. Read in ord
 5. **Where FR wins: the C5–C7eq shoulder, φ ≈ −100°.** At 30 ps, the bin at −98° carries 0.41 of ABF's total
    ν-weighted squared mean-force error of 0.74; FR's is 0.09.
    * FR has no more samples there (ratio 1.00–1.03); its samples are better.
-   * The force there depends on the hidden ψ. At equilibrium, 38 % of walkers at φ ≈ −98° have β-type ψ, which comes
-     from C5.
+   * The force there depends on the hidden ψ. Under the unbiased equilibrium 38 % of walkers at φ ≈ −98° have β-type ψ,
+     which comes from C5. Walkers held flat in φ across the bin should show 45 % (§11.3 correction).
    * At 20–30 ps ABF has 27–30 % and FR 40–44 %. FR adds 12–21 % more samples to the under-populated C5 basin, and
      those walkers feed the shoulder with the missing ψ population.
 6. **Where FR loses: the two barriers around the φ > 0 island.** Both carry ±12–30 kJ/mol of error from samples
@@ -476,7 +476,8 @@ Tables are in `DIAG.md` (sections "Discount test" and "FR-event recorder"). The 
 **What the discount arms add.**
 * In that regime C5 has no deficit for FR to fill. FR now moves walkers *out* of C5: cumulative C5 samples are
   0.87–0.90 of ABF + discount's, against 1.17 without the discount.
-* The shoulder's β-ψ fraction is the same in both arms (0.43–0.44 vs 0.46–0.48 at 30–45 ps; equilibrium 0.38).
+* The shoulder's β-ψ fraction is the same in both arms (0.43–0.44 vs 0.46–0.48 at 30–45 ps; flat-φ target 0.45,
+  corrected in §11.3).
 * FR's mean-force advantage is gone after 30 ps.
 * FR flattens the marginal by a third here and buys nothing for the mean force at 30–60 ps. That is a direct
   counterexample to "flatter marginal ⇒ better mean force" as a global statement.
@@ -491,7 +492,8 @@ Tables are in `DIAG.md` (sections "Discount test" and "FR-event recorder"). The 
    * FR moves walkers out of the over-filled C7ax island, past the barriers that ABF's walkers must diffuse over,
      into the under-filled C5 basin and the shoulder.
    * The C5 walkers bring the β-ψ population that the shoulder's mean force needs: FR 0.40–0.46 vs ABF 0.27–0.31 at
-     20–30 ps, equilibrium 0.38.
+     20–30 ps, flat-φ target 0.45. (This line first said "equilibrium 0.38"; §11.3 explains why 0.45 is the right
+     reference. The conclusion is unchanged: ABF is under-filled and FR is near the target.)
    * So faster marginal relaxation does drive the mean-force gain. The relevant target is the bias's equilibrium in
      the regions where ν lives, not global uniformity.
 3. **After 30 ps the TV ordering flips for reasons e_F cannot see.**
@@ -513,3 +515,146 @@ errors. The time-resolved TV contrast ([5, 25] vs [30, 60]) is the honest summar
 The evidence that the C5 refill is what carries the shoulder gain is associational: two regimes, one with a C5
 deficit and a gain and one without either. No arm intervened on the C5 refill alone. Per the project rule, no
 matched-turnover arm was run.
+
+## 11. Movies v2 and a provenance test of the C7ax → C5 reallocation (opened 2026-12-04 ~06:30 UTC)
+
+User request (2026-12-04): Ramachandran movies of ABF vs ABF + FR for ξ = (φ, ψ), φ and ψ on the corrected engines
+(the October movies predate the v2 1-D fix), highlighting for ξ = φ the C7ax → C5 population reallocation of §10.
+§10.4 left one gap: the link between FR's C5 refill and the shoulder's mean-force gain was only associational.
+
+### 11.1 Runs (written before any of them started)
+
+Six runs: the Stage C block-A arms (seeds 100–115, init_seed 5151, rng 20261203; FR 0.05 vs ABF, both ramp 5 ps),
+re-run with output-only records. Configs: `configs/alanine_movie/alanine_movie_v2{,_2d}.yaml`. Every stage hashes equal
+to its Stage C arm: 95dbca79934c / 98f42bf453ab (φ), 3e45587530bd / 5d95512d669c (ψ), 23b818c3aa7b / 780e989bf4cf
+(2-D).
+* **Movie seed.** Fixed before the runs in `results/alanine_burnin/movie_seed_choice.json`: in each CV, the block-A seed
+  whose Stage C paired ΔI_F is closest to the block median. φ: seed 112 (−12.6 %, median −12.0 %); ψ: seed 111
+  (+0.4 %); (φ, ψ): seed 104 (−0.0 %). Its snapshots are stored every 0.1 ps. The runs are not bitwise replays of
+  Stage C (§10.3), so the movie seed's realised contrast is reported next to the 16-seed block.
+* **Provenance (φ runs only, new `record_provenance`, bit-inert, test
+  `test_provenance_record_is_inert_and_partitions_the_samples`).** Every walker carries a tag:
+  * 0 = never replaced by FR;
+  * 1 = born by FR in C5 (φ < −105° or > 135°);
+  * 2 = born in the shoulder/C7eq (−105° to −30°);
+  * 3 = born elsewhere.
+
+  The ABF samples are accumulated per tag, every step: count, force sum, and count with β-type ψ (ψ ≥ 110° or
+  < −150°). So are the regions of every death and birth.
+
+### 11.2 Questions and predictions
+
+Shoulder = the φ bins with centres in [−105°, −90°). Window = 15–30 ps (cumulative-accumulator differences), seeds
+pooled unless stated.
+
+* **P-V1 (gross flow).** In 5–30 ps, at least 60 % of FR deaths are at φ ∈ [−30°, 135°) (barrier0, C7ax island,
+  barrier120) and at least 60 % of births are in C5 ∪ shoulder.
+* **P-V2 (who carries the β-ψ excess).** Let f_ABF be ABF's β-ψ fraction among shoulder samples in the window. FR's
+  excess is E = n_β,FR − n_FR f_ABF. The part carried by C5-born walkers is B = n_β,born − n_born f_ABF, where
+  "born" means tag 1. Prediction: B / E ≥ 0.5. The C5-born walkers carry at least half of FR's excess β-ψ samples
+  at the shoulder.
+  * Falsifier: B / E < 0.25. The excess would then sit in native walkers: FR would act by removing walkers that would
+    have reached the shoulder with α-type ψ, or through its different bias, not by adding β carriers.
+  * Also reported:
+    * native-only β fraction (FR) vs f_ABF;
+    * the share of shoulder samples from tag 1 / 2 / 3;
+    * per-seed B / E.
+* **P-V3 (mean-force accounting, secondary).** The windowed shoulder mean force from FR's native samples alone lies at
+  least halfway from FR's all-sample value toward ABF's:
+  |m_native − m_all| ≥ 0.5 |m_ABF − m_all|. This is accounting, not an intervention: removing samples does not
+  replay the dynamics.
+
+No sham or matched-turnover arm is run (project rule); the test is provenance accounting inside the ABF vs ABF + FR
+pair.
+
+### 11.3 Results, ξ = φ (runs 06:10–06:54 UTC, GPUs 2–3; `results/alanine_movie_v2/provenance/PROVENANCE.md`)
+
+The ψ and (φ, ψ) movie runs were still running when this section was first committed; their movies and a
+short note follow in a later commit. Movie guide: `docs/ALANINE_MOVIES_V2.md`.
+
+**Replicate check.** Paired ΔI_F[1, 100] in these runs: −12.6 % [−13.9, −10.9], 16/16 (Stage C block A median
+−12.0 %). The provenance record is bit-inert (unit test), so these runs are a fresh statistical replicate of Stage C,
+not a different experiment. The movie seed 112 realises ΔI_F −12.4 %.
+
+**A correction to §10: the shoulder's β-ψ target is 0.45, not 0.38.**
+* The four shoulder cells (centres −104°, −100°, −97°, −93°) have P(β | φ) = 0.64, 0.50, 0.39, 0.25.
+* 0.384 is the ν-weighted pool. ν puts most of the bin's weight on the α-rich cells near −93°.
+* A flat-φ bias holds the walkers evenly across the four cells: realised cell shares are 0.24–0.27 in both arms at
+  every window. Their β fraction should therefore converge to the flat average, 0.446 (0.444–0.453 with the
+  realised shares).
+* Both arms do approach 0.45 late (45–60 ps: ABF 0.414, FR 0.430). §10's statements are corrected in place. The
+  conclusion is unchanged and sharper: at 15–30 ps ABF is 0.14 under the target and FR 0.02 under it.
+
+**P-V1 (gross flow): PASS.** Over 5–30 ps (11 771 events, 16 seeds):
+* 100 % of FR deaths are at φ ∈ [−30°, 135°): 70.9 % in the C7ax island, 16.5 % on barrier0, 12.6 % on
+  barrier120, none in C5 or the shoulder.
+* 75.4 % of births are in C5 ∪ shoulder: 51.2 % in C5, 24.2 % in shoulder/C7eq, 14.6 % on barrier0, 10.0 % on
+  barrier120, none in the island.
+* By 30 ps, 36 % of walkers are FR-born (seed median); 20 % were born in C5. By 100 ps: 52 % and 28 %.
+
+**P-V2 (who carries the β-ψ excess): PASS.** B / E = 0.72 in 15–30 ps (per-seed median 0.72; E > 0 in 16/16
+seeds).
+
+| window (ps) | f ABF | f FR all | f FR native | f FR born in C5 | B / E |
+|---|---|---|---|---|---|
+| 5–15 | 0.286 | 0.363 | 0.316 | 0.740 | 0.62 |
+| 15–30 | 0.308 | 0.423 | 0.347 | 0.646 | **0.72** |
+| 30–45 | 0.366 | 0.413 | 0.376 | 0.528 | 0.86 |
+| 45–60 | 0.414 | 0.430 | 0.415 | 0.487 | 1.16 |
+
+(target 0.446 in every window)
+* FR does not take more shoulder samples than ABF (FR / ABF 1.07, 0.98 at 15–30, 30–45 ps). It takes different ones.
+* C5-born walkers supply a quarter of the shoulder samples (24.6 % at 15–30 ps) at a β fraction of 0.65. They
+  overshoot the target, because they arrive from C5 with β-type ψ that has not yet relaxed.
+* FR's native walkers sit at 0.347, slightly above ABF (0.308) but well under target. So FR's native walkers are
+  still under-filled; the mix of the two populations lands near the target.
+
+**P-V3 (mean-force accounting): PASS, moved = 0.62.** Segment error of the windowed shoulder mean force (kJ/mol,
+15–30 ps): ABF −0.75, FR all −0.02, FR native only −0.47, FR born-in-C5 only +1.35. Removing the C5-born samples
+takes FR 62 % of the way back to ABF. This is accounting, not an intervention: the natives in the FR arm felt FR's
+bias, so they are not ABF's counterfactual.
+
+**Uniform- vs ν-weighted F error, these runs (16 seeds, paired).**
+
+| metric | I[1, 100] | I[5, 25] | I[30, 60] | I[60, 100] | t = 100 ps |
+|---|---|---|---|---|---|
+| ν-weighted e_F | −12.6 %, 16/16 | −0.3 %, 8/16 | −37.3 %, 16/16 | −32.6 %, 16/16 | −27.0 %, 16/16 |
+| uniform-weighted e_F | **+10.5 %, 0/16** | +6.2 %, 0/16 | +33.3 %, 0/16 | +27.3 %, 0/16 | +25.7 %, 0/16 |
+| ν-weighted e_F′ | −29.1 %, 16/16 | −14.4 %, 16/16 | −42.8 %, 16/16 | −42.6 %, 16/16 | −40.3 %, 16/16 |
+
+(paired median change FR vs ABF; "16/16" = seeds where FR is better)
+* With uniform weighting FR is worse in every window and every seed. The loss is the island's two barriers (§10.2
+  item 6), where FR's bias keeps the 0–10 ps transient error. They hold about 1 % of ν.
+* The FR gain for ξ = φ is therefore a gain where the molecule lives. It is not a uniformly better free-energy
+  profile. Both numbers belong in any summary; the movie shows both (solid and dashed curves).
+
+**Answer to the §10.4 gap.** The link between FR's C5 refill and the shoulder's mean-force gain is no longer only
+associational between regimes. Inside one run pair, walkers FR placed in C5 carry 72 % of FR's excess β-ψ samples at
+the shoulder, and they account for 62 % of FR's shoulder mean-force advantage in the window where the gain is built.
+It is still accounting, not an intervention.
+
+### 11.4 Does stopping FR early remove the uniform-weighted penalty? (offline, exploratory)
+
+No new runs. Stage T's stop-time arms (seeds 0–15, FR 0.05 ramp 5; §9.1) rescored with both weightings by
+`scripts/analyze_alanine_stop_weighting.py` → `results/alanine_burnin/analysis/STOP_WEIGHTING.md`. Seeds 0–15 are the
+selection seeds, so this is exploratory. A 30 ps stop was never run.
+
+Paired change vs the matched ABF (ramp 5), median, with the number of seeds where FR is better:
+
+| FR arm | ν e_F I[1, 100] | ν e_F t = 100 | uniform e_F I[1, 100] | uniform e_F I[60, 100] | uniform e_F t = 100 | e_F′ I[1, 100] |
+|---|---|---|---|---|---|---|
+| never stopped | −13.5 %, 16/16 | −23.9 %, 16/16 | +8.0 %, 0/16 | +24.5 %, 0/16 | +23.6 %, 0/16 | −28.2 %, 16/16 |
+| stop at 50 ps | −13.7 %, 16/16 | −25.8 %, 16/16 | +8.0 %, 0/16 | +19.2 %, 0/16 | +18.7 %, 0/16 | −28.2 %, 16/16 |
+| stop at 20 ps | −9.8 %, 16/16 | −16.5 %, 16/16 | +4.7 %, 1/16 | +5.2 % [−1.3, +7.3], 7/16 | +5.2 %, 4/16 | −21.5 %, 16/16 |
+
+* **Stop at 50 ps is the same arm as no stop**, on every metric (Stage T found this for ν-weighted e_F). FR does
+  nothing useful or harmful after 50 ps.
+* **Stop at 20 ps trades one error for the other.** It removes most of the late uniform-weighted penalty (t = 100:
+  +5 % instead of +24 %; I[60, 100] no longer resolved). It gives back about a third of the ν-weighted gain
+  (endpoint −16.5 % instead of −23.9 %) and a quarter of the mean-force gain.
+* So both errors are built mostly between 20 and 50 ps. That fits §10's mechanism: once FR stops, the walkers lag
+  the bias again, as ABF's do, and their biased barrier samples start cancelling the 0–10 ps transient. The same FR
+  action that refills C5 and fixes the shoulder also leaves the barrier error in place. No stop time removes the
+  uniform-weighted penalty and keeps the full ν-weighted gain.
+* Against the best ABF (ramp 10), the integrated uniform-weighted error is −11.8 % (16/16) for FR, because ramp 10's
+  uniform error is large early. After 30 ps it is +17 % to +28 % (0/16). The full table is in STOP_WEIGHTING.md.
