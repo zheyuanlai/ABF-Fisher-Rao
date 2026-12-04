@@ -1,0 +1,22 @@
+{
+ "_written": "2026-12-04, before any free-energy profile of the new BAOAB engine (src/wca_baoab_numba.py) was compared with the exact reference at any time step. Seen beforehand: the engine's unit tests (force bitwise the validated intended force; frozen zero-bias arm equal to the validated wca_validation BAOAB chain); one 60 t.u. smoke run of the three arms at dt 0.01 (stable, no non-finite value, closest solvent pair 0.868 sigma, <p^2> 0.997); NVE energy error of the Hamiltonian part from 16 equilibrated states: RMS fluctuation 0.98 / 0.077 / 0.023 kT at dt 0.02 / 0.01 / 0.005, drift +0.020 +- 0.007 / 0 / 0 kT per t.u.; the 2026-10-09 result that BAOAB gamma 1 agrees with exact Gibbs at dt <= 0.005 in point estimate but read MARGINAL for lack of precision (noise 0.008-0.010 kT).",
+ "purpose": "Decide, from criteria independent of any ABF / Fisher-Rao outcome, whether BAOAB (unit masses, friction gamma = 1) on the intended WCA-dimer potential samples the exact Gibbs free energy along z at dt = 0.01 -- the time step of the original benchmark (WCA_dimer/input/input_file_ABF) and the one requested for this campaign -- to the tolerance frozen on 2026-10-09.",
+ "engine": "src/wca_baoab_numba.py, arm kind FROZEN (the production code path of the ABF arms with the adaptive bias replaced by a fixed table)",
+ "arbiter": "exact Metropolis MC, 64 chains x 3e7 sweeps (results/numerical_validation/wca/mc; profile noise 0.0006 kT), F_density",
+ "arms": {
+  "unbiased": "zero bias table: the physical dynamics",
+  "flat": "bias table = the exact MC mean force per bin (frozen): the dynamics an ABF run tends to once converged; the marginal of z is nearly flat, so every bin of the window is sampled equally.  The density route is read as -log C_j + A(centre_j) with A the bias potential (A' = table)."
+ },
+ "design": {"dt": [0.02, 0.01, 0.005], "gamma": 1.0, "seeds": "9800-9863 (64, fresh) per dt", "N_replicas_per_seed": 16,
+            "T": "10100 t.u. per replica, the first 100 t.u. discarded (lattice start, all replicas compact)",
+            "sampling": "1.024e7 t.u. per arm and dt: 10x the 2026-10-09 BAOAB runs"},
+ "statistic": "exactly the 2026-10-09 one (scripts/numerical_validation/analyze_wca_validation.py): profiles on the 160 bin centres inside [-0.1, 1.1], centred by the window mean; D = debiased RMS of the difference to the MC F_density, per-bin noise by leave-one-seed-out jackknife over the 64 seeds; 95 % upper bound from a seed bootstrap (2000 resamples)",
+ "gate": {"ADMISSIBLE": "D <= 0.005 kT and upper bound <= 0.0075 kT on BOTH routes (density, mean force) of BOTH arms, and no non-finite value",
+          "MARGINAL": "every D <= 0.010 kT",
+          "FAIL": "otherwise",
+          "_": "the 2026-10-09 thresholds, unchanged"},
+ "timestep_rule": "If dt 0.01 is ADMISSIBLE the campaign runs at dt 0.01 and nothing else is needed.  If it is MARGINAL the campaign still runs at dt 0.01 (the requested step), its measured mean-force-route error is quoted as the accuracy floor next to every result, and the primary three-arm comparison is replicated at the largest ADMISSIBLE dt.  If it FAILS, the primary comparison moves to the largest ADMISSIBLE dt and dt 0.01 is run as a labelled secondary.  dt 0.02 is in the ladder only to show where the scheme breaks.  The choice never uses an ABF or FR outcome.",
+ "secondary": ["<U> (unbiased arm) vs exact 11.0981", "P(z > 0.5) vs 0.70525", "Delta F_wells vs -0.9673",
+               "momentum moments (<p^2> = 1, kurtosis 3)", "frequency of a solvent pair inside 0.865 sigma vs exact 2.5e-6",
+               "barrier crossings per replica per t.u. (kinetics, for the comparison with the overdamped dynamics)"]
+}
