@@ -1,0 +1,41 @@
+{
+ "_written": "2026-12-04, before any run of src/gateway_smc_numba.py beyond its unit tests and one 0.5 t.u. timing probe (seed 1, not a campaign seed). Frozen before the campaign seeds were touched.",
+ "question": "Does ABF + SMC-WFR (histogram Fisher-Rao weights w_k ~ H_{b_k}^(alpha-1), alpha = exp(-g(t) n_FR dt), followed by resampling; Crucinio & Pathiraja arXiv:2506.05905 specialised to a uniform target marginal) accelerate histogram ABF on the entropic gateway, and how does it compare with the accepted birth-death (KDE score) Fisher-Rao at matched FR strength?  Second question: do the numbers of the user-supplied standalone C++ pilot (deliverables/gateway_smc_wfr_pilot, K 512, 4 + 8 seeds) hold in the repository engine with an adequate seed count?",
+ "pilot_check_already_done": "the pilot's gateway.cpp was recompiled (g++ 13.3, -O3 -march=native -fopenmp) and rerun: all 12 shipped CSVs (fine: 4 seeds dt 2.5e-5; coarse: 8 seeds dt 1e-4) reproduce byte for byte. Its own summary: integrated e_F -33 % (BD) / -32 % (SMC) at dt 2.5e-5, -29 % / -26 % at dt 1e-4, SMC vs BD -3 % / -7 % (worse), 2 of 4 and 2 of 8 seeds.",
+ "engine": "src/gateway_smc_numba.py; ABF and BD arms are bitwise the accepted src/gateway_numba.py (tests/test_gateway_smc_numba.py T1, T2); SMC arms draw from a separate PCG64 stream",
+ "cell": {"beta": 16.0, "H": 0.5, "omega_out": 1.0, "omega_in": 32.0, "s": 0.1, "dt": 2.5e-05,
+          "_": "the frozen gateway anchor at the finest time step of the 2026-10-09 refinement (EM floor vs analytic F 9e-5, admissible)"},
+ "T": 40.0,
+ "abf": {"estimator": "histogram P0, 180 bins, Gamma_j = M_j / (C_j + 1)", "min_count": 1.0},
+ "fr_shared": {"gamma": 1.5, "ramp_time": 4.0, "dt_fr": 0.004,
+               "_": "g(t) = 1.5 (1 - exp(-t/4)), an opportunity every 0.004 t.u. (160 steps at dt 2.5e-5): the accepted schedule, used by BOTH selection schemes, so they are compared at matched Fisher-Rao strength, not matched turnover"},
+ "bd": {"eta": 0.1, "score_clip": 3.0, "max_event_fraction": 0.08, "cap_min": 1, "_": "the accepted uniform-FR birth-death law, unchanged"},
+ "smc": {"primary": {"fr_bins": 45, "resampler": "grouped systematic", "deposit": "before selection (slide order)"},
+         "_": "45 equal FR bins on [-1.8, 1.8] is the pilot's choice (width 0.08); no KDE, no score clip, no event cap"},
+ "blocks": {
+  "G1": {"N": 2048, "seeds": "9600-9631 (32, fresh)", "ess_window_time": 1.6,
+         "arms": ["abf", "bd", "smc45 (primary)", "smc45_post (selection before deposit, the accepted engine's order)",
+                  "smc18", "smc90", "smc180 (FR-bin sensitivity)", "smc45_mn (multinomial resampling, expected to fail)"]},
+  "G2": {"N": 512, "seeds": "9700-9731 (32, fresh)", "ess_window_time": 1.6, "arms": ["abf", "bd", "smc45", "smc45_post"],
+         "_": "the pilot's population; cap = floor(0.08 * 512) = 40"}
+ },
+ "pairing": "all arms of one seed share initial conditions and Langevin noise slot by slot; selection randomness is separate",
+ "reference": "analytic free energy (exact dt -> 0), scorer of scripts/analyze_gateway_replica_ladder.py (eval window [-1.5, 1.5])",
+ "metrics": {"primary": "Ibar_F = mean of e_F over the 200 linear budget fractions",
+             "secondary": ["final e_F", "final own e_F'", "time-averaged marginal RMS e_xi on 45 bins (the pilot's panel c)",
+                           "replaced walkers", "run-long and windowed ancestor ESS / N"]},
+ "statistics": "per-seed paired relative change, median, 10000-resample bootstrap 95 % CI of the median (seed 0), wins",
+ "decision_rules": {
+  "R1_smc_vs_abf": "SMC-WFR ACCELERATES ABF on the gateway iff the CI of smc45 vs abf on Ibar_F (G1) lies entirely below 0; HARMFUL if entirely above; otherwise NOT ESTABLISHED",
+  "R2_smc_vs_bd": "on Ibar_F (G1): SMC_BETTER if the CI lies entirely below 0, SMC_WORSE if entirely above 0, EQUIVALENT if neither and the CI lies inside [-10, +10] %, otherwise UNRESOLVED; the same rule is reported for final e_F with a +-25 % margin (the endpoint is noisier)",
+  "R3_pilot": "the pilot REPLICATES iff, in G2, smc45 vs abf and bd vs abf both have CIs entirely below 0 on Ibar_F and smc45 vs bd has a CI inside [-15, +15] %"
+ },
+ "predictions_before_any_run": {
+  "P1": "bd vs abf at N 2048: about -30 % on Ibar_F (the 2026-10-09 value at this dt was -29.7 %)",
+  "P2": "smc45 vs bd at N 2048: inside +-10 % on Ibar_F (the two schemes discretise the same generator)",
+  "P3": "deposit order is immaterial: smc45_post vs smc45 inside +-3 %",
+  "P4": "FR-bin count 18-90 changes Ibar_F by less than 10 % relative to smc45; 180 bins (11 walkers per bin) is noisier but still beats ABF",
+  "P5": "multinomial resampling is harmful (run-long ancestor ESS/N collapses below 0.01 within a few t.u.; worse than ABF on Ibar_F)"
+ },
+ "no_tuning": "no knob is changed after any result is seen; anything run afterwards is labelled exploratory"
+}
