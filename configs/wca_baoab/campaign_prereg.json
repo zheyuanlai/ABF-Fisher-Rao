@@ -1,0 +1,44 @@
+{
+ "_written": "2026-12-04 (UTC 15:35), before any primary or confirmation run, before the time-step validation (configs/wca_baoab/validation_prereg.json) was analysed, and before any file of the calibration block was read. Seen beforehand: the engine's unit tests (tests/test_wca_baoab_numba.py, 8 passed); one 60 t.u. and one 240 t.u. smoke run of the three arms at dt 0.01 used for stability and timing only (no non-finite value, closest solvent pair 0.868 sigma, <p^2> 0.997, 12 us per replica-step per arm); the gateway SMC-WFR blocks G1 / G2 (a different system).",
+ "question": "The WCA dimer stopped being a positive example for ABF + Fisher-Rao once the overdamped time step was validated (dt* = 0.000125: FR harmful, +9.9 % I_F, stationary tilt 0.017 kT).  Does the kinetic (underdamped) Langevin dynamics, integrated with BAOAB at the step of the original benchmark (dt = 0.01, friction 1), change that verdict, and does the selection scheme (birth-death vs SMC-WFR resampling) matter?",
+ "cell": "the accepted WCA-dimer cell on the INTENDED potential: 100 particles, box 15 x 15, WCA sigma = epsilon = 1, dimer double well h = 2, w = 2, beta = 1; CV z = (r - r_c) / (2 w), ABF domain [-0.2, 1.2], 160 histogram bins, bias clamp +-40, harmonic RC wall 80 outside the domain (transport only); no force clip, no distance clamp, no sample clip",
+ "dynamics": "BAOAB, unit masses, friction gamma = 1, one force evaluation per step; dt by the frozen time-step rule of validation_prereg.json (dt = 0.01 unless that step FAILS the gate; the dt 0.01 runs are needed in every branch of the rule and are therefore launched in parallel with the validation)",
+ "abf": "histogram (P0) estimator: bias = ramp(t) x clamp(M_j / C_j) of the walker's own bin, ramp linear over the first 20 t.u.; the reported estimator is reset at t = 20 (accepted protocol); every arm deposits BEFORE selection (slide order: propagate, update, reweight, resample)",
+ "arms": {
+  "abf": "pure ABF",
+  "bd": "ABF + birth-death Fisher-Rao: the accepted law (wca_numba.fr_uniform_event): KDE bandwidth 0.07 on a 160-point grid, uniform target on the domain, score clip 2, at most floor(0.02 K) events per opportunity, fixed population (one death paired with one birth)",
+  "smc": "ABF + SMC-WFR (Crucinio & Pathiraja, arXiv:2506.05905, FR step on the histogram): 20 FR bins on the domain, alpha = exp(-rate x interval), weights w_k ~ H_{b_k}^(alpha - 1), grouped systematic resampling (one uniform per opportunity, survivors keep their slot)",
+  "common": "FR rate 0.1, first opportunity at t = 40, one opportunity every 0.01 t.u. (the accepted schedule in physical time; at dt = 0.01 that is every step); a clone copies the full phase-space point (q, p); all arms of a seed share the initial state and the Langevin noise of every slot"
+ },
+ "no_sham": "No sham / matched-turnover arm is run (standing rule 2026-10-16).  Attribution is by the direct contrasts only.",
+ "blocks": {
+  "primary_g1_K256": {"K": 256, "T": 240, "seeds": "6100-6131 (32, fresh)", "arms": ["abf", "bd", "smc"]},
+  "primary_g1_K1024": {"K": 1024, "T": 240, "seeds": "6300-6331 (32, fresh)", "arms": ["abf", "bd", "smc"]},
+  "calib_g1 (exploratory)": {"K": 256, "T": 240, "seeds": "6000-6015 (16)", "arms": "abf + 19 FR arms: {bd, smc} x start {40, 0} x rate {0.1, 0.3, 1.0}; smc with 10 / 40 FR bins; stop at t = 20 (bd 0.1, smc 0.1, smc 1.0, start 0); momentum refresh of clones (smc 0.1, start 40 and 0)"},
+  "confirm_g1": {"K": 256, "T": 240, "seeds": "6200-6231 (32, fresh)", "arms": "abf + the calibration-selected bd and smc configurations (selection rule below)"}
+ },
+ "endpoints": {
+  "primary": ["I_F = int_0^T e_F(t) dt, e_F = L2 error of the aligned free energy on z in [-0.1, 1.1] against the exact Metropolis reference (accepted read-out wca_numba.score_accumulators, saves every 2.5 t.u.)", "e_F(T) at T = 240"],
+  "secondary": ["I_post = int_20^T e_F dt (after the estimator reset: excludes the warm-up transient)", "I_late = int_120^240 e_F dt", "own mean-force error e_F'(T)",
+                "pooled long-run limit: final accumulators of the 32 seeds pooled per arm, debiased D vs exact Gibbs and the tilt of each FR arm vs the pooled ABF (2026-10-09 statistic)",
+                "genealogy: replaced walkers, run-long and minimum windowed ancestor ESS / K, largest family", "TV distance of the z marginal to uniform, establishment time", "barrier crossings per replica per t.u."]
+ },
+ "statistics": "paired per seed; median of the per-seed % change, 95 % CI from a 10000-resample bootstrap of the median, wins; contrasts bd vs abf, smc vs abf, smc vs bd",
+ "rules": {
+  "per_contrast": "BENEFICIAL if the CI lies below 0; HARMFUL if above 0; NEUTRAL if the CI lies inside +-10 % (I_F, I_post, I_late) or +-25 % (e_F(T)); otherwise INCONCLUSIVE",
+  "R1_fr_works": "Scheme X (bd or smc) WORKS under BAOAB at the accepted schedule iff, in primary_g1_K256, X vs abf is BENEFICIAL on I_F and not HARMFUL on e_F(T) and not HARMFUL on I_post.  primary_g1_K1024 is read with the same rule as a second, independent block (population dependence); a claim that BAOAB restores the WCA dimer as a positive example needs R1 in the K 256 block.",
+  "R2_scheme": "smc vs bd: SMC_BETTER / SMC_WORSE / EQUIVALENT (CI inside +-10 % on I_F, +-25 % on e_F(T)) / UNRESOLVED, per block",
+  "R3_selection_for_confirmation": "From calib_g1 (seeds 6000-6015), for each kind (bd, smc) take the arm with the lowest median paired change of I_F vs abf among arms with no non-finite value; if the arm with the lowest median paired change of I_post differs, it is added as a labelled secondary arm.  These arms are run with abf on seeds 6200-6231.  A tuned configuration is CONFIRMED iff on the fresh seeds it is BENEFICIAL on I_F and not HARMFUL on e_F(T) and not HARMFUL on I_post.  The calibration numbers themselves are exploratory and are never quoted as evidence of a gain.",
+  "R4_long_run": "An FR arm carries a stationary tilt iff its pooled-limit D vs the pooled ABF exceeds 0.010 kT with the paired noise below D / 2 (reported for every FR arm; not a gate)"
+ },
+ "predictions": {
+  "P1": "bd vs abf on I_F at K 256 is NOT beneficial (NEUTRAL or HARMFUL): the 2 kT barrier is crossed within a few t.u. under ABF whatever the integrator, so ABF is not establishment-limited here",
+  "P2": "smc vs bd on I_F is EQUIVALENT (within +-10 %), as on the gateway",
+  "P3": "the FR arms' pooled long-run limits are tilted against ABF's by more than ABF's own distance to the exact profile",
+  "P4": "an early start (t = 0) gains, if at all, only before the estimator reset: I_post is not beneficial for the start-0 arms",
+  "P5": "refreshing the momentum of a clone makes no resolvable difference at gamma = 1",
+  "P6": "the larger population (K 1024) does not turn the verdict into BENEFICIAL at fixed T = 240"
+ },
+ "exploratory_friction_ladder": "After the primary blocks: gamma in {0.1, 10} at dt 0.01, each with its own frozen-bias validation at dt 0.01 (same gate), arms abf / bd / smc at the accepted schedule plus rate 1.0, K 256, 16 seeds (6400-6415, 6500-6515).  Exploratory: a positive reading is only a candidate until confirmed on fresh seeds.",
+ "compute": "CPU only (numba, one process per seed; every GPU of the machine was at 100 % when the campaign was planned)"
+}
