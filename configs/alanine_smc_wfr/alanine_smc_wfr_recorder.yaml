@@ -1,0 +1,31 @@
+# Alanine dipeptide, xi = phi: the SMC-WFR arm with the two output-only recorders switched on
+# (docs/ALANINE_SMC_WFR.md section 4.6; design frozen in configs/alanine_smc_wfr/prereg_recorder.json before the run).
+# R_phi_smc_A = stage S_phi_smc_A of alanine_smc_wfr.yaml (same base, seeds 100-115, initial ensemble, noise stream,
+# rate 0.05, 24 selection cells) plus record_provenance (walker tags by birth region, per-tag sample accumulators,
+# regions of every death and birth) and record_fr_hist (walker histogram and KDE KL before and after every selection).
+# Both records are dropped from the config hash and draw no random numbers.  Comparators already on disk:
+# results/alanine_movie_v2/V_phi_abf (ABF) and V_phi_fr (birth-death) with the same provenance recorder, and
+# results/alanine_burnin/M_fr_rec_A (birth-death, record_fr_hist, 0-60 ps).
+experiment_name: alanine_smc_wfr
+output_root: results/alanine_smc_wfr
+reference: results/alanine/reference/reference.npz
+stage: R_phi_smc_A
+base: {cv: phi, dt: 0.001, gamma: 1.0, temperature: 300.0, save_every: 1000, rng_seed: 20260903, init_equil_ps: 20.0, n_grid: 97,
+  abf_estimator: histogram, abf_hist_levels: 4, abf_hist_fixed: false, abf_min_count: 800.0, abf_bandwidth: 0.08, abf_force_clip: 200.0,
+  abf_warmup_steps: 5000, abf_project_periodic: true, kde_bandwidth: 0.15, fr_rate: 0.02, score_clip: 2.0, fr_start_steps: 0,
+  fr_every: 500, max_event_fraction: 0.05, lineage_reset_steps: 6000, store_accumulators: true, n_steps: 100000, n_replicas: 2048}
+stages:
+  R_phi_smc_A:
+    methods: [smc_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {rng_seed: 20261203, abf_warmup_steps: 5000, fr_start_steps: 0, cv: phi, fr_rate: 0.05, smc_bins: 24, record_provenance: true,
+      record_fr_hist: true}
+  smoke_rec:
+    methods: [smc_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {rng_seed: 20261203, abf_warmup_steps: 5000, fr_start_steps: 0, cv: phi, fr_rate: 0.05, smc_bins: 24, record_provenance: true,
+      record_fr_hist: true, n_steps: 2000}

@@ -1,0 +1,35 @@
+{
+  "study": "alanine dipeptide, xi = phi: where SMC-WFR kills and gives birth, who carries the shoulder gain, and what one selection step does to the marginal",
+  "frozen_before": "the run of stage R_phi_smc_A (one 2 ps GPU smoke run of the stage was made and deleted; its only use was to check that both recorders write their arrays under method smc_uniform)",
+  "date_utc": "2026-12-05",
+  "origin": "follow-up to docs/ALANINE_SMC_WFR.md (pushed ef351b86): the SMC-WFR arm had no walker-provenance record and no pre/post-selection histograms, so that it reproduces the C7ax -> C5 reallocation of birth-death rested on walker histograms only",
+  "run": {
+    "config": "configs/alanine_smc_wfr/alanine_smc_wfr_recorder.yaml",
+    "stage": "R_phi_smc_A",
+    "what": "stage S_phi_smc_A (seeds 100-115, init cache results/alanine_burnin/init/init_c7eq_seeds100-115_N2048.npz, rng_seed 20261203, rate 0.05 /ps, 24 selection cells, 2048 walkers, 100 ps) with record_provenance and record_fr_hist switched on; both are output-only and leave the config hash unchanged",
+    "engine": "src/alanine/core1d_ala.py and core2d_ala.py, unchanged since e41b0e8b"
+  },
+  "comparators_already_on_disk": {
+    "ABF": "results/alanine_movie_v2/V_phi_abf (record_provenance, same seeds, initial ensemble and noise stream)",
+    "birth_death_provenance": "results/alanine_movie_v2/V_phi_fr; its scores are in results/alanine_movie_v2/provenance/PROVENANCE.md (docs/ALANINE_BURNIN.md section 11.3)",
+    "birth_death_pre_post": "results/alanine_burnin/M_fr_rec_A (record_fr_hist, 0-60 ps; docs/ALANINE_BURNIN.md section 10.1)",
+    "known_when_frozen": "every number of the comparators, and the SMC-WFR results of S_phi_smc_A (same knobs, without the recorders)"
+  },
+  "definitions": "exactly those of scripts/analyze_alanine_provenance.py (P-V1..P-V3) and of the FR-event recorder block of scripts/diag_alanine_phi_marginal.py, applied to the SMC-WFR run: shoulder = phi cells 20-23; beta-type psi = psi >= 110 deg or < -150 deg; regions PROV_REGIONS of core1d_ala; walker tag 1 = born by a selection event in C5; 24-cell TV = pool24 of the 97-bin walker histogram against uniform; KL = the engine's KDE KL (bandwidth 0.15 rad) before and after the step",
+  "rules": {
+    "P-S0_replicate": "paired dI_F[1,100] of R_phi_smc_A vs V_phi_abf (equilibrium weight): median between -18 % and -6 %; uniform-weight dI_F: median above 0 (S_phi_smc_A vs C_phi_abf_w5_A: -12.4 % and +9.2 %)",
+    "P-S1_gross_flow": "5-30 ps, 16 seeds pooled: share of deaths at phi in [-30, 135) deg >= 60 % AND share of births in C5 + shoulder/C7eq >= 60 % (birth-death: 100 % and 75 %)",
+    "P-S2_who_carries_the_excess": "15-30 ps, shoulder samples of the estimator: B / E >= 0.5 PASS, < 0.25 FALSIFIED, else INTERMEDIATE, where E = the arm's beta-psi samples above what ABF's fraction gives at the arm's sample count and B = the part of E carried by walkers born in C5 (birth-death: 0.72)",
+    "P-S3_mean_force_accounting": "secondary. 15-30 ps: moved = |native - all| / |ABF - all| of the shoulder segment error of the windowed mean force >= 0.5 (birth-death: 0.62)",
+    "P-S4_one_step": "opportunities after 5 ps with at least one replaced walker: the step lowers the 24-cell TV to uniform in >= 90 % of them and the KDE KL in >= 95 % (birth-death, 5-60 ps: 99.8 % and 100 %). Scored on 5-100 ps; 5-60 ps reported beside it for the like-for-like comparison",
+    "R-S_overall": "SMC-WFR reproduces the reallocation mechanism of birth-death if P-S1 holds and P-S2 is PASS. P-S0 is a validity check of the run, P-S3 and P-S4 are reported and not part of the rule"
+  },
+  "reported_without_a_rule": [
+    "the shares of deaths and births per region, and the beta-psi fractions per walker tag, beside the birth-death values",
+    "walkers by tag over time",
+    "median per-opportunity change of TV and KL, and the change of TV between selections",
+    "whether R_phi_smc_A equals S_phi_smc_A bitwise on pmf, events and walker histograms"
+  ],
+  "not_done": "no ABF or birth-death rerun; no second seed block; no matched-turnover arm; no engine change",
+  "cost_estimate": "one process on one shared GPU, about 35 minutes, about 30 MB of raw output"
+}
