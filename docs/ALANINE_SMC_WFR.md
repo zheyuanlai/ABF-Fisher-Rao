@@ -4,14 +4,16 @@
 Engines `src/alanine/core1d_ala.py` and `src/alanine/core2d_ala.py` (method `smc_uniform`), tests
 `tests/test_alanine_smc_wfr.py`, stage configs `configs/alanine_smc_wfr/`, queue worker
 `scripts/alanine_smc_wfr/run_queue.sh`, analyzer `scripts/analyze_alanine_smc_wfr.py`, outputs under
-`results/alanine_smc_wfr/analysis/` (`SCOREBOARD.md`, `summary.json`, three figures).*
+`results/alanine_smc_wfr/analysis/` (`SCOREBOARD.md`, `summary.json`, four figures). §4.5 was added on
+2026-12-05: a rescoring of the same runs with uniform weight, not preregistered. No other number changed.*
 
 ## 1. Result
 
 The sequential Monte Carlo approximation of the Fisher-Rao step (SMC-WFR: weights from the exact Fisher-Rao
 solution on a histogram, then systematic resampling) reproduces the accepted birth-death scheme on alanine
-dipeptide for all three collective variables. 32 paired seeds, 2048 walkers, 100 ps; I_F is the free-energy
-error integrated over [1, 100] ps; brackets are BCa 95 % intervals of the per-seed paired change.
+dipeptide for all three collective variables. 32 paired seeds, 2048 walkers, 100 ps; I_F is the
+equilibrium-weighted free-energy error integrated over [1, 100] ps; brackets are BCa 95 % intervals of the
+per-seed paired change.
 
 | ξ | birth-death vs ABF: ΔI_F | SMC-WFR vs ABF: ΔI_F | SMC-WFR vs birth-death: ΔI_F | verdict of both schemes vs ABF |
 |---|---|---|---|---|
@@ -22,6 +24,11 @@ error integrated over [1, 100] ps; brackets are BCa 95 % intervals of the per-se
 * **φ.** SMC-WFR accelerates ABF by the same amount as birth-death: −13.4 % on I_F and −27.8 % [−29.7, −26.4] on
   the error at 100 ps, lower on 32 of 32 seeds. Against birth-death it is equivalent under the frozen margin
   (±10 % on I_F, ±25 % at 100 ps).
+* **φ, uniform weight (post hoc, §4.5).** The φ gain is a gain where the molecule lives. With equal weight on
+  every φ bin both schemes are worse than ABF on 32 of 32 seeds: +9.0 % [+7.0, +10.5] (birth-death) and +9.2 %
+  [+8.2, +10.2] (SMC-WFR) integrated, +24.2 % and +26.9 % at 100 ps. Both place the C7ax island about
+  0.3 kJ/mol higher than ABF does, further from the reference. The two schemes are equivalent on this metric
+  too (+0.9 % [−1.2, +1.8]).
 * **ψ.** Both schemes are neutral on F(ψ) (the error stays at 2.2 kJ/mol) and both slow the hidden φ coordinate
   by the same amount: the walker mass at φ > 0 at 100 ps is 28.1 % [−31.1, −25.5] below ABF under SMC-WFR and
   28.8 % [−32.5, −24.7] below under birth-death.
@@ -218,6 +225,87 @@ the run. This is the reallocation that the movie study identified as the source 
   between the schemes on any CV (ratios 0.83–1.17, every interval contains 1; `SCOREBOARD.md`). The lower
   resampling variance of the systematic scheme is not visible in the outcome.
 
+### 4.5 Uniformly weighted free-energy error (post hoc, added 2026-12-05)
+
+e_F weights the error by the equilibrium density on the reference bins within 8 kT of the minimum. On φ that is
+54 of the 97 bins, and 97 % of the weight is in C5 and the C7eq shoulder. The burn-in study found that the φ
+gain of birth-death holds under this weight only (`docs/ALANINE_BURNIN.md` §11.3). The SMC-WFR arm had not been
+scored the other way. Here the same runs are rescored with equal weight on every bin of the circle (φ, ψ) or on
+every reference cell within 8 kT of the minimum ((φ, ψ)); the aligned L2 and the paired statistic are unchanged.
+The contrast is not in the preregistration. The definition is the burn-in study's, fixed before these runs.
+
+![weighting](../results/alanine_smc_wfr/analysis/fig_weighting.png)
+
+*Per-seed ratio of each Fisher-Rao arm's free-energy error to ABF's (median, interquartile band). Solid:
+equilibrium weight, the metric of §4. Dashed: uniform weight.*
+
+| ξ | contrast | ΔI_F^u [1, 100] | [1, 20] | [20, 50] | [50, 100] | Δe_F^u(100) |
+|---|---|---|---|---|---|---|
+| φ | birth-death vs ABF | +9.0 % [+7.0, +10.5] 0/32 | +2.0 % [+0.8, +2.8] | +35.4 % [+30.5, +39.1] | +23.3 % [+19.7, +27.8] | +24.2 % [+22.5, +25.5] 0/32 |
+| φ | SMC-WFR vs ABF | +9.2 % [+8.2, +10.2] 0/32 | +1.1 % [+0.4, +2.3] | +39.1 % [+33.3, +46.3] | +26.9 % [+18.9, +33.3] | +26.9 % [+20.7, +30.6] 0/32 |
+| φ | SMC-WFR vs birth-death | +0.9 % [−1.2, +1.8] 15/32 | −0.8 % [−2.1, +0.1] | +5.3 % [−1.9, +8.0] | +2.1 % [−1.4, +5.2] | +0.9 % [−2.2, +5.0] 14/32 |
+| ψ | birth-death vs ABF | +0.5 % [+0.3, +0.6] 3/32 | −0.3 % [−0.6, +0.2] | +0.5 % [+0.3, +0.7] | +0.8 % [+0.5, +1.0] | +1.2 % [+0.8, +1.4] 0/32 |
+| ψ | SMC-WFR vs ABF | +0.5 % [+0.4, +0.6] 3/32 | −0.3 % [−0.6, −0.1] | +0.4 % [+0.3, +0.6] | +0.8 % [+0.7, +1.0] | +1.1 % [+0.9, +1.2] 0/32 |
+| ψ | SMC-WFR vs birth-death | −0.0 % [−0.2, +0.2] 17/32 | −0.2 % [−0.5, +0.2] | −0.0 % [−0.2, +0.1] | −0.0 % [−0.2, +0.2] | +0.1 % [−0.2, +0.2] 14/32 |
+| (φ, ψ) | birth-death vs ABF | +1.3 % [+0.1, +2.2] 8/32 | +0.5 % [−1.0, +2.3] | +3.7 % [+2.3, +4.4] | +1.2 % [+0.9, +1.6] | +0.9 % [+0.3, +1.2] 6/32 |
+| (φ, ψ) | SMC-WFR vs ABF | +1.0 % [−0.8, +2.0] 13/32 | +0.2 % [−1.2, +1.1] | +2.1 % [+1.0, +4.0] | +1.1 % [+0.5, +1.6] | +0.8 % [+0.2, +1.1] 10/32 |
+| (φ, ψ) | SMC-WFR vs birth-death | −0.8 % [−1.5, +0.8] 18/32 | −0.8 % [−2.0, +1.3] | −0.2 % [−1.3, +0.7] | +0.1 % [−0.6, +0.6] | −0.1 % [−0.4, +0.5] 17/32 |
+
+Medians of I_F^u (kJ/mol·ps) and e_F^u(100) (kJ/mol): φ 159.9 / 0.322 (ABF), 174.3 / 0.400 (birth-death),
+175.0 / 0.404 (SMC-WFR); ψ 636.4 / 6.20, 639.3 / 6.27, 639.5 / 6.28; (φ, ψ) 140.3 / 0.601, 142.2 / 0.607,
+141.4 / 0.605.
+
+* **φ: the sign reverses under uniform weight, for both schemes.** Both are worse than ABF on every seed, by 9 %
+  integrated and by 24–27 % at 100 ps. The loss is built over [20, 50] ps, the window in which the
+  equilibrium-weighted gain is built.
+* **The two schemes are still equivalent.** SMC-WFR vs birth-death is +0.9 % [−1.2, +1.8] integrated and +0.9 %
+  [−2.2, +5.0] at 100 ps, inside the margins of R2 (10 % and 25 %; R2 was written for I_F, not for this metric).
+  On ψ and (φ, ψ) the intervals are inside ±2 %.
+* **Where the gain and the loss sit (φ, 100 ps).** The aligned squared error split over the five φ regions,
+  (kJ/mol)², median over 32 seeds; the parts of a row sum to the squared error under that weight:
+
+  | weight | arm | C5 | shoulder/C7eq | barrier 0 | C7ax island | barrier 120 |
+  |---|---|---|---|---|---|---|
+  | | bins of 97 / equilibrium mass | 32 / 0.260 | 20 / 0.709 | 21 / 0.001 | 12 / 0.031 | 12 / 0.000 |
+  | equilibrium | ABF | 0.0524 | 0.0259 | 0.0002 | 0.0072 | 0.0000 |
+  | equilibrium | birth-death | 0.0136 | 0.0098 | 0.0006 | 0.0212 | 0.0000 |
+  | equilibrium | SMC-WFR | 0.0113 | 0.0088 | 0.0006 | 0.0215 | 0.0000 |
+  | uniform | ABF | 0.0200 | 0.0371 | 0.0169 | 0.0105 | 0.0192 |
+  | uniform | birth-death | 0.0212 | 0.0311 | 0.0170 | 0.0422 | 0.0475 |
+  | uniform | SMC-WFR | 0.0237 | 0.0310 | 0.0178 | 0.0437 | 0.0476 |
+
+  * The gain is in C5 and the shoulder, lower than ABF on 32 of 32 seeds under the equilibrium weight.
+  * The loss is in the C7ax island and the barrier at 120°, higher than ABF on 32 of 32 seeds under either
+    weight. After the uniform alignment the island's mean residual is +0.57 kJ/mol (birth-death) and +0.58
+    (SMC-WFR) against +0.27 for ABF: both schemes place the island 0.30–0.32 kJ/mol further too high.
+  * The walkers point the same way without the reference: at 100 ps the island holds 0.146 and 0.147 of the
+    walkers against 0.135 under ABF (§4.1), which is what a bias that is too deep there produces.
+  * The island's error also enters e_F (0.021 against 0.007), where the gain in C5 and the shoulder outweighs it.
+* **ψ.** +0.5 % for both schemes, the same sign and size as under the equilibrium weight.
+* **(φ, ψ).** A penalty of about 1 %: resolved for birth-death (+1.3 % [+0.1, +2.2]), not for SMC-WFR integrated
+  (+1.0 % [−0.8, +2.0]), resolved for both at 100 ps (+0.9 % and +0.8 %). The schemes do not differ.
+* **Against the best ABF ramp (10 ps).** Integrated, both schemes are ahead (−12.4 % [−13.9, −10.7] and −11.5 %
+  [−13.3, −10.5], 32/32), because the 10 ps ramp is poor early under uniform weight (I_F^u 199.0 against 159.9
+  for the 5 ps ramp). Over [50, 100] ps they are behind by +28.9 % and +33.3 %, and at 100 ps by +24.0 % and
+  +26.3 % (0/32).
+* **Rate (exploratory, block A, 16 seeds).** The uniform-weight penalty grows with the rate, while the
+  equilibrium-weighted gain has an interior optimum (§6):
+
+  | SMC-WFR rate (ps⁻¹) | ΔI_F vs ABF | Δe_F(100) | ΔI_F^u vs ABF | Δe_F^u(100) |
+  |---|---|---|---|---|
+  | 0.02 | −8.3 % [−11.2, −6.6] | −12.6 % [−15.3, −10.6] | +1.3 % [+0.3, +1.9] | +3.8 % [+2.4, +4.6] |
+  | 0.05 | −12.4 % [−15.6, −11.9] | −26.9 % [−29.4, −24.5] | +9.2 % [+6.9, +12.5] | +25.2 % [+19.8, +33.4] |
+  | 0.10 | −1.4 % [−6.4, −0.6] | +5.4 % [−0.2, +7.6] | +32.4 % [+29.2, +33.7] | +115.8 % [+111.3, +120.8] |
+
+  At 0.02 ps⁻¹ two thirds of the integrated gain remain and the uniform-weight penalty is one seventh of its
+  value at 0.05. The number of selection cells changes neither metric (12 and 48 bins: +8.4 % and +10.6 %
+  integrated under uniform weight, against +9.2 %).
+
+**What this changes.** R1's "safe accelerator" on φ is a statement about the equilibrium-weighted error, the
+metric the rule was frozen on. It is not a statement about the whole profile: the level of the C7ax island and
+the barrier at 120° are worse under both schemes. R2 and R3 are unaffected: SMC-WFR reproduces birth-death on
+both weights, in the gain and in the loss.
+
 ## 5. Predictions (frozen before the runs)
 
 | | prediction | outcome | |
@@ -270,7 +358,8 @@ arm and the block-A primary SMC-WFR arm.
 * What the SMC form removes is tuning, not error: there is no bandwidth, clip or cap, and the only numerical
   choice is the selection cell.
 * What it does not change is the regime map. Fisher-Rao selection helps where ABF is limited by the
-  establishment of walkers along a good CV (φ), is neutral on a complete CV ((φ, ψ)), and on an incomplete CV (ψ)
+  establishment of walkers along a good CV (φ), and there it helps the populated part of the profile at the
+  expense of the island's level (§4.5). It is neutral on a complete CV ((φ, ψ)), and on an incomplete CV (ψ)
   flattens the marginal without improving the free energy while slowing the hidden coordinate. The gateway
   study found the same equivalence of the two schemes on a system where Fisher-Rao helps
   (`docs/GATEWAY_SMC_WFR.md`); the WCA dimer under BAOAB found it where Fisher-Rao hurts
@@ -291,6 +380,13 @@ arm and the block-A primary SMC-WFR arm.
   separately beyond the three-point ladder.
 * Equivalence at 100 ps on (φ, ψ) is uninformative, because all three arms sit at the reference noise floor.
 * The schemes are compared at the same rate, not at the same turnover; no matched-turnover arm was run.
+* The verdict classes of R1 use the equilibrium-weighted error. The uniform-weight rescoring of §4.5 is post hoc,
+  and its rate table rests on 16 seeds. Uniform weight puts 44 % of the φ weight on bins above 8 kT, where the
+  reference marginal was not given an uncertainty.
+* No walker-provenance record and no pre/post-selection histograms were taken for the SMC-WFR arm. That it
+  reproduces the C7ax → C5 reallocation rests on the walker histograms of §4.1, not on the birth and death
+  locations. Each exact step contracts log(p/u) on the selection cells by 1 − α = 2.5 %; the realised step
+  differs from it by under one walker per cell (tests S1, S2).
 * Vacuum alanine dipeptide only.
 
 ## 9. Reproduce
