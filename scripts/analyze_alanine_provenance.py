@@ -37,8 +37,8 @@ CONTEXT = ((5.0, 15.0), (15.0, 30.0), (30.0, 45.0), (45.0, 60.0))
 C = {"ABF": "#2f6fad", "FR": "#e8601c", "tag1": "#2ca02c", "tag0": "#8c8c8c"}
 
 
-def load(stage):
-    f = sorted(glob.glob(os.path.join(MV, stage, "raw", "*.npz")))
+def load(stage, root=None):
+    f = sorted(glob.glob(os.path.join(root or MV, stage, "raw", "*.npz")))
     if not f:
         raise SystemExit(f"missing {stage}")
     d = np.load(f[0], allow_pickle=True)
@@ -83,6 +83,65 @@ def _pack():
     return _PK["v"]
 
 
+def pv1(fr, t):
+    """P-V1: shares of the deaths and births per region over 5-30 ps, seeds pooled."""
+    dd = win(fr["prov_die"], t, 5, 30).sum(0); bb = win(fr["prov_birth"], t, 5, 30).sum(0)
+    fd = dd / dd.sum(); fb = bb / bb.sum()
+    d_far = float(fd[2:].sum()); b_near = float(fb[:2].sum())
+    return dict(deaths=dict(zip(PROV_REGIONS, fd.tolist())), births=dict(zip(PROV_REGIONS, fb.tolist())),
+                deaths_far=d_far, births_c5_shoulder=b_near, n_deaths=float(dd.sum()),
+                passed=bool(d_far >= 0.6 and b_near >= 0.6))
+
+
+def pv2_rows(fr, abf, t, sh):
+    """P-V2: beta-psi fractions of the shoulder samples per walker tag and the share B / E, per context window."""
+    def shoulder(x, key, a, b):
+        return win(x[key], t, a, b)[..., sh].sum(-1)              # (R, 4)
+
+    rows = []
+    for (a, b) in CONTEXT:
+        cs_f, cb_f = shoulder(fr, "prov_cs", a, b), shoulder(fr, "prov_cb", a, b)
+        cs_a, cb_a = shoulder(abf, "prov_cs", a, b)[:, 0], shoulder(abf, "prov_cb", a, b)[:, 0]
+        fA = cb_a.sum() / cs_a.sum()
+        nF, nbF = cs_f.sum(), cb_f.sum()
+        E = nbF - nF * fA
+        B = cb_f[:, 1].sum() - cs_f[:, 1].sum() * fA
+        fA_s = cb_a / np.maximum(cs_a, 1)
+        E_s = cb_f.sum(1) - cs_f.sum(1) * fA_s
+        B_s = cb_f[:, 1] - cs_f[:, 1] * fA_s
+        rows.append(dict(window=[a, b], f_abf=float(fA), f_fr=float(nbF / nF), f_fr_native=float(cb_f[:, 0].sum() / cs_f[:, 0].sum()),
+                         f_born_c5=float(cb_f[:, 1].sum() / max(cs_f[:, 1].sum(), 1)),
+                         share=(cs_f.sum(0) / nF).tolist(), n_ratio_fr_abf=float(nF / cs_a.sum()),
+                         E=float(E), B=float(B), B_over_E=float(B / E) if E != 0 else float("nan"),
+                         B_over_E_seeds=(B_s / np.where(E_s != 0, E_s, np.nan)).tolist(),
+                         E_seeds=E_s.tolist()))
+    return rows
+
+
+def pv3_rows(fr, abf, t, sh, R):
+    """P-V3: shoulder segment error of the windowed mean force, all samples / native only / born in C5 only."""
+    G = R["G"]
+
+    def seg_err(fs, cs):                                          # integral over the shoulder of (cell mean - G)
+        g = np.where(cs > 0, fs / np.maximum(cs, 1e-300), np.nan)
+        return float(np.nansum((g - G)[sh]) * R["dz"])
+
+    v3 = []
+    for (a, b) in CONTEXT:
+        fsF, csF = win(fr["prov_fs"], t, a, b).sum(0), win(fr["prov_cs"], t, a, b).sum(0)     # (4, 97)
+        fsA, csA = win(abf["prov_fs"], t, a, b).sum(0)[0], win(abf["prov_cs"], t, a, b).sum(0)[0]
+        e_all = seg_err(fsF.sum(0), csF.sum(0)); e_nat = seg_err(fsF[0], csF[0]); e_abf = seg_err(fsA, csA)
+        e_c5 = seg_err(fsF[1], csF[1])
+        v3.append(dict(window=[a, b], e_fr_all=e_all, e_fr_native=e_nat, e_fr_born_c5=e_c5, e_abf=e_abf,
+                       moved=float(abs(e_nat - e_all) / abs(e_abf - e_all)) if e_abf != e_all else float("nan")))
+    return v3
+
+
+def tag_census(fr, t):
+    nt = fr["prov_ntag"].astype(float) / fr["prov_ntag"].sum(-1, keepdims=True)
+    return {f"{tt:g}": np.median(nt[int(np.argmin(abs(t - tt)))], 0).tolist() for tt in (5, 10, 20, 30, 50, 100)}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     R = D.references()
@@ -114,38 +173,16 @@ def main():
           f"{100 * np.median(J['stage_c']['stage C block A per seed']):+.1f} %). The runs are not bitwise replays of "
           "Stage C (GPU round-off, section 10.3); they are a fresh statistical replicate.", ""]
     # ---- P-V1: gross flow 5-30 ps
-    dd = win(fr["prov_die"], t, 5, 30).sum(0); bb = win(fr["prov_birth"], t, 5, 30).sum(0)
-    fd = dd / dd.sum(); fb = bb / bb.sum()
-    d_far = float(fd[2:].sum()); b_near = float(fb[:2].sum())
-    J["PV1"] = dict(deaths=dict(zip(PROV_REGIONS, fd.tolist())), births=dict(zip(PROV_REGIONS, fb.tolist())),
-                    deaths_far=d_far, births_c5_shoulder=b_near, n_deaths=float(dd.sum()),
-                    passed=bool(d_far >= 0.6 and b_near >= 0.6))
+    J["PV1"] = pv1(fr, t)
+    fd, fb = [J["PV1"]["deaths"][r] for r in PROV_REGIONS], [J["PV1"]["births"][r] for r in PROV_REGIONS]
+    d_far, b_near = J["PV1"]["deaths_far"], J["PV1"]["births_c5_shoulder"]
     L += ["## P-V1: where FR kills and gives birth, 5-30 ps (16 seeds pooled)", "",
           "| region | share of deaths | share of births |", "|---|---|---|"]
     L += [f"| {r} | {100 * a:.1f} % | {100 * b:.1f} % |" for r, a, b in zip(PROV_REGIONS, fd, fb)]
     L += ["", f"Deaths at phi in [-30, 135) deg: **{100 * d_far:.1f} %**; births in C5 + shoulder: **{100 * b_near:.1f} %** "
-          f"({dd.sum():.0f} events). P-V1 (both >= 60 %): **{'PASS' if J['PV1']['passed'] else 'FAIL'}**", ""]
+          f"({J['PV1']['n_deaths']:.0f} events). P-V1 (both >= 60 %): **{'PASS' if J['PV1']['passed'] else 'FAIL'}**", ""]
     # ---- P-V2: who carries the beta-psi excess at the shoulder
-    def shoulder(x, key, a, b):
-        return win(x[key], t, a, b)[..., sh].sum(-1)              # (R, 4)
-
-    rows = []
-    for (a, b) in CONTEXT:
-        cs_f, cb_f = shoulder(fr, "prov_cs", a, b), shoulder(fr, "prov_cb", a, b)
-        cs_a, cb_a = shoulder(abf, "prov_cs", a, b)[:, 0], shoulder(abf, "prov_cb", a, b)[:, 0]
-        fA = cb_a.sum() / cs_a.sum()
-        nF, nbF = cs_f.sum(), cb_f.sum()
-        E = nbF - nF * fA
-        B = cb_f[:, 1].sum() - cs_f[:, 1].sum() * fA
-        fA_s = cb_a / np.maximum(cs_a, 1)
-        E_s = cb_f.sum(1) - cs_f.sum(1) * fA_s
-        B_s = cb_f[:, 1] - cs_f[:, 1] * fA_s
-        rows.append(dict(window=[a, b], f_abf=float(fA), f_fr=float(nbF / nF), f_fr_native=float(cb_f[:, 0].sum() / cs_f[:, 0].sum()),
-                         f_born_c5=float(cb_f[:, 1].sum() / max(cs_f[:, 1].sum(), 1)),
-                         share=(cs_f.sum(0) / nF).tolist(), n_ratio_fr_abf=float(nF / cs_a.sum()),
-                         E=float(E), B=float(B), B_over_E=float(B / E) if E != 0 else float("nan"),
-                         B_over_E_seeds=(B_s / np.where(E_s != 0, E_s, np.nan)).tolist(),
-                         E_seeds=E_s.tolist()))
+    rows = pv2_rows(fr, abf, t, sh)
     J["PV2_context"] = rows
     main_row = [r for r in rows if r["window"] == list(WIN)][0]
     be = main_row["B_over_E"]
@@ -166,19 +203,7 @@ def main():
     L += ["", f"P-V2 (window {WIN[0]:g}-{WIN[1]:g} ps, B / E >= 0.5; falsified below 0.25): B / E = **{be:.2f}** -> "
           f"**{J['PV2']['verdict']}**", ""]
     # ---- P-V3: windowed shoulder mean force, native samples only
-    G = R["G"]
-    def seg_err(fs, cs):                                          # integral over the shoulder of (cell mean - G)
-        g = np.where(cs > 0, fs / np.maximum(cs, 1e-300), np.nan)
-        return float(np.nansum((g - G)[sh]) * R["dz"])
-
-    v3 = []
-    for (a, b) in CONTEXT:
-        fsF, csF = win(fr["prov_fs"], t, a, b).sum(0), win(fr["prov_cs"], t, a, b).sum(0)     # (4, 97)
-        fsA, csA = win(abf["prov_fs"], t, a, b).sum(0)[0], win(abf["prov_cs"], t, a, b).sum(0)[0]
-        e_all = seg_err(fsF.sum(0), csF.sum(0)); e_nat = seg_err(fsF[0], csF[0]); e_abf = seg_err(fsA, csA)
-        e_c5 = seg_err(fsF[1], csF[1])
-        v3.append(dict(window=[a, b], e_fr_all=e_all, e_fr_native=e_nat, e_fr_born_c5=e_c5, e_abf=e_abf,
-                       moved=float(abs(e_nat - e_all) / abs(e_abf - e_all)) if e_abf != e_all else float("nan")))
+    v3 = pv3_rows(fr, abf, t, sh, R)
     J["PV3_context"] = v3
     m3 = [r for r in v3 if r["window"] == list(WIN)][0]
     J["PV3"] = dict(m3, passed=bool(m3["moved"] >= 0.5))
@@ -191,8 +216,7 @@ def main():
     L += ["", f"P-V3 (moved >= 0.5 in {WIN[0]:g}-{WIN[1]:g} ps): moved = **{m3['moved']:.2f}** -> "
           f"**{'PASS' if J['PV3']['passed'] else 'FAIL'}**", ""]
     # ---- tag census over time
-    nt = fr["prov_ntag"].astype(float) / fr["prov_ntag"].sum(-1, keepdims=True)
-    J["tag_share_median"] = {f"{tt:g}": np.median(nt[int(np.argmin(abs(t - tt)))], 0).tolist() for tt in (5, 10, 20, 30, 50, 100)}
+    J["tag_share_median"] = tag_census(fr, t)
     L += ["## Walkers by tag (seed median share of the 2048)", "", "| t (ps) | " + " | ".join(TAGS) + " |", "|---" * 5 + "|"]
     L += [f"| {tt} | " + " | ".join(f"{100 * x:.1f} %" for x in v) + " |" for tt, v in J["tag_share_median"].items()]
     figure(fr, abf, t, sh, R, beq, rows, os.path.join(OUT, "fig_provenance.png"))

@@ -4,8 +4,10 @@
 Engines `src/alanine/core1d_ala.py` and `src/alanine/core2d_ala.py` (method `smc_uniform`), tests
 `tests/test_alanine_smc_wfr.py`, stage configs `configs/alanine_smc_wfr/`, queue worker
 `scripts/alanine_smc_wfr/run_queue.sh`, analyzer `scripts/analyze_alanine_smc_wfr.py`, outputs under
-`results/alanine_smc_wfr/analysis/` (`SCOREBOARD.md`, `summary.json`, four figures). §4.5 was added on
-2026-12-05: a rescoring of the same runs with uniform weight, not preregistered. No other number changed.*
+`results/alanine_smc_wfr/analysis/` (`SCOREBOARD.md`, `summary.json`, `RECORDER.md`, five figures). Two
+additions of 2026-12-05 change no earlier number: §4.5, a rescoring of the same runs with uniform weight (not
+preregistered), and §4.6, one further SMC-WFR run with event recorders (rules frozen in
+`configs/alanine_smc_wfr/prereg_recorder.json`, commit 17def0d6, before the run).*
 
 ## 1. Result
 
@@ -29,6 +31,11 @@ per-seed paired change.
   [+8.2, +10.2] (SMC-WFR) integrated, +24.2 % and +26.9 % at 100 ps. Both place the C7ax island about
   0.3 kJ/mol higher than ABF does, further from the reference. The two schemes are equivalent on this metric
   too (+0.9 % [−1.2, +1.8]).
+* **φ, mechanism (recorder run, §4.6).** SMC-WFR kills and gives birth where birth-death does. Over 5–30 ps,
+  72 % of its deaths are in the C7ax island and 76 % of its births are in C5 and the shoulder (birth-death: 71 %
+  and 75 %). Walkers born in C5 carry 71 % of its excess β-ψ samples at the shoulder (birth-death: 72 %). A
+  selection step lowered the distance of the walker marginal from uniform in 3036 of 3040 opportunities and
+  never raised it; the dynamics between steps gives about three quarters of that back.
 * **ψ.** Both schemes are neutral on F(ψ) (the error stays at 2.2 kJ/mol) and both slow the hidden φ coordinate
   by the same amount: the walker mass at φ > 0 at 100 ps is 28.1 % [−31.1, −25.5] below ABF under SMC-WFR and
   28.8 % [−32.5, −24.7] below under birth-death.
@@ -42,7 +49,7 @@ per-seed paired change.
 * **Rate (exploratory, 16 seeds, φ).** 0.05 ps⁻¹ is the best of three. At 0.02 the gain is −8.3 %
   [−11.2, −6.6]. At 0.10 it is almost gone: −1.4 % [−6.4, −0.6] on I_F, and +5.4 % [−0.2, +7.6] at 100 ps.
   Birth-death had the same optimum.
-* **Cost.** 11 runs, 8.9 GPU-hours on two shared GPUs, 0.40 GB of raw output.
+* **Cost.** 12 runs, 9.5 GPU-hours on two shared GPUs, 0.41 GB of raw output.
 
 ## 2. Algorithm
 
@@ -306,6 +313,85 @@ metric the rule was frozen on. It is not a statement about the whole profile: th
 the barrier at 120° are worse under both schemes. R2 and R3 are unaffected: SMC-WFR reproduces birth-death on
 both weights, in the gain and in the loss.
 
+### 4.6 Where SMC-WFR kills and gives birth (recorder run, preregistered, added 2026-12-05)
+
+§4.1 inferred the reallocation from walker histograms. This section records the selection events themselves.
+Stage `R_phi_smc_A` is `S_phi_smc_A` (seeds 100–115, same initial ensemble and noise stream, rate 0.05 ps⁻¹,
+24 cells) with two output-only recorders switched on:
+
+* walker provenance: each walker is tagged by the region in which a selection event gave birth to it, and the
+  estimator's samples are split by tag;
+* the walker histogram and the KDE KL immediately before and after every selection.
+
+The comparators were already on disk with the same seeds: the ABF and birth-death recorder runs of the movie
+study (`results/alanine_movie_v2/V_phi_{abf,fr}`) and the birth-death event recorder of the burn-in study
+(`results/alanine_burnin/M_fr_rec_A`, 0–60 ps). The rules are those of the birth-death provenance study
+(`docs/ALANINE_BURNIN.md` §11), frozen for SMC-WFR before the run; one script scores both schemes
+(`scripts/analyze_alanine_smc_recorder.py` → `RECORDER.md`), and its birth-death column reproduces the published
+birth-death numbers.
+
+![recorder](../results/alanine_smc_wfr/analysis/fig_recorder.png)
+
+*Left two panels: share of the deaths and of the births per φ region over 5–30 ps. Third: β-type ψ fraction of
+the samples the estimator took at the φ shoulder, by window and by walker tag. Right: change of the 24-cell TV
+of the walker histogram from uniform across one selection step (solid) and over the 0.5 ps of dynamics between
+two steps (dashed).*
+
+| | rule (frozen) | birth-death | SMC-WFR | |
+|---|---|---|---|---|
+| P-S0 | the run replicates: ΔI_F vs ABF between −18 % and −6 %, and above 0 with uniform weight | −12.6 % [−13.9, −10.9]; +10.5 % [+7.5, +12.0] | −13.0 % [−13.6, −12.3]; +10.2 % [+9.1, +11.4] | holds |
+| P-S1 | 5–30 ps: deaths at φ in [−30°, 135°) and births in C5 + shoulder, both ≥ 60 % | 100.0 %; 75.4 % | 99.9 %; 75.7 % | holds |
+| P-S2 | 15–30 ps: share of the excess β-ψ shoulder samples carried by walkers born in C5 ≥ 0.5 | 0.72 | 0.71 | holds |
+| P-S3 | secondary, 15–30 ps: removing the C5-born samples moves the shoulder mean force ≥ 0.5 of the way back to ABF | 0.62 | 0.59 | holds |
+| P-S4 | after 5 ps, a step lowers the 24-cell TV in ≥ 90 % and the KDE KL in ≥ 95 % of the opportunities that replace a walker | 99.8 %; 100 % (5–60 ps) | 99.9 %; 100 % (5–100 ps) | holds |
+
+**Frozen rule R-S (P-S1 and P-S2): SMC-WFR reproduces the reallocation mechanism of birth-death.**
+
+Where walkers die and are born, 5–30 ps, 16 seeds pooled:
+
+| φ region | deaths: birth-death | deaths: SMC-WFR | births: birth-death | births: SMC-WFR |
+|---|---|---|---|---|
+| C5 | 0.0 % | 0.0 % | 51.2 % | 50.2 % |
+| shoulder/C7eq | 0.0 % | 0.1 % | 24.2 % | 25.5 % |
+| barrier 0 | 16.5 % | 16.1 % | 14.6 % | 14.2 % |
+| C7ax island | 70.9 % | 72.2 % | 0.0 % | 0.0 % |
+| barrier 120 | 12.6 % | 11.6 % | 10.0 % | 10.1 % |
+| events | 11771 | 12527 | | |
+
+The shoulder samples of the estimator, 15–30 ps (target β-ψ fraction 0.446; ABF 0.308):
+
+| | birth-death | SMC-WFR |
+|---|---|---|
+| β-ψ fraction, all samples | 0.423 | 0.428 |
+| β-ψ fraction, native walkers | 0.347 | 0.350 |
+| β-ψ fraction, walkers born in C5 | 0.646 | 0.635 |
+| share of the samples from walkers born in C5 | 24.6 % | 26.1 % |
+| number of samples relative to ABF | 1.07 | 1.08 |
+| segment error of the window mean force (kJ/mol; ABF −0.75): all / native only / born in C5 only | −0.02 / −0.47 / +1.35 | +0.02 / −0.43 / +1.31 |
+
+* **Same flow.** Both schemes take walkers from the φ > −30° side, seven in ten from the C7ax island, and put
+  half of them in C5 and a quarter in the shoulder. No region's share differs by more than 1.3 percentage points
+  between the schemes.
+* **Same carriers.** Under SMC-WFR the walkers born in C5 supply 26 % of the shoulder samples at a β-ψ fraction
+  of 0.64 and carry 71 % of the excess over ABF. SMC-WFR's native walkers sit at 0.350, as birth-death's do
+  (0.347), still under the target. Neither scheme takes more shoulder samples than ABF (ratio 1.07–1.08); both
+  take different ones. The other three windows agree in the same way (`RECORDER.md`).
+* **One step.** Between 5 and 100 ps every opportunity replaced at least one walker (3040 of 3040). The step
+  lowered the 24-cell TV in 3036 of them and left it unchanged in 4; it lowered the KDE KL in all 3040. The
+  median relative change per step is −2.3 % of the TV and −4.7 % of the KL (birth-death, 5–60 ps: −2.0 % and
+  −4.1 %). The exact step contracts log(p/u) by 1 − α = 2.5 %, which near uniform is 2.5 % of the TV and
+  1 − α² = 4.9 % of the KL.
+* **Between steps.** Summed over 5–60 ps the steps lower the TV by 0.515 and the dynamics between them raises it
+  by 0.375, 73 % of it (birth-death: 0.483 and 0.345, 71 %; seed medians). Over 5–100 ps: 0.634 and 0.485.
+  That the φ marginal is not flatter on average under either scheme (§4.1) is therefore decided between the
+  selections, not at them, under SMC-WFR as under birth-death (`docs/ALANINE_BURNIN.md` §10).
+* **Turnover.** At 100 ps 54.6 % of the SMC-WFR walkers descend from a selection event, against 51.9 % under
+  birth-death; 28.8 % and 28.3 % were born in C5.
+* **The run.** 37 minutes on one shared GPU, 12.7 MB of raw output, clip fraction 0. It is not a bitwise replay
+  of `S_phi_smc_A`: the two free-energy series agree to 1.6 × 10⁻¹³ kJ/mol at 1 ps and differ by 0.25 kJ/mol at
+  10 ps, which is cross-process GPU round-off amplified by the dynamics. P-S0 checks it as a statistical
+  replicate.
+
 ## 5. Predictions (frozen before the runs)
 
 | | prediction | outcome | |
@@ -383,10 +469,11 @@ arm and the block-A primary SMC-WFR arm.
 * The verdict classes of R1 use the equilibrium-weighted error. The uniform-weight rescoring of §4.5 is post hoc,
   and its rate table rests on 16 seeds. Uniform weight puts 44 % of the φ weight on bins above 8 kT, where the
   reference marginal was not given an uncertainty.
-* No walker-provenance record and no pre/post-selection histograms were taken for the SMC-WFR arm. That it
-  reproduces the C7ax → C5 reallocation rests on the walker histograms of §4.1, not on the birth and death
-  locations. Each exact step contracts log(p/u) on the selection cells by 1 − α = 2.5 %; the realised step
-  differs from it by under one walker per cell (tests S1, S2).
+* The recorder run of §4.6 is one block of 16 seeds on φ. Its provenance scores are accounting, not an
+  intervention: the native walkers of a Fisher-Rao arm felt that arm's bias, so they are not ABF's
+  counterfactual. The step's effect is measured on the 24 pooled cells of the scoreboard and with the engine's
+  KDE, not on the 24 selection cells themselves, which the 97-bin record cannot reconstruct. The birth-death
+  event record ends at 60 ps.
 * Vacuum alanine dipeptide only.
 
 ## 9. Reproduce
@@ -413,6 +500,14 @@ CUDA_VISIBLE_DEVICES=<gpu> python -u scripts/run_alanine_study.py --config confi
 python scripts/analyze_alanine_smc_wfr.py
 ```
 
-The ABF and birth-death arms are read from `results/alanine_burnin/` (Stage C). Raw `.npz` outputs stay local
+```bash
+# recorder run of section 4.6 and its scoring
+CUDA_VISIBLE_DEVICES=<gpu> python -u scripts/run_alanine_1d_study.py --config configs/alanine_smc_wfr/alanine_smc_wfr_recorder.yaml \
+  --stage R_phi_smc_A --init-cache results/alanine_burnin/init/init_c7eq_seeds100-115_N2048.npz --cuda-graph
+python scripts/analyze_alanine_smc_recorder.py
+```
+
+The ABF and birth-death arms are read from `results/alanine_burnin/` (Stage C); the recorder comparators of
+§4.6 from `results/alanine_movie_v2/V_phi_{abf,fr}` and `results/alanine_burnin/M_fr_rec_A`. Raw `.npz` outputs stay local
 (`results/alanine_smc_wfr/SHA256SUMS.raw.txt` lists them); run manifests, logs and the analysis are in the
 repository.
