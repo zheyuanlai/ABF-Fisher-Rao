@@ -1,0 +1,20 @@
+{
+ "_frozen": "Written 2026-12-10 as the NSCC A100 port of configs/vanda_a40_alanine/campaign.json (same science, the A40 Amendment 1 save-interval cap built in as science.max_save_steps), before the A100 throughput probe; frozen with docs/nscc_a100/ALANINE_PREREGISTRATION.md after the probe and BEFORE any benchmark or production run. Edits after the freeze go into a dated amendment in the preregistration, never silently here.",
+ "study": "nscc_a100_alanine",
+ "question": "On one NVIDIA A100-40GB (NSCC ASPIRE2A), at a fixed sampling budget N x T, which allocation between walkers N and simulated time T (from N x T to 1 x NT) brings the free energy F(phi) of alanine dipeptide to a given accuracy first in measured wall-clock time, and how do ABF, ABF + birth-death Fisher-Rao and ABF + SMC-WFR compare at each allocation and at their best allocations?",
+ "science_source": "engine configuration read programmatically from configs/alanine_smc_wfr/alanine_smc_wfr.yaml, base + stage S_phi_smc_A (the confirmed Stage C settings of docs/ALANINE_BURNIN.md, xi = phi); only n_replicas, n_steps, save_every, rng_seed and wall_cap_s change per job",
+ "science": {
+  "B": 204800000,
+  "N_ladder": [1, 4, 16, 64, 128, 256, 512, 1024, 2048, 4096, 8192],
+  "n_saves": 200,
+  "max_save_steps": 4000,
+  "bench_steps": 2000,
+  "wall_cap_s": 900.0,
+  "thresholds": {"loose": 0.8, "mid": 0.5, "strict": 0.35}
+ },
+ "hardware": "one NVIDIA A100-SXM4-40GB per run (NSCC ASPIRE2A GPU node, PBS queue normal -> gdev / g1, select=1:ncpus=16:ngpus=1:mem=110gb, host CPU AMD EPYC 7713); torch 2.6.0+cu124 (env deca26), float64, CUDA-graph replay of the force and CV kernels; one seed per process, runs one at a time on the job's A100, child pinned to two cores of the job's cpuset, OMP_NUM_THREADS=1. Every record stores the hardware it actually ran on.",
+ "bench": {"seeds": [661000, 661001, 661002]},
+ "production": {"seeds": [662000, 662007], "order_seed": 20261210},
+ "analysis": {"n_boot": 10000, "boot_seed": 20261210},
+ "guards": {"run_timeout_s": 1800, "gpu_card_hours_cap": 80.0}
+}

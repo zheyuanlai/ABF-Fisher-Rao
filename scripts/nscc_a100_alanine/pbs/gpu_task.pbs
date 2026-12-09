@@ -1,0 +1,40 @@
+#!/bin/bash
+# One A100-40GB (+16 cores of its AMD EPYC 7713 node) on NSCC ASPIRE2A; runs the bash task TASK from the repo root
+# and tees a progress log with the hardware facts first.
+#   qsub -P personal-e1297740 -l walltime=HH:MM:SS -v TASK=scripts/nscc_a100_alanine/tasks/<name>.sh[,STAGES=..] \
+#        scripts/nscc_a100_alanine/pbs/gpu_task.pbs
+# walltime <= 02:00:00 routes to gdev (many 1-GPU jobs may run at once), > 02:00:00 to g1 (one running job per user).
+# ALA_DEADLINE_EPOCH = start + Resource_List.walltime - 120 s: the runner claims no run it cannot finish before it.
+#PBS -N a100_ala
+#PBS -q normal
+#PBS -l select=1:ncpus=16:ngpus=1:mem=110gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o /scratch/users/nus/e1297740/logs/
+set -uo pipefail
+T0=$(date +%s)
+: "${TASK:?pass TASK via qsub -v}"
+source /scratch/users/nus/e1297740/ABF-Fisher-Rao/scripts/nscc_a100_alanine/env.sh
+JOB=${PBS_JOBID%%.*}
+LOG=$ABFFR_LOGS/$(basename "$TASK" .sh)${STAGES:+_${STAGES// /_}}_${JOB}.log
+WALL=$(qstat -f "$PBS_JOBID" 2>/dev/null | awk -F' = ' '/Resource_List.walltime/{print $2}')
+if [ -n "$WALL" ]; then
+    IFS=: read -r wh wm ws <<< "$WALL"
+    export ALA_DEADLINE_EPOCH=$((T0 + 10#$wh * 3600 + 10#$wm * 60 + 10#$ws - 120))
+elif [ -n "${ALA_WALL_S:-}" ]; then
+    export ALA_DEADLINE_EPOCH=$((T0 + ALA_WALL_S - 120))
+fi
+{
+    echo "job $PBS_JOBID queue ${PBS_QUEUE:-?} task $TASK stages ${STAGES:-} host $(hostname) start $(date -u +%FT%TZ)"
+    echo "walltime ${WALL:-unknown} deadline ${ALA_DEADLINE_EPOCH:-none} ($(date -u -d @${ALA_DEADLINE_EPOCH:-0} +%FT%TZ))"
+    echo "commit $(python -c 'import sys; sys.path.insert(0, "scripts/nscc_a100_alanine"); import ala_common as A; print(A.git_commit())')"
+    echo "cpus $(taskset -pc $$ | sed 's/.*: //')  NCPUS=${NCPUS:-?}  CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"
+    nvidia-smi --query-gpu=index,name,uuid,driver_version,memory.total,clocks.sm,clocks.max.sm,power.draw,power.limit,temperature.gpu,utilization.gpu,ecc.mode.current,mig.mode.current --format=csv
+    nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv
+    lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Socket|NUMA node\(s\)|L3|MHz' | head -10
+    uptime
+} 2>&1 | tee "$LOG"
+bash "$TASK" 2>&1 | tee -a "$LOG"
+rc=${PIPESTATUS[0]}
+echo "TASK_EXIT $rc $(date -u +%FT%TZ)" | tee -a "$LOG"
+exit $rc
