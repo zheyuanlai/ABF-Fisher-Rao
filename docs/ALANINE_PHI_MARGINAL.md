@@ -257,3 +257,40 @@ are not meaningful for init A (several modes start large and the slow mode is no
 PL2 holds, PL3 fails (e_F(100) 0.151 vs cumulative FR 0.222), success rule met (ESS 0.80 K). The longer memory gives a
 slightly worse I_F than τ = 10 for both arms; the endpoint of FR is not resolved from ABF's at either memory.
 
+## 9. Answer
+
+**Is it the FR step?** No.
+* One step contracts the marginal as the exact Fisher-Rao solution says (−2.0 / −2.3 % of the TV per step against
+  2.5 %), and the stride is immaterial: with the measured slow-mode rate, FR every 0.5 ps removes 34.3 % of a
+  bias-induced deviation against 35.1 % for continuous FR.
+* Under the exact bias FR accelerates the marginal as the linear model predicts: the slow mode of the φ marginal
+  (κ ≈ 0.18 ps⁻¹, the transfer between the φ > 0 island and the rest) speeds up by 0.6–0.8 λ, the integrated TV falls
+  by 9.5 % at 0.05 ps⁻¹ and 20 % at 0.15 ps⁻¹, and a higher rate flattens more (§8.1).
+* Under a fixed (replayed) adaptive bias history FR flattens the marginal at every stage of the run (§8.3).
+
+**Why ABF + FR's marginal is still not flatter.** The bias FR's walkers teach the cumulative estimator is less uniform.
+The 0–10 ps flood leaves ±12 kJ/mol errors at the two barriers around the φ > 0 island. ABF's walkers lag their bias
+while they drain the island, and their later barrier samples are biased in the direction that cancels that error. FR
+drains the island directly, so its later samples are nearly unbiased and the error only dilutes as 1/t. The bias
+history this produces, replayed without FR, makes the marginal 78 % less flat over 30–60 ps; FR's direct action
+recovers only part of it, leaving +23 % (§8.3). FR's equilibrium-weighted gain (−12 % I_F) and its uniform-weight loss
+(+8 %) come from the same mechanism.
+
+**What fixes it.** A responsive estimator. With exponential forgetting (memory 10 or 20 ps) FR's marginal converges
+faster than ABF's (TV over 30–60 ps −35 % / −24 %, whole run −7 %, 16/16), its bias equilibrium is the more uniform
+one, its uniform-weight penalty disappears, and FR still lowers the integrated free-energy error by 10–12 %. Forgetting
+also halves plain ABF's error at 100 ps (0.288 → 0.137 kJ/mol). ABF + FR with a 10 ps memory against the original
+cumulative ABF: I_F −27 %, e_F(100) −53 %, marginal TV −29 %, all 16/16 (§8.2).
+
+**Corrections to what this session said before the study.**
+* κ ≈ 2.6 ps⁻¹ from the 73 % give-back was not a measurement; the slow marginal mode under the exact bias is 0.18 ps⁻¹.
+* "A correct bias leaves at most a ~5 ps process for FR to accelerate" was wrong: init A hid a slow mode that init B
+  exposes, and FR accelerates it.
+* "A stronger FR step pins the walkers closer to the bias equilibrium" was wrong as a statement about the step; under a
+  fixed bias a higher rate flattens more. The harm of high rates in the adaptive runs goes through the learned bias.
+* "The oracle run already answered the frozen-bias question" overstated it; O and the replay were needed.
+
+**Limits.** One system, one block of 16 seeds, 100 ps, one FR rate in the adaptive arms. A fixed forgetting memory has a
+variance floor: the forgetting arms' e_F flattens at 0.13–0.15 kJ/mol after ~50 ps while the cumulative arms are still
+falling, so at longer runs the cumulative estimator would overtake it unless the memory grows with time (not tested).
+The BAOAB time-step refinement was not run. The exact-bias arms carry a ~0.2 kJ/mol reference error (the plateau).
