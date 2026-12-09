@@ -217,3 +217,32 @@ phase, then a plateau |ā₁| ≈ 0.05 from ~15 ps (the frozen bias is slightly 
 −11.5 % [−12.2, −9.8] (0.15), 16/16 (PA2 holds). Plateau |ā₁| 0.045 / 0.042 / 0.038. The κ columns of the scoreboard
 are not meaningful for init A (several modes start large and the slow mode is not isolated).
 
+### 8.2 Adaptive ABF ± FR, cumulative vs 10 ps forgetting (L; jobs 26442026–28, 2026-12-09 09:57–11:15 UTC)
+
+| arm | I_F | e_F(100) | I_F^u | TV₂₄ I[5,25] | TV₂₄ I[30,60] | TV₂₄ I[60,100] | E_bias I[30,60] | E_relax I[30,60] | ESS min |
+|---|---|---|---|---|---|---|---|---|---|
+| L_abf (cumulative) | 93.5 | 0.288 | 158.2 | 9.04 | 2.49 | 2.25 | 2.49 | 2.34 | 1.00 |
+| L_fr (cumulative) | 82.8 | 0.222 | 173.8 | 8.48 | 3.04 | 2.39 | 3.52 | 1.64 | 0.79 |
+| L_abf_m10 (τ = 10 ps) | 75.8 | 0.137 | 138.1 | 6.84 | 2.07 | 1.73 | 1.99 | 1.86 | 1.00 |
+| L_fr_m10 (τ = 10 ps) | 69.0 | 0.133 | 133.5 | 6.62 | 1.36 | 1.69 | 1.46 | 1.70 | 0.78 |
+
+| contrast | ΔI_F | Δe_F(100) | ΔI_F^u | ΔI TV₂₄ [5,25] | ΔI TV₂₄ [30,60] | ΔI TV₂₄ [1,100] | ΔE_bias [30,60] | ΔE_relax [30,60] |
+|---|---|---|---|---|---|---|---|---|
+| L_fr vs L_abf | −12.7 % [−15.2, −10.5] 16/16 | −24.2 % 15/16 | +8.7 % 0/16 | −6.5 % 16/16 | **+22.1 % [+15.4, +27.6] 0/16** | +0.5 % [−1.1, +1.4] | +41.1 % 0/16 | −30.5 % 16/16 |
+| L_abf_m10 vs L_abf | −18.8 % 16/16 | −51.2 % 16/16 | −12.9 % 16/16 | −24.6 % 16/16 | −19.6 % 16/16 | −23.7 % 16/16 | −20.8 % 16/16 | −21.1 % 16/16 |
+| L_fr_m10 vs L_abf_m10 | −10.2 % [−11.3, −7.5] 16/16 | −4.1 % [−15.8, +1.3] 9/16 | −3.3 % 13/16 | −3.5 % 15/16 | **−34.6 % [−35.8, −30.4] 16/16** | −7.4 % [−8.3, −6.4] 16/16 | −25.2 % 15/16 | −9.6 % 15/16 |
+| L_fr_m10 vs L_abf | −26.8 % 16/16 | −52.7 % 16/16 | −16.0 % 16/16 | −27.2 % 16/16 | −45.4 % 16/16 | −29.1 % 16/16 | −41.5 % 16/16 | −28.4 % 16/16 |
+
+* **PL0 holds** (replication on NSCC A100s of Stage C block A: −12.7 % and +22.1 %, against −12.0 % and +26.3 %).
+* **PL1 holds.** Over 30–60 ps the walkers' lag cancels part of the bias error in ABF (2⟨r, b⟩ < 0). FR's bias
+  equilibrium is further from uniform (‖b‖² 0.026 vs 0.012) and its walkers are closer to it (‖r‖² 0.018 vs 0.024).
+* **PL2 holds: with a 10 ps memory, FR makes the marginal converge faster** (TV over 30–60 ps −35 %, over the whole run
+  −7 %, 16/16). FR's bias equilibrium is now *closer* to uniform than ABF's (E_bias −25 %), the reverse of the
+  cumulative case (+41 %).
+* **PL3 fails, in the favourable direction.** Forgetting does not cost accuracy at 100 ps: it halves ABF's endpoint
+  error (0.288 → 0.137) and lowers FR's from 0.222 to 0.133. The cumulative estimator's memory of the 0–10 ps flood is
+  the largest error in φ-ABF itself.
+* **Success rule met (τ = 10 ps).** PL2, ΔI_F vs cumulative ABF −26.8 % (≤ +5 %), ancestor ESS 0.78 K.
+* FR's added value on top of forgetting: −10.2 % on I_F, endpoint not resolved (−4.1 %, 9/16). FR's uniform-weight
+  penalty (+8.7 % cumulative) is gone (−3.3 %).
+
