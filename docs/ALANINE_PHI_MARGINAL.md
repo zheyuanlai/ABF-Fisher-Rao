@@ -257,6 +257,39 @@ are not meaningful for init A (several modes start large and the slow mode is no
 PL2 holds, PL3 fails (e_F(100) 0.151 vs cumulative FR 0.222), success rule met (ESS 0.80 K). The longer memory gives a
 slightly worse I_F than τ = 10 for both arms; the endpoint of FR is not resolved from ABF's at either memory.
 
+### 8.3 Prescribed-bias replay (amendment A1; jobs 26442486–91, 26443201, 2026-12-09 10:45–13:23 UTC)
+
+Donors D_abf / D_fr are L_abf / L_fr re-run with the applied-field recorder; each replay arm feels a donor's recorded
+field (held for 0.01 ps between records) and its estimator only watches. e_F of a replay arm is that passive estimate.
+
+| arm | applied bias | FR | I_F | e_F(100) | I_F^u | TV₂₄ I[5,25] | TV₂₄ I[30,60] | TV₂₄ I[60,100] | E_bias I[30,60] | E_relax I[30,60] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| D_abf | own | no | 94.6 | 0.295 | 158.4 | 9.06 | 2.56 | 2.24 | 2.51 | 2.40 |
+| D_fr | own | yes | 82.8 | 0.213 | 173.8 | 8.51 | 3.08 | 2.32 | 3.54 | 1.64 |
+| P00 | D_abf's | no | 92.8 | 0.295 | 158.8 | 8.98 | 2.47 | 2.23 | 2.51 | 2.39 |
+| P01 | D_abf's | yes | 84.9 | 0.258 | 166.7 | 7.90 | 2.10 | 2.10 | 2.51 | 1.91 |
+| P10 | D_fr's | no | 91.8 | 0.285 | 162.6 | 9.52 | 4.29 | 2.74 | 3.54 | 2.09 |
+| P11 | D_fr's | yes | 82.7 | 0.212 | 173.8 | 8.43 | 3.02 | 2.32 | 3.54 | 1.63 |
+
+| contrast | what it isolates | ΔI TV₂₄ [5,25] | ΔI TV₂₄ [30,60] | ΔI TV₂₄ [1,100] | ΔI_F | Δe_F(100) | ΔI_F^u |
+|---|---|---|---|---|---|---|---|
+| P00 vs D_abf | replay validation | −0.5 % | −2.4 % | −0.7 % [−1.1, +0.0] | −0.2 % [−1.4, +0.5] | −0.3 % | +0.2 % |
+| P11 vs D_fr | replay validation | −1.1 % | −0.8 % | −1.0 % [−1.5, +0.0] | −0.5 % [−1.6, +0.0] | −1.9 % | +0.4 % |
+| P01 vs P00 | FR, ABF's bias history | −12.1 % 16/16 | **−14.2 % [−15.5, −13.3] 16/16** | −11.3 % 16/16 | −9.3 % 16/16 | −12.5 % 16/16 | +4.2 % 0/16 |
+| P11 vs P10 | FR, FR's bias history | −11.4 % 16/16 | **−28.5 % [−30.4, −26.2] 16/16** | −14.9 % 16/16 | −9.7 % 16/16 | −25.2 % 16/16 | +6.8 % 0/16 |
+| P10 vs P00 | FR's bias history, no FR | +6.1 % 1/16 | **+77.8 % [+60.2, +81.2] 0/16** | +18.3 % 0/16 | −3.2 % 12/16 | −3.2 % 10/16 | +1.4 % 4/16 |
+| P11 vs P00 | both (= the normal comparison) | −6.1 % 16/16 | +23.1 % [+14.5, +31.4] 0/16 | −0.1 % | −12.9 % 16/16 | −28.3 % 16/16 | +9.1 % 0/16 |
+
+* **R0 holds** for both validations (within 1 % on TV and I_F; identical E_bias by construction).
+* **R1–R4 hold.** Under a fixed bias history FR flattens the marginal in every window (−11 to −15 % over the whole run,
+  16/16). The bias history FR's feedback produces, applied without FR, makes the marginal 78 % less flat over 30–60 ps.
+  The normal comparison (+23 %) is the sum of a large harmful bias-history effect and a smaller helpful direct effect.
+* **Where FR's free-energy gain comes from.** Under the same bias, FR's samples alone give −9 % on I_F (−12 to −25 % at
+  100 ps); the bias-history change adds −3 %. Most of the gain is the samples, not the feedback.
+* **Where the uniform-weight penalty comes from.** Also mostly the samples (+4.2 % and +6.8 % under the same bias,
+  +1.4 % from the history): FR's walkers leave the island quickly, so its later barrier samples do not cancel the
+  0–10 ps transient that the cumulative estimator keeps.
+
 ## 9. Answer
 
 **Is it the FR step?** No.
@@ -273,8 +306,9 @@ The 0–10 ps flood leaves ±12 kJ/mol errors at the two barriers around the φ 
 while they drain the island, and their later barrier samples are biased in the direction that cancels that error. FR
 drains the island directly, so its later samples are nearly unbiased and the error only dilutes as 1/t. The bias
 history this produces, replayed without FR, makes the marginal 78 % less flat over 30–60 ps; FR's direct action
-recovers only part of it, leaving +23 % (§8.3). FR's equilibrium-weighted gain (−12 % I_F) and its uniform-weight loss
-(+8 %) come from the same mechanism.
+(−14 to −29 %) recovers only part of it, leaving +23 % (§8.3). The same unbiased barrier samples give FR's
+uniform-weight penalty (+8 %), while FR's equilibrium-weighted gain (−12 % I_F) comes mostly from its better samples
+in C5 and the shoulder (−9 % under an identical bias).
 
 **What fixes it.** A responsive estimator. With exponential forgetting (memory 10 or 20 ps) FR's marginal converges
 faster than ABF's (TV over 30–60 ps −35 % / −24 %, whole run −7 %, 16/16), its bias equilibrium is the more uniform
