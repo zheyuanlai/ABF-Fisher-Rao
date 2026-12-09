@@ -178,5 +178,6 @@ hash 6ffd00dc241f matches under OpenMM 8.3.1).
 | date (UTC) | job | task | queue | commit | outcome |
 |---|---|---|---|---|---|
 | 2026-12-09 09:24 | 26441719 | smoke.sh: CPU tests, every new code path on the GPU (2 x 256 walkers), block-A C7eq init cache (16 x 2048), speed probe | gdev | a78a7675 | OK 09:40 (16 min). Tests 25 passed / 3 skipped; L_abf config hash 98f42bf453ab = Stage C's C_phi_abf_w5_A; C7eq cache built in 359 s; full size (16 x 2048) 23.3 ms/step on one A100 (100 ps arm ~40 min) |
-| 2026-12-09 09:42 | 26441922 | oracle.sh: O_A0/1/2, P_tilt, init-B cache, O_B0/1/2 (20 ps each) | gdev | 3c442c81 | submitted |
-| 2026-12-09 09:42 | 26441923 / 26441924 | stages.sh, LANES='L_abf:L_abf_m20\|L_fr:L_fr_m20\|L_abf_m10:L_fr_m10' (3 GPUs) | gdev (2 h) / g2 (3 h), dual | 3c442c81 | submitted; the copy still queued is cancelled when the other starts |
+| 2026-12-09 09:42 | 26441922 | oracle.sh: O_A0/1/2, P_tilt, init-B cache, O_B0/1/2 (20 ps each) | gdev | 3c442c81 | started 09:53; 468 s per 20 ps arm |
+| 2026-12-09 09:42 | 26441923 / 26441924 | stages.sh, LANES='L_abf:L_abf_m20\|L_fr:L_fr_m20\|L_abf_m10:L_fr_m10' (3 GPUs) | gdev (2 h) / g2 (3 h), dual | 3c442c81 | cancelled at 10:05 unstarted (no node with 3 free GPUs; single GPUs were freeing up) |
+| 2026-12-09 10:05 | 26442026 / 26442027 / 26442028 | stages.sh, one lane each: L_abf:L_abf_m20 / L_fr:L_fr_m20 / L_abf_m10:L_fr_m10 | gdev x 3 | 3c442c81 | all three started 10:05-10:08 |
