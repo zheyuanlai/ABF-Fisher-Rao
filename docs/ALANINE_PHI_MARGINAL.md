@@ -133,6 +133,50 @@ L (adaptive):
 Deferred, not ruled out: the BAOAB time-step refinement (0.5 fs), the FR stride (unless the stride rule above fires)
 and the prescribed-bias replay (unless D1 fires).
 
+## 6a. Amendment A1 (2026-12-09 ~10:55 UTC, after O_A0–2, P_tilt and O_B0; before O_B1/O_B2 were read and before any L or replay run)
+
+**D1 fired.** The preregistered fit gives κ₁(O_B0) = 0.093 ps⁻¹ < 0.5. It fires for a real reason, not because of a
+fitting artefact: O_B0's mode 1 falls from 0.41 to 0.26 within 1 ps (fast phase) and then decays at about 0.12 ps⁻¹
+from 1 to 10 ps, well above the late plateau. The plateau (|ā₁| ≈ 0.04 from 10 to 20 ps in O_A0, about 8 standard
+errors) is the frozen bias being slightly off the true F (~0.2 kJ/mol, the reference noise level; the bias's
+equilibrium against the reference itself gives |a₁| = 2e-4). So the exact bias leaves a slow component with a rate
+comparable to λ, and the earlier claim that a correct bias leaves only a ~5 ps process for FR was wrong. Init A hid
+the slow mode; init B isolates it.
+
+**Stride rule did not fire.** With κ₁ = 0.093 ps⁻¹, FR removes 35.1 % (continuous) vs 34.3 % (every 0.5 ps) of a
+bias-induced deviation: 0.8 points.
+
+**Analysis notes fixed now.** The prereg rate fit assumed relaxation to zero. It is reported as written; a labelled
+post-hoc fit is added: each arm's slow phase on [1, 10] ps with that arm's late plateau ([15, 20] ps mean) subtracted.
+For init A the κ columns are not meaningful (mixed modes plus plateau); init A is reported through TV and the
+plateau. For the PB2 band, both fits are shown.
+
+**Replay experiment (prescribed bias), now built.** The applied bias of a donor run is recorded every 10 steps
+(`record_applied_every`, the ramped, projected field the walkers feel) and replayed in another run (`bias_mode:
+replay`), held constant between records. In a replay run the estimator accumulates passively and does not act. Arms,
+all block A (16 seeds, same init cache and rng), 100 ps:
+
+| stage | applied bias | FR 0.05 |
+|---|---|---|
+| D_abf / D_fr | own (adaptive), recorded: L_abf / L_fr re-run with the recorder | no / yes |
+| P00 | D_abf's history | no |
+| P01 | D_abf's history | yes |
+| P10 | D_fr's history | no |
+| P11 | D_fr's history | yes |
+
+P01 − P00 is FR's direct effect under a fixed bias history (the two arms share the applied bias, so E_bias is
+identical and the contrast is pure relaxation error). P10 − P00 is the effect of the bias history FR's feedback
+produced, without any reallocation: a bias-history control, not a reallocation baseline or sham.
+For the replay arms the bias equilibrium uses the replayed field (`bias_pmf`), not the passive estimate.
+
+Predictions (frozen now):
+* **R0 (validation of the 0.01 ps hold).** P00 vs D_abf and P11 vs D_fr: |ΔI TV₂₄ [1, 100]| ≤ 3 % and |ΔI_F [1, 100]|
+  ≤ 3 % (passive estimate of the replay arm vs the donor's estimate).
+* **R1 (bias-history effect).** P10 vs P00: ΔI TV₂₄ [30, 60] > +15 %.
+* **R2 (direct effect, late).** P01 vs P00: ΔI TV₂₄ [30, 60] ≤ 0, and |R2| < |R1|.
+* **R3 (direct effect, early).** P01 vs P00: ΔI TV₂₄ [5, 25] < 0 (the island-drain window).
+* **R4 (FR's samples under the same bias).** P01 vs P00: passive ΔI_F [1, 100] < 0 with the CI below 0.
+
 ## 7. Compute
 
 NSCC ASPIRE 2A A100-40GB, `qsub -P personal-e1297740 ... scripts/deca_fr_2026/pbs/gpu_task.pbs` with
