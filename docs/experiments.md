@@ -163,3 +163,18 @@ logs `/scratch/users/nus/e1297740/logs/<task>_<jobid>.log`.
 | 2026-10-31 21:31 UTC | 26075509 | (ite150_gate1.sh) | qdev (32 cores) | OK in 10 min. Wrapper check on 300 K: `GATE1_PARALLEL_CHECK PASS` (gate1.json and reference_profile.npz bitwise identical to the serial run, 3 min with 32 workers vs 44 min serial). 150 K Gate 1 analysis 8.5 min: gate1 PASS, all checks PASS; rebuilt vs archived gate1.json agree to 1e-10 relative (overlap_min_fine_count 298429 = archive; barrier 29.9664 kJ/mol = 24.03 kT, archive 29.9664; check2 D 0.010263 = archive; noise RMS 0.0022763 = archive). `results/laplacian_baselines/references/ite150/ite_itq3/{reference_profile,reference_fine}.npz` written; ITE_REFERENCES_DONE. The ITE 150 K exact-MC reference is the archive's, regenerated. |
 | 2026-10-31 21:35 UTC | 26075516 | (analysis.sh re-run, released by 26075509) | qdev (16 cores) | 1.5 min. All 8 cells scored by analyze.py, reproducibility for all 7 (6 LTA/ITE + gateway), pilot sensitivity for 8; analyze_r2.sh produced 5 of 6 S_geo reports: the LTA 80 K Laplacian-vs-ABF block failed (`IndexError: index 601 ... size 601` in the secondary post-stop estimate). Cause: under the R2 rule the Laplacian arm at 80 K established at t1 = 34-46 t.u., so its stop 2 t1 = 68-92 t.u. lies beyond the 60 t.u. run in 16/16 seeds (fr_stop_effective_steps 340000-460000 > 300000); the archived analyzer never met a stop after the run end. Fix: `kref = stop if 0 <= stop <= last save step else fr_start` (the analyzer's documented "never stopped" case); archived numbers unaffected. |
 | 2026-10-31 21:40 UTC | 26075544 | analysis.sh (final) | qdev (16 cores) | 1.5 min, ANALYSIS_DONE, no SKIPPED. `results/laplacian_baselines/analysis/SUMMARY.md` complete (8 cells, 6 S_geo reports, reproducibility, pilot sensitivity), committed with the JSON. Headline: Laplacian vs ABF indistinguishable in 7/8 cells (I_F -4..+5 %, e_F -5..+3 %), worse at gateway K512 on e_F (+22 % [+12.5, +33.9], 7/32); S_geo 0.93-1.01 UNRESOLVED in all 6 LTA/ITE cells (80 K 0.93 [0.83, 1.00], 4/16). FR vs ABF as archived in all 8 (I_F -14..-42 %, e_F -22..-83 %; S_geo 1.34-2.45 SUPPORTED). Laplacian vs FR: I_F +15..+77 %, e_F +26..+469 %, 0-5 Laplacian wins of 16/32. Written up in docs/LRS_LAPLACIAN_BASELINE.md "Primary three-arm comparison". |
+
+## 2026-12-09 — Alanine ξ = φ: why FR does not speed up the φ marginal (branch `alanine-phi-marginal-20261209`)
+
+Design, predictions and decision rules: `docs/ALANINE_PHI_MARGINAL.md` (frozen at commit 0ed80eab before any run).
+Config `configs/alanine_marginal/alanine_marginal.yaml`; tasks `scripts/alanine_marginal/tasks/`; jobs
+`qsub -P personal-e1297740 -v TASK=scripts/alanine_marginal/tasks/<t>.sh[,LANES=...] scripts/deca_fr_2026/pbs/gpu_task.pbs`;
+env `deca26` (torch 2.6.0 cu124, OpenMM 8.3.1; the old `abffr` conda env crashes at start-up after the purge);
+logs `/scratch/users/nus/e1297740/logs/<task>_<jobid>.log`. Compute nodes have no git: the commit of each job is
+recorded here. `results/alanine/reference/reference.npz` was absent on NSCC; rebuilt from the committed CSV by
+`scripts/alanine_marginal/rebuild_reference.py` (1-D marginals equal `reference_1d.json` to 1e-15 kJ/mol; physics
+hash 6ffd00dc241f matches under OpenMM 8.3.1).
+
+| date (UTC) | job | task | queue | commit | outcome |
+|---|---|---|---|---|---|
+| 2026-12-09 09:24 | 26441719 | smoke.sh: CPU tests, every new code path on the GPU (2 x 256 walkers), block-A C7eq init cache (16 x 2048), speed probe | gdev | a78a7675 | running; tests 25 passed / 3 skipped; L_abf config hash 98f42bf453ab = Stage C's C_phi_abf_w5_A |

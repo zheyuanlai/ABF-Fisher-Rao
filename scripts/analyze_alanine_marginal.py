@@ -109,6 +109,8 @@ def integ(t, y, lo, hi):
 
 def contrast(a, b, n_boot):
     r = paired_bootstrap(np.asarray(a, float), np.asarray(b, float), n_boot=n_boot)
+    if r["n"] == 0:
+        return dict(median=float("nan"), lo=float("nan"), hi=float("nan"), wins=0, n=0)
     return dict(median=100 * r["median"], lo=100 * r["lo"], hi=100 * r["hi"], wins=int(round(r["win_rate"] * r["n"])),
                 n=r["n"])
 
@@ -242,9 +244,9 @@ def analyze_l(root, ref, n_boot):
         arm = dict(method=r["meta"]["method"], forget=float(r["meta"].get("abf_forget_rate", 0.0)), tv_floor=floor,
                    eF_100=float(np.median(eF[-1])), eFu_100=float(np.median(eFu[-1])), tv_100=float(np.median(tv[-1])),
                    I_F=float(np.median(integ(t, eF, 1, 100))), I_Fu=float(np.median(integ(t, eFu, 1, 100))),
-                   ess_age_min=float(np.min(np.asarray(r["ess_age"])[t >= 5])),
+                   ess_age_min=float(np.min(np.asarray(r["ess_age"])[t >= min(5.0, t[-1] / 2)])),
                    events_per_opp=float(np.median(ev) / n_opp), clip=float(r["meta"]["clip_fraction"]),
-                   trust_min_after5=float(np.min(D[s]["trust"][t >= 5])))
+                   trust_min_after5=float(np.min(D[s]["trust"][t >= min(5.0, t[-1] / 2)])))
         for w, (lo, hi) in WINDOWS.items():
             arm[f"tv_{w}"] = float(np.median(integ(t, tv, lo, hi)))
             for k in ("r2", "b2", "cross", "tot"):
@@ -263,8 +265,9 @@ def analyze_l(root, ref, n_boot):
             c["e_Fu(100)"] = contrast(A["eFu"][-1], B["eFu"][-1], n_boot)
             for w, (lo, hi) in WINDOWS.items():
                 c[f"TV {w}"] = contrast(integ(t, A["tv"], lo, hi), integ(t, B["tv"], lo, hi), n_boot)
-            c["E_bias I[30,60]"] = contrast(integ(t, A["E_bias"], 30, 60), integ(t, B["E_bias"], 30, 60), n_boot)
-            c["E_relax I[30,60]"] = contrast(integ(t, A["E_relax"], 30, 60), integ(t, B["E_relax"], 30, 60), n_boot)
+            lo, hi = WINDOWS["I[30,60]"]
+            c["E_bias I[30,60]"] = contrast(integ(t, A["E_bias"], lo, hi), integ(t, B["E_bias"], lo, hi), n_boot)
+            c["E_relax I[30,60]"] = contrast(integ(t, A["E_relax"], lo, hi), integ(t, B["E_relax"], lo, hi), n_boot)
             out["contrasts"][f"{b_} vs {a_}"] = c
     out["_D"] = D
     return out
