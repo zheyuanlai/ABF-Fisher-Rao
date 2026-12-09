@@ -10,7 +10,8 @@ The A100 study of the entropic gateway and ethane / LTA (`PREREGISTRATION.md`, `
 on NSCC ASPIRE2A, the wall-clock time to a frozen accuracy over a ladder of walker counts at one sampling budget.
 This study does the same for alanine dipeptide with ξ = φ and three arms: ABF, ABF + birth-death and ABF + SMC-WFR.
 It is a port of the Vanda A40 alanine study (`docs/vanda_a40/ALANINE_PREREGISTRATION.md`, results in
-`docs/vanda_a40/ALANINE_RESULTS.md`) to one A100, with the same science, so that the two cards can be compared.
+`docs/vanda_a40/ALANINE_RESULTS.md`) to one A100, with the same science, so that the two GPU nodes can be compared
+(the card together with its host CPU and software stack, section 3).
 
 Seen before writing:
 * everything of the A40 alanine study, its results included: the selection arms reach mid and strict accuracy in
@@ -18,7 +19,15 @@ Seen before writing:
   reaches mid accuracy; the three methods cost the same per step;
 * `docs/ALANINE_BURNIN.md`, `docs/ALANINE_SMC_WFR.md`, `docs/ALANINE_PHI_MARGINAL.md`;
 * the A100 smoke and probe, PBS job 26444232 (`results/nscc_a100_alanine/dev_smoke/`, `dev_probe/`): 60 s-capped runs
-  at N = 64 and 2048 (seed 1) and one 2000-step window per method and N (seed 0). PROBE_SUMMARY
+  at N = 64 and 2048 (seed 1) and one 2000-step window per method and N (seed 0), env `deca26` (torch 2.6.0). A step
+  costs 3.32-3.48 ms for every N ≤ 256 (host-bound), then 3.59 / 3.79 / 4.17 / 5.13 / 7.45 ms at N = 512 / 1024 /
+  2048 / 4096 / 8192; the three methods cost the same within 2 %. The A40 numbers were 2.32-2.83, 3.06, 3.53, 4.59,
+  7.22 and 13.07 ms: the A100 node is about 1 ms slower per step at small N and up to 1.75 times faster at N = 8192.
+  Initial ensembles: 12 s (N = 1) to 85 s (N = 8192);
+* the second probe, PBS job 26444530 (`dev_probe_ala214/`), env `ala214` (torch 2.14.1, the A40 study's build), on
+  another node: 2.79-3.25 ms for N ≤ 256, 3.36-6.84 ms above, 39 tests passed, every parameter hash matched. Its
+  median over the N ≤ 256 windows is 8.9 % below `deca26`'s, under the 10 % of the rule in section 3 (written and
+  committed, 16b6c099, before this probe returned), so the study runs on `deca26`.
 
 This is therefore a replication on other hardware, not a blind test: the A40 outcome is known.
 
@@ -96,7 +105,10 @@ seeds, and there is no confirmation stage.
 * **Unit.** One run = one seed = one fresh process on one A100; runs go one at a time on a job's A100. Several PBS
   jobs (lanes) run at once on different A100s, possibly on different nodes, sharing the job lists through atomic
   claims. Other users' jobs may share a node (not its GPU); the node and GPU UUID of every run are recorded.
-* **Wall cap.** A run stops at the first save whose wall-clock stamp exceeds **900 s** (as on the A40). PROBE_CAP
+* **Wall cap.** A run stops at the first save whose wall-clock stamp exceeds **900 s** (as on the A40). From the
+  probe, the rungs N ≥ 1024 complete their budget (3-13 min: 760 s at N = 1024, 418 s at 2048, 257 s at 4096, 186 s
+  at 8192) and the rungs N ≤ 512 stop at the cap after about 250-265 ps per walker (A40: 290-390 ps). An N = 1 run
+  of the whole budget would take about 8 days.
   A capped run's curve ends at the cap and is not extrapolated.
 * **Clocks.** *timed*: from the engine's timed start; *e2e*: from the launch of the process (imports, CUDA context,
   graph capture, loading the initial ensemble); *full*: e2e plus the measured wall time of building the run's
@@ -121,8 +133,10 @@ seeds, and there is no confirmation stage.
      method, the same against simulated time per walker and against N × t, W against N, throughput.
    * A100 vs A40: the same tables side by side in the results, descriptively.
 
-**NSCC execution (not science).** Lanes are 1-GPU PBS jobs (`tasks/stage.sh`): gdev jobs of ≤ 2 h and, when free,
-one g1 job. A lane claims a run only if it can finish before the job's walltime (cap + 300 s; 600 s for an initial
+**NSCC execution (not science).** Lanes are PBS jobs running `tasks/stage.sh`: 1-GPU gdev jobs of ≤ 2 h, one 1-GPU
+g1 job and, if a node with two free A100s appears, one 2-GPU g2 job. A k-GPU job runs k runners, one per GPU, each
+in its own slice of whole physical cores (no two runs share a core or its SMT sibling); the job's core count
+(`job_ncpus`: 16 per GPU) is in every record. A lane claims a run only if it can finish before the job's walltime (cap + 300 s; 600 s for an initial
 ensemble), and releases at start the claims of lanes no longer running, so a walltime kill never cuts a run short and
 never blocks one. The analysis runs once, when every benchmark and production record is complete.
 
@@ -130,7 +144,9 @@ never blocks one. The analysis runs once, when every benchmark and production re
 
 * A run is killed after 1800 s (twice the cap) and retried once by the next pass; a run that fails twice is listed
   as missing.
-* Cap: PROBE_CARDH A100 card-hours.
+* Cap: 80 A100 card-hours. From the probe, the 248 production runs need about 54 card-hours (176 capped runs of
+  about 920 s, 72 complete runs at N ≥ 1024 of 3-13 min), the initial ensembles 0.6 and the benchmark 0.8, about 57
+  in all before lane overheads.
 * Nothing is stopped, extended or re-selected because of which method is ahead.
 
 ## Amendments

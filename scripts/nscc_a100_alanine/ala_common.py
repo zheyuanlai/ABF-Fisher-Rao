@@ -304,6 +304,24 @@ def _physical_cores(cpus):
     return len(seen)
 
 
+def cpu_slices(n):
+    """Split this process's cpuset into n disjoint slices of whole physical cores (each core with its SMT siblings), for
+    n runners in one multi-GPU PBS job: two runs never share a physical core.  Returns n comma-separated CPU lists."""
+    cores = {}
+    for c in sorted(os.sched_getaffinity(0)):
+        t = f"/sys/devices/system/cpu/cpu{c}/topology/"
+        try:
+            key = (open(t + "physical_package_id").read().strip(), open(t + "core_id").read().strip())
+        except OSError:
+            key = ("?", str(c))
+        cores.setdefault(key, []).append(c)
+    phys = sorted(cores.values())
+    k = len(phys) // int(n)
+    if k < 2:
+        raise ALAError(f"{len(phys)} physical cores cannot give {n} slices of >= 2 cores")
+    return [",".join(str(c) for grp in phys[i * k:(i + 1) * k] for c in grp) for i in range(int(n))]
+
+
 def hardware_facts():
     """What this process runs on: GPU (model, UUID, memory, SMs, driver), host CPU model, the cores of the PBS job and
     the cores this process is pinned to, torch's CPU threads.  job_ncpus is PBS's NCPUS (physical cores); the job's
