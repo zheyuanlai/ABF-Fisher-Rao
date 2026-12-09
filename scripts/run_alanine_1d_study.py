@@ -24,7 +24,7 @@ from run_alanine_study import (A_ATOMS, enforce_gpu_policy, git_provenance, init
                                run_id, run_is_valid, save_atomic)
 from alanine.basins import from_reference                                                # noqa: E402
 from alanine.core1d_ala import (Ala1DSimConfig, BackboneCV1D, FourierBias,                # noqa: E402
-                                marginal_reference_1d, run_sampler_ala1d)
+                                TiltedBias, marginal_reference_1d, run_sampler_ala1d)
 from alanine.dynamics import KB, SeedFailure                                             # noqa: E402
 from alanine.forcefield import TorchFF, extract_parameters, parameter_hash               # noqa: E402
 from alanine.graphed import GraphedCV, GraphedForces                                     # noqa: E402
@@ -33,11 +33,13 @@ from alanine.system import reference_minimum                                    
 
 def build_frozen_bias(sim, ref_path):
     """``frozen_label = "ref1d_fourier<K>"``: the K-mode least-squares Fourier fit of the FULL 1-D
-    marginal of the 2-D MBAR reference for this CV; its exact derivative is the frozen bias force."""
+    marginal of the 2-D MBAR reference for this CV; its exact derivative is the frozen bias force.
+    ``"ref1d_fourier<K>_tilt<a>"`` adds ``kT log(1 + a cos z)`` (``TiltedBias``): equilibrium marginal
+    ``(1 + a cos z) / 2 pi`` (docs/ALANINE_PHI_MARGINAL.md, init B)."""
     import re
-    mt = re.fullmatch(r"ref1d_fourier(\d+)", sim.frozen_label)
+    mt = re.fullmatch(r"ref1d_fourier(\d+)(?:_tilt([0-9.]+))?", sim.frozen_label)
     if mt is None:
-        raise SystemExit(f"unsupported frozen_label {sim.frozen_label!r} (expected ref1d_fourier<K>)")
+        raise SystemExit(f"unsupported frozen_label {sim.frozen_label!r} (expected ref1d_fourier<K>[_tilt<a>])")
     refd = np.load(ref_path, allow_pickle=True)
     rmeta = json.load(open(os.path.join(os.path.dirname(ref_path), "meta.json")))
     kT, n = float(rmeta["kT_kJ"]), int(rmeta["n_grid"])
@@ -46,8 +48,13 @@ def build_frozen_bias(sim, ref_path):
     grid = -np.pi + (np.arange(n) + 0.5) * 2 * np.pi / n
     F1 = marginal_reference_1d(refd["F"], kT, 0 if sim.cv == "phi" else 1)
     fb = FourierBias(F1, grid, int(mt.group(1)))
-    return fb, dict(label=sim.frozen_label, n_modes=fb.n_modes, a0=fb.a0, a=fb.a.tolist(), b=fb.b.tolist(),
-                    fit_residual_rms=fb.fit_residual_rms, reference=ref_path, kT=kT)
+    meta = dict(label=sim.frozen_label, n_modes=fb.n_modes, a0=fb.a0, a=fb.a.tolist(), b=fb.b.tolist(),
+                fit_residual_rms=fb.fit_residual_rms, reference=ref_path, kT=kT)
+    if mt.group(2) is not None:
+        tilt = float(mt.group(2))
+        fb = TiltedBias(fb, tilt, KB * sim.temperature)
+        meta.update(tilt=tilt, tilt_kT=KB * sim.temperature)
+    return fb, meta
 
 
 def main():
@@ -59,6 +66,8 @@ def main():
     ap.add_argument("--cpu", action="store_true")
     ap.add_argument("--init-cache", default=None)
     ap.add_argument("--cuda-graph", action="store_true")
+    ap.add_argument("--init-only", action="store_true",
+                    help="build (and, with --init-cache, save) the initial ensemble, then exit")
     a = ap.parse_args()
     cfg = yaml.safe_load(open(a.config))
     stage_name = a.stage or cfg["stage"]
@@ -113,8 +122,21 @@ def main():
     if init is None:
         if init_mode != "c7eq":
             raise SystemExit("only the c7eq init is supported here (use the cache for anything else)")
+        t_init = time.perf_counter()
         init = init_c7eq(X0, tff, R, N, base.get("init_equil_ps", 20.0), sim.dt, sim.gamma, sim.temperature,
                          device, dtype, seed=st.get("init_seed", 4242))
+        print(f"  init[{init_mode}] built in {time.perf_counter() - t_init:.0f}s", flush=True)
+        if a.init_cache and not os.path.exists(a.init_cache):          # as scripts/run_alanine_study.py
+            os.makedirs(os.path.dirname(os.path.abspath(a.init_cache)), exist_ok=True)
+            save_atomic(a.init_cache, init=init.detach().cpu().numpy(), meta=json.dumps(dict(
+                init=init_mode, init_seed=int(st.get("init_seed", 4242)), R=R, N=N,
+                seeds=[int(x) for x in seeds], init_equil_ps=float(base.get("init_equil_ps", 20.0)),
+                dt=sim.dt, gamma=sim.gamma, temperature=sim.temperature, param_hash=phash,
+                built=time.strftime("%Y-%m-%dT%H:%M:%S"), git=prov, cuda_visible_devices=vis)))
+            print(f"  init[{init_mode}] saved -> {a.init_cache}", flush=True)
+    if a.init_only:
+        print(f"  init-only: done ({'cache ' + a.init_cache if a.init_cache else 'not saved'})", flush=True)
+        return
     force_fn, cv_run = None, cv
     if a.cuda_graph:
         if a.cpu:

@@ -51,7 +51,9 @@ def enforce_gpu_policy(est_peak_gib):
     if vis is None:
         raise SystemExit("CUDA_VISIBLE_DEVICES must be set explicitly (absolute index, 0-3)")
     vis = vis.strip()
-    if vis not in ALLOWED_GPUS:
+    # Inside a PBS job (NSCC) the scheduler assigns the device and sets CUDA_VISIBLE_DEVICES itself (an
+    # index or a UUID); the one-device rule is still enforced by the device_count check below.
+    if vis not in ALLOWED_GPUS and not os.environ.get("PBS_JOBID"):
         raise SystemExit(f"CUDA_VISIBLE_DEVICES={vis!r} is not an allowed absolute index "
                          f"(only {sorted(ALLOWED_GPUS)}); exactly one device may be used")
     if torch.cuda.device_count() != 1:

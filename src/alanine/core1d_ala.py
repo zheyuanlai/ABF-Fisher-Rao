@@ -150,11 +150,14 @@ class Ala1DSimConfig:
     #     Per-step ABF-sample accumulators split by tag (count, force sum, count with beta-type hidden psi) and the
     #     regions of every death / birth.  Pure output: no RNG draw, no state change. ---
     record_provenance: bool = False
+    # --- marginal study (docs/ALANINE_PHI_MARGINAL.md): return the final walker positions (R, N, A, 3) as
+    #     ``final_q``, so a run can seed another run's initial ensemble (pure output) ---
+    store_final_positions: bool = False
     # --- smc_uniform only (docs/ALANINE_SMC_WFR.md): number of equal selection bins on the circle (24 = 15 deg) ---
     smc_bins: int = 24
 
     _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index", "record_fr_hist",
-                         "record_provenance")
+                         "record_provenance", "store_final_positions")
     _V2_DEFAULTS = dict(abf_project_periodic=False, abf_forget_rate=0.0, bias_mode="adaptive",
                         frozen_label="", fr_stop_steps=0, abf_discount_steps=0, abf_discount_factor=1.0,
                         smc_bins=24)
@@ -269,6 +272,30 @@ class FourierBias:
         k, a, b = self._tensors(z)
         kz = z[..., None] * k
         return (k * (b * torch.cos(kz) - a * torch.sin(kz))).sum(-1)
+
+    __call__ = derivative
+
+
+class TiltedBias:
+    """Frozen bias ``B(z) = F_fit(z) + kT log(1 + a cos z)`` (docs/ALANINE_PHI_MARGINAL.md, init B).
+
+    Under the biased potential ``V - B(xi)`` the equilibrium xi-marginal is ``exp(-(F - B)/kT)``, i.e.
+    ``(1 + a cos z) / 2 pi`` up to the Fourier fit residual of ``F_fit``, while the hidden conditional stays the
+    reference one.  ``derivative = F_fit' - kT a sin z / (1 + a cos z)``; requires ``|a| < 1``.
+    """
+
+    def __init__(self, base, a, kT):
+        if not (abs(float(a)) < 1.0):
+            raise ValueError(f"tilt amplitude must satisfy |a| < 1, got {a}")
+        self.base, self.a, self.kT = base, float(a), float(kT)
+        self.n_modes = getattr(base, "n_modes", None)
+        self.fit_residual_rms = getattr(base, "fit_residual_rms", float("nan"))
+
+    def value(self, z):
+        return self.base.value(z) + self.kT * torch.log1p(self.a * torch.cos(z))
+
+    def derivative(self, z):
+        return self.base.derivative(z) - self.kT * self.a * torch.sin(z) / (1.0 + self.a * torch.cos(z))
 
     __call__ = derivative
 
@@ -615,6 +642,8 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                wall_seconds=wall, ms_per_step=wall / max(sim.n_steps, 1) * 1e3,
                peak_cuda_gib=(torch.cuda.max_memory_allocated() / 2 ** 30 if device != "cpu" else 0.0),
                n_nonfinite=n_nonfinite.cpu().numpy(), config_hash=sim.config_hash())
+    if sim.store_final_positions:
+        out["final_q"] = q.detach().cpu().numpy()
     for k in diag:
         out[k] = np.asarray(diag[k])
     if snap_every > 0:
