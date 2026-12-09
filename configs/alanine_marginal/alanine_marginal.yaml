@@ -153,13 +153,13 @@ stages:
     seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
     init: c7eq
     init_seed: 5151
-    overrides: {abf_forget_rate: 5e-05}
+    overrides: {abf_forget_rate: 0.00005}
   L_fr_m20:
     methods: [fr_uniform]
     seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
     init: c7eq
     init_seed: 5151
-    overrides: {fr_rate: 0.05, abf_forget_rate: 5e-05}
+    overrides: {fr_rate: 0.05, abf_forget_rate: 0.00005}
   # ---- Amendment A1 (docs/ALANINE_PHI_MARGINAL.md): prescribed-bias replay.  Donors = L_abf / L_fr with the applied
   #      field recorded every 10 steps; replay arms apply a donor's field (estimator passive), +- FR.
   D_abf:
