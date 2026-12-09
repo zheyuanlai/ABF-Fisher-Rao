@@ -1,0 +1,145 @@
+# Alanine dipeptide, ξ = φ: why does Fisher-Rao not make the φ marginal converge faster?
+
+Opened 2026-12-09 (UTC) on NSCC. Follow-up to `docs/ALANINE_BURNIN.md` §10–11 and `docs/ALANINE_SMC_WFR.md`.
+Sections 1–7 were written and committed **before any run of this study**; results are appended in §8.
+
+## 1. Question
+
+With ξ = φ, ABF + FR (0.05 ps⁻¹) beats ABF on the equilibrium-weighted free energy (−13 %, 32/32), but the walker
+φ marginal is not closer to uniform: TV −7 % over 5–25 ps, +25 % over 30–60 ps, +0.9 % integrated. The user asked
+whether the cause is the FR step. Two external reviews (ChatGPT, pasted 2026-12-09) agreed that the FR step itself is
+correct and proposed mechanism experiments.
+
+## 2. What is already established, and what is not
+
+Established (December runs, 32 seeds):
+* One FR step contracts the marginal as the exact Fisher-Rao solution says: −2.0 % (birth-death) and −2.3 % (SMC-WFR)
+  of the TV per step, against 1 − e^(−λΔ) = 2.5 %; the KDE KL by 4.1 % and 4.7 %, against 4.9 %.
+* Between steps the dynamics gives back about 73 % of what the steps remove (5–60 ps sums).
+* Over 30–60 ps FR's walkers are closer to the equilibrium of their own bias (TV −30 %), and that equilibrium is
+  further from uniform (+45 %). The gap sits at the two barriers around the φ > 0 island, which the cumulative
+  estimator remembers from the 0–10 ps flood.
+* A higher rate does not flatten the marginal: TV at 100 ps 0.051 / 0.050 / 0.056 / 0.076 / 0.092 at
+  0 / 0.02 / 0.05 / 0.10 / 0.15 ps⁻¹ (seeds 0–15).
+* Under the exact bias from the C7eq start (`phi_oracle_c7eq`, no FR) the 97-bin marginal is at its floor by 5 ps.
+
+Corrections to the answer given in this session before this study (the reviews were right on these points):
+* The relaxation rate κ ≈ 2.6 ps⁻¹ was inferred from the 73 % give-back. That statistic does not identify κ: in a
+  stationary splitting cycle the dynamics gives back 100 % of the FR push whatever κ is. κ is measured here (§4, O_B).
+* "A stronger FR step pins the walkers closer to the equilibrium of the current bias" is wrong as a statement about
+  the step. Under a fixed bias, uniform-target FR pushes the walkers *away* from that equilibrium, towards uniform.
+  Any harm of a higher rate must come through the learned bias, clone correlation, or kinetics. O_*2 tests this.
+* "Both arms share the integrator, so the time step cannot produce the contrast" is not a proof: discretisation
+  errors of two different adaptive dynamics need not cancel. It is a robustness check that this study defers (§6).
+* "The oracle run already answers the frozen-bias question" overstated it: that run had no FR arm. O_A runs it.
+
+## 3. Model under test
+
+For a Fourier mode m of the walker φ marginal, x_m(t) = (1/K) Σ_i e^{imφ_i}, linearised about uniform:
+
+  dx/dt = −κ_m (x − δ_m) − λ x,
+
+where δ_m is the mode's value at the equilibrium of the current bias (0 under the exact bias) and κ_m the rate at
+which the dynamics relaxes that mode. Consequences:
+* exact bias (δ = 0): FR multiplies the mode by e^{−λ t} relative to no FR; its share of the decay rate is
+  λ / (κ_m + λ);
+* fixed wrong bias: the quasi-steady deviation is κ_m / (κ_m + λ) · δ_m (continuous FR) or
+  (1 − e^{−κΔ}) / (1 − e^{−(κ+λ)Δ}) · δ_m (FR every Δ). FR removes only a fraction λ / (κ_m + λ) of a bias-induced
+  deviation, so it cannot make the marginal uniform while the bias is wrong unless λ ≳ κ_m.
+
+## 4. Experiments (16 seeds, 2048 walkers, Stage C block A: seeds 100–115, init_seed 5151, rng 20261203)
+
+Config `configs/alanine_marginal/alanine_marginal.yaml`; engine `src/alanine/core1d_ala.py` (projected histogram ABF,
+c_min 800, 5 ps ramp; FR every 0.5 ps from 0.5 ps, KDE 0.15 rad, clip 2, cap 5 %); runner
+`scripts/run_alanine_1d_study.py`; PBS tasks `scripts/alanine_marginal/tasks/`; NSCC A100s, env `deca26`.
+
+**O: exact bias ± FR** (20 ps, saves every 0.05 ps). The bias is the frozen 12-mode Fourier fit of the reference φ
+marginal (`ref1d_fourier12`, as `phi_oracle_c7eq`); the estimator accumulates passively and is not used.
+
+| stage | init | FR rate (ps⁻¹) |
+|---|---|---|
+| O_A0 / O_A1 / O_A2 | A: C7eq ensemble (20 ps unbiased) | 0 / 0.05 / 0.15 |
+| P_tilt | C7eq, 20 ps under F_fit + kT log(1 + 0.8 cos φ) | 0 (pre-equilibration, output = init B) |
+| O_B0 / O_B1 / O_B2 | B: P_tilt's final positions | 0 / 0.05 / 0.15 |
+
+Init B is an equilibrium sample of the tilted bias: φ marginal (1 + 0.8 cos φ)/2π (a₁ = 0.4), the reference hidden
+ψ conditional, thermal fast degrees of freedom, fresh Maxwell momenta. Under the untilted exact bias it relaxes to
+uniform with no discovery step, so O_B measures κ_m and the FR effect cleanly. O_A adds the discovery of the φ > 0
+side from C7eq.
+
+**L: adaptive ABF ± FR, cumulative vs forgetting estimator** (100 ps, saves every 1 ps). Forgetting multiplies the
+accumulators by (1 − η) every step, memory τ = dt/η.
+
+| stage | method | memory |
+|---|---|---|
+| L_abf / L_fr | ABF / ABF + FR 0.05 | cumulative (replicates C_phi_abf_w5_A / C_phi_fr_A on NSCC) |
+| L_abf_m10 / L_fr_m10 | ABF / ABF + FR 0.05 | τ = 10 ps (η = 1e-4) |
+| L_abf_m20 / L_fr_m20 | ABF / ABF + FR 0.05 | τ = 20 ps (η = 5e-5) |
+
+No sham or count-balancing arm (standing rule); every contrast is ABF vs ABF + FR under one bias regime.
+
+## 5. Metrics (`scripts/analyze_alanine_marginal.py`)
+
+* Fourier modes a_m(t), m = 1..8, of each seed's 97-bin walker histogram. Seed-pooled squared signal
+  Q_m(t) = (|Σ_r a_{m,r}|² − Σ_r |a_{m,r}|²) / (R(R − 1)), an unbiased estimate of |E a_m|² that removes the
+  within-seed sampling noise, clone correlation included. Also the per-seed mean |a_m|² and the independent-walker
+  floor 1/K. Low-mode error E₄ = Σ_{m≤4} Q_m.
+* Decay rate κ_m: least-squares slope of ln |ā_m(t)| (ā = seed mean) over the resolvable window, the times before
+  |ā_m| first falls below 5 standard errors of the seed mean.
+* TV of the walker histogram from uniform on 24 cells of ~15° (the earlier studies' definition), floor 0.042.
+* L only: e_F (equilibrium-weighted aligned L2 against the full 1-D reference on its 8 kT mask) and e_F^u (uniform
+  weight on all 97 bins). Bias equilibrium ψ_eq,t ∝ exp(−(F_ref − r(t) F_t)/kT) from the saved PMF F_t and the ramp
+  r(t). With r = p̂ − ψ_eq and b = ψ_eq − u on the 97 bins: ‖p̂ − u‖² = ‖r‖² + ‖b‖² + 2⟨r, b⟩. The cross term
+  measures how much the walkers' lag behind their bias cancels the bias error.
+* Paired change per seed (b − a)/a, median, BCa 95 % CI, wins (`alanine.metrics_ala.paired_bootstrap`). Windows
+  [5, 25], [30, 60], [60, 100], [1, 100] ps for L; [0, t_res] for O.
+* Monitors: ancestor ESS, events per opportunity, clip fraction, trust fraction, temperature.
+* e_F′ (mean-force error) is not computed: its reference was the 100 ps `phi_oracle_c7eq` raw run, which is not on
+  NSCC.
+
+## 6. Predictions and decision rules (frozen before any run)
+
+O_B (exact bias, tilted start):
+* **PB1.** κ₁ (from O_B0) is reported; prior: κ₁ > 0.2 ps⁻¹ (the C7eq oracle reached its floor by 5 ps).
+* **PB2.** FR adds λ to the decay rate: κ₁(O_B1) − κ₁(O_B0) ∈ [0.025, 0.10] ps⁻¹ and κ₁(O_B2) − κ₁(O_B0) ∈
+  [0.075, 0.30] ps⁻¹; equivalently the seed-mean ratio ā₁^FR / ā₁^0 at 1, 2, 3 ps lies in [e^{−2λt}, e^{−λt/2}].
+* **PB3.** Under a correct bias a higher rate flattens more: integrated E₄ over the resolvable window O_B2 < O_B1 <
+  O_B0. If it holds, the harm of 0.15 ps⁻¹ in the adaptive runs is feedback through the learned bias, not an
+  intrinsic cost of the FR step.
+* **D1 (decision).** If κ₁ ≥ 10 λ = 0.5 ps⁻¹, FR's direct share of the relaxation under a correct bias is ≤ 10 %, the
+  late adaptive gap is attributed to the learned bias (already measured, +45 %), and the prescribed-bias replay
+  experiment is not built. If κ₁ < 0.5 ps⁻¹, the replay is built and run.
+* **Stride.** With the measured κ_m, the fraction of a bias-induced deviation that FR removes is computed for
+  Δ = 0.5 ps and Δ → 0 (§3). If the two differ by more than 5 percentage points for m ≤ 4, an FR-stride arm
+  (Δ = 0.1 ps) is added to L.
+
+O_A (exact bias, C7eq start):
+* **PA1.** O_A0 reproduces the earlier oracle: TV₂₄ at 5 ps ≤ 0.08 (the 97-bin e_ξ was 0.097 at 5 ps, floor 0.086).
+* **PA2.** FR shortens the approach to the floor only a little: ΔI TV₂₄ over [0.5, 10] ps for O_A1 vs O_A0 in
+  [−15 %, 0 %], and O_A2 below O_A1.
+
+L (adaptive):
+* **PL0 (replication on NSCC).** L_fr vs L_abf: ΔI e_F [1, 100] in [−18 %, −6 %]; ΔI TV₂₄ [30, 60] > +10 %
+  (Stage C block A: −12.0 %, +26.3 %).
+* **PL1 (decomposition).** Over [30, 60] ps: 2⟨r, b⟩ < 0 for L_abf (its lag cancels its bias error); ‖b‖² larger for
+  L_fr than for L_abf; ‖r‖² smaller for L_fr.
+* **PL2 (main).** With τ = 10 ps, FR flattens the marginal: L_fr_m10 vs L_abf_m10, ΔI TV₂₄ [30, 60] ≤ −10 % with the CI
+  below 0 (the abrupt discount of `docs/ALANINE_BURNIN.md` §10.3 gave −33 %).
+* **PL3 (cost).** Forgetting costs accuracy at the end: e_F(100) of L_fr_m10 ≥ that of L_fr.
+* **Success rule** for "a forgetting estimator restores FR's marginal acceleration without an accuracy loss":
+  PL2 holds, L_fr_m10 vs L_abf ΔI e_F [1, 100] ≤ +5 %, and ancestor ESS ≥ 0.3 K. The same rule is applied to τ = 20
+  and reported.
+
+Deferred, not ruled out: the BAOAB time-step refinement (0.5 fs), the FR stride (unless the stride rule above fires)
+and the prescribed-bias replay (unless D1 fires).
+
+## 7. Compute
+
+NSCC ASPIRE 2A A100-40GB, `qsub -P personal-e1297740 ... scripts/deca_fr_2026/pbs/gpu_task.pbs` with
+`TASK=scripts/alanine_marginal/tasks/{smoke,oracle,stages}.sh`; job ids in `docs/experiments.md`. The reference npz
+is rebuilt from the committed CSV (`scripts/alanine_marginal/rebuild_reference.py`; the 1-D marginals match
+`reference_1d.json` to 1e-15 kJ/mol). Raw `.npz` outputs stay on scratch; summaries and figures go to git.
+
+## 8. Results
+
+(appended after the runs)
