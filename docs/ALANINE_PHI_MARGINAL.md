@@ -246,3 +246,14 @@ are not meaningful for init A (several modes start large and the slow mode is no
 * FR's added value on top of forgetting: −10.2 % on I_F, endpoint not resolved (−4.1 %, 9/16). FR's uniform-weight
   penalty (+8.7 % cumulative) is gone (−3.3 %).
 
+**τ = 20 ps (jobs 26442497 / 26442498, 10:45–11:47 UTC; first attempt failed on the YAML typo).** The same picture:
+
+| contrast | ΔI_F | Δe_F(100) | ΔI_F^u | ΔI TV₂₄ [30,60] | ΔI TV₂₄ [1,100] | ΔE_bias [30,60] |
+|---|---|---|---|---|---|---|
+| L_abf_m20 vs L_abf | −14.0 % 16/16 | −52.3 % 16/16 | −9.5 % 16/16 | −21.1 % 15/16 | −15.5 % 16/16 | +0.7 % 8/16 |
+| L_fr_m20 vs L_abf_m20 | −12.0 % [−17.3, −9.6] 16/16 | +4.1 % [−0.6, +13.8] 4/16 | −1.0 % 11/16 | **−24.1 % [−30.9, −22.2] 16/16** | −7.1 % 16/16 | −41.4 % 16/16 |
+| L_fr_m20 vs L_abf | −24.5 % 16/16 | −47.6 % 16/16 | −11.0 % 16/16 | −40.5 % 16/16 | −21.9 % 16/16 | −43.3 % 16/16 |
+
+PL2 holds, PL3 fails (e_F(100) 0.151 vs cumulative FR 0.222), success rule met (ESS 0.80 K). The longer memory gives a
+slightly worse I_F than τ = 10 for both arms; the endpoint of FR is not resolved from ABF's at either memory.
+
