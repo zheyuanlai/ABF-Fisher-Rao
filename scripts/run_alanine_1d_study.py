@@ -57,6 +57,30 @@ def build_frozen_bias(sim, ref_path):
     return fb, meta
 
 
+def load_replay(cfg, sim, seeds, init_cache, N):
+    """Donor history for ``bias_mode: replay`` (docs/ALANINE_PHI_MARGINAL.md A1): the ``applied_hist`` of stage
+    ``sim.replay_source`` in the same output root; refuses a donor with other seeds, init cache, rng or record step."""
+    mp = os.path.join(cfg["output_root"], sim.replay_source, "run_manifest.json")
+    if not os.path.exists(mp):
+        raise SystemExit(f"replay donor {sim.replay_source!r}: no {mp}")
+    ent = [e for e in json.load(open(mp)) if e.get("status") in ("ok", "skipped")]
+    if len(ent) != 1:
+        raise SystemExit(f"replay donor {sim.replay_source!r}: expected one valid run, found {len(ent)}")
+    d = np.load(ent[0]["path"], allow_pickle=True)
+    dm = json.loads(str(d["meta"]))
+    checks = dict(seeds=([int(x) for x in dm["seeds"]], [int(x) for x in seeds]),
+                  init_cache=(dm.get("init_cache"), init_cache), rng_seed=(int(dm["rng_seed"]), int(sim.rng_seed)),
+                  record_step=(int(dm.get("record_applied_every", 0)), int(sim.replay_every)),
+                  n_replicas=(int(dm["n_replicas"]), int(N)), cv=(dm["cv"], sim.cv))
+    bad = {k: v for k, v in checks.items() if v[0] != v[1]}
+    if bad or int(dm["n_steps"]) < sim.n_steps or "applied_hist" not in d.files:
+        raise SystemExit(f"replay donor {sim.replay_source!r} mismatch (donor, this stage): {bad}; "
+                         f"donor n_steps {dm['n_steps']} vs {sim.n_steps}; has history {'applied_hist' in d.files}")
+    H = d["applied_hist"]
+    return H, dict(source=sim.replay_source, run_id=dm["run_id"], path=ent[0]["path"], shape=list(H.shape),
+                   method=dm["method"], config_hash=dm["config_hash"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
@@ -99,6 +123,10 @@ def main():
     if sim.bias_mode == "frozen":
         frozen_bias, frozen_meta = build_frozen_bias(sim, ref_path)
         print(f"  frozen bias {sim.frozen_label}: Fourier fit residual {frozen_meta['fit_residual_rms']:.3f} kJ/mol", flush=True)
+    replay_hist, replay_meta = None, {}
+    if sim.bias_mode == "replay":
+        replay_hist, replay_meta = load_replay(cfg, sim, seeds, a.init_cache, N)
+        print(f"  replay bias from {replay_meta['source']} ({replay_meta['run_id']}), history {replay_meta['shape']}", flush=True)
     methods = list(st["methods"]); init_mode = st.get("init", "c7eq"); prov = git_provenance()
     print(f"stage={stage_name} cv={sim.cv} methods={methods} init={init_mode} N={N} seeds={seeds} steps={sim.n_steps} "
           f"device={device} CUDA_VISIBLE_DEVICES={vis!r} free={free_gib:.1f} GiB", flush=True)
@@ -155,7 +183,9 @@ def main():
             t0 = time.perf_counter()
             out = run_sampler_ala1d(m, tff, cv_run, sim, seeds, init, labels, device, dtype=dtype,
                                     dump_dir=os.path.join(out_root, "raw", "_failures"), force_fn=force_fn,
-                                    frozen_bias=frozen_bias)
+                                    frozen_bias=frozen_bias,
+                                    replay_hist=(None if replay_hist is None
+                                                 else torch.as_tensor(replay_hist, device=device, dtype=dtype)))
             payload = {k: v for k, v in out.items() if isinstance(v, (np.ndarray, np.generic))}
             payload["meta"] = json.dumps(dict(spec, run_id=rid, param_hash=phash, config_hash=sim.config_hash(), reference=ref_path,
                                               cuda_visible_devices=vis, device=device, dtype="float64", basin_names=bm.names,
@@ -163,7 +193,7 @@ def main():
                                               ms_per_step=out["ms_per_step"], peak_cuda_gib=out["peak_cuda_gib"],
                                               clip_fraction=out["clip_fraction"], force_evaluations=out["force_evaluations"],
                                               aggregate_simulated_ps=out["aggregate_simulated_ps"], init_cache=a.init_cache,
-                                              cuda_graph=bool(a.cuda_graph), frozen=frozen_meta,
+                                              cuda_graph=bool(a.cuda_graph), frozen=frozen_meta, replay=replay_meta,
                                               **{k: getattr(sim, k) for k in keys}), default=float)
             save_atomic(path, **payload)
             manifest.append(dict(spec, run_id=rid, status="ok", path=path, wall_seconds=time.perf_counter() - t0, ms_per_step=out["ms_per_step"]))

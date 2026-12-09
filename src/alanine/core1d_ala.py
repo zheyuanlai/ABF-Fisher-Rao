@@ -153,14 +153,22 @@ class Ala1DSimConfig:
     # --- marginal study (docs/ALANINE_PHI_MARGINAL.md): return the final walker positions (R, N, A, 3) as
     #     ``final_q``, so a run can seed another run's initial ensemble (pure output) ---
     store_final_positions: bool = False
+    # --- prescribed-bias replay (docs/ALANINE_PHI_MARGINAL.md, amendment A1).  record_applied_every = k > 0 records the
+    #     field the walkers feel (ramp x applied, after projection) at every step s with s % k == 0 as ``applied_hist``
+    #     (n_steps // k + 1, R, n) (pure output).  bias_mode = "replay" applies a caller-supplied history instead of the
+    #     adaptive estimate: at step s the field H[min(s // replay_every, n_rec - 1)] at full strength (the ramp is in
+    #     the record), at both half-kicks; the estimator keeps accumulating passively.  replay_source names the donor. ---
+    record_applied_every: int = 0
+    replay_source: str = ""
+    replay_every: int = 0
     # --- smc_uniform only (docs/ALANINE_SMC_WFR.md): number of equal selection bins on the circle (24 = 15 deg) ---
     smc_bins: int = 24
 
     _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index", "record_fr_hist",
-                         "record_provenance", "store_final_positions")
+                         "record_provenance", "store_final_positions", "record_applied_every")
     _V2_DEFAULTS = dict(abf_project_periodic=False, abf_forget_rate=0.0, bias_mode="adaptive",
                         frozen_label="", fr_stop_steps=0, abf_discount_steps=0, abf_discount_factor=1.0,
-                        smc_bins=24)
+                        smc_bins=24, replay_source="", replay_every=0)
 
     def config_hash(self):
         import hashlib, json
@@ -303,7 +311,7 @@ class TiltedBias:
 # ----------------------------------------------------------------------------- sampler
 def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds, init_positions,
                       basin_labels, device, dtype=torch.float64, dump_dir=None, force_fn=None,
-                      rare_basin=2, verbose=True, frozen_bias=None):
+                      rare_basin=2, verbose=True, frozen_bias=None, replay_hist=None):
     """``R = len(seeds)`` matched-seed replicas of ``method`` with the 1-D CV ``cv``.
 
     ``frozen_bias`` (required iff ``sim.bias_mode == "frozen"``): callable ``z (R, N) -> F'(z)``,
@@ -311,9 +319,16 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
     """
     if method not in METHODS:
         raise ValueError(f"unknown method {method!r}; expected one of {METHODS}")
-    if sim.bias_mode not in ("adaptive", "frozen"):
+    if sim.bias_mode not in ("adaptive", "frozen", "replay"):
         raise ValueError(f"unknown bias_mode {sim.bias_mode!r}")
     is_frozen = sim.bias_mode == "frozen"
+    is_replay = sim.bias_mode == "replay"
+    if is_replay != (replay_hist is not None):
+        raise ValueError("replay_hist must be given exactly when bias_mode == 'replay'")
+    if is_replay and (sim.replay_every <= 0 or not sim.replay_source):
+        raise ValueError("bias_mode 'replay' needs replay_every > 0 and a replay_source (part of the config hash)")
+    if sim.record_applied_every < 0 or (sim.record_applied_every > 0 and is_frozen):
+        raise ValueError("record_applied_every must be >= 0 and is not defined for a frozen bias")
     if is_frozen != (frozen_bias is not None):
         raise ValueError("frozen_bias must be given exactly when bias_mode == 'frozen'")
     if is_frozen and not sim.frozen_label:
@@ -333,6 +348,12 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
     K_abf = per.wrapped_gaussian_kernel_matrix(grid, sim.abf_bandwidth)
     K_kde = per.wrapped_gaussian_kernel_matrix(grid, sim.kde_bandwidth)
     q_uniform = torch.full((R, n), 1.0 / TWO_PI, device=device, dtype=dtype)
+    if is_replay:
+        H = torch.as_tensor(replay_hist, device=device, dtype=dtype)
+        if H.ndim != 3 or tuple(H.shape[1:]) != (R, n) or H.shape[0] < sim.n_steps // sim.replay_every + 1:
+            raise ValueError(f"replay_hist shape {tuple(H.shape)} does not cover {sim.n_steps} steps of (R={R}, n={n}) "
+                             f"at replay_every={sim.replay_every}")
+    rec_applied = int(sim.record_applied_every)
     hidden_atoms = CV_ATOMS[base_cv.hidden]
     cv_is_phi = base_cv.name == "phi"
 
@@ -374,6 +395,10 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                             "winding", "circ_raw", "circ_applied")}
     if sim.store_accumulators:
         diag["acc_fs"] = []; diag["acc_cs"] = []
+    if rec_applied > 0:
+        diag["applied_hist"] = []
+    if rec_applied > 0 or is_replay:
+        diag["bias_pmf"] = []
     if sim.record_fr_hist and is_fr:
         diag["fr_hist_step"] = []; diag["fr_hist_pre"] = []; diag["fr_hist_post"] = []
         diag["fr_kl_pre"] = []; diag["fr_kl_post"] = []; diag["fr_events"] = []
@@ -457,7 +482,13 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
             hist_level_mean = ((level_map.to(dtype) * tr.to(dtype)).sum(-1)
                                / tr.to(dtype).sum(-1).clamp_min(1.0))
         ramp = min(1.0, step / max(sim.abf_warmup_steps, 1))
-        bias_cart, z, nc = _bias(applied, phi, gfull, ramp)
+        if is_replay:
+            bias_prof, bias_ramp = H[min(step // sim.replay_every, H.shape[0] - 1)], 1.0
+        else:
+            bias_prof, bias_ramp = applied, ramp
+        if rec_applied > 0 and step % rec_applied == 0:
+            diag["applied_hist"].append((bias_ramp * bias_prof).detach().cpu().numpy())
+        bias_cart, z, nc = _bias(bias_prof, phi, gfull, bias_ramp)
         n_clip += nc
 
         # ---- basin bookkeeping on the FULL (phi, psi) grid: the hidden angle is measured ----
@@ -533,7 +564,9 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
             diag["winding"].append(wind.cpu().numpy().copy())
             diag["circ_raw"].append(profile.mean(-1).cpu().numpy())
             diag["circ_applied"].append(np.full(R, circ_frozen) if is_frozen
-                                        else (ramp * applied.mean(-1)).cpu().numpy())
+                                        else (bias_ramp * bias_prof.mean(-1)).cpu().numpy())
+            if "bias_pmf" in diag:
+                diag["bias_pmf"].append(per.free_energy_from_mean_force(bias_ramp * bias_prof, grid, dphi).cpu().numpy())
             if sim.store_accumulators:
                 diag["acc_fs"].append(fs.to(torch.float32).cpu().numpy()); diag["acc_cs"].append(cs.to(torch.float32).cpu().numpy())
             if prov:
@@ -559,7 +592,7 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
         wind += per.circular_distance(torch.nan_to_num(phi.reshape(R, N), 0.0, 0.0, 0.0),
                                       torch.nan_to_num(phi_before.reshape(R, N), 0.0, 0.0, 0.0)
                                       ).to(torch.float64).sum(1)
-        bias_new, _, nc2 = _bias(applied, phi, gfull, ramp)
+        bias_new, _, nc2 = _bias(bias_prof, phi, gfull, bias_ramp)
         n_clip += nc2
         v = v + (0.5 * sim.dt) * (f_phys + bias_new) / m
         Tsum = Tsum + (m * v * v).sum() / (3.0 * R * N * A * KB); n_T += 1
@@ -633,7 +666,7 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                final_pmf=per.free_energy_from_mean_force(profile, grid, dphi).cpu().numpy(),
                final_mean_force=profile.cpu().numpy(), final_fs=fs.cpu().numpy(), final_cs=cs.cpu().numpy(),
                final_applied_mean_force=(frozen_bias(grid[None].expand(R, n)).cpu().numpy() if is_frozen
-                                         else applied.cpu().numpy()),
+                                         else (bias_prof if is_replay else applied).cpu().numpy()),
                first_hit=first_hit.cpu().numpy(), trans_matrix=trans.cpu().numpy(),
                total_events=n_events.cpu().numpy(),
                clip_fraction=float(n_clip.item()) / max(float(n_force_eval.item()), 1.0),

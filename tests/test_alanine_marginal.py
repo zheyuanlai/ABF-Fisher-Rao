@@ -106,3 +106,52 @@ def test_make_init_from_run_meta_matches_runner(tmp_path):
                 temperature=300.0, param_hash="6ffd00dc241f")
     assert {k: m.get(k) for k in want} == want
     assert np.array_equal(c["init"], q) and abs(m["a1_final_per_seed"][0] - 1.0) < 0.01
+
+
+# ----------------------------------------------------------------------------- prescribed-bias replay (amendment A1)
+def test_replay_hash_rules():
+    base = dict(cv="phi", store_accumulators=True)
+    assert Ala1DSimConfig(**dict(base, record_applied_every=10)).config_hash() == "8090ac4d8992"   # pure output
+    h = Ala1DSimConfig(**dict(base, bias_mode="replay", replay_source="D_abf", replay_every=10)).config_hash()
+    assert h != "8090ac4d8992"
+    assert h != Ala1DSimConfig(**dict(base, bias_mode="replay", replay_source="D_fr", replay_every=10)).config_hash()
+
+
+@needs_ref
+def test_replay_reproduces_donor_bitwise(rig):
+    """A run that replays a donor's recorded field (record step 1) with the donor's init and rng is the donor, bit for
+    bit, for ABF and for ABF + FR (FR draws from its own generators); a 5-step record is the 1-step record subsampled."""
+    tff, _, X0, bm, _ = rig
+    lab = bm.label_tensor()
+    init = _init_dispersed(X0, 2, 16)
+    cv = BackboneCV1D("phi")
+    keys = ("marg_hist", "joint_hist", "pmf", "mean_force", "events_cum", "final_q", "final_pmf", "winding")
+    donors = {}
+    for method, kw in (("abf", {}), ("fr_uniform", dict(fr_rate=200.0))):
+        d = run_sampler_ala1d(method, tff, cv, _cfg(abf_project_periodic=True, record_applied_every=1,
+                                                    store_final_positions=True, **kw), [0, 1], init, lab, "cpu", verbose=False)
+        assert d["applied_hist"].shape == (61, 2, 97) and np.isfinite(d["applied_hist"]).all()
+        assert np.abs(d["applied_hist"][0]).max() == 0.0                              # ramp 0 at step 0
+        assert np.allclose(d["bias_pmf"][-1], d["pmf"][-1], atol=1e-12)                # ramp 1 at the end
+        rp = run_sampler_ala1d(method, tff, cv, _cfg(abf_project_periodic=True, bias_mode="replay", replay_source="d",
+                                                     replay_every=1, store_final_positions=True, **kw), [0, 1], init, lab,
+                               "cpu", verbose=False, replay_hist=torch.as_tensor(d["applied_hist"]))
+        for k in keys:
+            assert np.array_equal(d[k], rp[k]), (method, k)
+        assert np.array_equal(rp["final_applied_mean_force"], d["applied_hist"][-1])
+        assert np.array_equal(rp["bias_pmf"], d["bias_pmf"])
+        donors[method] = d
+    d5 = run_sampler_ala1d("abf", tff, cv, _cfg(abf_project_periodic=True, record_applied_every=5), [0, 1], init, lab,
+                           "cpu", verbose=False)
+    assert np.array_equal(d5["applied_hist"], donors["abf"]["applied_hist"][::5])
+    # the replayed field is what acts: replaying the FR donor's history in an ABF run changes the trajectory
+    x = run_sampler_ala1d("abf", tff, cv, _cfg(abf_project_periodic=True, bias_mode="replay", replay_source="f",
+                                               replay_every=1), [0, 1], init, lab, "cpu", verbose=False,
+                          replay_hist=torch.as_tensor(donors["fr_uniform"]["applied_hist"]))
+    assert np.array_equal(x["bias_pmf"], donors["fr_uniform"]["bias_pmf"])
+    with pytest.raises(ValueError):
+        run_sampler_ala1d("abf", tff, cv, _cfg(bias_mode="replay", replay_source="d", replay_every=1), [0, 1], init, lab,
+                          "cpu", verbose=False)
+    with pytest.raises(ValueError):
+        run_sampler_ala1d("abf", tff, cv, _cfg(bias_mode="replay", replay_source="d", replay_every=1), [0, 1], init, lab,
+                          "cpu", verbose=False, replay_hist=torch.as_tensor(donors["abf"]["applied_hist"][:30]))

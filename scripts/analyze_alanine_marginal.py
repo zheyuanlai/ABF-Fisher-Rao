@@ -40,7 +40,7 @@ def load(root, stage, method=None):
     for e in json.load(open(mp)):
         if e.get("status") in ("ok", "skipped") and (method is None or e["method"] == method):
             d = np.load(e["path"], allow_pickle=True)
-            out = {k: d[k] for k in d.files if k != "meta"}
+            out = {k: d[k] for k in d.files if k not in ("meta", "joint_hist", "acc_fs", "acc_cs")}
             out["meta"] = json.loads(str(d["meta"]))
             out["stage"] = stage
             return out

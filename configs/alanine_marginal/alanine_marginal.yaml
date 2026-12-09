@@ -160,3 +160,41 @@ stages:
     init: c7eq
     init_seed: 5151
     overrides: {fr_rate: 0.05, abf_forget_rate: 5e-05}
+  # ---- Amendment A1 (docs/ALANINE_PHI_MARGINAL.md): prescribed-bias replay.  Donors = L_abf / L_fr with the applied
+  #      field recorded every 10 steps; replay arms apply a donor's field (estimator passive), +- FR.
+  D_abf:
+    methods: [abf]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {record_applied_every: 10}
+  D_fr:
+    methods: [fr_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {fr_rate: 0.05, record_applied_every: 10}
+  P00:
+    methods: [abf]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {bias_mode: replay, replay_source: D_abf, replay_every: 10}
+  P01:
+    methods: [fr_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {fr_rate: 0.05, bias_mode: replay, replay_source: D_abf, replay_every: 10}
+  P10:
+    methods: [abf]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {bias_mode: replay, replay_source: D_fr, replay_every: 10}
+  P11:
+    methods: [fr_uniform]
+    seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115]
+    init: c7eq
+    init_seed: 5151
+    overrides: {fr_rate: 0.05, bias_mode: replay, replay_source: D_fr, replay_every: 10}
