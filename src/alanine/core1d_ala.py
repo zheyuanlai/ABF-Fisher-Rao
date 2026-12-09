@@ -152,9 +152,14 @@ class Ala1DSimConfig:
     record_provenance: bool = False
     # --- smc_uniform only (docs/ALANINE_SMC_WFR.md): number of equal selection bins on the circle (24 = 15 deg) ---
     smc_bins: int = 24
+    # --- wall-clock study (docs/vanda_a40/ALANINE_PREREGISTRATION.md).  Run control only: the engine always stamps
+    #     the wall-clock at every save ("wall_s_at_save"); with wall_cap_s > 0 it also stops after the first save
+    #     whose stamp exceeds the cap ("steps_done" < n_steps, "truncated" = 1).  Up to that save the run is the
+    #     uncapped one (no RNG draw, no state change), so the field is left out of the hash. ---
+    wall_cap_s: float = 0.0
 
     _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index", "record_fr_hist",
-                         "record_provenance")
+                         "record_provenance", "wall_cap_s")
     _V2_DEFAULTS = dict(abf_project_periodic=False, abf_forget_rate=0.0, bias_mode="adaptive",
                         frozen_label="", fr_stop_steps=0, abf_discount_steps=0, abf_discount_factor=1.0,
                         smc_bins=24)
@@ -344,7 +349,7 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                             "events_cum", "trust_frac", "clip_frac", "temperature",
                             "score_std", "score_absmax", "marg_hist", "kl_uniform",
                             "joint_hist", "hist_level_mean", "hist_untrusted_frac",
-                            "winding", "circ_raw", "circ_applied")}
+                            "winding", "circ_raw", "circ_applied", "wall_s_at_save")}
     if sim.store_accumulators:
         diag["acc_fs"] = []; diag["acc_cs"] = []
     if sim.record_fr_hist and is_fr:
@@ -370,7 +375,8 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
         sn_die, sn_birth = [], []
         wid = torch.arange(N, device=device, dtype=torch.long)
         next_id = N
-    t0 = time.perf_counter()
+    t0 = time.perf_counter(); t0_epoch = time.time()
+    steps_done = sim.n_steps
 
     qf = q.reshape(R * N, A, 3)
     f_phys = phys(qf).reshape(R, N, A, 3)
@@ -516,6 +522,11 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                 diag["prov_die"].append(pdie.cpu().numpy().copy()); diag["prov_birth"].append(pbirth.cpu().numpy().copy())
                 diag["prov_ntag"].append(torch.stack([(ptag == c).sum(1) for c in range(4)], 1).cpu().numpy())
             Tsum = torch.zeros((), device=device, dtype=dtype); n_T = 0
+            # the .cpu() copies above have drained the device queue: this stamp is the completed wall-clock of the save
+            diag["wall_s_at_save"].append(time.perf_counter() - t0)
+            if sim.wall_cap_s > 0.0 and diag["wall_s_at_save"][-1] > sim.wall_cap_s and step < sim.n_steps:
+                steps_done = step
+                break
         if step == sim.n_steps:
             break
 
@@ -599,9 +610,10 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                     diag["fr_events"].append(ne.cpu().numpy().copy())
 
     if int(n_nonfinite.sum().item()) > 0:
-        _abort(sim.n_steps, "non-finite detected")
+        _abort(steps_done, "non-finite detected")
     wall = time.perf_counter() - t0
     out = dict(method=method, cv=sim.cv, seeds=np.asarray(seeds), n_replicas=N, n_steps=sim.n_steps,
+               steps_done=int(steps_done), truncated=int(steps_done < sim.n_steps), timed_start_epoch=t0_epoch,
                grid=grid.cpu().numpy(), dphi=float(dphi), n_grid=n, rare_basin=int(rare_basin),
                final_pmf=per.free_energy_from_mean_force(profile, grid, dphi).cpu().numpy(),
                final_mean_force=profile.cpu().numpy(), final_fs=fs.cpu().numpy(), final_cs=cs.cpu().numpy(),
@@ -611,8 +623,8 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                total_events=n_events.cpu().numpy(),
                clip_fraction=float(n_clip.item()) / max(float(n_force_eval.item()), 1.0),
                force_evaluations=int(n_force_eval.item()),
-               aggregate_simulated_ps=float(sim.n_steps * sim.dt * R * N),
-               wall_seconds=wall, ms_per_step=wall / max(sim.n_steps, 1) * 1e3,
+               aggregate_simulated_ps=float(steps_done * sim.dt * R * N),
+               wall_seconds=wall, ms_per_step=wall / max(steps_done, 1) * 1e3,
                peak_cuda_gib=(torch.cuda.max_memory_allocated() / 2 ** 30 if device != "cpu" else 0.0),
                n_nonfinite=n_nonfinite.cpu().numpy(), config_hash=sim.config_hash())
     for k in diag:

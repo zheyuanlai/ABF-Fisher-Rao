@@ -1,0 +1,20 @@
+{
+ "_frozen": "Written 2026-12-05 after the A40 throughput probe (PBS job 1696320, results/vanda_a40_alanine/dev_probe/: one 2000-step window per method and N, timing only) and BEFORE any benchmark or production run of this study (docs/vanda_a40/ALANINE_PREREGISTRATION.md). Edits after the freeze go into a dated amendment in the preregistration, never silently here.",
+ "study": "vanda_a40_alanine",
+ "question": "On one NVIDIA A40, at a fixed sampling budget N x T, which allocation between walkers N and simulated time T (from N x T to 1 x NT) brings the free energy F(phi) of alanine dipeptide to a given accuracy first in measured wall-clock time, and how do ABF, ABF + birth-death Fisher-Rao and ABF + SMC-WFR compare at each allocation and at their best allocations?",
+ "science_source": "engine configuration read programmatically from configs/alanine_smc_wfr/alanine_smc_wfr.yaml, base + stage S_phi_smc_A (the confirmed Stage C settings of docs/ALANINE_BURNIN.md, xi = phi); only n_replicas, n_steps, save_every, rng_seed and wall_cap_s change per job",
+ "science": {
+  "B": 204800000,
+  "N_ladder": [1, 4, 16, 64, 128, 256, 512, 1024, 2048, 4096, 8192],
+  "n_saves": 200,
+  "bench_steps": 2000,
+  "wall_cap_s": 900.0,
+  "thresholds": {"loose": 0.8, "mid": 0.5, "strict": 0.35}
+ },
+ "hardware": "one NVIDIA A40 per run (Vanda GPU node, PBS queue auto_free -> gpu, select=1:ncpus=36:ngpus=1), driver 575.57.08; torch 2.14.1+cu126, float64, CUDA-graph replay of the force and CV kernels; one seed per process, runs one at a time on the job's A40, child pinned to two cores",
+ "bench": {"seeds": [651000, 651001, 651002]},
+ "production": {"seeds": [652000, 652007], "order_seed": 20261205},
+ "analysis": {"n_boot": 10000, "boot_seed": 20261205},
+ "amendment_1": {"_note": "2026-12-07, docs/vanda_a40/ALANINE_PREREGISTRATION.md Amendment 1: the save interval is at most max_save_steps steps (applied by plan.py to production jobs; changes the rungs N <= 128 only). Kept outside 'science' so that the job signatures of the unaffected rungs do not change.", "max_save_steps": 4000},
+ "guards": {"run_timeout_s": 1800, "gpu_card_hours_cap": 70.0, "gpu_card_hours_cap_amendment_1": 100.0}
+}
