@@ -78,7 +78,21 @@ seeds, and there is no confirmation stage.
   with `OMP_NUM_THREADS=1`. Every record stores what it actually ran on: GPU model, UUID, memory, SM count, driver,
   host name, CPU model, the PBS job's cores and the pinned cores, torch and CUDA versions
   (`ala_common.hardware_facts`). Tables and figure titles take the hardware from the records, and the analysis stops
-  if one table mixes GPU models. There is no CPU-only backend for this engine in this study.
+  if one table mixes GPU models or torch builds. No CPU route is run in this study (the gateway / LTA A100 study
+  routed small N to CPU cores; the engine has a CPU code path, but it is not benchmarked or used here).
+* **Software, and the rule that picks it.** The step at small N is host-bound (the probe of job 26444232: 3.3-3.5
+  ms per step for every N ≤ 256 on the A100 with torch 2.6.0, against 2.3-2.8 ms on the A40 with torch 2.14.1), so the
+  torch build may matter. Two envs were prepared: `deca26` (Python 3.11, torch 2.6.0+cu124, OpenMM 8.3.1; tested,
+  probed) and `ala214` (`scripts/nscc_a100_alanine/setup_env.sh`: the A40 study's Python 3.12, torch 2.14.1+cu126,
+  numpy 2.5.5, with OpenMM 8.3.1 because the 8.6.1 wheels need glibc 2.34 and these nodes have 2.28). **Rule, written
+  and committed before the `ala214` probe returned:** the study runs on `ala214` iff, on the A100, the 39 alanine tests
+  pass there, every run's force-field parameter hash matches the reference, and its median ms per step over the
+  probe windows with N ≤ 256 is more than 10 % below `deca26`'s; otherwise it runs on `deca26`. The chosen env and
+  its torch version are written into `campaign.json` (`software`) before the freeze; every benchmark and production
+  child refuses to run under another env or torch build, and the analysis stops if the records mix torch builds.
+  Neither env isolates the card from the A40: the host CPUs differ (AMD EPYC 7713 here, Xeon Platinum 8452Y on
+  Vanda), and so does OpenMM (8.3.1 vs 8.6.1; it only supplies the force-field parameters, whose hash is checked).
+  Small-N differences from the A40 are therefore node plus software, not the GPU alone.
 * **Unit.** One run = one seed = one fresh process on one A100; runs go one at a time on a job's A100. Several PBS
   jobs (lanes) run at once on different A100s, possibly on different nodes, sharing the job lists through atomic
   claims. Other users' jobs may share a node (not its GPU); the node and GPU UUID of every run are recorded.

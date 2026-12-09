@@ -81,6 +81,8 @@ def hw_lines(recs, what):
     h = hardware(recs)
     if len(h["gpus"]) != 1:
         raise SystemExit(f"{what}: records from more than one GPU model: {h['gpus']}")
+    if len(h["torch"]) != 1:
+        raise SystemExit(f"{what}: records from more than one torch build: {h['torch']}")
     return [f"**Hardware ({what}, from the {len(recs)} records):** " + "; ".join(h["labels"]) +
             f".  Driver {', '.join(h['drivers'])}; torch {', '.join(h['torch'])}; {len(h['hosts'])} GPU node(s), "
             f"{len(h['gpu_uuids'])} distinct A100 card(s).  The engine runs on the GPU; the host process (Python, kernel "

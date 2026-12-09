@@ -341,8 +341,21 @@ def hw_label(hw, short=False):
 
 
 # ================================================================================================ the run child
+def check_software(kind, cfg=None):
+    """Benchmark and production runs must use the env frozen in campaign.json ('software': env name and torch version);
+    development kinds (smoke, probe) are exempt.  Raises on a mismatch."""
+    import torch
+    sw = (cfg or load_config()).get("software")
+    if kind not in ("bench", "prod", "init") or not sw:
+        return
+    env, tv = os.environ.get("ALA_ENV", ""), torch.__version__
+    if env != sw["env"] or tv != sw["torch"]:
+        raise ALAError(f"software mismatch: env {env!r} torch {tv} vs frozen env {sw['env']!r} torch {sw['torch']}")
+
+
 def _device_facts():
     hw = hardware_facts()
+    hw["env"] = os.environ.get("ALA_ENV", "")
     return dict(gpu=hw["gpu"], torch=hw["torch"], cuda=hw["cuda"], cuda_visible_devices=hw["cuda_visible_devices"],
                 hardware=hw)
 
@@ -376,6 +389,8 @@ def build_init(N, seed, out_root=OUT_ROOT):
     path = init_path(N, seed, out_root)
     if os.path.exists(path):
         return path
+    if os.path.abspath(out_root) == os.path.abspath(OUT_ROOT):
+        check_software("init")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     facts = _device_facts()
     b = engine_base()
@@ -409,6 +424,7 @@ def run_child(job, out_root=OUT_ROOT, launch_epoch=None):
     from alanine.dynamics import KB
     from alanine.graphed import GraphedCV, GraphedForces
     S = spec()
+    check_software(job["kind"])
     paths = job_paths(job, out_root)
     os.makedirs(os.path.dirname(paths["base"]), exist_ok=True)
     sig = job_signature(job)

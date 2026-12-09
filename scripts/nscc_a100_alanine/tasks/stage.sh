@@ -8,7 +8,9 @@
 # at least one run, no run of it failed twice, results/nscc_a100_alanine/STOP is absent and LANE_GEN < LANE_MAX_GEN.
 # When every bench and prod record is complete, the first lane to get the lock writes the tables and figures.
 #   qsub -N a100_ala_L1 -P personal-e1297740 -l walltime=02:00:00 \
-#        -v TASK=scripts/nscc_a100_alanine/tasks/stage.sh,STAGES=bench:prod scripts/nscc_a100_alanine/pbs/gpu_task.pbs
+#        -v TASK=scripts/nscc_a100_alanine/tasks/stage.sh,STAGES=bench:prod,ALA_ENV=<frozen env> \
+#        scripts/nscc_a100_alanine/pbs/gpu_task.pbs
+# The child refuses to run if ALA_ENV / torch differ from campaign.json 'software'.
 set -u
 P=scripts/nscc_a100_alanine
 R=results/nscc_a100_alanine
@@ -41,7 +43,7 @@ elif [ "$ok" -eq 0 ] || [ "$fail" -gt 0 ] || [ "$GEN" -ge "${LANE_MAX_GEN:-20}" 
     echo "CHAIN ends: ok $ok, failed twice $fail, gen $GEN (other lanes hold the remaining runs, or a failure needs a look)"
 else
     nxt=$(qsub -N "${PBS_JOBNAME:-a100_ala}" -P personal-e1297740 -l walltime="${ALA_WALL:-02:00:00}" \
-        -v TASK=$P/tasks/stage.sh,STAGES=$STAGES,LANE_GEN=$((GEN + 1)),LANE_MAX_GEN=${LANE_MAX_GEN:-20} \
+        -v TASK=$P/tasks/stage.sh,STAGES=$STAGES,ALA_ENV=$ALA_ENV,LANE_GEN=$((GEN + 1)),LANE_MAX_GEN=${LANE_MAX_GEN:-20} \
         $P/pbs/gpu_task.pbs 2>&1)
     echo "CHAIN resubmitted gen $((GEN + 1)): $nxt"
 fi

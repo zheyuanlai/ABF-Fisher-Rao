@@ -11,8 +11,15 @@ ENV=$S/envs/ala214
 export UV_CACHE_DIR=$S/cache/uv UV_PYTHON_INSTALL_DIR=$S/cache/uv-python
 rm -rf "$ENV"
 $S/bin/uv venv --python-preference only-managed --python 3.12 "$ENV"
-$S/bin/uv pip install --python "$ENV/bin/python" --index-url https://download.pytorch.org/whl/cu126 \
-    --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match \
-    "torch==2.14.1" "numpy==2.5.5" "openmm==8.3.1" scipy pyyaml matplotlib pytest setuptools
+# The torch wheel is fetched with curl (resumable, ~35 MB/s): uv's own download of it from download.pytorch.org
+# stalled for > 30 min on the login node (2026-12-09).
+W=$S/cache/wheels
+TW=torch-2.14.1+cu126-cp312-cp312-manylinux_2_28_x86_64.whl
+mkdir -p "$W"
+curl -sS -C - -o "$W/$TW" "https://download.pytorch.org/whl/cu126/${TW/+/%2B}"
+# Everything else from PyPI only (the torch wheel's nvidia-*-cu12 pins are on PyPI; uv's downloads from the PyTorch
+# index stalled).
+$S/bin/uv pip install -v --python "$ENV/bin/python" \
+    "$W/$TW" "numpy==2.5.5" "openmm==8.3.1" scipy pyyaml matplotlib pytest setuptools
 "$ENV/bin/python" -c "import torch, openmm, numpy, scipy, yaml, matplotlib; print('torch', torch.__version__, torch.version.cuda, 'openmm', openmm.__version__, 'numpy', numpy.__version__)"
 echo SETUP_DONE
