@@ -286,6 +286,9 @@ field (held for 0.01 ps between records) and its estimator only watches. e_F of 
   The normal comparison (+23 %) is the sum of a large harmful bias-history effect and a smaller helpful direct effect.
 * **Where FR's free-energy gain comes from.** Under the same bias, FR's samples alone give −9 % on I_F (−12 to −25 % at
   100 ps); the bias-history change adds −3 %. Most of the gain is the samples, not the feedback.
+* **Cancellation.** The cross term 2⟨r, b⟩ over 30–60 ps is negative in every arm except P10 (+0.003): ABF-only walkers
+  under FR's bias history lag in the direction that adds to the bias error instead of cancelling it, which is why the
+  marginal penalty (+78 %) exceeds the change of the bias equilibrium itself (+46 %).
 * **Where the uniform-weight penalty comes from.** Also mostly the samples (+4.2 % and +6.8 % under the same bias,
   +1.4 % from the history): FR's walkers leave the island quickly, so its later barrier samples do not cancel the
   0–10 ps transient that the cumulative estimator keeps.
@@ -324,7 +327,10 @@ cumulative ABF: I_F −27 %, e_F(100) −53 %, marginal TV −29 %, all 16/16 (�
   fixed bias a higher rate flattens more. The harm of high rates in the adaptive runs goes through the learned bias.
 * "The oracle run already answered the frozen-bias question" overstated it; O and the replay were needed.
 
-**Limits.** One system, one block of 16 seeds, 100 ps, one FR rate in the adaptive arms. A fixed forgetting memory has a
-variance floor: the forgetting arms' e_F flattens at 0.13–0.15 kJ/mol after ~50 ps while the cumulative arms are still
-falling, so at longer runs the cumulative estimator would overtake it unless the memory grows with time (not tested).
-The BAOAB time-step refinement was not run. The exact-bias arms carry a ~0.2 kJ/mol reference error (the plateau).
+**Limits.** One system, one block of 16 seeds, 100 ps, one FR rate in the adaptive arms. The forgetting arms' e_F
+flattens at 0.13–0.15 kJ/mol after ~50 ps. This is not per-seed variance: the PMF averaged over the 16 seeds has the
+same error (0.13–0.15; likewise 0.29 / 0.22 for the cumulative arms at 100 ps), so it is an offset shared by every seed,
+and it lies below the reference's own noise level (median e_F 0.20 kJ/mol between bootstrap replicates of the
+reference, `reference_1d.json`). Those arms are at the resolution of the reference, so whether a cumulative estimator
+or a memory growing with time would end lower cannot be decided against it. The BAOAB time-step refinement was not
+run. The exact-bias arms carry the same ~0.2 kJ/mol reference error (the plateau of §8.1).
