@@ -1,7 +1,7 @@
 #!/bin/bash
 # One A100-40GB (+16 cores of its AMD EPYC 7713 node) on NSCC ASPIRE2A; runs the bash task TASK from the repo root
 # and tees a progress log with the hardware facts first.
-#   qsub -P personal-e1297740 -l walltime=HH:MM:SS -v TASK=scripts/nscc_a100_alanine/tasks/<name>.sh[,STAGES=..] \
+#   qsub -P personal-e1297740 -l walltime=HH:MM:SS -v TASK=scripts/nscc_a100_alanine/tasks/<name>.sh[,STAGES=bench:prod] \
 #        scripts/nscc_a100_alanine/pbs/gpu_task.pbs
 # walltime <= 02:00:00 routes to gdev (many 1-GPU jobs may run at once), > 02:00:00 to g1 (one running job per user).
 # ALA_DEADLINE_EPOCH = start + Resource_List.walltime - 120 s: the runner claims no run it cannot finish before it.
@@ -16,9 +16,10 @@ T0=$(date +%s)
 : "${TASK:?pass TASK via qsub -v}"
 source /scratch/users/nus/e1297740/ABF-Fisher-Rao/scripts/nscc_a100_alanine/env.sh
 JOB=${PBS_JOBID%%.*}
-LOG=$ABFFR_LOGS/$(basename "$TASK" .sh)${STAGES:+_${STAGES// /_}}_${JOB}.log
+LOG=$ABFFR_LOGS/$(basename "$TASK" .sh)_${JOB}.log
 WALL=$(qstat -f "$PBS_JOBID" 2>/dev/null | awk -F' = ' '/Resource_List.walltime/{print $2}')
 if [ -n "$WALL" ]; then
+    export ALA_WALL=$WALL
     IFS=: read -r wh wm ws <<< "$WALL"
     export ALA_DEADLINE_EPOCH=$((T0 + 10#$wh * 3600 + 10#$wm * 60 + 10#$ws - 120))
 elif [ -n "${ALA_WALL_S:-}" ]; then

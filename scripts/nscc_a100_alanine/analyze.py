@@ -73,7 +73,7 @@ def hardware(recs):
     return dict(gpus=gpus, labels=sorted({AC.hw_label(h) for h in hws}), short=sorted({AC.hw_label(h, True) for h in hws}),
                 cpu_models=sorted({h.get("cpu_model", "?") for h in hws}), hosts=sorted({h.get("host", "?") for h in hws}),
                 gpu_uuids=sorted({h.get("gpu_uuid", "?") for h in hws}), drivers=sorted({h.get("driver", "?") for h in hws}),
-                torch=sorted({h.get("torch", "?") for h in hws}), n_pinned=sorted({h.get("n_pinned_cpus", 0) for h in hws}))
+                torch=sorted({h.get("torch", "?") for h in hws}), n_pinned=sorted({h.get("n_pinned_physical_cores") or h.get("n_pinned_cpus", 0) for h in hws}))
 
 
 def hw_lines(recs, what):

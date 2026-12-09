@@ -1,0 +1,499 @@
+{
+ "kind": "smoke",
+ "thresholds": {
+  "loose": 0.8,
+  "mid": 0.5,
+  "strict": 0.35
+ },
+ "arms": {
+  "abf64": {
+   "method": "abf",
+   "N": 64,
+   "T_N_ps": 3200.0,
+   "n": 1,
+   "n_truncated": 1,
+   "T_done_ps": 20.0,
+   "wall_total_s": 69.0008419820224,
+   "c_ss_ms": 3.397717400250258,
+   "final_e_F": [
+    0.8798818909598627,
+    0.8798818909598627,
+    0.8798818909598627
+   ],
+   "events": 0.0,
+   "start_overhead_s": 6.725289583206177,
+   "init_wall_s": 16.79918810800882,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ],
+   "hosts": [
+    "x1000c1s1b0n1"
+   ],
+   "W_loose": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_loose_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_loose_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_loose": 1,
+   "W_mid": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_mid": 1,
+   "W_strict": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_strict": 1
+  },
+  "fr64": {
+   "method": "fr",
+   "N": 64,
+   "T_N_ps": 3200.0,
+   "n": 1,
+   "n_truncated": 1,
+   "T_done_ps": 20.0,
+   "wall_total_s": 65.6589956789976,
+   "c_ss_ms": 3.273477925999032,
+   "final_e_F": [
+    0.7529479441753709,
+    0.7529479441753709,
+    0.7529479441753709
+   ],
+   "events": 18.0,
+   "start_overhead_s": 4.387485504150391,
+   "init_wall_s": 16.79918810800882,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ],
+   "hosts": [
+    "x1000c1s1b0n1"
+   ],
+   "W_loose": [
+    65.65896614198573,
+    65.65896614198573,
+    65.65896614198573
+   ],
+   "W_loose_e2e": [
+    70.04645164613612,
+    70.04645164613612,
+    70.04645164613612
+   ],
+   "W_loose_full": [
+    86.84563975414494,
+    86.84563975414494,
+    86.84563975414494
+   ],
+   "cens_loose": 0,
+   "W_mid": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_mid": 1,
+   "W_strict": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_strict": 1
+  },
+  "smc64": {
+   "method": "smc",
+   "N": 64,
+   "T_N_ps": 3200.0,
+   "n": 1,
+   "n_truncated": 1,
+   "T_done_ps": 20.0,
+   "wall_total_s": 66.88895712199155,
+   "c_ss_ms": 3.3323436638747808,
+   "final_e_F": [
+    0.8469575489893255,
+    0.8469575489893255,
+    0.8469575489893255
+   ],
+   "events": 20.0,
+   "start_overhead_s": 4.359068393707275,
+   "init_wall_s": 16.79918810800882,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ],
+   "hosts": [
+    "x1000c1s1b0n1"
+   ],
+   "W_loose": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_loose_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_loose_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_loose": 1,
+   "W_mid": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_mid": 1,
+   "W_strict": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_strict": 1
+  },
+  "abf2048": {
+   "method": "abf",
+   "N": 2048,
+   "T_N_ps": 100.0,
+   "n": 1,
+   "n_truncated": 1,
+   "T_done_ps": 14.5,
+   "wall_total_s": 60.78620484500425,
+   "c_ss_ms": 4.1841744007210115,
+   "final_e_F": [
+    1.5033752864311016,
+    1.5033752864311016,
+    1.5033752864311016
+   ],
+   "events": 0.0,
+   "start_overhead_s": 4.294721603393555,
+   "init_wall_s": 27.636695982015226,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ],
+   "hosts": [
+    "x1000c1s1b0n1"
+   ],
+   "W_loose": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_loose_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_loose_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_loose": 1,
+   "W_mid": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_mid": 1,
+   "W_strict": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_strict": 1
+  },
+  "fr2048": {
+   "method": "fr",
+   "N": 2048,
+   "T_N_ps": 100.0,
+   "n": 1,
+   "n_truncated": 1,
+   "T_done_ps": 14.5,
+   "wall_total_s": 61.06665187998442,
+   "c_ss_ms": 4.206950534858541,
+   "final_e_F": [
+    1.424675654841086,
+    1.424675654841086,
+    1.424675654841086
+   ],
+   "events": 470.0,
+   "start_overhead_s": 4.3717262744903564,
+   "init_wall_s": 27.636695982015226,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ],
+   "hosts": [
+    "x1000c1s1b0n1"
+   ],
+   "W_loose": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_loose_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_loose_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_loose": 1,
+   "W_mid": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_mid": 1,
+   "W_strict": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_strict": 1
+  },
+  "smc2048": {
+   "method": "smc",
+   "N": 2048,
+   "T_N_ps": 100.0,
+   "n": 1,
+   "n_truncated": 1,
+   "T_done_ps": 14.5,
+   "wall_total_s": 60.79127819201676,
+   "c_ss_ms": 4.18922833857193,
+   "final_e_F": [
+    1.467029720319894,
+    1.467029720319894,
+    1.467029720319894
+   ],
+   "events": 507.0,
+   "start_overhead_s": 4.337898254394531,
+   "init_wall_s": 27.636695982015226,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ],
+   "hosts": [
+    "x1000c1s1b0n1"
+   ],
+   "W_loose": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_loose_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_loose_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_loose": 1,
+   "W_mid": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_mid_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_mid": 1,
+   "W_strict": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_e2e": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "W_strict_full": [
+    Infinity,
+    Infinity,
+    Infinity
+   ],
+   "cens_strict": 1
+  }
+ },
+ "best": {
+  "loose": {
+   "abf": null,
+   "fr": [
+    65.65896614198573,
+    64
+   ],
+   "smc": null
+  },
+  "loose_e2e": {
+   "abf": null,
+   "fr": [
+    70.04645164613612,
+    64
+   ],
+   "smc": null
+  },
+  "loose_full": {
+   "abf": null,
+   "fr": [
+    86.84563975414494,
+    64
+   ],
+   "smc": null
+  },
+  "mid": {
+   "abf": null,
+   "fr": null,
+   "smc": null
+  },
+  "mid_e2e": {
+   "abf": null,
+   "fr": null,
+   "smc": null
+  },
+  "mid_full": {
+   "abf": null,
+   "fr": null,
+   "smc": null
+  },
+  "strict": {
+   "abf": null,
+   "fr": null,
+   "smc": null
+  },
+  "strict_e2e": {
+   "abf": null,
+   "fr": null,
+   "smc": null
+  },
+  "strict_full": {
+   "abf": null,
+   "fr": null,
+   "smc": null
+  }
+ },
+ "contrasts": {}
+}

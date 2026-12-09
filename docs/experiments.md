@@ -186,3 +186,18 @@ hash 6ffd00dc241f matches under OpenMM 8.3.1).
 | 2026-12-09 10:43 | 26442497 / 26442498 | L_abf_m20 / L_fr_m20 (resubmitted) | gdev | b4a20411 | OK 11:22 / 11:47. FR vs ABF with tau 20 ps: TV 30-60 ps -24 % 16/16, I_F -12 % |
 | 2026-12-09 09:42 | 26441923 / 26441924 | stages.sh, LANES='L_abf:L_abf_m20\|L_fr:L_fr_m20\|L_abf_m10:L_fr_m10' (3 GPUs) | gdev (2 h) / g2 (3 h), dual | 3c442c81 | cancelled at 10:05 unstarted (no node with 3 free GPUs; single GPUs were freeing up) |
 | 2026-12-09 10:05 | 26442026 / 26442027 / 26442028 | stages.sh, one lane each: L_abf:L_abf_m20 / L_fr:L_fr_m20 / L_abf_m10:L_fr_m10 | gdev x 3 | 3c442c81 | started 09:57-10:08; L_abf_m10, L_fr_m10 OK (2319 / 2321 s). FR vs ABF with tau 10 ps: TV 30-60 ps -35 % 16/16 |
+
+## 2026-12-09 (UTC; 12-10 SGT) — Alanine ξ = φ wall-clock study on one A100: ABF, ABF + birth-death, ABF + SMC-WFR (branch `nscc-a100-alanine-20261210`)
+
+User request (2026-12-09): the GPU wall-clock study already run on the A100 for the entropic gateway and ethane / LTA
+150 K (`docs/nscc_a100/`), now for alanine dipeptide with ξ = φ and three arms; report the hardware of every number
+(CPU model + cores, or the A100). Design = the Vanda A40 alanine study (`docs/vanda_a40/ALANINE_PREREGISTRATION.md`)
+ported to NSCC: `scripts/nscc_a100_alanine/`, `configs/nscc_a100_alanine/campaign.json`, prereg
+`docs/nscc_a100/ALANINE_PREREGISTRATION.md`, records `results/nscc_a100_alanine/` (JSON tracked, npz / init on scratch
+only). Env `deca26`; every record stores GPU model / UUID / driver, host CPU model, PBS-job cores and pinned cores.
+Lanes: `qsub -P personal-e1297740 -l walltime=02:00:00 -v TASK=scripts/nscc_a100_alanine/tasks/stage.sh,STAGES='bench prod' scripts/nscc_a100_alanine/pbs/gpu_task.pbs`
+(any number of gdev lanes + one g1 lane share the lists through claims; `python scripts/nscc_a100_alanine/status.py --lists bench,prod` for progress).
+
+| date (UTC) | job | task | queue | commit | outcome |
+|---|---|---|---|---|---|
+| 2026-12-09 16:07 | 26444232 | smoke.sh: alanine tests, 60 s-capped runs N 64 / 2048 x 3 methods (dev_smoke/), throughput probe 2000 steps per (method, N) (dev_probe/) | gdev | 7084ced5 | OK 16:31 (21 min) on x1000c1s1b0n1, A100-SXM4-40GB (driver 580.178.04) + 2 cores EPYC 7713, env deca26 (torch 2.6.0+cu124). Tests 39 passed. Smoke 6/6 OK (60 s cap honoured). Probe 31 windows: 3.32-3.47 ms/step for N <= 256, 3.59 / 3.79 / 4.17 / 5.13 / 7.45 at N = 512 / 1024 / 2048 / 4096 / 8192 (A40: 2.32-2.83, 3.06, 3.53, 4.59, 7.22, 13.07); methods equal within 2 %; init 12 s (N 1) to 85 s (N 8192) |

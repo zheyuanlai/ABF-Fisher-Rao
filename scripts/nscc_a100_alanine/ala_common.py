@@ -292,9 +292,22 @@ def _nvidia_smi(uuid):
     return {}
 
 
+def _physical_cores(cpus):
+    """Number of distinct physical cores (package, core id) among the logical CPUs cpus; 0 if sysfs is unreadable."""
+    seen = set()
+    try:
+        for c in cpus:
+            t = f"/sys/devices/system/cpu/cpu{c}/topology/"
+            seen.add((open(t + "physical_package_id").read().strip(), open(t + "core_id").read().strip()))
+    except OSError:
+        return 0
+    return len(seen)
+
+
 def hardware_facts():
     """What this process runs on: GPU (model, UUID, memory, SMs, driver), host CPU model, the cores of the PBS job and
-    the cores this process is pinned to, torch's CPU threads.  Stored in every record (user rule: every wall-clock
+    the cores this process is pinned to, torch's CPU threads.  job_ncpus is PBS's NCPUS (physical cores); the job's
+    cpuset also holds their SMT siblings (job_logical_cpus = 2 x NCPUS on ASPIRE2A).  Stored in every record (user rule: every wall-clock
     number names its hardware)."""
     import torch
     if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
@@ -306,8 +319,10 @@ def hardware_facts():
               gpu_sm_count=int(p.multi_processor_count), torch=torch.__version__, cuda=torch.version.cuda,
               cuda_visible_devices=os.environ.get("CUDA_VISIBLE_DEVICES", ""),
               cpu_model=cpu_model(), host=os.uname().nodename,
-              job_ncpus=int(os.environ.get("ALA_JOB_NCPUS") or os.environ.get("NCPUS") or 0),
+              job_ncpus=int(os.environ.get("NCPUS") or 0),
+              job_logical_cpus=int(os.environ.get("ALA_JOB_LOGICAL_CPUS") or 0),
               pinned_cpus=sorted(os.sched_getaffinity(0)), n_pinned_cpus=len(os.sched_getaffinity(0)),
+              n_pinned_physical_cores=_physical_cores(os.sched_getaffinity(0)),
               torch_cpu_threads=int(torch.get_num_threads()), pbs_jobid=os.environ.get("PBS_JOBID", ""),
               pbs_queue=os.environ.get("PBS_QUEUE", ""))
     hw.update({k: v for k, v in _nvidia_smi(uuid).items() if v})
@@ -317,10 +332,11 @@ def hardware_facts():
 def hw_label(hw, short=False):
     """'NVIDIA A100-SXM4-40GB + 2 cores of AMD EPYC 7713 (16-core job)' from a record's hardware dict."""
     gpu = hw.get("gpu", "?")
+    ncore = hw.get("n_pinned_physical_cores") or hw.get("n_pinned_cpus", "?")
     cpu = hw.get("cpu_model", "?").replace(" 64-Core Processor", "").replace("(R)", "").replace("(TM)", "")
     if short:
-        return f"{gpu.replace('NVIDIA ', '')} + {hw.get('n_pinned_cpus', '?')} host cores"
-    return (f"{gpu} + {hw.get('n_pinned_cpus', '?')} host cores of {cpu} "
+        return f"{gpu.replace('NVIDIA ', '')} + {ncore} host cores"
+    return (f"{gpu} + {ncore} host cores of {cpu} "
             f"({hw.get('job_ncpus', '?')}-core PBS job)")
 
 

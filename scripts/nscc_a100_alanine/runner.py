@@ -152,7 +152,7 @@ def main(argv=None):
         if a.out_root:
             cmd += ["--out-root", out_root]
         t = time.time()
-        env = dict(os.environ, ALA_LAUNCH_EPOCH=repr(t), ALA_JOB_NCPUS=str(len(cores)))
+        env = dict(os.environ, ALA_LAUNCH_EPOCH=repr(t), ALA_JOB_LOGICAL_CPUS=str(len(cores)))
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
             rc, so, se = r.returncode, r.stdout, r.stderr
