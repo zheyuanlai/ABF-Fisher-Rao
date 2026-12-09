@@ -186,4 +186,34 @@ is rebuilt from the committed CSV (`scripts/alanine_marginal/rebuild_reference.p
 
 ## 8. Results
 
-(appended after the runs)
+Scoreboard `results/alanine_marginal/analysis/SCOREBOARD.md`, numbers in `summary.json`, figures `fig_oracle.png`,
+`fig_ladder.png`, `fig_replay.png` (`scripts/analyze_alanine_marginal.py`). 16 paired seeds; paired change = per-seed
+(b − a)/a, median [BCa 95 %], wins.
+
+### 8.1 Exact bias ± FR (O; job 26441922, 2026-12-09 09:53–10:40 UTC)
+
+**Init B (tilted equilibrium start, a₁ = 0.41).** Mode 1 relaxes in two phases: 0.41 → 0.26 within 1 ps, then a slow
+phase, then a plateau |ā₁| ≈ 0.05 from ~15 ps (the frozen bias is slightly off the true F; amendment A1).
+
+| arm | FR rate | prereg κ₁ (single exp., [0, 20] ps) | post hoc slow phase κ (plateau removed, [1, 10] ps) | Δκ slow vs no FR [95 %] | plateau |ā₁| | ∫E₄ | ΔI TV₂₄ [0, 20] |
+|---|---|---|---|---|---|---|---|
+| O_B0 | 0 | 0.093 | 0.184 | | 0.055 | 0.409 | |
+| O_B1 | 0.05 | 0.102 | 0.216 | +0.032 [+0.026, +0.039] | 0.044 | 0.341 | −9.5 % [−9.9, −8.5] 16/16 |
+| O_B2 | 0.15 | 0.101 | 0.307 | +0.123 [+0.102, +0.145] | 0.038 | 0.260 | −20.1 % [−21.6, −19.0] 16/16 |
+
+* Under a correct bias FR does accelerate the marginal. The FR arms follow the no-FR curve times e^{−λt} for the first
+  several picoseconds (ratio of |ā₁| to no FR at 1 / 2 / 3 ps: 0.973 / 0.944 / 0.914 at 0.05, 0.908 / 0.821 / 0.744 at
+  0.15; e^{−λt} = 0.951 / 0.905 / 0.861 and 0.861 / 0.741 / 0.638), and FR adds 0.6–0.8 λ to the slow-phase rate.
+* At the plateau the walkers sit at the equilibrium of a slightly wrong bias, and FR lowers it only by the factor
+  κ/(κ + λ) of §3: plateau ratios 0.81 and 0.70, which imply κ = 0.21 and 0.34 ps⁻¹, consistent with the slow phase.
+* A higher rate flattens more (∫E₄ 0.41 → 0.34 → 0.26). Under a fixed bias the FR step has no intrinsic cost to the
+  marginal at 0.15 ps⁻¹; the adaptive harm at that rate must come through the learned bias.
+* Prereg verdicts: PB1 fails (κ₁ = 0.093, prior was > 0.2); PB2 fails in its rate form (Δκ₁ = +0.009 for both rates:
+  the single-exponential fit over [0, 20] ps is dominated by the two-phase shape and the plateau), holds in its ratio
+  form (all six ratios inside [e^{−2λt}, e^{−λt/2}]); PB3 holds; D1 fired (replay built, A1); the stride rule did not
+  fire.
+
+**Init A (C7eq start).** TV₂₄ at 5 ps 0.065 (PA1 holds). FR lowers ΔI TV₂₄ [0.5, 10] by −4.2 % [−4.9, −3.7] (0.05) and
+−11.5 % [−12.2, −9.8] (0.15), 16/16 (PA2 holds). Plateau |ā₁| 0.045 / 0.042 / 0.038. The κ columns of the scoreboard
+are not meaningful for init A (several modes start large and the slow mode is not isolated).
+

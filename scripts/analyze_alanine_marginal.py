@@ -27,6 +27,9 @@ WINDOWS = {"I[5,25]": (5, 25), "I[30,60]": (30, 60), "I[60,100]": (60, 100), "I[
 O_ARMS = {"A": ("O_A0", "O_A1", "O_A2"), "B": ("O_B0", "O_B1", "O_B2")}
 O_RATES = (0.0, 0.05, 0.15)
 L_ARMS = ("L_abf", "L_fr", "L_abf_m10", "L_fr_m10", "L_abf_m20", "L_fr_m20")
+R_ARMS = ("D_abf", "D_fr", "P00", "P01", "P10", "P11")                 # amendment A1: prescribed-bias replay
+R_CONTRASTS = (("D_abf", "P00"), ("D_fr", "P11"), ("P00", "P10"), ("P00", "P01"), ("P10", "P11"), ("P00", "P11"),
+               ("D_abf", "D_fr"))
 L_CONTRASTS = (("L_abf", "L_fr"), ("L_abf", "L_abf_m10"), ("L_abf_m10", "L_fr_m10"), ("L_fr", "L_fr_m10"),
                ("L_abf", "L_fr_m10"), ("L_abf", "L_abf_m20"), ("L_abf_m20", "L_fr_m20"), ("L_fr", "L_fr_m20"),
                ("L_abf", "L_fr_m20"))
@@ -40,7 +43,7 @@ def load(root, stage, method=None):
     for e in json.load(open(mp)):
         if e.get("status") in ("ok", "skipped") and (method is None or e["method"] == method):
             d = np.load(e["path"], allow_pickle=True)
-            out = {k: d[k] for k in d.files if k not in ("meta", "joint_hist", "acc_fs", "acc_cs")}
+            out = {k: d[k] for k in d.files if k not in ("meta", "joint_hist", "acc_fs", "acc_cs", "applied_hist")}
             out["meta"] = json.loads(str(d["meta"]))
             out["stage"] = stage
             return out
@@ -133,6 +136,15 @@ def fit_rate(t, abar, se, t0=0.0, nse=5.0):
     return float(-slope), t_res, int(use.sum())
 
 
+def slow_rate(t, abar, delta, lo=1.0, hi=10.0):
+    """Post hoc (amendment A1): -slope of ln|abar - delta| on [lo, hi] ps."""
+    use = (t >= lo - 1e-9) & (t <= hi + 1e-9)
+    y = np.abs(abar[use] - delta)
+    if use.sum() < 3 or (y <= 0).any():
+        return float("nan")
+    return float(-np.polyfit(t[use], np.log(y), 1)[0])
+
+
 def analyze_o(root, ref, n_boot, rng):
     res = {}
     for init, stages in O_ARMS.items():
@@ -168,6 +180,11 @@ def analyze_o(root, ref, n_boot, rng):
             for m in range(1, 5):
                 k, tr, npnt = fit_rate(t, abar[:, m - 1], se[:, m - 1])
                 arm["kappa"][m] = k; arm["t_res"][m] = tr
+            # post hoc (amendment A1): slow phase on [1, 10] ps after subtracting the arm's late plateau ([15, 20] ps)
+            late = (t >= 15 - 1e-9) & (t <= 20 + 1e-9)
+            delta = abar[late, 0].mean() if late.any() else 0.0
+            arm["plateau_a1"] = [float(np.real(delta)), float(np.imag(delta)), float(abs(delta))]
+            arm["kappa_slow1"] = slow_rate(t, abar[:, 0], delta)
             for tt in (1, 2, 3, 5, 10, 20):
                 if t[-1] >= tt - 1e-9:
                     arm["tv_at"][tt] = float(np.median(d["tv"][np.argmin(np.abs(t - tt))]))
@@ -204,14 +221,28 @@ def analyze_o(root, ref, n_boot, rng):
                     boots.append(k1 - k0)
                 boots = np.asarray(boots)
                 arm["dkappa1_ci"] = [float(np.nanpercentile(boots, 2.5)), float(np.nanpercentile(boots, 97.5))]
+                # post hoc: slow-phase rate difference, plateau-subtracted, seed bootstrap
+                late = (t >= 15 - 1e-9) & (t <= 20 + 1e-9)
+                arm["dkappa_slow1"] = arm["kappa_slow1"] - blk["arms"][stages[0]]["kappa_slow1"]
+                bs = []
+                for _ in range(min(n_boot, 2000)):
+                    ix = rng.integers(0, R, R)
+                    m0 = A[stages[0]]["a"][:, ix, 0].mean(1); m1 = d["a"][:, ix, 0].mean(1)
+                    bs.append(slow_rate(t, m1, m1[late].mean()) - slow_rate(t, m0, m0[late].mean()))
+                arm["dkappa_slow1_ci"] = [float(np.nanpercentile(bs, 2.5)), float(np.nanpercentile(bs, 97.5))]
+                # plateau ratio r = |delta_FR| / |delta_0| = kappa / (kappa + lambda) -> kappa = lambda r / (1 - r)
+                r0 = blk["arms"][stages[0]]["plateau_a1"][2]
+                rr = arm["plateau_a1"][2] / r0 if r0 > 0 else float("nan")
+                arm["plateau_ratio"] = rr
+                arm["kappa_from_plateau"] = lam * rr / (1 - rr) if 0 < rr < 1 else float("nan")
         blk["_A"] = A; blk["_t"] = t
         res[init] = blk
     return res
 
 
 # ----------------------------------------------------------------------------- L: adaptive ladder
-def analyze_l(root, ref, n_boot):
-    runs = {s: load(root, s) for s in L_ARMS}
+def analyze_l(root, ref, n_boot, arms=L_ARMS, contrasts=L_CONTRASTS):
+    runs = {s: load(root, s) for s in arms}
     runs = {s: r for s, r in runs.items() if r is not None}
     if not runs:
         return None
@@ -229,7 +260,8 @@ def analyze_l(root, ref, n_boot):
         tv, floor = tv24(h, N)
         # equilibrium of the applied bias, on the 97 bins: exp(-(F_ref - r F_t)/kT)
         Fr = np.where(np.isfinite(ref["F"]), ref["F"], np.inf)
-        lw = -(Fr[None, None] - ramp[:, None, None] * pmf) / ref["kT"]
+        Bt = np.asarray(r["bias_pmf"], float) if "bias_pmf" in r else ramp[:, None, None] * pmf   # applied potential
+        lw = -(Fr[None, None] - Bt) / ref["kT"]
         lw = lw - np.max(np.where(np.isfinite(lw), lw, -np.inf), -1, keepdims=True)
         peq = np.where(np.isfinite(lw), np.exp(lw), 0.0); peq /= peq.sum(-1, keepdims=True)
         u = np.full(ref["n"], 1.0 / ref["n"])
@@ -254,7 +286,7 @@ def analyze_l(root, ref, n_boot):
             arm[f"Erelax_{w}"] = float(np.median(integ(t, E_relax, lo, hi)))
             arm[f"Ebias_{w}"] = float(np.median(integ(t, E_bias, lo, hi)))
         out["arms"][s] = arm
-    for a_, b_ in L_CONTRASTS:
+    for a_, b_ in contrasts:
         if a_ in D and b_ in D:
             A, B = D[a_], D[b_]
             t = A["t"]
@@ -337,8 +369,33 @@ def verdicts(O, L):
     return v
 
 
+def verdicts_replay(Rp):
+    v = {}
+    if not Rp:
+        return v
+    C = Rp["contrasts"]
+    for x, y in (("P00", "D_abf"), ("P11", "D_fr")):
+        c = C.get(f"{x} vs {y}")
+        if c:
+            v[f"R0 {x} vs {y}: |dI TV[1,100]| <= 3 % and |dI_F[1,100]| <= 3 %"] = dict(
+                value=[c["TV I[1,100]"], c["I_F[1,100]"]],
+                holds=bool(abs(c["TV I[1,100]"]["median"]) <= 3 and abs(c["I_F[1,100]"]["median"]) <= 3))
+    c1 = C.get("P10 vs P00"); c2 = C.get("P01 vs P00")
+    if c1:
+        v["R1 P10 vs P00: dI TV[30,60] > +15 %"] = dict(value=c1["TV I[30,60]"], holds=bool(c1["TV I[30,60]"]["median"] > 15))
+    if c2:
+        r2 = c2["TV I[30,60]"]["median"]
+        v["R2 P01 vs P00: dI TV[30,60] <= 0 and |R2| < |R1|"] = dict(
+            value=[c2["TV I[30,60]"], c1["TV I[30,60]"] if c1 else None],
+            holds=bool(r2 <= 0 and (c1 is None or abs(r2) < abs(c1["TV I[30,60]"]["median"]))))
+        v["R3 P01 vs P00: dI TV[5,25] < 0"] = dict(value=c2["TV I[5,25]"], holds=bool(c2["TV I[5,25]"]["median"] < 0))
+        x = c2["I_F[1,100]"]
+        v["R4 P01 vs P00: passive dI_F[1,100] < 0, CI < 0"] = dict(value=x, holds=bool(x["median"] < 0 and x["hi"] < 0))
+    return v
+
+
 # ----------------------------------------------------------------------------- figures
-def figures(O, L, out):
+def figures(O, L, out, Rp=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -391,6 +448,25 @@ def figures(O, L, out):
             a_.set_title(titles[k]); a_.set_xlabel("t (ps)"); a_.legend(fontsize=7); a_.set_xlim(1, 100)
         ax[1, 2].axhline(0, color="grey", lw=0.8)
         fig.tight_layout(); fig.savefig(os.path.join(out, "fig_ladder.png"), dpi=130); plt.close(fig)
+    if Rp:
+        D = Rp["_D"]
+        lc = {"D_abf": ("#2f6db3", "-"), "D_fr": ("#d9622b", "-"), "P00": ("#2f6db3", "--"), "P01": ("#d9622b", "--"),
+              "P10": ("#6a9f3a", "-"), "P11": ("#7a3fb0", "--")}
+        fig, ax = plt.subplots(2, 3, figsize=(16, 8.5))
+        for s, d in D.items():
+            c, ls = lc[s]; t = d["t"]
+            ax[0, 0].semilogy(t, np.median(d["tv"], 1), color=c, ls=ls, label=s)
+            ax[0, 1].semilogy(t, np.median(d["eF"], 1), color=c, ls=ls, label=s)
+            ax[0, 2].semilogy(t, np.median(d["eFu"], 1), color=c, ls=ls, label=s)
+            ax[1, 0].semilogy(t, np.median(d["E_bias"], 1), color=c, ls=ls, label=s)
+            ax[1, 1].semilogy(t, np.median(d["E_relax"], 1), color=c, ls=ls, label=s)
+            ax[1, 2].plot(t, np.median(d["dec"]["cross"], 1) * 1e3, color=c, ls=ls, label=s)
+        titles = ["TV walkers vs uniform (24 cells)", "e_F (passive in P**), equilibrium weight", "e_F uniform weight",
+                  "TV applied-bias equilibrium vs uniform", "TV walkers vs applied-bias equilibrium", "2<r, b> x 1e3"]
+        for k, a_ in enumerate(ax.flat):
+            a_.set_title(titles[k]); a_.set_xlabel("t (ps)"); a_.legend(fontsize=7); a_.set_xlim(1, 100)
+        ax[1, 2].axhline(0, color="grey", lw=0.8)
+        fig.tight_layout(); fig.savefig(os.path.join(out, "fig_replay.png"), dpi=130); plt.close(fig)
 
 
 # ----------------------------------------------------------------------------- report
@@ -404,7 +480,26 @@ def strip(x):
     return x
 
 
-def report(O, L, V, out):
+def set_tables(title, S):
+    lines = [f"## {title}", "",
+             "| arm | memory eta | I_F | e_F(100) | I_F^u | e_F^u(100) | TV I[5,25] | TV I[30,60] | TV I[60,100] | TV(100) | "
+             "E_bias I[30,60] | E_relax I[30,60] | 2<r,b> I[30,60] | ESS min | ev/opp | trust min |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for s, a in S["arms"].items():
+        lines.append(f"| {s} | {a['forget']:g} | {a['I_F']:.2f} | {a['eF_100']:.3f} | {a['I_Fu']:.2f} | {a['eFu_100']:.3f} | "
+                     f"{a['tv_I[5,25]']:.3f} | {a['tv_I[30,60]']:.3f} | {a['tv_I[60,100]']:.3f} | {a['tv_100']:.3f} | "
+                     f"{a['Ebias_I[30,60]']:.3f} | {a['Erelax_I[30,60]']:.3f} | {a['cross_I[30,60]']:.2e} | "
+                     f"{a['ess_age_min']:.2f} | {a['events_per_opp']:.1f} | {a['trust_min_after5']:.2f} |")
+    lines += ["", "| contrast | I_F[1,100] | e_F(100) | I_F^u[1,100] | TV I[5,25] | TV I[30,60] | TV I[60,100] | TV I[1,100] | "
+              "E_bias I[30,60] | E_relax I[30,60] |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for k, c in S["contrasts"].items():
+        lines.append(f"| {k} | {fmt(c['I_F[1,100]'])} | {fmt(c['e_F(100)'])} | {fmt(c['I_Fu[1,100]'])} | "
+                     f"{fmt(c['TV I[5,25]'])} | {fmt(c['TV I[30,60]'])} | {fmt(c['TV I[60,100]'])} | {fmt(c['TV I[1,100]'])} | "
+                     f"{fmt(c['E_bias I[30,60]'])} | {fmt(c['E_relax I[30,60]'])} |")
+    return lines + [""]
+
+
+def report(O, L, V, out, Rp=None):
     lines = ["# Alanine phi marginal study: scoreboard", "",
              "Generated by `scripts/analyze_alanine_marginal.py` (design: docs/ALANINE_PHI_MARGINAL.md). Medians over "
              "seeds unless stated; paired change = per-seed (b - a)/a, median [BCa 95 %] wins/n (win = b lower).", ""]
@@ -423,6 +518,11 @@ def report(O, L, V, out):
                              f"{a['E4_int']:.3e} | {tvs} | {fmt(a['tv_contrast']) if 'tv_contrast' in a else ''} | "
                              f"{a['events']} | {a['ess_age_min']:.2f} | {a['clip']:.1e} |")
             for st, a in blk["arms"].items():
+                ph = (f"; post hoc slow phase [1, 10] ps minus plateau: kappa_slow = {a['kappa_slow1']:.3f} /ps"
+                      + (f", dkappa_slow = {a['dkappa_slow1']:+.3f} [{a['dkappa_slow1_ci'][0]:+.3f}, {a['dkappa_slow1_ci'][1]:+.3f}]"
+                         f", plateau ratio {a['plateau_ratio']:.3f} -> kappa {a['kappa_from_plateau']:.3f} /ps" if "dkappa_slow1" in a else ""))
+                lines.append(f"* {st}: plateau a1 [15, 20] ps = {a['plateau_a1'][0]:+.4f}{a['plateau_a1'][1]:+.4f}i "
+                             f"(|.| {a['plateau_a1'][2]:.4f}){ph}")
                 for tt, r in a.get("ratio_a1", {}).items():
                     lines.append(f"* {st}: |a1| ratio to no FR at {tt} ps = {r['obs']:.3f} (exp(-lambda t) = {r['pred']:.3f}, "
                                  f"band [{r['band'][0]:.3f}, {r['band'][1]:.3f}])")
@@ -444,6 +544,8 @@ def report(O, L, V, out):
                          f"{fmt(c['TV I[5,25]'])} | {fmt(c['TV I[30,60]'])} | {fmt(c['TV I[60,100]'])} | {fmt(c['TV I[1,100]'])} | "
                          f"{fmt(c['E_bias I[30,60]'])} | {fmt(c['E_relax I[30,60]'])} |")
         lines.append("")
+    if Rp:
+        lines += set_tables("Prescribed-bias replay (amendment A1; P** e_F = passive estimate, E_bias from the replayed field)", Rp)
     lines += ["## Frozen predictions", ""]
     for k, x in V.items():
         lines.append(f"* **{k}**: {'holds' if x['holds'] else 'FAILS'} ({json.dumps(strip(x['value']), default=float)[:300]})")
@@ -460,10 +562,13 @@ def main():
     rng = np.random.default_rng(20261209)
     O = analyze_o(a.root, ref, a.n_boot, rng)
     L = analyze_l(a.root, ref, a.n_boot)
+    Rp = analyze_l(a.root, ref, a.n_boot, arms=R_ARMS, contrasts=R_CONTRASTS)
     V = verdicts(O, L)
-    figures(O, L, out)
-    report(O, L, V, out)
-    json.dump(strip(dict(oracle=O, ladder=L, verdicts=V)), open(os.path.join(out, "summary.json"), "w"), indent=1, default=float)
+    V.update(verdicts_replay(Rp))
+    figures(O, L, out, Rp)
+    report(O, L, V, out, Rp)
+    json.dump(strip(dict(oracle=O, ladder=L, replay=Rp, verdicts=V)), open(os.path.join(out, "summary.json"), "w"),
+              indent=1, default=float)
     print(open(os.path.join(out, "SCOREBOARD.md")).read())
 
 
