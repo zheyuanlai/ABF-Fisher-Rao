@@ -186,3 +186,37 @@ hash 6ffd00dc241f matches under OpenMM 8.3.1).
 | 2026-12-09 10:43 | 26442497 / 26442498 | L_abf_m20 / L_fr_m20 (resubmitted) | gdev | b4a20411 | OK 11:22 / 11:47. FR vs ABF with tau 20 ps: TV 30-60 ps -24 % 16/16, I_F -12 % |
 | 2026-12-09 09:42 | 26441923 / 26441924 | stages.sh, LANES='L_abf:L_abf_m20\|L_fr:L_fr_m20\|L_abf_m10:L_fr_m10' (3 GPUs) | gdev (2 h) / g2 (3 h), dual | 3c442c81 | cancelled at 10:05 unstarted (no node with 3 free GPUs; single GPUs were freeing up) |
 | 2026-12-09 10:05 | 26442026 / 26442027 / 26442028 | stages.sh, one lane each: L_abf:L_abf_m20 / L_fr:L_fr_m20 / L_abf_m10:L_fr_m10 | gdev x 3 | 3c442c81 | started 09:57-10:08; L_abf_m10, L_fr_m10 OK (2319 / 2321 s). FR vs ABF with tau 10 ps: TV 30-60 ps -35 % 16/16 |
+
+## 2026-12-09 (UTC; 12-10 SGT) — Alanine ξ = φ wall-clock study on one A100: ABF, ABF + birth-death, ABF + SMC-WFR (branch `nscc-a100-alanine-20261210`)
+
+User request (2026-12-09): the GPU wall-clock study already run on the A100 for the entropic gateway and ethane / LTA
+150 K (`docs/nscc_a100/`), now for alanine dipeptide with ξ = φ and three arms; report the hardware of every number
+(CPU model + cores, or the A100). Design = the Vanda A40 alanine study (`docs/vanda_a40/ALANINE_PREREGISTRATION.md`)
+ported to NSCC: `scripts/nscc_a100_alanine/`, `configs/nscc_a100_alanine/campaign.json`, prereg
+`docs/nscc_a100/ALANINE_PREREGISTRATION.md`, records `results/nscc_a100_alanine/` (JSON tracked, npz / init on scratch
+only). Env `deca26`; every record stores GPU model / UUID / driver, host CPU model, PBS-job cores and pinned cores.
+Lanes: `qsub -P personal-e1297740 -l walltime=02:00:00 -v TASK=scripts/nscc_a100_alanine/tasks/stage.sh,STAGES='bench prod' scripts/nscc_a100_alanine/pbs/gpu_task.pbs`
+(any number of gdev lanes + one g1 lane share the lists through claims; `python scripts/nscc_a100_alanine/status.py --lists bench,prod` for progress).
+
+| date (UTC) | job | task | queue | commit | outcome |
+|---|---|---|---|---|---|
+| 2026-12-09 16:07 | 26444232 | smoke.sh: alanine tests, 60 s-capped runs N 64 / 2048 x 3 methods (dev_smoke/), throughput probe 2000 steps per (method, N) (dev_probe/) | gdev | 7084ced5 | OK 16:31 (21 min) on x1000c1s1b0n1, A100-SXM4-40GB (driver 580.178.04) + 2 cores EPYC 7713, env deca26 (torch 2.6.0+cu124). Tests 39 passed. Smoke 6/6 OK (60 s cap honoured). Probe 31 windows: 3.32-3.47 ms/step for N <= 256, 3.59 / 3.79 / 4.17 / 5.13 / 7.45 at N = 512 / 1024 / 2048 / 4096 / 8192 (A40: 2.32-2.83, 3.06, 3.53, 4.59, 7.22, 13.07); methods equal within 2 %; init 12 s (N 1) to 85 s (N 8192) |
+| 2026-12-09 16:35-17:40 | (login node) | `setup_env.sh` (env `ala214` = the A40 study's torch stack): openmm 8.6.1 has no glibc-2.28 wheel (pinned 8.3.1); uv then stalled twice unpacking the torch wheel on the login node (> 30 min; bounded retry hit its 15 min timeout) | login | 16b6c099 | FAILED on the login node; torch wheel now fetched by curl (35 MB/s) into `cache/wheels/` |
+| 2026-12-09 17:46 | 26444525 / 26444530 | build_probe.sh, ALA_ENV=ala214: build the env inside the job, then tests + probe | gdev (1:00) / g1 (2:10), dual | 16b6c099+ | gdev full (16 running, 98 queued); g1 copy started 17:48, gdev copy cancelled. Env built in 2 min on the compute node (Python 3.12.15, torch 2.14.1+cu126, openmm 8.3.1, numpy 2.5.5); 39 tests passed |
+| 2026-12-09 18:05 | 26444571 | qsub canary (CPU, 5 min): can a compute node submit a job? | normal (CPU) | - | OK: child 26444572 accepted -> the lane chains (stage.sh resubmits itself) work |
+| 2026-12-09 18:15 | (login node) | freeze: env decision (ala214 8.9 % cheaper at N <= 256 < 10 % -> **deca26**), prereg final, `freeze.py write` (25 files) | login | eba16dd6 | frozen |
+| 2026-12-09 18:16 | 26444598 | L1 stage.sh STAGES=bench:prod, ALA_ENV=deca26, 1 GPU | g1 (24:00) | eba16dd6 | ran 18:13-01:42 on x1000c2s1b0n0, 80 runs ok, 0 failed; resubmitted 26446287 (g1), which found no work |
+| 2026-12-09 18:16 | 26444599 | L2 same, 2 GPUs (one runner per GPU, disjoint physical cores) | g2 (24:00) | eba16dd6 | ran 18:18-01:52 on x1000c3s3b0n1, 120 runs ok, 0 failed |
+| 2026-12-09 18:16 | 26444600-26444603 | L3-L6 same, 1 GPU, self-resubmitting (LANE_GEN) | gdev (2:00) | eba16dd6 | 4 chains of 5-6 jobs (22 jobs, last 26446313), 18:17-01:53; every run ok, 0 failed; 26446310 ran the analysis 01:51 |
+
+**Outcome (2026-12-10 01:53 UTC):** bench 126/126 (93 windows + 33 inits), prod 336/336 (248 runs + 88 inits), 0
+failed runs, freeze check passing at every lane start, no amendment. 25 lane jobs, 51.4 A100 card-hours allocated
+(49.6 inside runs; cap 80). Hardware of every run: one A100-SXM4-40GB (16 cards, 12 nodes, driver 580.178.04) + host
+process on 2 physical cores of an AMD EPYC 7713; torch 2.6.0+cu124. Results: `docs/nscc_a100/ALANINE_RESULTS.md`.
+* Equal N (64-2048): birth-death and SMC-WFR reach mid / strict accuracy in 49-68 % of ABF's wall time (A40: 54-83 %).
+* Best rung of each method: tie (W_mid 108 / 109 / 119 s, ratios 1.01 [0.72, 1.47], 1.11 [0.72, 1.53]; A40 0.60 /
+  0.62). ABF's best rung is N = 16, where birth-death makes no event (e_F identical to ABF's); its 8 seeds
+  here (662000-7) converged in 33 k steps against 62 k on the A40 (other rungs within 0.98-1.21). Unresolved; test: A40
+  seeds 652000-7 at N = 16 on the A100.
+* Step cost 3.3-3.8 ms up to N = 1024 (host-bound; A40 node 2.3-3.5 ms), 4.2 / 5.1 / 7.4 ms at 2048 / 4096 / 8192
+  (A40 4.6 / 7.2 / 13.1). Node-to-node spread ±10-15 % at N <= 128.
