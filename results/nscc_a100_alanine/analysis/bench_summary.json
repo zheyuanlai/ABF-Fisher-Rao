@@ -1,0 +1,531 @@
+{
+ "rows": [
+  {
+   "N": 1,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 3.353883942007087,
+   "c_ss_min": 3.2971102109877393,
+   "c_ss_max": 3.7231785809854046,
+   "us_per_walker_step": 3353.883942007087,
+   "start_overhead_s": 3.994739055633545,
+   "graph_capture_s": 0.5140089960186742,
+   "init_wall_s": 11.472745805978775,
+   "peak_cuda_gib": 0.016244888305664062,
+   "full_run_s": 686875.4313230515,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 4,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 3.315673863980919,
+   "c_ss_min": 3.2981069320230745,
+   "c_ss_max": 3.4562653520260938,
+   "us_per_walker_step": 828.9184659952298,
+   "start_overhead_s": 4.060107231140137,
+   "graph_capture_s": 0.5198457079823129,
+   "init_wall_s": 13.190294525003992,
+   "peak_cuda_gib": 0.01625347137451172,
+   "full_run_s": 169762.50183582306,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 4,
+   "method": "fr",
+   "n": 3,
+   "c_ss_ms": 3.3620945709990337,
+   "c_ss_min": 3.282507619995158,
+   "c_ss_max": 3.446198865014594,
+   "us_per_walker_step": 840.5236427497584,
+   "start_overhead_s": 3.948695182800293,
+   "graph_capture_s": 0.5522926690173335,
+   "init_wall_s": 13.190294525003992,
+   "peak_cuda_gib": 0.02416849136352539,
+   "full_run_s": 172139.24203515053,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 4,
+   "method": "smc",
+   "n": 3,
+   "c_ss_ms": 3.3442152370116673,
+   "c_ss_min": 3.2798206750303507,
+   "c_ss_max": 3.3798237440059893,
+   "us_per_walker_step": 836.0538092529168,
+   "start_overhead_s": 3.8490281105041504,
+   "graph_capture_s": 0.5330573229584843,
+   "init_wall_s": 13.190294525003992,
+   "peak_cuda_gib": 0.024168014526367188,
+   "full_run_s": 171223.82013499737,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 16,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 3.3170417430228554,
+   "c_ss_min": 3.2878319220035337,
+   "c_ss_max": 3.4262862959876657,
+   "us_per_walker_step": 207.31510893892846,
+   "start_overhead_s": 3.827857494354248,
+   "graph_capture_s": 0.5152942170388997,
+   "init_wall_s": 13.715301747026388,
+   "peak_cuda_gib": 0.01629495620727539,
+   "full_run_s": 42458.134310692556,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 16,
+   "method": "fr",
+   "n": 3,
+   "c_ss_ms": 3.324349203030579,
+   "c_ss_min": 3.311418599972967,
+   "c_ss_max": 3.3519594140234403,
+   "us_per_walker_step": 207.77182518941117,
+   "start_overhead_s": 3.8825039863586426,
+   "graph_capture_s": 0.5152669740491547,
+   "init_wall_s": 13.715301747026388,
+   "peak_cuda_gib": 0.024242877960205078,
+   "full_run_s": 42551.66979879141,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 16,
+   "method": "smc",
+   "n": 3,
+   "c_ss_ms": 3.261684379016515,
+   "c_ss_min": 3.02291169896489,
+   "c_ss_max": 3.3747781539568678,
+   "us_per_walker_step": 203.85527368853218,
+   "start_overhead_s": 3.787437677383423,
+   "graph_capture_s": 0.6116150630405173,
+   "init_wall_s": 13.715301747026388,
+   "peak_cuda_gib": 0.02424335479736328,
+   "full_run_s": 41749.56005141139,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 64,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 3.360840315988753,
+   "c_ss_min": 3.3314288050169125,
+   "c_ss_max": 3.376578232040629,
+   "us_per_walker_step": 52.513129937324265,
+   "start_overhead_s": 3.803621768951416,
+   "graph_capture_s": 0.5217441539862193,
+   "init_wall_s": 14.30952533800155,
+   "peak_cuda_gib": 0.01666545867919922,
+   "full_run_s": 10754.68901116401,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 64,
+   "method": "fr",
+   "n": 3,
+   "c_ss_ms": 3.339083912956994,
+   "c_ss_min": 3.2974872809718363,
+   "c_ss_max": 3.3975480379885994,
+   "us_per_walker_step": 52.17318613995303,
+   "start_overhead_s": 4.173315048217773,
+   "graph_capture_s": 0.6598723870120011,
+   "init_wall_s": 14.30952533800155,
+   "peak_cuda_gib": 0.024641036987304688,
+   "full_run_s": 10685.06852146238,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 64,
+   "method": "smc",
+   "n": 3,
+   "c_ss_ms": 3.3353502899990417,
+   "c_ss_min": 3.3337137129856274,
+   "c_ss_max": 3.405588336987421,
+   "us_per_walker_step": 52.11484828123503,
+   "start_overhead_s": 3.7958528995513916,
+   "graph_capture_s": 0.5033186820219271,
+   "init_wall_s": 14.30952533800155,
+   "peak_cuda_gib": 0.024640560150146484,
+   "full_run_s": 10673.120927996933,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 128,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 3.397761890955735,
+   "c_ss_min": 3.355314861983061,
+   "c_ss_max": 3.449968456989154,
+   "us_per_walker_step": 26.54501477309168,
+   "start_overhead_s": 3.84761381149292,
+   "graph_capture_s": 0.5170596890384331,
+   "init_wall_s": 14.63341558695538,
+   "peak_cuda_gib": 0.017176151275634766,
+   "full_run_s": 5436.419025529176,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 128,
+   "method": "fr",
+   "n": 3,
+   "c_ss_ms": 3.3423866310040466,
+   "c_ss_min": 3.29496912896866,
+   "c_ss_max": 3.375674427021295,
+   "us_per_walker_step": 26.112395554719114,
+   "start_overhead_s": 3.8100392818450928,
+   "graph_capture_s": 0.5056354129919782,
+   "init_wall_s": 14.63341558695538,
+   "peak_cuda_gib": 0.02518939971923828,
+   "full_run_s": 5347.818609606475,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 128,
+   "method": "smc",
+   "n": 3,
+   "c_ss_ms": 3.3648312999866903,
+   "c_ss_min": 3.348608147993218,
+   "c_ss_max": 3.426912546972744,
+   "us_per_walker_step": 26.287744531146018,
+   "start_overhead_s": 4.052713871002197,
+   "graph_capture_s": 0.6650880419765599,
+   "init_wall_s": 14.63341558695538,
+   "peak_cuda_gib": 0.025187969207763672,
+   "full_run_s": 5383.730079978704,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 256,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 3.468154176021926,
+   "c_ss_min": 3.4151790920295753,
+   "c_ss_max": 3.493277540022973,
+   "us_per_walker_step": 13.547477250085649,
+   "start_overhead_s": 3.8757312297821045,
+   "graph_capture_s": 0.6145959569839761,
+   "init_wall_s": 15.833010544010904,
+   "peak_cuda_gib": 0.01819753646850586,
+   "full_run_s": 2774.523340817541,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 256,
+   "method": "fr",
+   "n": 3,
+   "c_ss_ms": 3.4435630979714915,
+   "c_ss_min": 3.437207288981881,
+   "c_ss_max": 3.454502920038067,
+   "us_per_walker_step": 13.451418351451139,
+   "start_overhead_s": 3.8381941318511963,
+   "graph_capture_s": 0.5115447919815779,
+   "init_wall_s": 15.833010544010904,
+   "peak_cuda_gib": 0.02628612518310547,
+   "full_run_s": 2754.850478377193,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 256,
+   "method": "smc",
+   "n": 3,
+   "c_ss_ms": 3.415042587032076,
+   "c_ss_min": 3.2555409600026906,
+   "c_ss_max": 3.464158401999157,
+   "us_per_walker_step": 13.340010105594047,
+   "start_overhead_s": 4.017775535583496,
+   "graph_capture_s": 0.5511468420154415,
+   "init_wall_s": 15.833010544010904,
+   "peak_cuda_gib": 0.026282787322998047,
+   "full_run_s": 2732.034069625661,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 512,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 3.552249996981118,
+   "c_ss_min": 3.5454945180099458,
+   "c_ss_max": 3.572570475982502,
+   "us_per_walker_step": 6.937988275353746,
+   "start_overhead_s": 3.876326084136963,
+   "graph_capture_s": 0.5155177980195731,
+   "init_wall_s": 17.803765930002555,
+   "peak_cuda_gib": 0.020240306854248047,
+   "full_run_s": 1420.8999987924471,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 512,
+   "method": "fr",
+   "n": 3,
+   "c_ss_ms": 3.579491110984236,
+   "c_ss_min": 3.564766797993798,
+   "c_ss_max": 3.5959557159803808,
+   "us_per_walker_step": 6.991193576141086,
+   "start_overhead_s": 3.8882124423980713,
+   "graph_capture_s": 0.5462326839915477,
+   "init_wall_s": 17.803765930002555,
+   "peak_cuda_gib": 0.028479576110839844,
+   "full_run_s": 1431.7964443936944,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 512,
+   "method": "smc",
+   "n": 3,
+   "c_ss_ms": 3.5814476829837076,
+   "c_ss_min": 3.5384250519564375,
+   "c_ss_max": 3.586705580994021,
+   "us_per_walker_step": 6.995015005827554,
+   "start_overhead_s": 3.8611321449279785,
+   "graph_capture_s": 0.5088325209799223,
+   "init_wall_s": 17.803765930002555,
+   "peak_cuda_gib": 0.028472423553466797,
+   "full_run_s": 1432.579073193483,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 1024,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 3.7809795800130814,
+   "c_ss_min": 3.7800699140061624,
+   "c_ss_max": 3.827321776014287,
+   "us_per_walker_step": 3.692362871106525,
+   "start_overhead_s": 4.543055057525635,
+   "graph_capture_s": 0.6827531139715575,
+   "init_wall_s": 21.187815685989335,
+   "peak_cuda_gib": 0.033519744873046875,
+   "full_run_s": 756.1959160026163,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 1024,
+   "method": "fr",
+   "n": 3,
+   "c_ss_ms": 3.8131279320223257,
+   "c_ss_min": 3.7681360879796557,
+   "c_ss_max": 3.822175976005383,
+   "us_per_walker_step": 3.7237577461155524,
+   "start_overhead_s": 3.8318748474121094,
+   "graph_capture_s": 0.5651599299744703,
+   "init_wall_s": 21.187815685989335,
+   "peak_cuda_gib": 0.033519744873046875,
+   "full_run_s": 762.6255864044651,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 1024,
+   "method": "smc",
+   "n": 3,
+   "c_ss_ms": 3.7898564399802126,
+   "c_ss_min": 3.769980022974778,
+   "c_ss_max": 3.789961153990589,
+   "us_per_walker_step": 3.7010316796681764,
+   "start_overhead_s": 3.847153663635254,
+   "graph_capture_s": 0.5163367399945855,
+   "init_wall_s": 21.187815685989335,
+   "peak_cuda_gib": 0.033519744873046875,
+   "full_run_s": 757.9712879960425,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 2048,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 4.208836980978958,
+   "c_ss_min": 4.205963040993083,
+   "c_ss_max": 4.22209868603386,
+   "us_per_walker_step": 2.055096182118632,
+   "start_overhead_s": 3.8049557209014893,
+   "graph_capture_s": 0.5103595289983787,
+   "init_wall_s": 27.66338345099939,
+   "peak_cuda_gib": 0.06667613983154297,
+   "full_run_s": 420.88369809789583,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 2048,
+   "method": "fr",
+   "n": 3,
+   "c_ss_ms": 4.209147078974638,
+   "c_ss_min": 4.198027454025578,
+   "c_ss_max": 4.215867916005664,
+   "us_per_walker_step": 2.055247597155585,
+   "start_overhead_s": 4.039134502410889,
+   "graph_capture_s": 0.5163030350231566,
+   "init_wall_s": 27.66338345099939,
+   "peak_cuda_gib": 0.06667613983154297,
+   "full_run_s": 420.9147078974638,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 2048,
+   "method": "smc",
+   "n": 3,
+   "c_ss_ms": 4.186352037009783,
+   "c_ss_min": 4.175486696010921,
+   "c_ss_max": 4.20914425898809,
+   "us_per_walker_step": 2.044117205571183,
+   "start_overhead_s": 3.918752670288086,
+   "graph_capture_s": 0.5198650790262036,
+   "init_wall_s": 27.66338345099939,
+   "peak_cuda_gib": 0.06667613983154297,
+   "full_run_s": 418.6352037009783,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 4096,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 5.1385102170170285,
+   "c_ss_min": 4.942457716038916,
+   "c_ss_max": 5.17353978799656,
+   "us_per_walker_step": 1.254519095951423,
+   "start_overhead_s": 4.1340272426605225,
+   "graph_capture_s": 0.5190472800168209,
+   "init_wall_s": 44.44803095998941,
+   "peak_cuda_gib": 0.13537120819091797,
+   "full_run_s": 256.9255108508514,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 4096,
+   "method": "fr",
+   "n": 3,
+   "c_ss_ms": 5.112197658978403,
+   "c_ss_min": 5.110058627964463,
+   "c_ss_max": 5.132882799953222,
+   "us_per_walker_step": 1.248095131586524,
+   "start_overhead_s": 3.9770352840423584,
+   "graph_capture_s": 0.5530902789905667,
+   "init_wall_s": 44.44803095998941,
+   "peak_cuda_gib": 0.13537120819091797,
+   "full_run_s": 255.60988294892013,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 4096,
+   "method": "smc",
+   "n": 3,
+   "c_ss_ms": 5.131703139981255,
+   "c_ss_min": 5.12072155601345,
+   "c_ss_max": 5.14686498302035,
+   "us_per_walker_step": 1.252857211909486,
+   "start_overhead_s": 4.138924837112427,
+   "graph_capture_s": 0.5923294930253178,
+   "init_wall_s": 44.44803095998941,
+   "peak_cuda_gib": 0.13537120819091797,
+   "full_run_s": 256.58515699906275,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 8192,
+   "method": "abf",
+   "n": 3,
+   "c_ss_ms": 7.402069314965047,
+   "c_ss_min": 7.391787020023912,
+   "c_ss_max": 7.44377606495982,
+   "us_per_walker_step": 0.9035729144244442,
+   "start_overhead_s": 3.8908495903015137,
+   "graph_capture_s": 0.5626052760053426,
+   "init_wall_s": 85.1446993679856,
+   "peak_cuda_gib": 0.26150035858154297,
+   "full_run_s": 185.05173287412617,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 8192,
+   "method": "fr",
+   "n": 3,
+   "c_ss_ms": 7.444089833996259,
+   "c_ss_min": 7.427498933044262,
+   "c_ss_max": 7.454145811963826,
+   "us_per_walker_step": 0.9087023723139964,
+   "start_overhead_s": 3.86185359954834,
+   "graph_capture_s": 0.5265633479575627,
+   "init_wall_s": 85.1446993679856,
+   "peak_cuda_gib": 0.26150035858154297,
+   "full_run_s": 186.10224584990647,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  },
+  {
+   "N": 8192,
+   "method": "smc",
+   "n": 3,
+   "c_ss_ms": 7.422845394001342,
+   "c_ss_min": 7.4067071420140564,
+   "c_ss_max": 7.432759819028433,
+   "us_per_walker_step": 0.9061090568849295,
+   "start_overhead_s": 3.820061206817627,
+   "graph_capture_s": 0.5258745580213144,
+   "init_wall_s": 85.1446993679856,
+   "peak_cuda_gib": 0.26150035858154297,
+   "full_run_s": 185.57113485003356,
+   "hardware": [
+    "A100-SXM4-40GB + 2 host cores"
+   ]
+  }
+ ]
+}

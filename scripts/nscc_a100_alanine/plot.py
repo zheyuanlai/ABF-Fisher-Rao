@@ -148,7 +148,7 @@ def fig_A():
     axes[0].legend()
     axes[0].set_title("Cost of one step on " + HW.split(" (")[0], fontsize=10, loc="left")
     axes[1].set_title("Cost per walker-step (what the budget B is counted in)", fontsize=10, loc="left")
-    fig.suptitle(f"Alanine dipeptide, xi = phi, float64 torch engine on {HW}: steady-state throughput", fontsize=11,
+    fig.suptitle(f"Alanine dipeptide, xi = phi, float64 torch engine on {HW}: steady-state throughput", fontsize=11, wrap=True,
                  x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     save(fig, "A_throughput")
@@ -210,7 +210,7 @@ def fig_F(S, arms, clock):
     fig.suptitle(f"Alanine dipeptide (xi = phi) on {HW}: free-energy error against measured wall-clock at every "
                  f"(N, T_N) with N x T_N = {S['B'] * S['dt'] / 1000:g} walker-ns\n"
                  f"median and 25-75 % band over {n_seeds} seeds; dashed: mid threshold {thr} kJ/mol; marker and "
-                 f"dotted line: median wall time to persistent mid accuracy", fontsize=11, x=0.01, ha="left")
+                 f"dotted line: median wall time to persistent mid accuracy", fontsize=11, x=0.01, ha="left", wrap=True)
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.9 / (3.45 * nrow + 0.9)))
     save(fig, f"alanine_all_N_T_eF_vs_wallclock_{clock}", "all_N_T_wallclock")
     d = os.path.join(FIG, "all_N_T_wallclock")
@@ -286,7 +286,8 @@ def fig_configs(S, arms, x, clock, name, xlabel, title):
     cb.set_ticklabels([str(n) for n in Ns])
     cb.ax.minorticks_off()
     cb.outline.set_visible(False)
-    fig.suptitle(title, fontsize=11, x=0.01, ha="left")
+    fig.subplots_adjust(top=0.80)
+    fig.suptitle(title, fontsize=11, x=0.01, ha="left", wrap=True)
     save(fig, name)
 
 
@@ -316,9 +317,9 @@ def fig_C(S, arms):
     axes[0].set_ylabel("median wall time to persistent accuracy (s)")
     axes[0].legend(fontsize=8)
     fig.suptitle(f"Alanine dipeptide (xi = phi) on {HW}: wall time to persistent accuracy against N "
-                 "(bars: 25-75 %; hollow markers on the top rail: median not reached within the run)", fontsize=11,
+                 "(bars: 25-75 %; hollow markers on the top rail: median not reached within the run)", fontsize=11, wrap=True,
                  x=0.01, ha="left")
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
     save(fig, "C_W_vs_N")
 
 
