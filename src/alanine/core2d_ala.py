@@ -44,6 +44,7 @@ import numpy as np
 import torch
 
 from alkanes import density2d as d2
+from alkanes import periodic as per
 from alkanes import poisson2d as ps
 
 from .dynamics import KB, SeedFailure
@@ -52,8 +53,10 @@ from .projection import clip_magnitude, require_odd_grid
 EPS = 1.0e-12
 TWO_PI = 2.0 * math.pi
 
-METHODS = ("abf", "fr_oracle", "fr_uniform", "fr_support", "smc_uniform")
-FR_METHODS = ("fr_oracle", "fr_uniform", "fr_support", "smc_uniform")
+METHODS = ("abf", "fr_oracle", "fr_uniform", "fr_support", "smc_uniform", "linear_uniform", "diffusion_uniform")
+FR_METHODS = ("fr_oracle", "fr_uniform", "fr_support", "smc_uniform", "linear_uniform", "diffusion_uniform")
+# 'linear_uniform' / 'diffusion_uniform' and the options kde_kernel, laplacian_scale, bias_mode = "frozen":
+# paper campaign (docs/paper_campaign/EXPERIMENT_PLAN.md, 2026-12-13)
 
 
 @dataclass(frozen=True)
@@ -104,9 +107,20 @@ class AlaSimConfig:
     fr_stop_steps: int = 0                 # FR events only at nxt < fr_stop_steps; 0 = never stop
     # smc_uniform only (docs/ALANINE_SMC_WFR.md): selection cells per axis on the torus (12 = 30 deg cells)
     smc_bins: int = 12
+    # paper campaign (2026-12-13), dropped from the hash at their defaults:
+    #   kde_kernel "images": wrapped Gaussian summed over all 2 pi images (exact at wide bandwidths)
+    #   laplacian_scale: a of ABF-Diffusion, raw score -a (p_11 + p_22)/p (diffusion_uniform only)
+    #   bias_mode "frozen": the caller's fixed CV-space gradient field (frozen_grad) is applied at full strength from
+    #       step 0 instead of the adaptive estimate; the estimator keeps accumulating (method-neutral mean-force
+    #       reference runs); frozen_label names the field and enters the hash
+    kde_kernel: str = "historical"
+    laplacian_scale: float = 1.0
+    bias_mode: str = "adaptive"
+    frozen_label: str = ""
 
     _HASH_DEFAULT_DROP = ("abf_estimator", "abf_hist_levels", "abf_hist_fixed",
-                          "fr_support_min_count", "fr_stop_steps", "smc_bins")
+                          "fr_support_min_count", "fr_stop_steps", "smc_bins", "kde_kernel", "laplacian_scale",
+                          "bias_mode", "frozen_label")
     _HASH_ALWAYS_DROP = ("store_accumulators", "store_snapshots", "snapshot_seed_index")   # output-only
 
     def config_hash(self):
@@ -287,7 +301,7 @@ def _dihedral_iupac_t(x, idx):
 def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, basin_labels,
                     device, dtype=torch.float64, reference_F=None, dump_dir=None,
                     force_fn=None, rare_basin=2, extra_angle_atoms=None,
-                    checkpoint_path=None, checkpoint_every=0, verbose=True):
+                    checkpoint_path=None, checkpoint_every=0, verbose=True, frozen_grad=None):
     """Run ``R = len(seeds)`` matched-seed replicas of ``method``.
 
     ``init_positions``  ``(R, N, A, 3)`` -- identical across arms for a given seed.
@@ -319,13 +333,33 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
     assert_no_reference_leakage(method, reference_F)
     require_odd_grid(sim.n_grid)
     is_fr = method in FR_METHODS
+    if sim.kde_kernel not in ("historical", "images"):
+        raise ValueError(f"kde_kernel must be 'historical' or 'images', not {sim.kde_kernel!r}")
+    if method == "diffusion_uniform" and not (sim.laplacian_scale > 0.0):
+        raise ValueError("diffusion_uniform needs laplacian_scale > 0")
+    if sim.bias_mode not in ("adaptive", "frozen"):
+        raise ValueError(f"unknown bias_mode {sim.bias_mode!r}")
+    is_frozen = sim.bias_mode == "frozen"
+    if is_frozen != (frozen_grad is not None):
+        raise ValueError("frozen_grad must be given exactly when bias_mode == 'frozen'")
+    if is_frozen and not sim.frozen_label:
+        raise ValueError("bias_mode 'frozen' needs a frozen_label (it is part of the config hash)")
     R, N = len(seeds), sim.n_replicas
     A = tff.n_atoms
     beta = 1.0 / (KB * sim.temperature)
     n = sim.n_grid
     g1c, g2c, dz1, dz2 = d2.torus_grid(n, n, device=device, dtype=dtype)
     K1, K2 = d2.kernels(g1c, g2c, sim.abf_bandwidth, sim.abf_bandwidth)
-    Kk1, Kk2 = d2.kernels(g1c, g2c, sim.kde_bandwidth, sim.kde_bandwidth)
+    if sim.kde_kernel == "historical":
+        Kk1, Kk2 = d2.kernels(g1c, g2c, sim.kde_bandwidth, sim.kde_bandwidth)
+    else:
+        Kk1 = per.kernel_matrix(g1c, sim.kde_bandwidth, sim.kde_kernel)
+        Kk2 = per.kernel_matrix(g2c, sim.kde_bandwidth, sim.kde_kernel)
+    if is_frozen:
+        fz1 = torch.as_tensor(np.asarray(frozen_grad[0]), device=device, dtype=dtype).expand(R, n, n).contiguous()
+        fz2 = torch.as_tensor(np.asarray(frozen_grad[1]), device=device, dtype=dtype).expand(R, n, n).contiguous()
+        if not (bool(torch.isfinite(fz1).all()) and bool(torch.isfinite(fz2).all())):
+            raise ValueError("frozen_grad must be finite")
 
     # --- RNG: method-independent dynamics, per-seed FR ---
     gen_dyn = torch.Generator(device=device).manual_seed(int(sim.rng_seed))
@@ -404,6 +438,12 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
     curl_pre = torch.zeros(R, device=device, dtype=dtype)
     score_std = torch.zeros(R, device=device, dtype=dtype)
     score_absmax = torch.zeros(R, device=device, dtype=dtype)
+    # paper campaign diagnostics (pure reads): near-clip fraction summed over scored opportunities, cap hits
+    sel_nearclip = torch.zeros(R, device=device, dtype=dtype)
+    sel_caphit = torch.zeros(R, device=device, dtype=torch.long)
+    n_sel_scored = 0
+    n_sel_opps = 0
+    max_ev_cap = int(sim.max_event_fraction * N)
     snap_every = int(sim.store_snapshots or 0)
     if snap_every > 0:
         r0 = int(sim.snapshot_seed_index)
@@ -450,8 +490,9 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
         """Magnitude-clipped gradient of the saved potential, pushed to Cartesian."""
         a1 = torch.nan_to_num(phi_t[:, 0].reshape(R, N), 0.0, 0.0, 0.0)
         a2 = torch.nan_to_num(phi_t[:, 1].reshape(R, N), 0.0, 0.0, 0.0)
-        c_1 = d2.bilinear_interp2(ramp * gB1, g1c, g2c, dz1, dz2, a1, a2)
-        c_2 = d2.bilinear_interp2(ramp * gB2, g1c, g2c, dz1, dz2, a1, a2)
+        G1, G2 = (fz1, fz2) if is_frozen else (gB1, gB2)
+        c_1 = d2.bilinear_interp2(ramp * G1, g1c, g2c, dz1, dz2, a1, a2)
+        c_2 = d2.bilinear_interp2(ramp * G2, g1c, g2c, dz1, dz2, a1, a2)
         nclip = ((c_1 * c_1 + c_2 * c_2) > sim.abf_force_clip ** 2).sum()
         c_1, c_2 = clip_magnitude(c_1, c_2, sim.abf_force_clip)
         if scatter is not None:
@@ -472,7 +513,7 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
         f1 = torch.nan_to_num(floc[:, 0].reshape(R, N), 0.0, 0.0, 0.0) * okd
         f2 = torch.nan_to_num(floc[:, 1].reshape(R, N), 0.0, 0.0, 0.0) * okd
 
-        ramp = min(1.0, step / max(sim.abf_warmup_steps, 1))
+        ramp = 1.0 if is_frozen else min(1.0, step / max(sim.abf_warmup_steps, 1))
         bias_cart, p1s, p2s, nc = _bias_at(phi, gfull, ramp)
         n_clip += nc
 
@@ -637,11 +678,21 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
                         q_tgt = _support_target(csum, sim.fr_support_min_count, dz1, dz2)
                     else:
                         q_tgt = _uniform_target(R, n, dz1, dz2, device, dtype)
-                    score, _ = d2.fr_score_2d(z1, z2, p_hat, q_tgt, g1c, g2c, dz1, dz2, sim.score_clip)
+                    if method == "linear_uniform":
+                        score = _linear_score_2d(z1, z2, p_hat, q_tgt, g1c, g2c, dz1, dz2, sim.score_clip)
+                    elif method == "diffusion_uniform":
+                        score = _diffusion_score_2d(z1, z2, p_hat, g1c, g2c, dz1, dz2, sim.laplacian_scale,
+                                                    sim.score_clip)
+                    else:
+                        score, _ = d2.fr_score_2d(z1, z2, p_hat, q_tgt, g1c, g2c, dz1, dz2, sim.score_clip)
                     score_std = score.std(1)
                     score_absmax = score.abs().amax(1)
+                    sel_nearclip += (score.abs() >= 0.99 * sim.score_clip).to(dtype).mean(1)
+                    n_sel_scored += 1
                     q, v, f_phys, anc, anc_age, ne = _birth_death_ala(
                         q, v, f_phys, score, anc, anc_age, gens_fr, sim, sigma_v, record=rec)
+                    sel_caphit += (ne.to(sel_caphit.device) >= max(max_ev_cap, 1)).to(torch.long)
+                n_sel_opps += 1
                 n_events += ne.to(n_events.device)
                 if rec:
                     for (rr, di, src) in rec:
@@ -669,6 +720,10 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
                final_csum=csum.detach().cpu().numpy(),
                first_hit=first_hit.cpu().numpy(), trans_matrix=trans.cpu().numpy(),
                total_events=n_events.cpu().numpy(),
+               sel_n_opps=int(n_sel_opps), sel_n_scored=int(n_sel_scored),
+               sel_nearclip_frac=(sel_nearclip / max(n_sel_scored, 1)).cpu().numpy(),
+               sel_caphit_frac=(sel_caphit.to(torch.float64) / max(n_sel_opps, 1)).cpu().numpy(),
+               kde_kernel=sim.kde_kernel, bias_mode=sim.bias_mode,
                clip_fraction=float(n_clip.item()) / max(float(n_force_eval.item()), 1.0),
                force_evaluations=int(n_force_eval.item()),
                aggregate_simulated_ps=float(sim.n_steps * sim.dt * R * N),
@@ -695,6 +750,33 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
               f"events={int(n_events.sum())}  clip={out['clip_fraction']:.2e}  "
               f"peak={out['peak_cuda_gib']:.2f} GiB", flush=True)
     return out
+
+
+def _linear_score_2d(phi1, phi2, p_grid, q_grid, g1, g2, dz1, dz2, clip):
+    """ABF-Linear on the torus (paper campaign 2026-12-13): d2.fr_score_2d with log(p/q) - KL replaced by
+    (p/q - 1) - chi^2(p || q); the same bilinear interpolation, centring and 3 x (clip, recentre)."""
+    from alkanes.core import _recentered_clipped_score
+    p_at = d2.bilinear_interp2(p_grid, g1, g2, dz1, dz2, phi1, phi2)
+    q_at = d2.bilinear_interp2(q_grid, g1, g2, dz1, dz2, phi1, phi2)
+    chi2 = (p_grid * (p_grid / q_grid.clamp_min(EPS) - 1.0)).sum(dim=(-2, -1)) * dz1 * dz2
+    raw = p_at / q_at.clamp_min(EPS) - 1.0 - chi2[:, None]
+    return _recentered_clipped_score(raw, clip)
+
+
+def torus_laplacian(p, dz1, dz2):
+    """Five-point periodic Laplacian p_11 + p_22 of fields (..., n1, n2)."""
+    return ((torch.roll(p, 1, -2) - 2.0 * p + torch.roll(p, -1, -2)) / (dz1 * dz1)
+            + (torch.roll(p, 1, -1) - 2.0 * p + torch.roll(p, -1, -1)) / (dz2 * dz2))
+
+
+def _diffusion_score_2d(phi1, phi2, p_grid, g1, g2, dz1, dz2, scale, clip):
+    """ABF-Diffusion (LRS Laplacian) on the torus (paper campaign 2026-12-13): raw = -a Lap p / p (positive ->
+    death) with the five-point periodic Laplacian of the KDE, bilinearly interpolated, then the FR pipeline."""
+    from alkanes.core import _recentered_clipped_score
+    p_at = d2.bilinear_interp2(p_grid, g1, g2, dz1, dz2, phi1, phi2)
+    lap_at = d2.bilinear_interp2(torus_laplacian(p_grid, dz1, dz2), g1, g2, dz1, dz2, phi1, phi2)
+    raw = -float(scale) * lap_at / p_at.clamp_min(EPS)
+    return _recentered_clipped_score(raw, clip)
 
 
 def _birth_death_ala(q, v, f, score, anc, anc_age, gens, sim, sigma_v, record=None):

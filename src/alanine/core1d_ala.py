@@ -56,7 +56,7 @@ from .cv2d import rb_to_iupac
 from .dynamics import KB, SeedFailure
 
 TWO_PI = 2.0 * math.pi
-METHODS = ("abf", "fr_uniform", "smc_uniform")
+METHODS = ("abf", "fr_uniform", "smc_uniform", "linear_uniform", "diffusion_uniform")   # last two: paper campaign
 CV_ATOMS = {"phi": (4, 6, 8, 14), "psi": (6, 8, 14, 16)}
 
 
@@ -163,6 +163,11 @@ class Ala1DSimConfig:
     replay_every: int = 0
     # --- smc_uniform only (docs/ALANINE_SMC_WFR.md): number of equal selection bins on the circle (24 = 15 deg) ---
     smc_bins: int = 24
+    # --- paper campaign (docs/paper_campaign/EXPERIMENT_PLAN.md, 2026-12-13); dropped from the hash at their defaults:
+    #     kde_kernel "images" sums the wrapped Gaussian over all 2 pi images (exact at wide bandwidths);
+    #     laplacian_scale = a of ABF-Diffusion, raw score -a p''/p (diffusion_uniform only) ---
+    kde_kernel: str = "historical"
+    laplacian_scale: float = 1.0
     # --- wall-clock study (docs/vanda_a40/ALANINE_PREREGISTRATION.md).  Run control only: the engine always stamps
     #     the wall-clock at every save ("wall_s_at_save"); with wall_cap_s > 0 it also stops after the first save
     #     whose stamp exceeds the cap ("steps_done" < n_steps, "truncated" = 1).  Up to that save the run is the
@@ -173,7 +178,8 @@ class Ala1DSimConfig:
                          "record_provenance", "wall_cap_s", "store_final_positions", "record_applied_every")
     _V2_DEFAULTS = dict(abf_project_periodic=False, abf_forget_rate=0.0, bias_mode="adaptive",
                         frozen_label="", fr_stop_steps=0, abf_discount_steps=0, abf_discount_factor=1.0,
-                        smc_bins=24, replay_source="", replay_every=0)
+                        smc_bins=24, replay_source="", replay_every=0, kde_kernel="historical",
+                        laplacian_scale=1.0)
 
     def config_hash(self):
         import hashlib, json
@@ -344,14 +350,18 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
     if getattr(base_cv, "name", None) != sim.cv:
         raise ValueError(f"cv object is {getattr(base_cv, 'name', None)!r} but the config says {sim.cv!r}")
     is_smc = method == "smc_uniform"
-    is_fr = method in ("fr_uniform", "smc_uniform")
+    is_fr = method in ("fr_uniform", "smc_uniform", "linear_uniform", "diffusion_uniform")
+    if sim.kde_kernel not in ("historical", "images"):
+        raise ValueError(f"kde_kernel must be 'historical' or 'images', not {sim.kde_kernel!r}")
+    if method == "diffusion_uniform" and not (sim.laplacian_scale > 0.0):
+        raise ValueError("diffusion_uniform needs laplacian_scale > 0")
     R, N = len(seeds), sim.n_replicas
     A = tff.n_atoms
     beta = 1.0 / (KB * sim.temperature)
     n = sim.n_grid
     grid, dphi = per.periodic_grid(n, device=device, dtype=dtype)
     K_abf = per.wrapped_gaussian_kernel_matrix(grid, sim.abf_bandwidth)
-    K_kde = per.wrapped_gaussian_kernel_matrix(grid, sim.kde_bandwidth)
+    K_kde = per.kernel_matrix(grid, sim.kde_bandwidth, sim.kde_kernel)
     q_uniform = torch.full((R, n), 1.0 / TWO_PI, device=device, dtype=dtype)
     if is_replay:
         H = torch.as_tensor(replay_hist, device=device, dtype=dtype)
@@ -390,6 +400,13 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
     trans = torch.zeros(R, n_basins, n_basins, device=device, dtype=torch.long)
     score_std = torch.zeros(R, device=device, dtype=dtype)
     score_absmax = torch.zeros(R, device=device, dtype=dtype)
+    # paper campaign diagnostics (pure reads): per replica, the sum over scored opportunities of the fraction of
+    # walkers with |S| >= 0.99 clip, and the number of opportunities whose events hit the cap
+    sel_nearclip = torch.zeros(R, device=device, dtype=dtype)
+    sel_caphit = torch.zeros(R, device=device, dtype=torch.long)
+    n_sel_scored = 0
+    n_sel_opps = 0
+    max_ev_cap = int(sim.max_event_fraction * N)
     hist_untrusted = torch.full((R,), float("nan"), device=device, dtype=dtype)
     hist_level_mean = torch.full((R,), float("nan"), device=device, dtype=dtype)
     diag = {k: [] for k in ("steps", "times", "pmf", "mean_force", "counts", "basin_frac",
@@ -634,11 +651,24 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                         gens_fr, sim, sigma_v, record=rec)
                     score_std = lw.std(1); score_absmax = lw.abs().amax(1)
                 else:
-                    raw = torch.log(p_at.clamp_min(EPS)) - torch.log(q_at.clamp_min(EPS)) - kl[:, None]
+                    if method == "linear_uniform":
+                        # ABF-Linear: (p/q - 1) - chi^2(p || q), then the FR pipeline (centre, 3 x clip/recentre)
+                        chi2 = (p_hat * (p_hat / q_uniform.clamp_min(EPS) - 1.0)).sum(-1) * dphi
+                        raw = p_at / q_at.clamp_min(EPS) - 1.0 - chi2[:, None]
+                    elif method == "diffusion_uniform":
+                        # ABF-Diffusion (LRS Laplacian): -a p''/p from the periodic 3-point second difference
+                        lap_at = per.circular_interp(per.periodic_laplacian(p_hat, dphi), grid, z1)
+                        raw = -float(sim.laplacian_scale) * lap_at / p_at.clamp_min(EPS)
+                    else:
+                        raw = torch.log(p_at.clamp_min(EPS)) - torch.log(q_at.clamp_min(EPS)) - kl[:, None]
                     score = _recentered_clipped_score(raw, sim.score_clip)
                     score_std = score.std(1); score_absmax = score.abs().amax(1)
+                    sel_nearclip += (score.abs() >= 0.99 * sim.score_clip).to(dtype).mean(1)
+                    n_sel_scored += 1
                     q, v, f_phys, anc, anc_age, ne = _birth_death_ala(
                         q, v, f_phys, score, anc, anc_age, gens_fr, sim, sigma_v, record=rec)
+                    sel_caphit += (ne.to(sel_caphit.device) >= max(max_ev_cap, 1)).to(torch.long)
+                n_sel_opps += 1
                 n_events += ne.to(n_events.device)
                 if rec and snap_every > 0:
                     for (rr, di, src) in rec:
@@ -681,6 +711,10 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
                                          else (bias_prof if is_replay else applied).cpu().numpy()),
                first_hit=first_hit.cpu().numpy(), trans_matrix=trans.cpu().numpy(),
                total_events=n_events.cpu().numpy(),
+               sel_n_opps=int(n_sel_opps), sel_n_scored=int(n_sel_scored),
+               sel_nearclip_frac=(sel_nearclip / max(n_sel_scored, 1)).cpu().numpy(),
+               sel_caphit_frac=(sel_caphit.to(torch.float64) / max(n_sel_opps, 1)).cpu().numpy(),
+               kde_kernel=sim.kde_kernel,
                clip_fraction=float(n_clip.item()) / max(float(n_force_eval.item()), 1.0),
                force_evaluations=int(n_force_eval.item()),
                aggregate_simulated_ps=float(steps_done * sim.dt * R * N),
