@@ -149,3 +149,8 @@ results/nscc_a100_alanine/.done_*
 results/nscc_a100_alanine/STOP
 results/nscc_a100_alanine/init/
 results/nscc_a100_alanine/*/init/
+# Paper campaign (2026-12-13): docs tracked; raw npz stay on scratch (the *.npz rule above); claims/locks untracked
+!docs/paper_campaign/
+results/paper_campaign/**/claims/
+results/paper_campaign/**/.lock_*
+results/paper_campaign/**/init/
