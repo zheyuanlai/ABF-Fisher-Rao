@@ -1,0 +1,111 @@
+{
+ "window_ps": [
+  10.0,
+  100.0
+ ],
+ "min_count": 1000.0,
+ "references": [
+  {
+   "stage": "ref_phi",
+   "path": "results/paper_campaign/alanine/ref_phi/raw/ref_phi__abf__reference_tilted__N2048__T100000__ns16__945dc79dd885.npz",
+   "seeds": 16,
+   "window_ps": [
+    10.0,
+    100.0
+   ],
+   "clip_fraction": 0.0,
+   "halves_rms_z": [
+    1.0559272145230811
+   ],
+   "halves_bins": 97,
+   "min_count": 23776541.0,
+   "git": {
+    "commit": "8626adb60ee267095914f3604816a7aad0dd25be",
+    "branch": "paper-campaign-20261213",
+    "dirty": null,
+    "source": ".git files (no git binary)"
+   },
+   "config_hash": "6e6dec2e428c",
+   "pass_halves": true,
+   "pass_clip": true,
+   "accepted": true
+  },
+  {
+   "stage": "ref_psi",
+   "path": "results/paper_campaign/alanine/ref_psi/raw/ref_psi__abf__reference_tilted__N2048__T100000__ns16__4e21e97f30e7.npz",
+   "seeds": 16,
+   "window_ps": [
+    10.0,
+    100.0
+   ],
+   "clip_fraction": 0.0,
+   "halves_rms_z": [
+    0.9122288871186911
+   ],
+   "halves_bins": 97,
+   "min_count": 25280653.0,
+   "git": {
+    "commit": "8626adb60ee267095914f3604816a7aad0dd25be",
+    "branch": "paper-campaign-20261213",
+    "dirty": null,
+    "source": ".git files (no git binary)"
+   },
+   "config_hash": "77628cbe0519",
+   "pass_halves": true,
+   "pass_clip": true,
+   "hidden_phi_pos_first": 0.32105354640794836,
+   "hidden_phi_pos_second": 0.32096663765285327,
+   "hidden_diff": -8.690875509511156e-05,
+   "hidden_diff_se": 6.640423105997589e-05,
+   "pass_hidden": true,
+   "accepted": true
+  },
+  {
+   "stage": "ref_2d",
+   "path": "results/paper_campaign/alanine/ref_2d/raw/ref_2d__abf__reference_tilted__N2048__T100000__ns8__aaee4933283e.npz",
+   "seeds": 8,
+   "window_ps": [
+    10.0,
+    100.0
+   ],
+   "clip_fraction": 0.0,
+   "halves_rms_z": [
+    1.078599143049674,
+    1.0760784325407782
+   ],
+   "halves_bins": 4864,
+   "frozen": {
+    "label": "ref2d_cap10kT_sm0.15",
+    "cap_kT": 10.0,
+    "cap_kJ": 24.943387854,
+    "smooth_rad": 0.15,
+    "kT": 2.4943387854,
+    "max_grad": 41.25086639900069,
+    "capped_cell_frac": 0.697736210011691,
+    "unvisited_cells": 226,
+    "B_range": [
+     1.757071995789536,
+     24.943387854000044
+    ]
+   },
+   "git": {
+    "commit": "decc6687a9c9a11ebd6fd2bb8c026bd6f2f45352",
+    "branch": "paper-campaign-20261213",
+    "dirty": null,
+    "source": ".git files (no git binary)"
+   },
+   "config_hash": "ea0f9e54eb50",
+   "pass_halves": true,
+   "pass_clip": true,
+   "accepted": true
+  }
+ ],
+ "sign": {
+  "kl_frozen_median": 1.99540460371945,
+  "kl_zero_median": 2.9906508501196587,
+  "frozen_below_zero_seeds": 8,
+  "seeds": 8,
+  "pass_sign": true
+ },
+ "accepted": true
+}

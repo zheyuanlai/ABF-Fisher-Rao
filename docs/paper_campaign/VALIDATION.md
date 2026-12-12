@@ -190,8 +190,21 @@ z < 1.5, ψ's hidden φ > 0 flat, no clipping) detect any non-stationarity left 
 | φ | 1.06 | 97 / 97 | 0 | — | 0.020 / 0.052 kJ mol⁻¹ rad⁻¹ |
 | ψ | 0.91 | 97 / 97 | 0 | 0.3211 → 0.3210 (diff −0.00009 ± 0.00007, within 3 SE) | 0.030 / 0.114 kJ mol⁻¹ rad⁻¹ |
 
+**2-D reference: accepted** (8 seeds × 2048 walkers, 100 ps, frozen bias `ref2d_cap10kT_sm0.15`: the 2-D reference
+F capped at 10 kT and smoothed at 0.15 rad, so 70 % of the cells sit at the cap; commit decc6687): half-window
+RMS z 1.08 (∂_φ) and 1.08 (∂_ψ) over the 4864 of 9409 bins with ≥ 1000 counts in both halves; no clipping. The
+2-D mean-force reference is defined on those bins only.
+
+**2-D bias sign: pass.** 8 seeds × 10 ps from the reference equilibrium, once under the frozen bias and once at zero
+bias: median KL of the (φ, ψ) histogram from uniform over [5, 10] ps 1.995 (frozen) against 2.991 (zero), frozen
+lower in 8 / 8 seeds.
+
+`scripts/paper_campaign/alanine_reference.py` → `results/paper_campaign/alanine/reference/{mean_force_ref.npz,
+summary.json}`: **ALANINE_REFERENCE ACCEPTED** (job 26477627 ended 05:04, rc 0).
+
 Cost: the two runs shared one A100 at 51.0 ms/step each (1.59 ms per seed-step, against 1.46 for one 16-seed
-process alone), so two processes per GPU give no throughput; production runs one batch per GPU.
+process alone), so two processes per GPU give no throughput; production runs one batch per GPU. The 2-D sign pair
+confirms it for 8-seed 2-D processes (40.4 ms/step each while sharing, against 18.0 alone).
 
 ## 8. Phase 5 CPU wall-clock backends (plan §6.2 identity gates)
 
