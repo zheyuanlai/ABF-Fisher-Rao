@@ -241,3 +241,19 @@ knobs (tuned methods at the anchor, SMC at the FR rate), 2 ps, unused labels and
   no engine diff between them).
 * `collect.alanine_prod_runs(cv, "psmoke")` mapped the six arms from the stage names, checked them against the
   engine method and the ABF-w10 warm-up, and gave 16 (φ) / 8 (2-D) seeds per arm with finite Ī_F.
+
+## 10. Alanine wall-clock layer (Phase 5; job 26478169)
+
+`scripts/paper_campaign/wc_alanine.py` (run by the historical runner with `ALA_COMMON=wc_alanine`): the campaign's
+Experiment I engine settings with the arm's knobs, one seed per process. Checks:
+
+* Its scorer (`ala_common.Scorer`) equals the campaign e_F that froze the Experiment II thresholds
+  (`calibrate_alanine._refs` + `analyze_alanine_burnin._aligned_l2_batch`) bitwise: maximum difference 0.0 over
+  101 saves × 8 seeds of a φ pilot file.
+* Smoke (2 seeds × 6 arms, N 2048, 3 ps, synthetic anchor knobs, output root `results/paper_campaign/wallclock/
+  alanine_smoke`): **12/12 runs complete**, every arm of a seed from one initial ensemble; selection arms made
+  80–245 events. Steady-state cost on NVIDIA A100-SXM4-40GB + 2 pinned host cores of an AMD EPYC 7713 node:
+  3.96–4.08 ms/step for all six arms (ABF 3.97), so selection at N 2048 costs within noise on the A100. A 100 ps
+  fixed-replica run takes ≈ 7 min.
+* The first smoke (job 26478028) ran only its initial ensembles: the runner reserves the wall cap + 300 s per run, and
+  the smoke had inherited the 3600 s fixed cap. Caps are now 1500 s (fixed) and 300 s (smoke).
