@@ -11,6 +11,13 @@ historical.
 * GPU: NSCC ASPIRE 2A, one NVIDIA A100-SXM4-40GB per job (gdev ≤ 2 h, g1 > 2 h), 16 host cores of an AMD EPYC 7713,
   env `deca26` (torch 2.6.0+cu124, CUDA 12.4), float64, CUDA-graph replay.
 
+## 1b. Allocation
+
+Project `personal-e1297740` (`myprojects`, 2026-12-12 23:21 SGT): grant 100 000 SU, used 82 272, **balance 17 728 SU**.
+1 CPU core-hour = 1 SU, 1 GPU-hour = 64 SU. A CPU job is charged for its whole allocation (128 cores × wall), a
+GPU job per A100-hour. The campaign's planned total must fit this balance with a margin; the alanine GPU blocks
+are the large items (section 4).
+
 ## 2. Measured unit costs (Phase 2 smoke)
 
 CPU, job 26477393: 74 runs at once on one node (production size and horizon).
@@ -24,7 +31,15 @@ CPU, job 26477393: 74 runs at once on one node (production size and horizon).
 The method changes the cost by less than 2 % in the gateway and LTA engines; in B2 the selection arms cost up to 8 % more
 than ABF (0.34 vs 0.36 µs), since its step is cheap.
 
-GPU (alanine): pending jobs 26477408 / 26477434.
+GPU (alanine), jobs 26477408 / 26477434, one A100-SXM4-40GB, float64, CUDA graphs, N = 2048 walkers per seed:
+
+| case | batch (seeds × N) | ms / step | 100 ps (100 000 steps) | per seed | peak GPU memory |
+|---|---|---|---|---|---|
+| 1-D (φ) | 16 × 2048 | 23.3 | 39 min | 2.4 min | 1.06 GiB |
+| 2-D | 8 × 2048 | 18.1 | 30 min | 3.8 min | 2.27 GiB |
+
+The 2-D runner's memory guard estimates 1.35e-3 GiB per walker (22 GiB at 8 × 2048) against the measured 1.4e-4; the
+batch stays at 8 seeds (a larger batch would need the guard changed, for about 20 % less cost per seed).
 
 ## 3. Jobs
 
@@ -63,3 +78,23 @@ Extensions and refinement add 8 runs per extra rung: refinement 2 rungs per σ a
 | LTA: 32 × 5 + R2 block 32 × 4 | 288 | 43 |
 | B2: 32 × 5 + init sensitivity 16 × 5 | 240 | 2.4 |
 | total | 688 | ≈ 65 |
+
+### Phase 3–5, alanine on the A100 (estimate from the measured unit costs, section 2)
+
+Per seed and 100 ps: 1-D 2.4 GPU-min in a batch of 16 (a batch of 8 is assumed 1.5× dearer per seed until measured),
+2-D 3.8 GPU-min in a batch of 8. 1 GPU-h = 64 SU.
+
+| block | arms × seeds | GPU-h | SU |
+|---|---|---|---|
+| references: ref_phi, ref_psi (16 seeds), ref_2d (8), sign pair (8 × 10 ps × 2) | | ≈ 2 | ≈ 130 |
+| calibration first pass, per CV: ABF + 3 methods × 3 σ × 5 κ = 46 arms × 8 seeds | 1-D 2 × 368, 2-D 368 | 30–44 + 23 | 3400–4300 |
+| calibration refinement / edges (≈ +40 %) | | ≈ 21–27 | ≈ 1300–1700 |
+| production: 6 arms (5 methods + ABF-w10) × 32 seeds × 3 CVs | 576 | ≈ 28 | ≈ 1800 |
+| wall-clock alanine φ (Phase 5), allocation sweep | | ≈ 20 | ≈ 1300 |
+| **alanine total** | | **≈ 125–145** | **≈ 8000–9200** |
+
+With the CPU blocks (calibration ≈ 250 core-h, production ≈ 65, wall-clock ≈ 100, all charged per node) the campaign
+plans ≈ 9000–10 500 SU against the 17 728 SU balance, a margin of about 40 %. The alanine calibration is the largest
+item; it is submitted only after the CPU calibration has shown how many refinement rungs the rule asks for in
+practice. Queue limit: one running job per GPU queue (g1, gdev), so ≈ 60–70 h of wall time at two jobs at once,
+less if a 4-GPU g3 job (four processes) starts.
