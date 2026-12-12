@@ -182,3 +182,24 @@ Measured on the saved init files:
 Consequence: `ref_phi` starts further from its stationary law than intended. The run then relaxes under the frozen
 bias, and the accumulators pool only [10, 100] ps. The acceptance rules (`alanine_reference.py`: half-window RMS
 z < 1.5, ψ's hidden φ > 0 flat, no clipping) detect any non-stationarity left in that window. Decision: recorded, not rerun. Acceptance results follow when the job ends.
+
+## 8. Phase 5 CPU wall-clock backends (plan §6.2 identity gates)
+
+`src/parallel/gateway_parallel.py` and `src/parallel/lta_parallel.py` run all five methods with either KDE kernel
+(merge 3acf3f88 of branch `paper-campaign-phase5-backends`, code commit ab0b2d02). Defaults (abf / fr, historical
+kernel) are unchanged.
+
+* Job 26477834 (`phase5_backend_validation.sh`, AMD EPYC 7713, 16 dedicated cores per process): **PASSED 32/32**.
+  Gateway N 2048, 160 000 steps, 1000 opportunities; LTA N 1024, 12 000 steps, 2341 opportunities; production
+  doses; 5 methods × 2 kernels (× 2 bandwidths for the KDE methods). Replay mode is bitwise identical to the
+  production `run_arm` at threads 1, 4 and 16, and counter mode is bitwise identical across threads 1, 4 and 16.
+  Every selection arm made ≥ 20 events (gateway 745–5641, LTA 47–415). Per-case record:
+  `results/paper_campaign/validation/26477834/backend_validation_summary.json`.
+* Suites: `tests/test_paper_campaign_parallel.py` 44 passed (login node, threads 1 and 4: it needs
+  `NUMBA_NUM_THREADS` and `OMP_NUM_THREADS` ≥ 4, which `scripts/laplacian_baselines/nscc/env.sh` sets to 1, and
+  fails rather than skips otherwise); `test_parallel_lta.py` 37/37; `test_parallel_gateway.py` 35/36 on the changed
+  tree (job 26477833) and on a snapshot of the base f3bf9d7e (job 26477793): the same Box–Muller test fails at the
+  same assertion on both, the pre-existing failure of §2.
+* The LTA backend now refuses the R2 stop and the FR controller (it never supported them); the R2 block is not a
+  wall-clock arm.
+* The timing runs in these jobs shared a node (eight cases at once), so they are not Experiment II numbers.
