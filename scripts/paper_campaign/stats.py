@@ -7,7 +7,9 @@ signed-rank test of log(I_M / I_ref) over seeds; Holm-Bonferroni within a family
 "better" (rejected, median G < 0), "worse" (rejected, median G > 0) or "unresolved".  Equivalence (SMC-FR vs FR only):
 the bootstrap CI of median D = G inside +-margin.
 
-A failed run (twice; PREREGISTRATION §4) enters as I = +inf: G = +inf, the largest |log ratio| rank, never dropped.
+A failed run (twice; PREREGISTRATION §4) enters as I = +inf and counts against the arm that failed, by the limit:
+G = +inf if only the compared method failed (log ratio +inf), G = -1 if only the reference failed (log ratio -inf),
+G = 0 if both failed (log ratio 0, a tie); infinite log ratios keep the largest |rank|.  Never dropped.
 """
 from __future__ import annotations
 
@@ -17,13 +19,22 @@ from scipy import stats as st
 BOOT_N, BOOT_SEED, ALPHA = 10000, 20261213, 0.05
 
 
-def paired_G(I_m, I_ref):
+def _check(I_m, I_ref):
     I_m, I_ref = np.asarray(I_m, float), np.asarray(I_ref, float)
     if I_m.shape != I_ref.shape:
         raise ValueError("paired arrays differ in shape")
-    if not np.all(np.isfinite(I_ref)) or np.any(I_ref <= 0):
-        raise ValueError("reference values must be finite and positive")
-    return (I_m - I_ref) / I_ref
+    for a in (I_m, I_ref):
+        if np.any(np.isnan(a)) or np.any(a == -np.inf) or np.any(a <= 0):
+            raise ValueError("values must be positive (+inf marks a failed run)")
+    return I_m, I_ref
+
+
+def paired_G(I_m, I_ref):
+    I_m, I_ref = _check(I_m, I_ref)
+    fm, fr = np.isinf(I_m), np.isinf(I_ref)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        G = (I_m - I_ref) / I_ref
+    return np.where(fm & fr, 0.0, np.where(fm, np.inf, np.where(fr, -1.0, G)))
 
 
 def boot_median_ci(x, n_boot=BOOT_N, seed=BOOT_SEED, level=0.95):
@@ -38,8 +49,12 @@ def boot_median_ci(x, n_boot=BOOT_N, seed=BOOT_SEED, level=0.95):
 
 
 def wilcoxon_logratio(I_m, I_ref):
-    """Two-sided Wilcoxon signed-rank p of d = log(I_m / I_ref); a +inf d (failed run) keeps the largest rank."""
-    d = np.log(np.asarray(I_m, float) / np.asarray(I_ref, float))
+    """Two-sided Wilcoxon signed-rank p of d = log(I_m / I_ref); an infinite d (failed run) keeps the largest rank."""
+    I_m, I_ref = _check(I_m, I_ref)
+    fm, fr = np.isinf(I_m), np.isinf(I_ref)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        d = np.log(I_m / I_ref)
+    d = np.where(fm & fr, 0.0, np.where(fm, np.inf, np.where(fr, -np.inf, d)))
     fin = np.isfinite(d)
     if not fin.all():
         big = (np.abs(d[fin]).max() if fin.any() else 1.0) * 10 + 1

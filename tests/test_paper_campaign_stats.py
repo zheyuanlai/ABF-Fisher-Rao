@@ -61,8 +61,8 @@ def test_s4_verdicts_and_equivalence():
 
 
 def test_s5_prod_collector_failures_and_families():
-    """collect.py prod on synthetic summaries: 6 benchmarks give 24 + 18 hypotheses; a seed declared failed enters as
-    G = +inf against a finite reference (also when the reference arm failed); undeclared gaps and extra seeds stop."""
+    """collect.py prod on synthetic summaries: 6 benchmarks give 24 + 18 hypotheses; a seed declared failed counts
+    against the arm that failed; undeclared gaps and extra seeds stop."""
     import collect as C
     rng = np.random.default_rng(4)
     seeds = list(range(100, 132))
@@ -74,9 +74,9 @@ def test_s5_prod_collector_failures_and_families():
     C.complete(data, {b: seeds for b in benches}, {"lta": {"fr": [105], "abf": [107]}})
     t = C.prod_table(data, {"x": (data["lta"], [("linear", "abf")], "I_F")})
     assert len(t["family1"]) == 24 and len(t["family2"]) == 18 and len(t["equivalence"]) == 6
-    assert len(t["secondary"]) == 1 and "p_unadjusted" in t["secondary"][0]
+    assert len(t["secondary"]) == 1 and "p" not in t["secondary"][0]
     fr = next(r for r in t["family1"] if r["benchmark"] == "lta" and r["method"] == "fr")
-    assert fr["n"] == 32 and fr["wins"] == 30          # seeds 105 (fr failed) and 107 (abf failed) are G = +inf
+    assert fr["n"] == 32 and fr["wins"] == 31          # seed 105 (fr failed): G = +inf; 107 (abf failed): G = -1
     assert all(r["verdict"] == "better" for r in t["family1"])
     bad = {b: {m: dict(v) for m, v in a.items()} for b, a in data.items()}
     del bad["b2"]["smc"][110]
@@ -85,3 +85,25 @@ def test_s5_prod_collector_failures_and_families():
     bad["b2"]["smc"][999] = bad["b2"]["smc"][111]
     with pytest.raises(SystemExit, match="unexpected seeds"):
         C.complete(bad, {b: seeds for b in benches}, {})
+
+
+def test_s6_failed_run_limits():
+    """A failure counts against the arm that failed: G = +inf / -1 / 0, log ratio +inf / -inf / 0 (largest ranks)."""
+    inf = np.inf
+    G = S.paired_G([inf, 1.0, inf, 1.5], [1.0, inf, inf, 1.0])
+    assert G[0] == inf and G[1] == -1.0 and G[2] == 0.0 and G[3] == pytest.approx(0.5)
+    rng = np.random.default_rng(5)
+    ref = rng.uniform(1, 2, 32)
+    m = ref * np.exp(rng.normal(0, 0.1, 32))
+    a, b = m.copy(), ref.copy()
+    a[0] = inf
+    p_m = S.wilcoxon_logratio(a, b)
+    a, b = m.copy(), ref.copy()
+    b[0] = inf
+    p_r = S.wilcoxon_logratio(a, b)
+    d = np.log(m / ref)
+    big = np.abs(d[1:]).max() * 10 + 1
+    assert p_m == pytest.approx(sst.wilcoxon(np.r_[big, d[1:]]).pvalue)
+    assert p_r == pytest.approx(sst.wilcoxon(np.r_[-big, d[1:]]).pvalue)
+    with pytest.raises(ValueError):
+        S.paired_G([np.nan], [1.0])

@@ -18,10 +18,10 @@ Outputs results/paper_campaign/analysis/<name>/table1.{json,md}.  Needs Python >
 prod reads results/paper_campaign/prod/<block>/<cell>/s<seed>.json (blocks gateway, b2, lta and the secondary
 b2_leftwell, lta_r2) and results/paper_campaign/alanine/prod_<cv>_b<k>_<arm>/raw/*.npz (arm from the stage name;
 abf_w10 is ABF with the 10 ps ramp).  Every arm must hold exactly the preregistered seeds; a seed declared failed
-twice in results/paper_campaign/prod/failures.json ({benchmark: {method: [seeds]}}) enters every comparison it is in
-as G = +inf (I_M = +inf against a finite reference), never dropped; any other missing seed stops the collector.
-Primary: Table 1 (families 1 and 2, equivalence) on the six benchmarks.  Secondary, outside both families and
-labelled descriptive: each selection method vs ABF-w10 and ABF-w10 vs ABF (alanine), the R2 block vs the
+twice in results/paper_campaign/prod/failures.json ({benchmark: {method: [seeds]}}) enters as I = +inf and counts
+against the arm that failed (stats.py limits: G = +inf, -1 or 0), never dropped; any other gap stops the collector.
+Primary: Table 1 (families 1 and 2, equivalence) on the six benchmarks.  Secondary, outside both families,
+descriptive (median G, bootstrap CI, wins; no test): each selection method vs ABF-w10 and ABF-w10 vs ABF (alanine), the R2 block vs the
 fixed-schedule ABF and vs the same method on the fixed schedule (LTA), the left-well start (B2), and the alanine
 uniform-weight Ī_F (co-reported column).  Per-arm medians and IQRs of Ī_F and e_F(T) for every block.
 """
@@ -203,19 +203,12 @@ def complete(data, expected, failures):
 
 
 def _pair(a, b, key):
-    """Paired arrays over the common seeds; a seed where either side failed is the worst case for the first arm
-    (x = +inf against a finite reference, PREREGISTRATION §4)."""
-    common = sorted(set(a) & set(b))
+    """Paired arrays over the seeds of two arms (which must hold the same seeds); +inf marks a failed run and stats.py
+    takes the limits (PREREGISTRATION §4)."""
     if set(a) != set(b):
         raise SystemExit("paired arms hold different seeds")
-    x = np.array([a[s][key] for s in common], float)
-    y = np.array([b[s][key] for s in common], float)
-    bad = ~np.isfinite(x) | ~np.isfinite(y)
-    if bad.any():
-        y = y.copy()
-        y[~np.isfinite(y)] = 1.0
-        x = np.where(bad, FAILED, x)
-    return x, y
+    common = sorted(a)
+    return (np.array([a[s][key] for s in common], float), np.array([b[s][key] for s in common], float))
 
 
 def prod_table(primary, secondary):
@@ -239,7 +232,7 @@ def prod_table(primary, secondary):
         for m, ref in pairs:
             x, y = _pair(arms[m], arms[ref], key)
             r = dict(block=name, method=m, ref=ref, metric=key, **S.compare(x, y))
-            r["p_unadjusted"] = r.pop("p")
+            r.pop("p")                     # descriptive: no test outside the two preregistered families
             sec.append(r)
     return dict(family1=fam1, family2=fam2, equivalence=eq, secondary=sec)
 
@@ -295,10 +288,10 @@ def prod():
 
 
 def markdown_secondary(rows):
-    lines = ["| block | method | vs | metric | n | median G | 95 % CI | wins | p (unadjusted) |", "|" + "---|" * 9]
+    lines = ["| block | method | vs | metric | n | median G | 95 % CI | wins |", "|" + "---|" * 8]
     for r in rows:
         lines.append(f"| {r['block']} | {r['method']} | {r['ref']} | {r['metric']} | {r['n']} | {r['median_G']:+.3f} | "
-                     f"[{r['ci'][0]:+.3f}, {r['ci'][1]:+.3f}] | {r['wins']}/{r['n']} | {r['p_unadjusted']:.3g} |")
+                     f"[{r['ci'][0]:+.3f}, {r['ci'][1]:+.3f}] | {r['wins']}/{r['n']} |")
     return "\n".join(lines) + "\n"
 
 

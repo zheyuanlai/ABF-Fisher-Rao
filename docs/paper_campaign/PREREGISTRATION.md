@@ -71,8 +71,10 @@ rng_seed = 93 000 000 (φ), 94 000 000 (ψ), 95 000 000 (2-D) + 100 000 b and in
 are not bitwise reproducible, so alanine pairing is statistical only.
 
 Failed runs: a run that stops (non-finite state, crash, walltime) is rerun once with the same seed and inputs. A run
-that fails twice is reported and enters the statistics as the worst value of that seed's comparison (G = +∞), never
-dropped.
+that fails twice is reported, listed in `results/paper_campaign/prod/failures.json`, and enters the statistics as
+Ī_F = +∞ for its arm. It counts against the arm that failed, by the limit: in a comparison of M against a reference,
+G = +∞ if only M failed, G = −1 if only the reference failed, and G = 0 if both failed. In the Wilcoxon test the
+log ratio is +∞, −∞ or 0, and an infinite log ratio takes the largest rank. A failed run is never dropped.
 
 ## 5. Metrics and statistics (Experiment I)
 
@@ -90,7 +92,13 @@ dropped.
 * **Equivalence (SMC-FR vs FR only):** per seed D = (Ī_F(SMC) − Ī_F(FR)) / Ī_F(FR); equivalent if the 95 %
   paired-bootstrap CI of median D lies inside ±10 %, and the same for e_F(T) inside ±25 %. A difference that is
   neither significant nor equivalent is reported as unresolved, never as equivalence.
+* **Secondary comparisons** (outside both families; median G, its bootstrap CI and wins, no test):
+  * alanine: each selection method vs ABF-w10, and ABF-w10 vs ABF;
+  * alanine: the four selection methods vs ABF on the uniform-weight Ī_F (the co-reported column);
+  * LTA R2 block: each method under R2 vs the fixed-schedule ABF, and vs the same method on the fixed schedule;
+  * B2 left-well start (16 seeds): each selection method vs ABF.
 * **Secondary metrics** (plan §5) are reported with medians and IQRs and no tests; they explain, they do not claim.
+* Implementation: `scripts/paper_campaign/collect.py prod` (tests S5, S6 in `tests/test_paper_campaign_stats.py`).
 
 ## 6. Experiment II thresholds
 
