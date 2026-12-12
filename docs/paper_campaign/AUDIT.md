@@ -102,9 +102,9 @@ V(x, y) = 3 e^{−x²}(e^{−(y−1/3)²} − e^{−(y−5/3)²}) − 5 e^{−y�
 
 `src/abffr/potentials.py:26-33` (gradient `:36-59`), with identical copies in `ABF-FR-Metastability.ipynb`
 (Example 1), `eABF.ipynb` and `deliverables/UROPS_2026/scripts/meta_engine.py` (tested to 1e-12 against
-`potentials.py`). Stationary points (Newton iteration, computed during the audit, not stated in the repository):
+`potentials.py`). Stationary points (Newton iteration from a 41 × 41 grid of starts, recomputed and checked by Hessian eigenvalues on 2026-12-13; not stated in the repository):
 deep minima (±1.048, −0.042), V = −3.995; shallow minimum (0, 1.537), V = −2.172; lower-channel saddle (0, −0.316),
-V = −1.385; upper-channel saddles (±0.617, 1.103), V = −1.647. Three wells, two channels; both channels cross x = 0
+V = −1.385; upper-channel saddles (±0.617, 1.103), V = −1.647; maximum (0, 0.519), V = −0.715. Three wells, two channels; both channels cross x = 0
 at different y, so the channel is hidden from ξ = x.
 
 Two earlier studies used it:
@@ -131,3 +131,30 @@ plan records it as a known property of the benchmark.
   the numba engines; `deca26` (numpy 2.2.6, torch 2.6.0+cu124, OpenMM 8.3.1; no numba) for alanine. Rebuild
   scripts: `scripts/lta_loading/setup_env.sh`, `scripts/deca_fr_2026/setup_env.sh`.
 * Compute nodes have no git: every job records the commit hash from `.git` directly.
+
+## 7. Addendum (2026-12-13, before any implementation): wide-bandwidth KDE kernels are defective
+
+Every historical KDE kernel is fine at its own bandwidth (0.1–0.15) but not at the 0.5–2 CV-unit bandwidths that
+a curvature (diffusion) score needs:
+
+* periodic engines (`alkanes.periodic.wrapped_gaussian_kernel_matrix`, `lta_ladder_numba.kde_matrix`) use ONE image,
+  exp(−½ (circdist/σ)²), which has a derivative jump at the antipode;
+* the gateway (`gaussian_kernel_np` + `kde_density`) truncates at 4σ and reflects once at each wall.
+
+Measured on a 180-bin circle (counts of N = 1024 walkers from p ∝ 1 + 0.3 cos z, 400 draws; Laplacian score
+−p̂″/p̂):
+
+| σ (rad) | noise fraction, single image | noise fraction, image sum | first-mode amplitude, single / image sum / exact (ε = 0.1) |
+|---|---|---|---|
+| 0.4 | 0.750 | 0.741 | 0.0929 / 0.0929 / 0.0923 |
+| 0.8 | 0.138 | 0.139 | 0.0729 / 0.0729 / 0.0726 |
+| 1.2 | 0.078 | 0.050 | 0.0500 / 0.0488 / 0.0487 |
+| 2.0 | 0.462 | 0.041 | 0.0227 / 0.0135 / 0.0135 |
+
+So the historical exploratory LTA ladder (whose 2.0 rad rung was worse than 1.2 rad) was partly measuring the kernel.
+The campaign adds an opt-in image-summed kernel (wrapped Gaussian on circles and tori, Neumann heat kernel on the
+reflecting intervals) and uses it for every KDE-based arm; the historical kernels stay the default.
+
+Also found: the old 2-D alanine mean-force reference pooled the late windows of `hA_c800_w1` (ABF) and `hu02_t5`,
+`hu02_t20`, which are **uniform-FR runs** (`configs/alanine_histogram/alanine.yaml`). It is rebuilt method-neutrally
+(`EXPERIMENT_PLAN.md` §2).
