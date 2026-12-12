@@ -213,3 +213,18 @@ kernel) are unchanged.
 * The LTA backend now refuses the R2 stop and the FR controller (it never supported them); the R2 block is not a
   wall-clock arm.
 * The timing runs in these jobs shared a node (eight cases at once), so they are not Experiment II numbers.
+
+## 9. Smoke of the production alanine path (job 26477842)
+
+`make_alanine.py prod-smoke` → `configs/paper_campaign/alanine_psmoke_{1d,2d}.yaml`: the φ and 2-D batch-0 stages
+of the production generator (`prod_stages`, the same code `make_alanine.py prod` uses on frozen.json) at synthetic
+knobs (tuned methods at the anchor, SMC at the FR rate), 2 ps, unused labels and streams. **PASSED.**
+
+* `ala_inits.sh` built one init file per batch; `ala_queue.sh` ran all 12 stages (6 arms × 2 cases, rc 0), and
+  every arm of a batch loaded that batch's one file (runner log).
+* Every selection arm made events (φ: FR 812, Linear 2105, Diffusion 2194, SMC 1148; 2-D: 648, 1511, 1272, 893);
+  no clipping; 1.05 GiB (φ, 16 seeds) and 2.27 GiB (2-D, 8 seeds) peak.
+* `audit.py alanine` passed on both stage files (manifests, seeds, horizon, engine method, config hash, commits with
+  no engine diff between them).
+* `collect.alanine_prod_runs(cv, "psmoke")` mapped the six arms from the stage names, checked them against the
+  engine method and the ABF-w10 warm-up, and gave 16 (φ) / 8 (2-D) seeds per arm with finite Ī_F.
