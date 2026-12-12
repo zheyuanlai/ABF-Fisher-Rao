@@ -12,6 +12,8 @@
 # Init:  every stage of one CV loads one initial ensemble, results/paper_campaign/alanine/init/pilot_<cv>.npz; a stage
 #        whose init file is missing is not claimed (the inits are built once, beforehand, so all rungs are paired).
 # Time:  a stage is claimed only if STAGE_MIN minutes remain before the job's deadline (ALA_DEADLINE_EPOCH).
+# GPUs:  with several GPUs in the job (CUDA_VISIBLE_DEVICES = a comma list, e.g. a g2 / g3 job with
+#        -l select=1:ncpus=32:ngpus=2:mem=220gb), loop k runs on device (k - 1) mod n_gpus; the runners see one device.
 set -u
 cd "$ABFFR_ROOT"
 : "${CONFIG:?pass CONFIG}" "${MATCH:=pilot_}" "${P:=2}" "${STAGE_MIN:=40}"
@@ -77,8 +79,14 @@ loop() {
   done
 }
 
+IFS=, read -r -a DEVS <<< "${CUDA_VISIBLE_DEVICES:-}"
+echo "devices: ${#DEVS[@]} (${CUDA_VISIBLE_DEVICES:-unset})"
 for k in $(seq 1 "$P"); do
-  loop "$k" &
+  if [ "${#DEVS[@]}" -gt 1 ]; then
+    CUDA_VISIBLE_DEVICES=${DEVS[$(( (k - 1) % ${#DEVS[@]} ))]} loop "$k" &
+  else
+    loop "$k" &
+  fi
   sleep 20                                         # stagger CUDA-graph captures and memory-guard reads
 done
 wait
