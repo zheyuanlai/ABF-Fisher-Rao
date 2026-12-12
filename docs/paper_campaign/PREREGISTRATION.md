@@ -56,8 +56,13 @@ Chosen 2026-12-13 and checked unused in the repository (`git grep`; matches are 
 | wall-clock (Experiment II) | 9940000 onward, fixed in the Phase 5 job files | |
 
 Pairing: the arms of a seed share the initial ensemble and the Langevin noise stream; selection draws come from a
-separate stream. CPU engines are bitwise identical until the first selection event. Alanine arms of one batch load
-one initial-ensemble file and share the batch's Langevin stream (rng_seed = the batch's first seed); GPU reductions
+separate stream. CPU engines are bitwise identical until the first selection event.
+
+Alanine: the seed numbers are labels. A batch's Langevin stream is seeded by its `rng_seed`, the selection stream
+of its r-th walker set by `rng_seed + 987654321 + 1000 r`, and its initial ensemble by `init_seed`. Every arm of a
+batch loads one initial-ensemble file and uses the same `rng_seed`. Production batch b (0-based) of each case uses
+rng_seed = 93 000 000 (φ), 93 100 000 (ψ), 93 200 000 (2-D) + 100 000 b and init_seed = 99 300 (φ), 99 310 (ψ),
+99 320 (2-D) + b, so no two batches or cases share a Langevin, selection or initial-ensemble stream. GPU reductions
 are not bitwise reproducible, so alanine pairing is statistical only.
 
 Failed runs: a run that stops (non-finite state, crash, walltime) is rerun once with the same seed and inputs. A run
