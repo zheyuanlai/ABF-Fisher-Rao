@@ -104,3 +104,39 @@ def test_c5_decide_end_to_end(tmp_path, monkeypatch):
     assert lap["frozen"]["sigma"] == 0.53 and all(p[2] == 0.53 for p in lap["pending"])
     with open(os.path.join(tmp_path, "gateway", "decision.json")) as f:
         assert json.load(f)["benchmark"] == "gateway"
+
+
+def test_c6_production_jobs_from_decisions(tmp_path, monkeypatch):
+    import make_jobs as MJ
+    import cells
+    monkeypatch.setattr(MJ, "ROOT", str(tmp_path))
+    frozen = dict(fr=(0.25, 0.53), linear=(1.0, 0.1), laplacian=(1 / 16, 1.18))
+    for b in ("gateway", "b2", "lta"):
+        d = tmp_path / "results" / "paper_campaign" / "calibration" / b
+        d.mkdir(parents=True)
+        meth = {m: dict(final=True, frozen=dict(mult=mu, sigma=sg)) for m, (mu, sg) in frozen.items()}
+        if b == "b2":
+            meth["fr"]["frozen"]["sigma"] = 0.88
+        (d / "decision.json").write_text(json.dumps(dict(methods=meth)))
+    jobs = MJ.prod()
+    blocks = {}
+    for j in jobs:
+        blocks.setdefault(j["out"].split("/")[3], []).append(j)
+    assert {k: len(v) for k, v in blocks.items()} == {"gateway": 160, "lta": 160, "lta_r2": 128, "b2": 160,
+                                                       "b2_leftwell": 80}
+    assert len({j["out"] for j in jobs}) == len(jobs)
+    for b in ("gateway", "lta", "b2"):
+        B = cells.benchmarks()[b]
+        gk = B["selection_anchor"]["gamma_knob"]
+        fr = next(j for j in jobs if j["bench"] == b and j["method"] == "fr")
+        smc = next(j for j in jobs if j["bench"] == b and j["method"] == "smc")
+        g_fr = cells.dose_knobs(B, "fr", fr["mult"], fr["sigma"])[gk]
+        g_smc = cells.dose_knobs(B, "smc", smc["mult"], smc["sigma"])[gk]
+        assert g_smc == pytest.approx(g_fr, rel=1e-12)                      # SMC-FR inherits the frozen FR gamma
+    assert all(j.get("cfg_overrides") == {"init": "left_well"} for j in blocks["b2_leftwell"])
+    assert all(j.get("r2") for j in blocks["lta_r2"]) and not any(j["method"] == "abf" for j in blocks["lta_r2"])
+    d = json.loads((tmp_path / "results/paper_campaign/calibration/lta/decision.json").read_text())
+    d["methods"]["linear"]["final"] = False
+    (tmp_path / "results/paper_campaign/calibration/lta/decision.json").write_text(json.dumps(d))
+    with pytest.raises(SystemExit):
+        MJ.prod()
