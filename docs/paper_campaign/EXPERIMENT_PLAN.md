@@ -272,6 +272,10 @@ The brief's initial diffusion scale γ_D = γ/λ₁ (a = 1/λ₁) is exactly κ_
    floor would have been unreachable.
 4. **Safety.** Median over seeds of the minimum windowed ancestor ESS/N ≥ 0.15, and of the maximum windowed family
    share ≤ 0.10 (the R2 / PR #8 thresholds; windows as in each engine). Unsafe rungs are excluded.
+   Alanine: the engine's age-aware genealogy (lineage labels reset every 6 ps, saves every 1 ps), over the saves in
+   [1, 100] ps: ESS = `ess_age`, family share = `wmax_age`. `wmax_age` is a diagnostic added 2026-12-13 before any
+   pilot (the engines already computed it and discarded it); trajectories are unchanged, and the bitwise
+   regression against the base commit is re-run at the start of the reference job.
 5. **Objective.** The median over pilot seeds of I_F(config) / I_F(ABF), paired by seed.
    * Alanine is tuned on the **equilibrium-weighted** I_F (the historical primary). The uniform-weighted ratio is
      reported for every rung and enters the sensitivity figure.
@@ -284,6 +288,12 @@ The brief's initial diffusion scale γ_D = γ/λ₁ (a = 1/λ₁) is exactly κ_
 **Pruning (reference-free, before the ladders).** On the ABF pilot runs' saved instantaneous histograms, the score
 noise fraction of each method is computed at each σ rung (`score_noise_diagnostic` extended). A σ rung whose noise
 fraction exceeds 0.95 for a method is still run (the sensitivity figure needs it), but it is flagged.
+
+**Alanine pilot.** `scripts/paper_campaign/calibrate_alanine.py` applies the same functions (`calibrate.pending_rungs`,
+`calibrate.freeze`) to GPU stage files, one stage per (CV, method, rung), 8 pilot seeds per CV (φ 9830000–07,
+ψ 9831000–07, 2-D 9832000–07). All rungs of a CV load one initial ensemble, built once beforehand (GPU runs are not
+bitwise reproducible, so separately built ensembles would break the pairing), and share one Langevin stream.
+Stages run as a work queue (`scripts/paper_campaign/nscc/tasks/ala_worker.sh`) on any number of 1-GPU jobs.
 
 **Output.** `results/paper_campaign/calibration/<benchmark>/decision.json`: every rung's medians, the safety
 verdicts, realised R, clip and cap fractions and the chosen configuration. The frozen table goes into

@@ -230,6 +230,8 @@ def main():
                          "SEPARATE processes start from the bitwise-identical ensemble one "
                          "process built (the in-process force path is not deterministic across "
                          "processes), and skips the 20 ps equilibration for every arm but the first.")
+    ap.add_argument("--init-only", action="store_true",
+                    help="build (or load) the initial ensemble, save it to --init-cache and stop")
     ap.add_argument("--cuda-graph", action="store_true",
                     help="replay the physical force and the CV local mean force through CUDA graphs "
                          "(alanine.graphed): the same eager kernels in the same order, bitwise-"
@@ -344,6 +346,9 @@ def main():
             dt=sim.dt, gamma=sim.gamma, temperature=sim.temperature, param_hash=phash,
             built=time.strftime("%Y-%m-%dT%H:%M:%S"), git=prov, cuda_visible_devices=vis)))
         print(f"  init[{init_mode}] saved -> {a.init_cache}", flush=True)
+    if a.init_only:
+        print(f"  init-only: done ({'cache ' + a.init_cache if a.init_cache else 'not saved'})", flush=True)
+        return
 
     # Optional CUDA-graph replay of the two launch-bound kernels of the hot loop.  Same
     # kernels, same order, bitwise-identical outputs (tests/test_alanine_graphed.py); the

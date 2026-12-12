@@ -410,7 +410,7 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
     hist_untrusted = torch.full((R,), float("nan"), device=device, dtype=dtype)
     hist_level_mean = torch.full((R,), float("nan"), device=device, dtype=dtype)
     diag = {k: [] for k in ("steps", "times", "pmf", "mean_force", "counts", "basin_frac",
-                            "ess_perm", "ess_age", "n_unique", "wmax", "wmax_rare", "ess_age_rare",
+                            "ess_perm", "ess_age", "n_unique", "wmax", "wmax_rare", "ess_age_rare", "wmax_age",
                             "events_cum", "trust_frac", "clip_frac", "temperature",
                             "score_std", "score_absmax", "marg_hist", "kl_uniform",
                             "joint_hist", "hist_level_mean", "hist_untrusted_frac",
@@ -550,7 +550,7 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
             if int(n_nonfinite.sum().item()) > 0:
                 _abort(step, "non-finite local mean force / CV / physical force")
             ess_p, nuq, wmx = _ancestor_stats_t(anc, N)
-            ess_a, _, _ = _ancestor_stats_t(anc_age, N)
+            ess_a, _, wmx_a = _ancestor_stats_t(anc_age, N)   # wmx_a: windowed max family share
             in_rare = (cur == int(rare_basin))
             frac = torch.stack([(cur == k).to(dtype).mean(1) for k in range(n_basins)], -1)
             wmax_rare = torch.zeros(R, device=device, dtype=torch.float64)
@@ -569,6 +569,7 @@ def run_sampler_ala1d(method, tff, cv: BackboneCV1D, sim: Ala1DSimConfig, seeds,
             diag["basin_frac"].append(frac.cpu().numpy())
             diag["ess_perm"].append((ess_p / N).cpu().numpy()); diag["ess_age"].append((ess_a / N).cpu().numpy())
             diag["ess_age_rare"].append((ess_a_rare / N).cpu().numpy())
+            diag["wmax_age"].append(wmx_a.cpu().numpy())
             diag["n_unique"].append(nuq.cpu().numpy()); diag["wmax"].append(wmx.cpu().numpy())
             diag["wmax_rare"].append(wmax_rare.cpu().numpy()); diag["events_cum"].append(n_events.cpu().numpy().copy())
             diag["trust_frac"].append(trust_frac)

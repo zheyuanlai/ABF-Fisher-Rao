@@ -420,7 +420,7 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
     diag = {k: [] for k in ("steps", "times", "pmf", "basin_frac", "ess_perm", "ess_age",
                             "n_unique", "wmax", "wmax_rare", "events_cum", "trust_frac",
                             "clip_frac", "temperature", "proj_resid", "curl_pre",
-                            "score_std", "score_absmax", "ess_age_rare",
+                            "score_std", "score_absmax", "ess_age_rare", "wmax_age",
                             # uniform-FR campaign instrumentation: the walker marginal on the
                             # (phi, psi) bin grid and its KL to the uniform torus density.
                             # Pure reads of state already computed each step -- no RNG.
@@ -572,7 +572,7 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
             if int(n_nonfinite.sum().item()) > 0:
                 _abort(step, "non-finite local mean force / CV / physical force")
             ess_p, nuq, wmx = _ancestor_stats_t(anc, N)
-            ess_a, _, _ = _ancestor_stats_t(anc_age, N)
+            ess_a, _, wmx_a = _ancestor_stats_t(anc_age, N)   # wmx_a: windowed max family share
             in_rare = (cur == int(rare_basin))
             frac = torch.stack([(cur == k).to(dtype).mean(1) for k in range(n_basins)], -1)
             wmax_rare = torch.zeros(R, device=device, dtype=torch.float64)
@@ -591,6 +591,7 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
             diag["ess_perm"].append((ess_p / N).cpu().numpy())
             diag["ess_age"].append((ess_a / N).cpu().numpy())
             diag["ess_age_rare"].append((ess_a_rare / N).cpu().numpy())
+            diag["wmax_age"].append(wmx_a.cpu().numpy())
             diag["n_unique"].append(nuq.cpu().numpy())
             diag["wmax"].append(wmx.cpu().numpy())
             diag["wmax_rare"].append(wmax_rare.cpu().numpy())
