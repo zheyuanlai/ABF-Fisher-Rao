@@ -7,7 +7,8 @@
 CPU job files: every job has a finished record and output; each benchmark of the stage ran ONE engine (sha256 in
 the records) and every recorded commit has the same engine source; seeds complete per cell.
 Alanine stage files: every stage has a finished manifest; every run file has the stage's seeds, the expected
-horizon and the engine config hash recomputed from the stage file (it covers every knob at a non-default value); the recorded commits do not differ in src/alanine or the two runners (git diff on the login node); the
+horizon, the stage's engine method (not in the hash) and the engine config hash recomputed from the stage file (it
+covers every knob at a non-default value, rng_seed and kde_kernel included); the recorded commits do not differ in src/alanine or the two runners (git diff on the login node); the
 frozen-bias / init settings are those of the stage file.
 --freeze C: every recorded commit must descend from C (production).  Prints AUDIT_PASSED / AUDIT_FAILED.
 """
@@ -130,6 +131,8 @@ def audit_alanine(stage_file, match, freeze):
                 problems.append(f"{st}: seeds differ from the stage file")
             if int(meta["n_steps"]) != int(steps) or int(np.asarray(z["steps"])[-1]) != int(steps):
                 problems.append(f"{st}: horizon {np.asarray(z['steps'])[-1]} != {steps}")
+            if meta.get("method") not in spec.get("methods", []):
+                problems.append(f"{st}: engine method {meta.get('method')} not in the stage's {spec.get('methods')}")
             if meta.get("config_hash") != _sim_hash(cfg, spec, two_d):
                 problems.append(f"{st}: config hash {meta.get('config_hash')} != the stage file's "
                                 f"{_sim_hash(cfg, spec, two_d)}")
