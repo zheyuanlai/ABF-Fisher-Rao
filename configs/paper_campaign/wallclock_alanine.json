@@ -7,7 +7,7 @@
   "fixed_N": 2048,
   "fixed_n_steps": 100000,
   "fixed_save_every": 1000,
-  "fixed_wall_cap_s": 3600.0,
+  "fixed_wall_cap_s": 1500.0,
   "bench_N": [16, 64, 128, 256, 512, 1024, 2048],
   "bench_steps": 2000,
   "thresholds_file": "results/paper_campaign/alanine/thresholds.json",
@@ -17,5 +17,5 @@
  "software": {"env": "deca26", "torch": "2.6.0+cu124"},
  "seeds": {"fixed": [9940000, 9940015], "bench": [9940100, 9940102], "smoke": [9940190, 9940191]},
  "order_seed": 20261213,
- "guards": {"run_timeout_s": 4200}
+ "guards": {"run_timeout_s": 2100}
 }

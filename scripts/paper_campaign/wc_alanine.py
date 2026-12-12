@@ -331,7 +331,7 @@ def plan(what):
         for seed in (lo, hi):
             for a in ARMS:
                 j = make_job("smoke", a, S["fixed_N"], seed, X)
-                j.update(n_steps=3000)
+                j.update(n_steps=3000, wall_cap_s=300.0)      # the runner reserves wall_cap_s + 300 s per run
                 jobs.append(j)
     else:
         raise SystemExit(f"plan {what!r}")
