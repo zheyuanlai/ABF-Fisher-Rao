@@ -150,7 +150,8 @@ ENGINE = "lta_ladder_numba/2"
 DIAG_ONLY_KEYS = ("hist_inst", "region_frac", "events_window_crossings", "events_translocations",
                   "lineage_ever_window", "lineage_ever_opposite", "first_window_step", "first_opposite_step",
                   "gen_n_unique", "gen_ess", "gen_max_frac", "gen_n_unique_win", "gen_ess_win", "gen_max_frac_win",
-                  "n_transitions", "n_cage_crossings_lineage", "traces_step", "traces", "traces_anc")
+                  "n_transitions", "n_cage_crossings_lineage", "traces_step", "traces", "traces_anc",
+                  "fr_score_nearclip_frac")
 
 
 def _engine_sha256():

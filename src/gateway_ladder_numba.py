@@ -181,7 +181,7 @@ N_SCORE_STATS = 5     # cumulative over opportunities: sum mean S, sum |mean S|,
 DIAG_ONLY_KEYS = ("hist_inst", "region_frac", "events_cum", "lineage_visited", "first_arrival_step", "first_arrival_t",
                   "gen_nuniq_run", "gen_ess_run", "gen_maxfam_run", "gen_nuniq_win", "gen_ess_win", "gen_maxfam_win",
                   "gen_win_age_steps", "traces_step", "traces_t", "traces", "traces_anc", "traces_rebirth",
-                  "y_sum_inst", "y2_sum_inst")
+                  "y_sum_inst", "y2_sum_inst", "sel_score_stats_cum")
 
 # common (lta_ladder_numba) name -> this engine's key, for the quantities both engines save
 COMMON_KEYS = dict(
