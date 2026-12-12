@@ -58,3 +58,30 @@ def test_s4_verdicts_and_equivalence():
     assert rows[1]["verdict"] == "unresolved"
     assert S.equivalence(same, ref, 0.10)["equivalent"]
     assert not S.equivalence(better, ref, 0.10)["equivalent"]
+
+
+def test_s5_prod_collector_failures_and_families():
+    """collect.py prod on synthetic summaries: 6 benchmarks give 24 + 18 hypotheses; a seed declared failed enters as
+    G = +inf against a finite reference (also when the reference arm failed); undeclared gaps and extra seeds stop."""
+    import collect as C
+    rng = np.random.default_rng(4)
+    seeds = list(range(100, 132))
+    mk = lambda f: {s: {"I_F": float(f * rng.uniform(1, 2)), "I_F_u": 1.0, "e_F_T": 1.0, "R": 0.0} for s in seeds}  # noqa: E731
+    benches = ("gateway", "b2", "lta", "alanine_phi", "alanine_psi", "alanine_2d")
+    data = {b: {m: mk(0.5 if m != "abf" else 1.0) for m in ("abf",) + C.SEL} for b in benches}
+    del data["lta"]["fr"][105]
+    del data["lta"]["abf"][107]
+    C.complete(data, {b: seeds for b in benches}, {"lta": {"fr": [105], "abf": [107]}})
+    t = C.prod_table(data, {"x": (data["lta"], [("linear", "abf")], "I_F")})
+    assert len(t["family1"]) == 24 and len(t["family2"]) == 18 and len(t["equivalence"]) == 6
+    assert len(t["secondary"]) == 1 and "p_unadjusted" in t["secondary"][0]
+    fr = next(r for r in t["family1"] if r["benchmark"] == "lta" and r["method"] == "fr")
+    assert fr["n"] == 32 and fr["wins"] == 30          # seeds 105 (fr failed) and 107 (abf failed) are G = +inf
+    assert all(r["verdict"] == "better" for r in t["family1"])
+    bad = {b: {m: dict(v) for m, v in a.items()} for b, a in data.items()}
+    del bad["b2"]["smc"][110]
+    with pytest.raises(SystemExit, match="missing seeds"):
+        C.complete(bad, {b: seeds for b in benches}, {})
+    bad["b2"]["smc"][999] = bad["b2"]["smc"][111]
+    with pytest.raises(SystemExit, match="unexpected seeds"):
+        C.complete(bad, {b: seeds for b in benches}, {})
