@@ -21,5 +21,5 @@ Recorded as they are found, before the results they qualify. Each entry names it
   initial ensemble and the per-seed noise streams but are not identical up to the first selection event.
 * **The φ reference run starts away from its tilted target.** The unbiased 2 ps thermalisation of the
   `reference_tilted` init undoes the tilt along φ (P(φ > 0) 0.335 against 0.495); the ψ init matches its target.
-  Cost: burn-in only, inside the discarded first 10 ps; stationarity is checked by the acceptance rules.
+  The accumulators pool [10, 100] ps only, and the acceptance rules check stationarity in that window.
   VALIDATION.md §7.

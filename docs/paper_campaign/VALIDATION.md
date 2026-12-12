@@ -179,7 +179,6 @@ Measured on the saved init files:
 * `ref_phi`: P(φ > 0) = 0.335 against 0.495, and the φ marginal has holes near the barriers. The unbiased 2 ps
   moves walkers placed on the flattened barrier regions down into the basins.
 
-Consequence: `ref_phi` starts further from its stationary law than intended. This costs burn-in only. The fast modes
-relax under the frozen bias within the first ps, and the acceptance window starts at 10 ps. The acceptance rules
-(`alanine_reference.py`: half-window RMS z < 1.5, ψ's hidden φ > 0 flat, no clipping) detect any residual
-non-stationarity. Decision: recorded, not rerun. Acceptance results follow when the job ends.
+Consequence: `ref_phi` starts further from its stationary law than intended. The run then relaxes under the frozen
+bias, and the accumulators pool only [10, 100] ps. The acceptance rules (`alanine_reference.py`: half-window RMS
+z < 1.5, ψ's hidden φ > 0 flat, no clipping) detect any non-stationarity left in that window. Decision: recorded, not rerun. Acceptance results follow when the job ends.
