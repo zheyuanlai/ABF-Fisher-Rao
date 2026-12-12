@@ -1,8 +1,8 @@
 # Paper campaign: preregistration
 
 **Status: DRAFT, not frozen.** Everything below except §3 (the frozen configurations) is fixed as of 2026-12-13.
-The file is frozen by one commit that fills §3 from the calibration decisions and records its hash in §9; no
-production seed is run before that commit. Later changes go to §8 (deviations), never
+The file is frozen by the commit that fills §3 and adds `results/paper_campaign/calibration/frozen.json` (the
+freeze commit); the next commit records its hash in §9. No production seed is run before the freeze commit. Later changes go to §8 (deviations), never
 into the text above it.
 
 Design and reasons: `EXPERIMENT_PLAN.md`. Validation evidence: `VALIDATION.md`. Costs: `COMPUTE_LEDGER.md`.
@@ -37,9 +37,14 @@ To be filled from `results/paper_campaign/calibration/<benchmark>/decision.json`
 `scripts/paper_campaign/calibrate.py` and `calibrate_alanine.py`). One row per benchmark and tuned method: κ / κ₀,
 σ, the engine knobs, pilot median I_F ratio, realised R, safety numbers. SMC-FR inherits the frozen FR γ.
 
-| benchmark | method | κ / κ₀ | σ | knobs | pilot ratio | R | ESS min | max family |
+<!-- FROZEN TABLE BEGIN -->
+| benchmark | method | κ / κ₀ | σ | knobs | pilot median ratio | R | ESS min | max family |
 |---|---|---|---|---|---|---|---|---|
 | (pending) | | | | | | | | |
+<!-- FROZEN TABLE END -->
+
+Filled by `scripts/paper_campaign/freeze.py`, which also writes `results/paper_campaign/calibration/frozen.json`
+(the knobs of every production arm and the sha256 of each decision file).
 
 ## 4. Production seeds and runs
 

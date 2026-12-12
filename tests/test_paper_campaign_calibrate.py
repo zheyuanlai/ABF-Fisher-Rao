@@ -140,3 +140,28 @@ def test_c6_production_jobs_from_decisions(tmp_path, monkeypatch):
     (tmp_path / "results/paper_campaign/calibration/lta/decision.json").write_text(json.dumps(d))
     with pytest.raises(SystemExit):
         MJ.prod()
+
+
+def test_c7_freeze_table(tmp_path, monkeypatch):
+    import freeze as FZ
+    import cells
+    for b in FZ.BENCH:
+        d = tmp_path / b
+        d.mkdir()
+        meth = {m: dict(final=True, frozen=dict(mult=0.25, sigma=0.53 if m != "laplacian" else 1.18,
+                                                ratio_median=0.8, R_median=0.5, ess_min_median=0.6,
+                                                maxfam_max_median=0.01))
+                for m in FZ.TUNED}
+        (d / "decision.json").write_text(json.dumps(dict(methods=meth, activity_floor_R=0.05)))
+    fz, problems = FZ.frozen_table(str(tmp_path))
+    assert problems == [] and set(fz) == set(FZ.BENCH)
+    for b, d in fz.items():
+        B = cells.benchmarks()["alanine" if b.startswith("alanine") else b]
+        gk = B["selection_anchor"]["gamma_knob"]
+        assert d["arms"]["smc"]["knobs"][gk] == pytest.approx(d["arms"]["fr"]["knobs"][gk])
+        assert len(d["decision_sha256"]) == 64
+    md = FZ.markdown(fz)
+    assert md.count("\n") == 1 + 4 * len(FZ.BENCH)
+    (tmp_path / "lta" / "decision.json").write_text(json.dumps(dict(methods={"fr": dict(final=False)})))
+    _, problems = FZ.frozen_table(str(tmp_path))
+    assert any(p.startswith("lta fr") for p in problems) and any(p.startswith("lta linear") for p in problems)
