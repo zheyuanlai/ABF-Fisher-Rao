@@ -66,7 +66,7 @@ separate stream. CPU engines are bitwise identical until the first selection eve
 Alanine: the seed numbers are labels. A batch's Langevin stream is seeded by its `rng_seed`, the selection stream
 of its r-th walker set by `rng_seed + 987654321 + 1000 r`, and its initial ensemble by `init_seed`. Every arm of a
 batch loads one initial-ensemble file and uses the same `rng_seed`. Production batch b (0-based) of each case uses
-rng_seed = 93 000 000 (φ), 93 100 000 (ψ), 93 200 000 (2-D) + 100 000 b and init_seed = 99 300 (φ), 99 310 (ψ),
+rng_seed = 93 000 000 (φ), 94 000 000 (ψ), 95 000 000 (2-D) + 100 000 b and init_seed = 99 300 (φ), 99 310 (ψ),
 99 320 (2-D) + b, so no two batches or cases share a Langevin, selection or initial-ensemble stream. GPU reductions
 are not bitwise reproducible, so alanine pairing is statistical only.
 

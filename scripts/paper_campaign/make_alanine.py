@@ -19,6 +19,14 @@ ref    method-neutral mean-force references (plan section 2), ABF with a FROZEN 
                           (reference_equilibrium), 10 ps: the frozen run's kl_uniform must fall below the zero field's.
        Acceptance (analysis): the two half-windows agree within their standard errors, the hidden phi > 0 fraction is
        flat over the window, the force-clip fraction is 0.  Reference seeds are never scored.
+
+prod   (Phase 4; `make_alanine.py prod`, only from results/paper_campaign/calibration/frozen.json) one stage per
+       (case, batch, arm): prod_<cv>_b<k>_<arm>, arms abf, abf_w10 (ABF with the 10 ps ramp), fr, linear, laplacian,
+       smc at the frozen knobs.  Batches (PREREGISTRATION §4): phi 9930000-31 and psi 9931000-31 in 2 batches of 16,
+       2-D 9932000-31 in 4 batches of 8; batch b of a case uses rng_seed 93 000 000 / 94 000 000 / 95 000 000
+       + 100 000 b and init_seed 99 300 / 99 310 / 99 320 + b.  Every stage names its batch's initial-ensemble file
+       (`init_cache`, built once per batch before any arm runs); the files are
+       configs/paper_campaign/alanine_prod_{1d,2d}.yaml.
 """
 from __future__ import annotations
 
@@ -53,7 +61,51 @@ def write(name, base, stages, doc):
     print(f"wrote {os.path.relpath(path, ROOT)}: stages {list(stages)}")
 
 
+PROD = {"phi": (9930000, 16, 93000000, 99300), "psi": (9931000, 16, 94000000, 99310),
+        "2d": (9932000, 8, 95000000, 99320)}           # first seed, batch size, rng_seed base, init_seed base
+PROD_SEEDS = 32
+
+
+def prod_stages(frozen):
+    """{kind: {stage: spec}} of the production stages from frozen.json's benchmarks."""
+    A = cells.benchmarks()["alanine"]
+    out = {"1d": {}, "2d": {}}
+    for cv, (s0, bs, rng0, init0) in PROD.items():
+        fz = frozen[f"alanine_{cv}"]["arms"]
+        arms = [("abf", "abf", {}), ("abf_w10", "abf", dict(A["strong_abf"]))]
+        for m in ("fr", "linear", "laplacian", "smc"):
+            arms.append((m, cells.ALANINE_METHOD[m], dict(fz[m]["knobs"])))
+        for b in range(PROD_SEEDS // bs):
+            seeds = list(range(s0 + b * bs, s0 + (b + 1) * bs))
+            ov0 = dict(rng_seed=rng0 + 100000 * b)
+            if cv != "2d":
+                ov0["cv"] = cv
+            for name, eng, knobs in arms:
+                st = f"prod_{cv}_b{b}_{name}"
+                out["2d" if cv == "2d" else "1d"][st] = dict(
+                    methods=[eng], seeds=seeds, init="c7eq", init_seed=init0 + b, overrides=dict(ov0, **knobs),
+                    init_cache=f"{OUT_ROOT}/init/prod_{cv}_b{b}.npz")
+    return out
+
+
+def prod():
+    p = os.path.join(ROOT, "results", "paper_campaign", "calibration", "frozen.json")
+    if not os.path.exists(p):
+        raise SystemExit("no frozen.json: run scripts/paper_campaign/freeze.py first (the freeze commit)")
+    frozen = json.load(open(p))["benchmarks"]
+    A = cells.benchmarks()["alanine"]
+    st = prod_stages(frozen)
+    for kind, stages in st.items():
+        base = dict(A["base_1d" if kind == "1d" else "base_2d"])
+        base.update(init_equil_ps=A["init"]["init_equil_ps"])
+        write(f"alanine_prod_{kind}", base, stages,
+              f"Paper campaign Phase 4, alanine production ({kind}): PREREGISTRATION.md §4 and frozen.json.")
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "prod":
+        prod()
+        return
     A = cells.benchmarks()["alanine"]
     b1 = dict(A["base_1d"]); b2 = dict(A["base_2d"])
     b1.update(init_equil_ps=A["init"]["init_equil_ps"], rng_seed=9730000)
