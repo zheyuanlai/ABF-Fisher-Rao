@@ -104,5 +104,6 @@ None yet.
 ## 9. Freeze record
 
 * freeze commit: (pending)
-* analysis code: `scripts/paper_campaign/` at the freeze commit
+* analysis code: `scripts/paper_campaign/` at the freeze commit; the §5 statistics are `scripts/paper_campaign/stats.py`
+  (tests `tests/test_paper_campaign_stats.py`)
 * calibration decisions: `results/paper_campaign/calibration/*/decision.json` (sha256 recorded at freeze)
