@@ -245,3 +245,4 @@ B2 MSVE three-hole (`threewell_numba`), B3 LTA 150 K (`lta_ladder_numba`), B4-B6
 | 2026-12-13 02:42 SGT | 26477667 | the same worker on 2 A100s (P=4, two loops per GPU) | g2 (2 x A100, 8:00) | 7419970f | running |
 | 2026-12-13 02:47 SGT | 26477684, 26477685 / 26477686 | ala_worker.sh CONFIG=alanine_pilot_2d (46 stages: ABF + 45 rungs, 8 pilot seeds x 2048, 100 ps): P=1, STAGE_MIN=35 / 4 GPUs P=4 | gdev (2:00) / g3 (4 x A100, 6:00) | 8626adb6 | running (all three started by 02:52) |
 | 2026-12-13 03:27 SGT | 26477808–26477810 / 26477811 | more pilot workers: 1-D P=2 STAGE_MIN=50 (a 1-D stage at two processes per GPU takes 43.3 min) / 2-D P=1 STAGE_MIN=35 (30.0 min) | gdev (2:00 each) | 2eec1b83 | queued |
+| 2026-12-13 03:52 SGT | 26477842 | smoke of the production alanine path (ala_psmoke.sh: ala_inits.sh + ala_queue.sh on the psmoke stages, synthetic anchor knobs, 2 ps) | gdev (1:00) | 5c824c9f | queued |
