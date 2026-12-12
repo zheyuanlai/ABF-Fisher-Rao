@@ -65,11 +65,58 @@ framework cache) is missing from scratch. The R2 controller is still covered for
 (7 passed). The campaign's secondary LTA block runs R2 on Linear, Diffusion and SMC as well, so the Phase 2 smoke
 includes those three arms under R2.
 
-## 3. Open items of Phase 2
+## 3. Smoke of the CPU benchmarks (gateway, B2, LTA)
 
-* Smoke of the 6 × 5 cells at production size (CPU benchmarks) and production batch (alanine, A100): output keys,
-  counters, pairing (equal opportunities and force evaluations, ABF-identical saves before the first selection),
-  scorers, throughput.
-* Gateway and B2 Linear convention: decided on the gateway smoke (plan §1).
-* Physical checks: gateway conditional variance vs the closed form; alanine 2-D frozen mode vs a known flat-bias
-  marginal (the zero-field guard runs in A4; the sign check runs with the reference build).
+Job 26477393 (commit bef58a93): `configs/paper_campaign/jobs_smoke.json`, 74 runs at production size and horizon
+(gateway N 2048, T 40; B2 N 1000, T 200; LTA N 1024, 300 000 steps), smoke seeds 9700000-1 / 9710000-1 / 9720000-1
+(never pilot or production seeds), all five methods at the anchor (FR exactly the accepted configuration; Diffusion
+a = 1/λ₁; SMC at γ₀), FR and Linear at every σ rung, LTA FR / Linear / Diffusion / SMC also under the R2 stop. Hardware:
+one node of 2 × AMD EPYC 7713, 74 single-threaded processes at once. 74/74 finished, 0 failed, 537 s wall, 7.46 core-h.
+
+`scripts/paper_campaign/smoke_check.py` → `results/paper_campaign/smoke/summary.{json,md}`: **PASSED, 0 problems.**
+For every (benchmark, seed):
+* every result loads through the accepted loader with all contract keys, and M, C and e_F(t) are finite;
+* force evaluations are equal in all arms, and selection opportunities are equal in every fixed-schedule arm;
+* every save before an arm's first replacement is bitwise equal to the ABF arm's (M_all, C_all; LTA also M_prod,
+  C_prod), and for LTA every save before step 20 000, in every arm (pairing up to the first selection event).
+
+Two seeds per cell is a smoke, not a comparison; the numbers below are recorded only to show every arm is alive and
+to size the calibration. Medians over the 2 seeds:
+
+| benchmark | ABF I_F | FR (anchor) I_F / ABF | Linear (anchor) | Diffusion (anchor, a = 1/λ₁) | SMC-FR | FR R | Diffusion R, near-clip |
+|---|---|---|---|---|---|---|---|
+| gateway | 0.0216 | 0.915 | 1.34 | 1.02 | 0.683 | 2.59 | 65.2, 0.27 |
+| B2 | 0.0760 | 1.59 | 1.61 | 1.32 | 1.50 | 2.25 | 33.7, 0.48 |
+| LTA 150 K | 0.283 kJ/mol | 0.468 | 0.405 | 1.19 | 0.431 | 0.77 | 10.1, 0.43 |
+
+At the anchor bandwidth (0.1) the Diffusion score is noise-dominated (near-clip fraction 0.27 to 0.48, turnover 13 to
+25 times FR's, gateway windowed ESS 0.135 < 0.15). The calibration's wider σ rungs are where its optimum can lie.
+
+**Linear convention (plan §1, rule fixed before these numbers): the mirror convention stays.** At the gateway anchor
+rung, the share of replacements not chosen by score is 0.837 for Linear and 0.848 for FR (−1.1 percentage points;
+the rule recentres Linear only above +10). At the other σ rungs it is 0.835 / 0.839 / 0.865 for Linear against
+0.837 / 0.852 / 0.886 for FR. The high share for both is a property of the accepted gateway pool law: most
+opportunities have one-sided events (a death with a uniform survivor copy, or a clone displacing a uniform survivor).
+At N 2048 the residual mean score is small for both: gateway 0.0048 (FR) and 0.0104 (Linear) per opportunity; B2
+0.0078 and 0.0078.
+
+**R2 arms (LTA).** FR, Linear, Diffusion and SMC run under the R2 stop end to end. Every run stopped with reason
+"established": FR at t = 18.5 / 20.5, Linear 19.0 / 19.5, SMC 18.5 / 19.5, Diffusion 41.0 / 38.5 (of 60), and
+turnover falls accordingly (FR 0.77 → 0.38, Linear 0.80 → 0.41, SMC 1.06 → 0.42, Diffusion 10.1 → 6.4). Together with `test_lta_fr_stop.py` this covers the secondary LTA block, since
+`test_fr_controller.py` cannot run (section 2).
+
+## 4. Physical checks
+
+* **Gateway Var(Y | x) recorder** (`scripts/paper_campaign/phys_check.py` → `results/paper_campaign/smoke/phys_check.json`):
+  pooled over both smoke seeds and every save at t ≥ 10, per x-bin variance of y against the Euler–Maruyama closed
+  form at h of `src/gateway_validation.bin_averages` (independent harness). All 180 bins have ≥ 1836 samples.
+  **PASSED for all 11 arms:** median |relative error| 1.3–2.2 %, RMS z 0.91–1.39 (flat within-bin weight; Gibbs
+  weight within 0.04 of it), RMS z of the conditional mean 0.93–1.28. RMS z slightly above 1 is expected from
+  correlation between saves. Cloning copies (x, y) together, so every arm reproduces the conditional law.
+* B2 engine = `meta_engine.py` bitwise (section 1).
+* Alanine 2-D frozen mode: zero-field guard and curl checks in A4; the sign check and the clip-fraction-0 requirement
+  run with the reference build (Phase 3).
+
+## 5. Open items of Phase 2
+
+* Alanine smoke (A100): jobs 26477408 (φ, ψ; 16 × 2048) and 26477434 (2-D; 8 × 2048).
