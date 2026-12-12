@@ -3,11 +3,18 @@
 the two cannot drift: configs/paper_campaign/alanine_1d.yaml (phi, psi; scripts/run_alanine_1d_study.py) and
 alanine_2d.yaml ((phi, psi); scripts/run_alanine_study.py).  Methods use the engines' names (fr_uniform, ...).
 
-    python scripts/paper_campaign/make_alanine.py smoke
+    python scripts/paper_campaign/make_alanine.py
 
-smoke: production walkers N 2048 at the production batch (1-D: 16 seeds per process, 2-D: 8, the 2-D runner's
-memory guard on a 40 GB A100), 10 ps, all five methods at the anchor (fr_rate 0.05, bandwidth 0.15 rad, Diffusion
-a = 1 / lambda_1 = 1), image KDE; smoke seeds never used for pilots or production.
+Every stage defined so far is written (stages never change once run; new blocks are appended):
+smoke  production walkers N 2048 at the production batch (1-D: 16 seeds per process, 2-D: 8, the 2-D runner's
+       memory guard on a 40 GB A100), 10 ps, all five methods at the anchor (fr_rate 0.05, bandwidth 0.15 rad,
+       Diffusion a = 1 / lambda_1 = 1), image KDE; smoke seeds never used for pilots or production.
+ref    method-neutral mean-force references (plan section 2), ABF with a FROZEN xi-only bias at full strength:
+       ref_phi  1-D phi, -F_ref Fourier-12 fit, C7eq start, 100 ps, scored window [20, 100] ps;
+       ref_psi  1-D psi, same bias form, start from the 2-D reference law (2 ps thermalisation), 50 ps, [5, 50] ps;
+       ref_2d   2-D, the reference F capped at 10 kT and torus-smoothed (0.15 rad), reference-law start, 100 ps,
+                [20, 100] ps; ref_2d_zero the zero field on the same seeds and start, 10 ps (sign check: frozen
+                kl_uniform below the zero field's); reference seeds are never scored.
 """
 from __future__ import annotations
 
@@ -43,23 +50,31 @@ def write(name, base, stages, doc):
 
 
 def main():
-    which = sys.argv[1] if len(sys.argv) > 1 else "smoke"
     A = cells.benchmarks()["alanine"]
     b1 = dict(A["base_1d"]); b2 = dict(A["base_2d"])
     b1.update(init_equil_ps=A["init"]["init_equil_ps"], rng_seed=9730000)
     b2.update(init_equil_ps=A["init"]["init_equil_ps"], rng_seed=9740000)
-    if which != "smoke":
-        raise SystemExit("only 'smoke' is defined before the freeze")
     s1 = list(range(9730000, 9730016))
     s2 = list(range(9740000, 9740008))
     short = dict(n_steps=10000)
-    write("alanine_1d", b1, {
-        "smoke_phi": stage(ENGINE_METHODS, s1, 9730, dict(short, cv="phi")),
-        "smoke_psi": stage(ENGINE_METHODS, s1, 9730, dict(short, cv="psi")),
-    }, "Paper campaign, alanine 1-D (B4 phi, B5 psi): docs/paper_campaign/EXPERIMENT_PLAN.md section 2.")
-    write("alanine_2d", b2, {
-        "smoke_2d": stage(ENGINE_METHODS, s2, 9740, short),
-    }, "Paper campaign, alanine 2-D (B6, (phi, psi)): docs/paper_campaign/EXPERIMENT_PLAN.md section 2.")
+    st1 = {"smoke_phi": stage(ENGINE_METHODS, s1, 9730, dict(short, cv="phi")),
+           "smoke_psi": stage(ENGINE_METHODS, s1, 9730, dict(short, cv="psi"))}
+    st2 = {"smoke_2d": stage(ENGINE_METHODS, s2, 9740, short)}
+    # ---- mean-force references (Phase 3)
+    fz1 = dict(bias_mode="frozen", frozen_label="ref1d_fourier12")
+    st1["ref_phi"] = stage(["abf"], range(9750000, 9750016), 9750, dict(fz1, cv="phi", n_steps=100000))
+    st1["ref_psi"] = dict(stage(["abf"], range(9751000, 9751016), 9751,
+                                dict(fz1, cv="psi", n_steps=50000, init_equil_ps=2.0)), init="reference_equilibrium")
+    r2 = range(9752000, 9752008)
+    st2["ref_2d"] = dict(stage(["abf"], r2, 9752, dict(bias_mode="frozen", frozen_label="ref2d_cap10kT_sm0.15",
+                                                       n_steps=100000, init_equil_ps=2.0)),
+                         init="reference_equilibrium")
+    st2["ref_2d_zero"] = dict(stage(["abf"], r2, 9752, dict(bias_mode="frozen", frozen_label="zero", n_steps=10000,
+                                                            init_equil_ps=2.0)), init="reference_equilibrium")
+    write("alanine_1d", b1, st1,
+          "Paper campaign, alanine 1-D (B4 phi, B5 psi): docs/paper_campaign/EXPERIMENT_PLAN.md section 2.")
+    write("alanine_2d", b2, st2,
+          "Paper campaign, alanine 2-D (B6, (phi, psi)): docs/paper_campaign/EXPERIMENT_PLAN.md section 2.")
 
 
 if __name__ == "__main__":

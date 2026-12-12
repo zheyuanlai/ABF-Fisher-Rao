@@ -23,3 +23,17 @@ stages:
     init: c7eq
     init_seed: 9730
     overrides: {n_steps: 10000, cv: psi}
+  ref_phi:
+    methods: [abf]
+    seeds: [9750000, 9750001, 9750002, 9750003, 9750004, 9750005, 9750006, 9750007, 9750008, 9750009, 9750010, 9750011,
+      9750012, 9750013, 9750014, 9750015]
+    init: c7eq
+    init_seed: 9750
+    overrides: {bias_mode: frozen, frozen_label: ref1d_fourier12, cv: phi, n_steps: 100000}
+  ref_psi:
+    methods: [abf]
+    seeds: [9751000, 9751001, 9751002, 9751003, 9751004, 9751005, 9751006, 9751007, 9751008, 9751009, 9751010, 9751011,
+      9751012, 9751013, 9751014, 9751015]
+    init: reference_equilibrium
+    init_seed: 9751
+    overrides: {bias_mode: frozen, frozen_label: ref1d_fourier12, cv: psi, n_steps: 50000, init_equil_ps: 2.0}

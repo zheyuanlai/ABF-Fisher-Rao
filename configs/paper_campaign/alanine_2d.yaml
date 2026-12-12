@@ -16,3 +16,15 @@ stages:
     init: c7eq
     init_seed: 9740
     overrides: {n_steps: 10000}
+  ref_2d:
+    methods: [abf]
+    seeds: [9752000, 9752001, 9752002, 9752003, 9752004, 9752005, 9752006, 9752007]
+    init: reference_equilibrium
+    init_seed: 9752
+    overrides: {bias_mode: frozen, frozen_label: ref2d_cap10kT_sm0.15, n_steps: 100000, init_equil_ps: 2.0}
+  ref_2d_zero:
+    methods: [abf]
+    seeds: [9752000, 9752001, 9752002, 9752003, 9752004, 9752005, 9752006, 9752007]
+    init: reference_equilibrium
+    init_seed: 9752
+    overrides: {bias_mode: frozen, frozen_label: zero, n_steps: 10000, init_equil_ps: 2.0}
