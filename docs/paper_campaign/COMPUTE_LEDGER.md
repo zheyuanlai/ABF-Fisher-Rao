@@ -58,7 +58,8 @@ batch stays at 8 seeds (a larger batch would need the guard changed, for about 2
 
 Per benchmark (amended ladder, plan §4.2): 8 pilot seeds × (ABF + 3 tuned methods × 4 σ rungs × 5 κ rungs) = 488
 runs, 1464 in all. Round times at 128 processes per node are **extrapolated** from the smoke's 74 at once (memory
-bandwidth may slow a full node); the first pilot round re-measures them.
+bandwidth may slow a full node); the first pilot round re-measures them. Measured in job 26477558 (128 processes on
+one EPYC 7713 node): an LTA run takes ≈ 650 s, 23 % longer than at the smoke's 74 at once.
 
 | benchmark | runs | core-h | wall on one 128-core node (extrapolated) |
 |---|---|---|---|
@@ -95,6 +96,6 @@ Per seed and 100 ps: 1-D 2.4 GPU-min in a batch of 16 (a batch of 8 is assumed 1
 
 With the CPU blocks (calibration ≈ 250 core-h, production ≈ 65, wall-clock ≈ 100, all charged per node) the campaign
 plans ≈ 9000–10 500 SU against the 17 728 SU balance, a margin of about 40 %. The alanine calibration is the largest
-item; it is submitted only after the CPU calibration has shown how many refinement rungs the rule asks for in
-practice. Queue limit: one running job per GPU queue (g1, gdev), so ≈ 60–70 h of wall time at two jobs at once,
+item. Its first pass (fixed by the rule) starts as soon as the pilot initial ensembles exist; the rounds after it
+are sized by what the rule asks for. Queue limit: one running job per GPU queue (g1, gdev), so ≈ 60–70 h of wall time at two jobs at once,
 less if a 4-GPU g3 job (four processes) starts.

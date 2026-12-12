@@ -30,6 +30,11 @@ Every compared selection arm made events, so no pass is vacuous. The new arms (L
 bandwidths, Diffusion in the alanine engines) ran in the same job, made events and stayed finite: gateway Linear 75,
 SMC 10; LTA Linear 82, SMC 66; B2 Linear 536, Laplacian 3180, SMC 606; alanine φ Linear [37, 43], Diffusion [61, 61].
 
+**Re-run after the alanine diagnostic `wmax_age` (2026-12-13).** The alanine engines now also record the windowed
+family share (`wmax_age`, plan §4.2 step 4), which they computed and discarded before. Job 26477627 (commit 7edc6169,
+A100 node's CPU, 53 s) re-ran the alanine regression against the same base: every row bitwise, config hashes
+unchanged, the same event counts as above (`results/paper_campaign/validation/regress_alanine_7edc6169.json`).
+
 ## 2. Test suites (plan checks 1–7, 9–13 and the existing suites of every touched module)
 
 Jobs 26477310 (commit 92af57c0) and 26477325 (commit fe57c60c), one process per test file.
