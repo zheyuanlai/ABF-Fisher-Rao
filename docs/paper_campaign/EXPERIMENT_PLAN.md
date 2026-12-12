@@ -250,15 +250,25 @@ The brief's initial diffusion scale γ_D = γ/λ₁ (a = 1/λ₁) is exactly κ_
 
 1. **Seeds.** 8 fresh pilot seeds per benchmark, used for every rung of every method, with the ABF arm on the same
    seeds. Pilot seeds are never production seeds.
-2. **First pass.** For each σ rung, κ ∈ {0.5, 1, 2} κ₀.
-3. **Edge extension (symmetric; corrected 2026-12-13, before any pilot).** If the best κ at a σ is the top rung,
-   add 2κ, then 4κ, … until it is not the best, up to 32 κ₀. If it is the bottom rung, add κ/2, κ/4, … until it is not
-   the best or until the rung is **inactive**: its median realised turnover R = replaced / N over the run is below
-   the activity floor, 10 % of ABF-FR's median R at the anchor (κ₀, σ₀) on the same pilot seeds. Inactive rungs are
-   not eligible. Each method's extra rungs are reported (they depend on where its optimum lies, not on a privilege).
+2. **First pass.** For each σ rung, κ ∈ {1/64, 1/16, 1/4, 1, 4} κ₀ (factor 4; amended 2026-12-13 before any
+   pilot, from {0.5, 1, 2} κ₀). Why: on the common axis, the historical Diffusion doses lie far below the old bottom
+   rung (gateway frozen LRS scale 0.01: κ₀/131; the PR #8 LTA scale ladder 0.003–0.3: 0.0015–0.3 κ₀), and the smoke
+   shows Diffusion at κ₀, σ₀ noise-dominated and unsafe. A ladder reaching both regions, identical for the three
+   methods, keeps the tuning budgets comparable without favouring FR's anchor.
+3. **Edge extension (symmetric, factor 4; corrected 2026-12-13, before any pilot).** At each σ: if the best eligible
+   κ is the top rung, add 4κ, up to 64 κ₀. If it is the bottom rung, add κ/4 (an eligible bottom rung is active by
+   definition). If no rung at that σ is eligible and its lowest rung is still active (every rung unsafe), add the
+   lowest κ/4. Repeat until none applies. A rung is **inactive** if its median realised turnover R = replaced / N
+   over the run is below the activity floor, 10 % of ABF-FR's median R at the anchor (κ₀, σ₀) on the same pilot
+   seeds. Inactive rungs are not eligible. Each method's extra rungs are reported (they depend on where its optimum
+   lies, not on a privilege).
+
+   **Refinement.** At each σ, once no extension is pending, add the factor-2 neighbours κ_best/2 and 2κ_best of the
+   best eligible rung (within the cap) if absent. The rule is implemented in `scripts/paper_campaign/calibrate.py`
+   and tested on synthetic rung tables (`tests/test_paper_campaign_calibrate.py`).
 
    Why the correction: at equal nominal κ, Linear replaces more walkers than FR in every engine smoke (LTA 82 vs 46,
-   alanine 1-D ≈ 40 vs 24, 2-D ≈ 31 vs 10). With an upward-only extension and a 0.5 κ₀ floor, an optimum below the
+   alanine 1-D ≈ 40 vs 24, 2-D ≈ 31 vs 10). With an upward-only extension and a fixed floor, an optimum below the
    floor would have been unreachable.
 4. **Safety.** Median over seeds of the minimum windowed ancestor ESS/N ≥ 0.15, and of the maximum windowed family
    share ≤ 0.10 (the R2 / PR #8 thresholds; windows as in each engine). Unsafe rungs are excluded.
@@ -310,8 +320,9 @@ verdicts, realised R, clip and cap fractions and the chosen configuration. The f
 
   Also e_F(T), Ī_F′, e_F′(T).
   * Integration: trapezoid in physical time over every save of the run's grid inside [t₀, T]. Gateway and LTA use
-    the accepted budget save grid (200 uniform + 24 log-spaced in u, plus the physical checkpoints); B2 saves every
-    0.5; alanine every 1 ps.
+    the accepted budget save grid (200 uniform + 24 log-spaced in u; gateway plus the physical checkpoints, LTA plus
+    step 20 000 itself, so that t₀ is a save: the budget grid alone saves every 1500 steps); B2 saves every 0.5;
+    alanine every 1 ps.
   * LTA t₀ (decided 2026-12-13, before any campaign run): every arm is identical up to step 20 000 (no selection),
     and the reported estimator switches from the all-steps to the production accumulators there. Integrating from
     the first save would add a common term to every I and compress every G toward 0. The window [first save, T] is
@@ -412,6 +423,8 @@ FR blue, SMC-FR purple. Hardware is taken from the records into every wall-clock
 * Every run record stores: git commit, engine sha256, config hash, seeds, reference sha256, env versions, compile
   target / GPU, hardware.
 * Every job is logged in `docs/experiments.md`; cost goes to `COMPUTE_LEDGER.md`.
+* Jobs run from the live tree and pool workers re-import modules: no edit to `src/`, `scripts/paper_campaign/cells.py`
+  or `metrics.py` while a pool of a stage runs, and `audit.py` asserts one engine sha256 and one commit per stage.
 * Historical directories are read-only.
 
 ## 9. Order of work and gates

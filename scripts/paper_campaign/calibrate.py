@@ -7,19 +7,21 @@
         #    rule asks for -> configs/paper_campaign/jobs_pilot_ext<k>.json (k = 1, 2, ...); run, then decide again
 
 The rule, applied identically to FR, Linear and Diffusion of every benchmark (SMC-FR is not tuned: it inherits the
-frozen FR gamma):
+frozen FR gamma), plan section 4.2 as amended 2026-12-13 before any pilot:
   seeds      8 fresh pilot seeds per benchmark, every rung of every method and the ABF arm on the same seeds;
-  first pass sigma in the benchmark's sigma rungs x kappa in {0.5, 1, 2} kappa_0;
+  first pass sigma in the benchmark's sigma rungs x kappa in {1/64, 1/16, 1/4, 1, 4} kappa_0 (factor 4);
   safety     median over seeds of the minimum windowed ancestor ESS/N >= 0.15 and of the maximum windowed family
              share <= 0.10; unsafe rungs are excluded;
   activity   a rung is inactive if its median realised turnover R = replaced / N is below 10 % of ABF-FR's median R at
              the anchor (kappa_0, sigma_0); inactive rungs are not eligible;
   objective  median over seeds of I_F(rung) / I_F(ABF), paired by seed; ties within 2 % of the best go to the lower
              median R;
-  extension  at each sigma, if the best eligible kappa (by the objective) is the top rung, add 2 kappa (up to
-             32 kappa_0); if it is the bottom rung, add kappa / 2 unless that rung is inactive; repeat until the best
-             is interior;
-  freeze     the safe, active rung with the lowest median ratio, whether or not it beats ABF.
+  extension  per sigma (factor 4): if the best eligible kappa is the top rung, add 4 kappa (up to 64 kappa_0); if it is
+             the bottom rung and active, add kappa / 4; if no rung at that sigma is eligible and the lowest rung is
+             active (all unsafe), add lowest / 4; repeat until none applies;
+  refinement per sigma, once no extension is pending: add kappa_best / 2 and 2 kappa_best (factor-2 neighbours of the
+             best eligible rung, within the 64 kappa_0 cap) if not present;
+  freeze     the eligible rung (any sigma, any kappa) with the lowest median ratio, whether or not it beats ABF.
 """
 from __future__ import annotations
 
@@ -38,15 +40,15 @@ import cells  # noqa: E402
 PILOT_SEEDS = {"gateway": list(range(9800000, 9800008)), "b2": list(range(9810000, 9810008)),
                "lta": list(range(9820000, 9820008))}
 TUNED = ("fr", "linear", "laplacian")
-MULTS = (0.5, 1.0, 2.0)
-MAX_MULT = 32.0
+MULTS = (1.0 / 64, 1.0 / 16, 0.25, 1.0, 4.0)
+MAX_MULT = 64.0
 ESS_MIN, MAXFAM_MAX, ACTIVITY, TIE = 0.15, 0.10, 0.10, 0.02
 OUT = os.path.join(ROOT, "results", "paper_campaign", "calibration")
 
 
 def job(b, m, seed, mult, sigma, stage):
     j = dict(bench=b, method=m, seed=seed, mult=float(mult), sigma=float(sigma), stage=stage)
-    name = "abf" if m == "abf" else f"{m}_m{mult:g}_s{sigma:g}"
+    name = "abf" if m == "abf" else f"{m}_m{mult:.6g}_s{sigma:g}"
     j["out"] = f"results/paper_campaign/pilot/{b}/{name}/s{seed}.npz"
     return j
 
@@ -63,6 +65,44 @@ def first_pass():
                     for mu in MULTS:
                         jobs.append(job(b, m, seed, mu, s, "pilot"))
     return jobs
+
+
+def pending_rungs(mr):
+    """Rungs [(mult, sigma)] the rule still asks for, given one method's rung records (each with mult, sigma,
+    ratio_median, R_median, active, eligible): extension first, refinement once a sigma needs no extension."""
+    need = []
+    have = {(round(r["mult"], 12), r["sigma"]) for r in mr}
+
+    def want(mu, sg):
+        if mu <= MAX_MULT * (1 + 1e-12) and (round(mu, 12), sg) not in have and (mu, sg) not in need:
+            need.append((mu, sg))
+
+    for sg in sorted({r["sigma"] for r in mr}):
+        at = sorted([r for r in mr if r["sigma"] == sg], key=lambda r: r["mult"])
+        lo, hi = at[0], at[-1]
+        el = [r for r in at if r["eligible"]]
+        if not el:
+            if lo["active"]:
+                want(lo["mult"] / 4, sg)          # all unsafe (or none active above): go down while active
+            continue
+        best = min(el, key=lambda r: r["ratio_median"])
+        if best is hi and hi["mult"] * 4 <= MAX_MULT * (1 + 1e-12):
+            want(hi["mult"] * 4, sg)
+        elif best is lo and lo["active"]:
+            want(lo["mult"] / 4, sg)
+        else:
+            want(best["mult"] / 2, sg)
+            want(best["mult"] * 2, sg)
+    return need
+
+
+def freeze(mr):
+    el = [r for r in mr if r["eligible"]]
+    if not el:
+        return None
+    lo = min(r["ratio_median"] for r in el)
+    tied = [r for r in el if r["ratio_median"] <= lo * (1 + TIE)]
+    return min(tied, key=lambda r: r["R_median"])
 
 
 def _rung_rows(b):
@@ -119,27 +159,10 @@ def decide(b, write_ext=False):
     ext = []
     for m in TUNED:
         mr = [r for r in rungs if r["method"] == m]
-        need = []
-        for sg in sorted({r["sigma"] for r in mr}):
-            at = sorted([r for r in mr if r["sigma"] == sg], key=lambda r: r["mult"])
-            el = [r for r in at if r["eligible"]]
-            if not el:
-                continue
-            best = min(el, key=lambda r: r["ratio_median"])
-            mults = [r["mult"] for r in at]
-            if best["mult"] == max(mults) and best["mult"] * 2 <= MAX_MULT:
-                need.append((m, best["mult"] * 2, sg))
-            elif best["mult"] == min(mults) and best["active"]:
-                need.append((m, best["mult"] / 2, sg))
-        ext += need
-        el = [r for r in mr if r["eligible"]]
-        if el:
-            lo = min(r["ratio_median"] for r in el)
-            tied = [r for r in el if r["ratio_median"] <= lo * (1 + TIE)]
-            frz = min(tied, key=lambda r: r["R_median"])
-        else:
-            frz = None
-        out["methods"][m] = dict(frozen=frz, pending_extension=[list(x) for x in need],
+        need = pending_rungs(mr)
+        ext += [(m, mu, sg) for (mu, sg) in need]
+        frz = freeze(mr)
+        out["methods"][m] = dict(frozen=frz, pending=[[m, mu, sg] for (mu, sg) in need],
                                  final=bool(not need and not incomplete))
     os.makedirs(os.path.join(OUT, b), exist_ok=True)
     with open(os.path.join(OUT, b, "decision.json"), "w") as f:
@@ -149,7 +172,7 @@ def decide(b, write_ext=False):
         fz = d["frozen"]
         best = "none" if fz is None else "mult %g sigma %g ratio %.3f R %.3g" % (fz["mult"], fz["sigma"],
                                                                                  fz["ratio_median"], fz["R_median"])
-        print(f"  {m:10s} best {best}  pending {d['pending_extension']}")
+        print(f"  {m:10s} best {best}  pending {d['pending']}")
     if write_ext and ext:
         k = 1 + len(glob.glob(os.path.join(ROOT, "configs", "paper_campaign", f"jobs_pilot_ext*_{b}.json")))
         jobs = [job(b, m, s, mu, sg, f"pilot_ext{k}") for (m, mu, sg) in ext for s in PILOT_SEEDS[b]]

@@ -19,12 +19,18 @@ stages:
   ref_2d:
     methods: [abf]
     seeds: [9752000, 9752001, 9752002, 9752003, 9752004, 9752005, 9752006, 9752007]
-    init: reference_equilibrium
+    init: reference_tilted
     init_seed: 9752
     overrides: {bias_mode: frozen, frozen_label: ref2d_cap10kT_sm0.15, n_steps: 100000, init_equil_ps: 2.0}
-  ref_2d_zero:
+  sign_2d_frozen:
     methods: [abf]
-    seeds: [9752000, 9752001, 9752002, 9752003, 9752004, 9752005, 9752006, 9752007]
+    seeds: [9753000, 9753001, 9753002, 9753003, 9753004, 9753005, 9753006, 9753007]
     init: reference_equilibrium
-    init_seed: 9752
+    init_seed: 9753
+    overrides: {bias_mode: frozen, frozen_label: ref2d_cap10kT_sm0.15, n_steps: 10000, init_equil_ps: 2.0}
+  sign_2d_zero:
+    methods: [abf]
+    seeds: [9753000, 9753001, 9753002, 9753003, 9753004, 9753005, 9753006, 9753007]
+    init: reference_equilibrium
+    init_seed: 9753
     overrides: {bias_mode: frozen, frozen_label: zero, n_steps: 10000, init_equil_ps: 2.0}

@@ -41,16 +41,19 @@ GPU (alanine): pending jobs 26477408 / 26477434.
 
 ### Phase 3, CPU calibration (`configs/paper_campaign/jobs_pilot.json`, first pass)
 
-Per benchmark: 8 pilot seeds × (ABF + 3 tuned methods × 4 σ rungs × 3 κ rungs) = 296 runs.
+Per benchmark (amended ladder, plan §4.2): 8 pilot seeds × (ABF + 3 tuned methods × 4 σ rungs × 5 κ rungs) = 488
+runs, 1464 in all. Round times at 128 processes per node are **extrapolated** from the smoke's 74 at once (memory
+bandwidth may slow a full node); the first pilot round re-measures them.
 
-| benchmark | runs | core-h | wall on one 128-core node |
+| benchmark | runs | core-h | wall on one 128-core node (extrapolated) |
 |---|---|---|---|
-| gateway | 296 | 38 | ≈ 8 min per round of 128 |
-| LTA | 296 | 44 | ≈ 9 min per round of 128 |
-| B2 | 296 | 3 | < 1 min per round |
-| total first pass | 888 | 85 | ≈ 1 h if packed longest first (gateway and LTA mixed: 592 long runs ≈ 4.6 rounds of ≈ 9 min) |
+| gateway | 488 | 63 | ≈ 8 min per round of 128 |
+| LTA | 488 | 72 | ≈ 9 min per round of 128 |
+| B2 | 488 | 5 | < 1 min per round |
+| total first pass | 1464 | 140 | ≈ 1.2 h on one node packed longest first (976 long runs ≈ 7.6 rounds of ≈ 9 min) |
 
-Edge extensions add 8 runs per extra rung; at most (32 κ₀ cap) 4 per σ upward. Budget allowance: +50 % (≈ 43 core-h).
+Extensions and refinement add 8 runs per extra rung: refinement 2 rungs per σ and method (192 runs per benchmark,
+≈ 55 core-h for all three), edges at most 2 upward per σ (cap 64 κ₀). Budget allowance for the calibration: ≈ 250 core-h.
 
 ### Phase 4, CPU production (estimate from the unit costs)
 

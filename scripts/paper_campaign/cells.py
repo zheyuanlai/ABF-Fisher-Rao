@@ -9,8 +9,8 @@ Benchmark definitions: configs/paper_campaign/benchmarks.json.  A job is a dict
 
 and its engine knobs follow the common dose axis of docs/paper_campaign/EXPERIMENT_PLAN.md section 4.1:
 first-mode rate kappa = gamma m(sigma) (FR, Linear) or gamma a lambda_1 m(sigma) (Diffusion), m(sigma) =
-exp(-lambda_1 sigma^2 / 2), anchored at kappa_0 = gamma_0 m(sigma_0) (the accepted FR configuration, so the FR anchor
-cell IS the accepted configuration bit for bit).  Diffusion keeps gamma_0 (ramp and clock) and carries the dose in a;
+exp(-lambda_1 sigma^2 / 2), anchored at kappa_0 = gamma_0 m(sigma_0), so the FR anchor cell runs the accepted FR knobs
+(gamma_0, sigma_0, clip, cap) exactly, with the campaign's image KDE kernel.  Diffusion keeps gamma_0 (ramp and clock) and carries the dose in a;
 SMC-FR runs at the nominal gamma = mult gamma_0 with no KDE.
 
     python scripts/paper_campaign/cells.py --show gateway laplacian 1 0.97     # print the engine knobs of a cell
@@ -159,6 +159,9 @@ def run(job):
         c = E.make_cfg(float(B["T_K"]), N, seed, **cfg)
         n_steps = int(c["n_steps"])
         save, _ = E.budget_save_grid(n_steps)
+        t0_step = int(B["primary_window_steps"][0])          # t0 of the primary metric is a save (plan section 5)
+        if 0 < t0_step <= n_steps:
+            save = np.unique(np.concatenate([save, np.array([t0_step], dtype=save.dtype)]))
         ck = out + ".ckpt.npz"
         res = E.run_arm(c, method, save, checkpoint_path=ck)
         E.save_result(out, res)

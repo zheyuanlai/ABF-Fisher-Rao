@@ -152,13 +152,23 @@ def main():
         if init_mode == "c7eq":
             init = init_c7eq(X0, tff, R, N, base.get("init_equil_ps", 20.0), sim.dt, sim.gamma, sim.temperature,
                              device, dtype, seed=st.get("init_seed", 4242))
-        elif init_mode == "reference_equilibrium":        # walkers from the 2-D reference law (run_alanine_study.py)
+        elif init_mode in ("reference_equilibrium", "reference_tilted"):
+            # walkers from the 2-D reference law (run_alanine_study.py); 'reference_tilted' = the stationary law of the
+            # frozen-bias run, exp(-(F2 - F_bias(xi)) / kT), F_bias the frozen bias potential on the CV axis
             refd = np.load(ref_path, allow_pickle=True)
-            init = init_reference_equilibrium(X0, tff, refd["F"], float(ref_meta["kT_kJ"]), R, N,
+            F2 = np.asarray(refd["F"], float)
+            if init_mode == "reference_tilted":
+                if frozen_bias is None or not hasattr(frozen_bias, "value"):
+                    raise SystemExit("init reference_tilted needs bias_mode frozen with a plain ref1d_fourier bias")
+                n2 = F2.shape[0]
+                g = torch.as_tensor(-np.pi + (np.arange(n2) + 0.5) * 2 * np.pi / n2, dtype=dtype)
+                Fb = frozen_bias.value(g).cpu().numpy().astype(float)
+                F2 = F2 - (Fb[:, None] if sim.cv == "phi" else Fb[None, :])
+            init = init_reference_equilibrium(X0, tff, F2, float(ref_meta["kT_kJ"]), R, N,
                                               base.get("init_equil_ps", 20.0), sim.dt, sim.gamma, sim.temperature,
                                               device, dtype, seed=st.get("init_seed", 4242))
         else:
-            raise SystemExit("only the c7eq and reference_equilibrium inits are built here (use the cache otherwise)")
+            raise SystemExit("only the c7eq, reference_equilibrium and reference_tilted inits are built here")
         print(f"  init[{init_mode}] built in {time.perf_counter() - t_init:.0f}s", flush=True)
         if a.init_cache and not os.path.exists(a.init_cache):          # as scripts/run_alanine_study.py
             os.makedirs(os.path.dirname(os.path.abspath(a.init_cache)), exist_ok=True)

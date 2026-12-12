@@ -135,8 +135,8 @@
   "N": 1024,
   "n_steps": 300000,
   "save": {
-   "grid": "budget",
-   "doc": "lta_ladder_numba.budget_save_grid(n_steps)"
+   "grid": "budget+t0",
+   "doc": "lta_ladder_numba.budget_save_grid(n_steps) union {20000} (t0 of the primary metric; scripts/paper_campaign/cells.py)"
   },
   "primary_window_steps": [
    20000,

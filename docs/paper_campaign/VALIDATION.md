@@ -69,8 +69,8 @@ includes those three arms under R2.
 
 Job 26477393 (commit bef58a93): `configs/paper_campaign/jobs_smoke.json`, 74 runs at production size and horizon
 (gateway N 2048, T 40; B2 N 1000, T 200; LTA N 1024, 300 000 steps), smoke seeds 9700000-1 / 9710000-1 / 9720000-1
-(never pilot or production seeds), all five methods at the anchor (FR exactly the accepted configuration; Diffusion
-a = 1/λ₁; SMC at γ₀), FR and Linear at every σ rung, LTA FR / Linear / Diffusion / SMC also under the R2 stop. Hardware:
+(never pilot or production seeds), all five methods at the anchor (FR with the accepted knobs γ₀, σ₀, clip and cap,
+and the campaign's image KDE kernel; Diffusion a = 1/λ₁; SMC at γ₀), FR and Linear at every σ rung, LTA FR / Linear / Diffusion / SMC also under the R2 stop. Hardware:
 one node of 2 × AMD EPYC 7713, 74 single-threaded processes at once. 74/74 finished, 0 failed, 537 s wall, 7.46 core-h.
 
 `scripts/paper_campaign/smoke_check.py` → `results/paper_campaign/smoke/summary.{json,md}`: **PASSED, 0 problems.**
@@ -78,7 +78,11 @@ For every (benchmark, seed):
 * every result loads through the accepted loader with all contract keys, and M, C and e_F(t) are finite;
 * force evaluations are equal in all arms, and selection opportunities are equal in every fixed-schedule arm;
 * every save before an arm's first replacement is bitwise equal to the ABF arm's (M_all, C_all; LTA also M_prod,
-  C_prod), and for LTA every save before step 20 000, in every arm (pairing up to the first selection event).
+  C_prod), and for LTA every save before step 20 000, in every arm (pairing up to the first selection event). The
+  number of saves this covers (minimum / median over arms and seeds): gateway 11 / 16 (early log-spaced saves), LTA
+  37 / 37, but B2 only 1 / 2 (saves every 0.5 with selection from t = 0, so the first replacement comes before the
+  second save). For B2 the pairing evidence is therefore T7 (zero strength reproduces ABF bitwise over a whole run)
+  and the bitwise regression of section 1, not this check.
 
 Two seeds per cell is a smoke, not a comparison; the numbers below are recorded only to show every arm is alive and
 to size the calibration. Medians over the 2 seeds:
@@ -97,6 +101,8 @@ rung, the share of replacements not chosen by score is 0.837 for Linear and 0.84
 the rule recentres Linear only above +10). At the other σ rungs it is 0.835 / 0.839 / 0.865 for Linear against
 0.837 / 0.852 / 0.886 for FR. The high share for both is a property of the accepted gateway pool law: most
 opportunities have one-sided events (a death with a uniform survivor copy, or a clone displacing a uniform survivor).
+Any arm with sparse events has a share near 0.84, so the rule had little power to separate FR from Linear
+(recorded in LIMITATIONS.md); the decision stands as predeclared.
 At N 2048 the residual mean score is small for both: gateway 0.0048 (FR) and 0.0104 (Linear) per opportunity; B2
 0.0078 and 0.0078.
 

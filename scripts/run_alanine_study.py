@@ -72,9 +72,31 @@ def git_provenance():
             return subprocess.check_output(a, text=True).strip()
         except Exception:                                     # noqa: BLE001
             return ""
-    return dict(commit=sh("git", "rev-parse", "HEAD"),
-                branch=sh("git", "rev-parse", "--abbrev-ref", "HEAD"),
-                dirty=bool(sh("git", "status", "--porcelain")))
+    out = dict(commit=sh("git", "rev-parse", "HEAD"),
+               branch=sh("git", "rev-parse", "--abbrev-ref", "HEAD"),
+               dirty=bool(sh("git", "status", "--porcelain")))
+    if not out["commit"]:
+        # compute nodes have no git binary (NSCC): read HEAD from .git; dirtiness is then unknown (None)
+        root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+        try:
+            head = open(os.path.join(root, ".git", "HEAD")).read().strip()
+            if head.startswith("ref: "):
+                ref = head[5:]
+                p = os.path.join(root, ".git", ref)
+                if os.path.exists(p):
+                    out["commit"] = open(p).read().strip()
+                else:
+                    for line in open(os.path.join(root, ".git", "packed-refs")):
+                        if line.strip().endswith(ref):
+                            out["commit"] = line.split()[0]
+                out["branch"] = ref.rsplit("/", 1)[-1] if ref.startswith("refs/heads/") else ref
+            else:
+                out["commit"] = head
+            out["dirty"] = None
+            out["source"] = ".git files (no git binary)"
+        except OSError:
+            pass
+    return out
 
 
 def run_id(spec):
@@ -271,6 +293,13 @@ def main():
             print(f"  would run -> {run_id(spec)}.npz")
         return
 
+    # 2-D frozen-bias mode (paper campaign): the potential is built before the init, which may need it
+    frozen_kw, frozen_meta = {}, {}
+    if getattr(sim, "bias_mode", "adaptive") == "frozen":
+        Bf, frozen_meta = build_frozen_potential(sim.frozen_label, F_ref, kT, sim.abf_force_clip)
+        frozen_kw = dict(frozen_potential=Bf)
+        print(f"  frozen potential {frozen_meta}", flush=True)
+
     # identical initial ensemble for every arm within a stage
     t_init = time.perf_counter()
     init = None
@@ -291,6 +320,14 @@ def main():
     elif init_mode == "c7eq":
         init = init_c7eq(X0, tff, R, N, base.get("init_equil_ps", 20.0), sim.dt, sim.gamma,
                          sim.temperature, device, dtype, seed=st.get("init_seed", 4242))
+    elif init_mode == "reference_tilted":
+        # the stationary law of the frozen-bias run: exp(-(F_ref - B) / kT) (paper campaign reference build)
+        if not frozen_kw:
+            raise SystemExit("init reference_tilted needs bias_mode frozen")
+        init = init_reference_equilibrium(X0, tff, F_ref - frozen_kw["frozen_potential"], kT, R, N,
+                                          base.get("init_equil_ps", 20.0), sim.dt, sim.gamma,
+                                          sim.temperature, device, dtype,
+                                          seed=st.get("init_seed", 4242))
     elif init_mode == "reference_equilibrium":
         init = init_reference_equilibrium(X0, tff, F_ref, kT, R, N,
                                           base.get("init_equil_ps", 20.0), sim.dt, sim.gamma,
@@ -320,12 +357,6 @@ def main():
         cv_run = GraphedCV(cv, batch=R * N, beta=1.0 / (KB * sim.temperature), n_atoms=A_ATOMS,
                            device=device, dtype=dtype)
         print(f"  cuda graphs captured in {time.perf_counter()-t_cap:.1f}s", flush=True)
-
-    frozen_kw, frozen_meta = {}, {}
-    if getattr(sim, "bias_mode", "adaptive") == "frozen":
-        Bf, frozen_meta = build_frozen_potential(sim.frozen_label, F_ref, kT, sim.abf_force_clip)
-        frozen_kw = dict(frozen_potential=Bf)
-        print(f"  frozen potential {frozen_meta}", flush=True)
 
     manifest = []
     for m in methods:

@@ -117,7 +117,7 @@ def main():
     with open(os.path.join(OUT, "summary.json"), "w") as f:
         json.dump(out, f, indent=1, default=float)
     lines = ["# Smoke summary (medians over the smoke seeds)", "", f"hardware: {', '.join(cpu)}; one single-threaded "
-             "process per run, 128 runs at a time on one node", "",
+             f"process per run, all {len(rows)} runs of the job at once on one 128-core node", "",
              "| bench | arm | I_F | I_F / ABF | e_F(T) | R | ESS_w min | max fam | unchosen | mean S | near-clip | "
              "us / walker-step | wall s |", "|" + "---|" * 13]
     for d in summary:

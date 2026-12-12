@@ -1,6 +1,6 @@
 # Smoke summary (medians over the smoke seeds)
 
-hardware: AMD EPYC 7713 64-Core Processor; one single-threaded process per run, 128 runs at a time on one node
+hardware: AMD EPYC 7713 64-Core Processor; one single-threaded process per run, all 74 runs of the job at once on one 128-core node
 
 | bench | arm | I_F | I_F / ABF | e_F(T) | R | ESS_w min | max fam | unchosen | mean S | near-clip | us / walker-step | wall s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
