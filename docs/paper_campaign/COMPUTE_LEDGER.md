@@ -38,6 +38,10 @@ GPU (alanine), jobs 26477408 / 26477434, one A100-SXM4-40GB, float64, CUDA graph
 | 1-D (φ) | 16 × 2048 | 23.3 | 39 min | 2.4 min | 1.06 GiB |
 | 2-D | 8 × 2048 | 18.1 | 30 min | 3.8 min | 2.27 GiB |
 
+Two 16-seed 1-D processes on one A100 (ref_phi ‖ ref_psi, job 26477627): 51.0 ms/step each, 1.59 ms per
+seed-step against 1.46 for one 16-seed process alone: sharing a GPU gives no throughput at 16 seeds, so production
+runs one 16-seed batch per GPU (23.3 ms/step, 39 min per 100 ps batch).
+
 Pilot stages (8 seeds × 2048, 100 ps), measured 2026-12-13: 1-D with two processes sharing one A100 25.96 ms/step,
 43.3 min per stage (1.62 ms per seed-step, against 1.46 for one 16-seed process); 2-D one process per A100 18.0
 ms/step, 30.0 min per stage. First pass: 92 1-D stages ≈ 33 GPU-h, 46 2-D stages ≈ 23 GPU-h, ≈ 3600 SU.

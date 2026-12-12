@@ -181,7 +181,17 @@ Measured on the saved init files:
 
 Consequence: `ref_phi` starts further from its stationary law than intended. The run then relaxes under the frozen
 bias, and the accumulators pool only [10, 100] ps. The acceptance rules (`alanine_reference.py`: half-window RMS
-z < 1.5, ψ's hidden φ > 0 flat, no clipping) detect any non-stationarity left in that window. Decision: recorded, not rerun. Acceptance results follow when the job ends.
+z < 1.5, ψ's hidden φ > 0 flat, no clipping) detect any non-stationarity left in that window. Decision: recorded, not rerun.
+
+**1-D references: accepted** (16 seeds × 2048 walkers, 100 ps, frozen bias; pooled over [10, 100] ps; commit 8626adb6):
+
+| reference | half-window RMS z (accept < 1.5) | bins | clip | hidden φ > 0 (ψ only) | median / max SE of the mean force |
+|---|---|---|---|---|---|
+| φ | 1.06 | 97 / 97 | 0 | — | 0.020 / 0.052 kJ mol⁻¹ rad⁻¹ |
+| ψ | 0.91 | 97 / 97 | 0 | 0.3211 → 0.3210 (diff −0.00009 ± 0.00007, within 3 SE) | 0.030 / 0.114 kJ mol⁻¹ rad⁻¹ |
+
+Cost: the two runs shared one A100 at 51.0 ms/step each (1.59 ms per seed-step, against 1.46 for one 16-seed
+process alone), so two processes per GPU give no throughput; production runs one batch per GPU.
 
 ## 8. Phase 5 CPU wall-clock backends (plan §6.2 identity gates)
 
