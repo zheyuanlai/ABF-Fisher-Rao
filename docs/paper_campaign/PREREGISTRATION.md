@@ -1,0 +1,108 @@
+# Paper campaign: preregistration
+
+**Status: DRAFT, not frozen.** Everything below except §3 (the frozen configurations) and the alanine thresholds of
+§6 is fixed as of 2026-12-13. The file is frozen by one commit that fills §3 from the calibration decisions and
+records its hash in §9; no production seed is run before that commit. Later changes go to §8 (deviations), never
+into the text above it.
+
+Design and reasons: `EXPERIMENT_PLAN.md`. Validation evidence: `VALIDATION.md`. Costs: `COMPUTE_LEDGER.md`.
+
+## 1. Claims
+
+Confirmatory claims are made only from the frozen configurations on the production seeds below, with the statistics
+of §5. Everything else is labelled exploratory. Claim types are kept apart (plan §0):
+
+* (a) faster reaction-coordinate marginal;
+* (b) better conditional mean force;
+* (c) better free energy;
+* (d1) acceleration at fixed replica count, (d2) at fixed force evaluations, (d3) at fixed hardware and wall clock;
+* (e) final-estimator accuracy.
+
+The primary claim of Experiment I is (c), on the primary metric Ī_F.
+
+## 2. Methods and benchmarks
+
+Five methods: ABF, ABF-Diffusion (s = −a Δp̂ / max(p̂, ε)), ABF-Linear (s = r̂ − 1), ABF-FR (s = log r̂), ABF-SMC-FR
+(weights H^(α−1), α = exp(−γτ), grouped systematic resampling). Six benchmarks: B1 gateway, B2 three-well
+bi-channel, B3 LTA 150 K, B4 alanine φ, B5 alanine ψ, B6 alanine (φ, ψ). Engines, physics, horizons and save grids:
+plan §1–2 and `configs/paper_campaign/benchmarks.json`. Within a benchmark every arm shares physics, initial
+ensemble, N, integrator, horizon, ABF estimator, reference, metrics, save grid and selection opportunities.
+
+Alanine additionally runs ABF with the 10 ps ramp (ABF-w10) as a strong-ABF arm. LTA additionally runs the four
+frozen selection configurations under the R2 online stop (secondary robustness block, plan §4.3).
+
+## 3. Frozen configurations (Table 2)
+
+To be filled from `results/paper_campaign/calibration/<benchmark>/decision.json` (rule: plan §4.2, implemented in
+`scripts/paper_campaign/calibrate.py` and `calibrate_alanine.py`). One row per benchmark and tuned method: κ / κ₀,
+σ, the engine knobs, pilot median I_F ratio, realised R, safety numbers. SMC-FR inherits the frozen FR γ.
+
+| benchmark | method | κ / κ₀ | σ | knobs | pilot ratio | R | ESS min | max family |
+|---|---|---|---|---|---|---|---|---|
+| (pending) | | | | | | | | |
+
+## 4. Production seeds and runs
+
+Chosen 2026-12-13 and checked unused in the repository (`git grep`; matches are float substrings only):
+
+| benchmark | seeds | batches |
+|---|---|---|
+| B1 gateway | 9900000–9900031 | one process per seed |
+| B2 | 9910000–9910031; init-sensitivity block 9915000–9915015 | one process per seed |
+| B3 LTA | 9920000–9920031 (fixed schedule and R2 block) | one process per seed |
+| B4 alanine φ | 9930000–9930031 | 2 batches of 16 |
+| B5 alanine ψ | 9931000–9931031 | 2 batches of 16 |
+| B6 alanine (φ, ψ) | 9932000–9932031 | 4 batches of 8 |
+| wall-clock (Experiment II) | 9940000 onward, fixed in the Phase 5 job files | |
+
+Pairing: the arms of a seed share the initial ensemble and the Langevin noise stream; selection draws come from a
+separate stream. CPU engines are bitwise identical until the first selection event. Alanine arms of one batch load
+one initial-ensemble file and share the batch's Langevin stream (rng_seed = the batch's first seed); GPU reductions
+are not bitwise reproducible, so alanine pairing is statistical only.
+
+Failed runs: a run that stops (non-finite state, crash, walltime) is rerun once with the same seed and inputs. A run
+that fails twice is reported and enters the statistics as the worst value of that seed's comparison (G = +∞), never
+dropped.
+
+## 5. Metrics and statistics (Experiment I)
+
+* **Primary metric** Ī_F = (T − t₀)⁻¹ ∫ e_F dt, trapezoid over the saves in [t₀, T]: gateway [0.2, 40]; LTA
+  [step 20 000, step 300 000]; B2 [0, 200]; alanine [1, 100] ps, equilibrium weight (8 kT mask) as the primary and
+  the uniform weight as a co-reported column. e_F as in plan §5 (aligned L2 against the reference).
+* **Per seed** G_M = (Ī_F(M) − Ī_F(ABF)) / Ī_F(ABF).
+* **Summary per benchmark and method:** median G, 95 % paired-bootstrap CI of the median (10 000 resamples over
+  seeds, numpy default_rng seed 20261213), wins out of 32 (G < 0), absolute medians and IQRs of Ī_F.
+* **Tests vs ABF (family 1, 24 hypotheses = 6 benchmarks × 4 selection methods):** two-sided Wilcoxon signed-rank
+  test of log(Ī_F(M) / Ī_F(ABF)) over the 32 seeds, Holm–Bonferroni at familywise α = 0.05. "Better than ABF" requires
+  rejection and median G < 0; "worse" requires rejection and median G > 0; otherwise "unresolved".
+* **Direct contrasts (family 2, 18 hypotheses):** FR vs Diffusion, FR vs Linear, SMC-FR vs FR on each benchmark,
+  same test and correction, G computed against the second method of the pair.
+* **Equivalence (SMC-FR vs FR only):** per seed D = (Ī_F(SMC) − Ī_F(FR)) / Ī_F(FR); equivalent if the 95 %
+  paired-bootstrap CI of median D lies inside ±10 %, and the same for e_F(T) inside ±25 %. A difference that is
+  neither significant nor equivalent is reported as unresolved, never as equivalence.
+* **Secondary metrics** (plan §5) are reported with medians and IQRs and no tests; they explain, they do not claim.
+
+## 6. Experiment II thresholds
+
+W_ε = wall time of the first save after which e_F ≤ ε at every later save; censored runs stay censored.
+
+* gateway ε = 0.02 / 0.0055 / 0.002; LTA ε = 0.5 / 0.13 / 0.03 kJ/mol (historical).
+* alanine φ: candidates 1.0 / 0.5 / 0.25 kJ/mol. Admissible only if ≥ 1.5 × the reference noise floor of e_F and
+  reached persistently by at least half of the historical NSCC ABF φ runs (`results/alanine_marginal/L_abf`, 16
+  seeds); otherwise the next admissible value (0.35) replaces 0.25. **Frozen value: pending** (needs the rebuilt
+  references, Phase 3).
+
+## 7. Exclusions
+
+No seed, run or benchmark is excluded after the freeze. Diagnostics that fail (for example a safety threshold
+exceeded in production) are reported next to the result they qualify.
+
+## 8. Deviations
+
+None yet.
+
+## 9. Freeze record
+
+* freeze commit: (pending)
+* analysis code: `scripts/paper_campaign/` at the freeze commit
+* calibration decisions: `results/paper_campaign/calibration/*/decision.json` (sha256 recorded at freeze)
