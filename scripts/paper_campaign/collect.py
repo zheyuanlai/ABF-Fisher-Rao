@@ -158,13 +158,13 @@ CPU_BLOCKS = {"gateway": "gateway", "b2": "b2", "lta": "lta", "b2_leftwell": "b2
 FAILED = float("inf")
 
 
-def alanine_prod_runs(cv):
-    """{arm: {seed: summary}} of the production stages prod_<cv>_b<k>_<arm>; the arm comes from the stage name and is
-    checked against the run file's engine method (and the 10 ps ramp for abf_w10)."""
+def alanine_prod_runs(cv, prefix="prod"):
+    """{arm: {seed: summary}} of the production stages <prefix>_<cv>_b<k>_<arm>; the arm comes from the stage name and
+    is checked against the run file's engine method (and the 10 ps ramp for abf_w10).  prefix 'psmoke': the smoke."""
     import calibrate_alanine as CA
     refs, l2 = CA._refs()
     out = {}
-    for f in sorted(glob.glob(os.path.join(ROOT, "results", "paper_campaign", "alanine", f"prod_{cv}_b*", "raw",
+    for f in sorted(glob.glob(os.path.join(ROOT, "results", "paper_campaign", "alanine", f"{prefix}_{cv}_b*", "raw",
                                            "*.npz"))):
         st = os.path.basename(os.path.dirname(os.path.dirname(f)))
         arm = st.split("_", 3)[3]

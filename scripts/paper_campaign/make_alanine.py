@@ -102,9 +102,43 @@ def prod():
               f"Paper campaign Phase 4, alanine production ({kind}): PREREGISTRATION.md §4 and frozen.json.")
 
 
+def prod_smoke():
+    """Smoke of the production path (stage writer, ala_inits.sh, ala_queue.sh, audit, collector) before the freeze:
+    the phi and 2-D batch-0 stages of prod_stages() at synthetic knobs (every tuned method at the anchor, SMC at the
+    FR rate), renamed psmoke_*, 2 ps runs from 0.5 ps inits, on unused labels and streams (labels 9760000-15 /
+    9762000-07, rng_seed 96 000 000 / 96 100 000, init_seed 99 390 / 99 391).  Its files are
+    configs/paper_campaign/alanine_psmoke_{1d,2d}.yaml; no production number comes from it."""
+    A = cells.benchmarks()["alanine"]
+    s0 = float(A["selection_anchor"]["sigma0"])
+    fz = {f"alanine_{cv}": {"arms": {m: {"knobs": cells.dose_knobs(A, m, 1.0, s0)} for m in ("fr", "linear", "laplacian",
+                                                                                           "smc")}}
+          for cv in ("phi", "psi", "2d")}
+    st = prod_stages(fz)
+    sub = {"phi": (9760000, 96000000, 99390), "2d": (9762000, 96100000, 99391)}
+    for kind, stages in st.items():
+        out = {}
+        for name, v in stages.items():
+            cv = name.split("_")[1]
+            if cv not in sub or "_b0_" not in name:
+                continue
+            lab, rng, ini = sub[cv]
+            v = dict(v, seeds=list(range(lab, lab + len(v["seeds"]))), init_seed=ini,
+                     overrides=dict(v["overrides"], rng_seed=rng),
+                     init_cache=f"{OUT_ROOT}/init/psmoke_{cv}_b0.npz")
+            out["psmoke" + name[len("prod"):]] = v
+        base = dict(A["base_1d" if kind == "1d" else "base_2d"])
+        base.update(init_equil_ps=0.5, n_steps=2000)
+        write(f"alanine_psmoke_{kind}", base, out,
+              "Paper campaign: smoke of the production alanine path at synthetic knobs (make_alanine.py prod-smoke); "
+              "no production number comes from it.")
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "prod":
         prod()
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "prod-smoke":
+        prod_smoke()
         return
     A = cells.benchmarks()["alanine"]
     b1 = dict(A["base_1d"]); b2 = dict(A["base_2d"])
