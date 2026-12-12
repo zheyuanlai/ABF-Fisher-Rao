@@ -44,11 +44,14 @@ score means death.
 
 **Centring conventions per engine (deliberate, recorded).**
 
-* LTA, alanine, B2 FR: centred over the walkers, 3 × (clip, recentre). Linear uses the same.
+* LTA, alanine FR: centred over the walkers, 3 × (clip, recentre). Linear uses the same.
 * Gateway FR (accepted law): KL-centred, S = log r̂ − ∫p̂ log r̂, clipped at ±3, **not** empirically recentred. Its
   pool law balances deaths and clones itself.
   * Linear in the gateway uses the same structure: S = (r̂ − 1) − ∫p̂ (r̂ − 1), clipped at ±3, not recentred. FR and
     Linear then differ only in the function of r̂.
+  * B2 (`meta_engine.fr_step`) has the same convention: KL-centred, clipped at ±2, not recentred, with one death
+    replaced by one clone drawn ∝ S⁻. (Corrected 2026-12-13 while porting the engine. The first version of this plan
+    grouped B2 with LTA and alanine.) Linear in B2: (r̂ − 1) − χ²(p̂ ‖ u), clipped, not recentred.
   * The engine records the realised mean score of every selection arm at every opportunity, so the size of the
     non-recentred mean is measured, not assumed.
   * Validation test 4 ("centred scores sum to zero") applies to the empirically centred pipelines only; the accepted
@@ -150,8 +153,8 @@ Unit and law tests, run on a compute node (the numba compile target of login and
 2. Linear and log scores agree to first order near uniform: ‖s_lin − s_FR‖ = O(ε²) for p = u(1 + ε φ₁).
 3. Diffusion curvature sign: a local density maximum gets a positive (death) score. The exact first-mode amplitude is
    a λ₁ ε e^{−λ₁σ²/2} with the image kernel.
-4. Empirically centred scores sum to zero (LTA, alanine, B2 FR / Linear / Diffusion; gateway Diffusion). The gateway
-   FR / Linear mean score is reported, not tested.
+4. Empirically centred scores sum to zero (LTA and alanine FR / Linear / Diffusion; gateway and B2 Diffusion). The
+   gateway and B2 FR / Linear mean score is reported, not tested.
 5. Population size preserved by every selection step.
 6. Periodic and Neumann boundary conditions: image kernels are periodic / reflect-symmetric; a mode on the boundary
    gives the analytic score.
