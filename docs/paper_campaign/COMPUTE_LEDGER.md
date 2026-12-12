@@ -38,6 +38,10 @@ GPU (alanine), jobs 26477408 / 26477434, one A100-SXM4-40GB, float64, CUDA graph
 | 1-D (φ) | 16 × 2048 | 23.3 | 39 min | 2.4 min | 1.06 GiB |
 | 2-D | 8 × 2048 | 18.1 | 30 min | 3.8 min | 2.27 GiB |
 
+Pilot stages (8 seeds × 2048, 100 ps), measured 2026-12-13: 1-D with two processes sharing one A100 25.96 ms/step,
+43.3 min per stage (1.62 ms per seed-step, against 1.46 for one 16-seed process); 2-D one process per A100 18.0
+ms/step, 30.0 min per stage. First pass: 92 1-D stages ≈ 33 GPU-h, 46 2-D stages ≈ 23 GPU-h, ≈ 3600 SU.
+
 The 2-D runner's memory guard estimates 1.35e-3 GiB per walker (22 GiB at 8 × 2048) against the measured 1.4e-4; the
 batch stays at 8 seeds (a larger batch would need the guard changed, for about 20 % less cost per seed).
 
