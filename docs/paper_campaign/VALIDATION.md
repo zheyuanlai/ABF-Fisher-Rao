@@ -166,3 +166,20 @@ so the smoke run files do not carry it; every Phase 3 run does.
 
 None. The alanine mean-force references and the 2-D sign check run in Phase 3 (job 26477627), with the acceptance
 rules of `scripts/paper_campaign/make_alanine.py` evaluated by `scripts/paper_campaign/alanine_reference.py`.
+
+## 7. Alanine mean-force references (Phase 3, job 26477627)
+
+**Initial ensembles of the reference runs.** `ref_phi` and `ref_psi` start from `reference_tilted`: walkers drawn from
+the 2-D reference density tilted by the frozen bias, F_ref − V_frozen, so that the run starts near its own
+stationary law. The init is then thermalised for 2 ps without bias (`init_equil_ps`, the engine's init routine).
+Measured on the saved init files:
+
+* `ref_psi`: P(φ > 0) = 0.321 against 0.321 for the tilted target. The hidden φ mode is slow and survives the
+  thermalisation.
+* `ref_phi`: P(φ > 0) = 0.335 against 0.495, and the φ marginal has holes near the barriers. The unbiased 2 ps
+  moves walkers placed on the flattened barrier regions down into the basins.
+
+Consequence: `ref_phi` starts further from its stationary law than intended. This costs burn-in only. The fast modes
+relax under the frozen bias within the first ps, and the acceptance window starts at 10 ps. The acceptance rules
+(`alanine_reference.py`: half-window RMS z < 1.5, ψ's hidden φ > 0 flat, no clipping) detect any residual
+non-stationarity. Decision: recorded, not rerun. Acceptance results follow when the job ends.

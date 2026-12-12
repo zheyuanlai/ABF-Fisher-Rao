@@ -19,3 +19,7 @@ Recorded as they are found, before the results they qualify. Each entry names it
   is covered for LTA by `test_lta_fr_stop.py` and by the smoke's R2 arms.
 * **Alanine pairing is statistical only.** GPU reductions are not bitwise reproducible, so alanine arms share the
   initial ensemble and the per-seed noise streams but are not identical up to the first selection event.
+* **The φ reference run starts away from its tilted target.** The unbiased 2 ps thermalisation of the
+  `reference_tilted` init undoes the tilt along φ (P(φ > 0) 0.335 against 0.495); the ψ init matches its target.
+  Cost: burn-in only, inside the discarded first 10 ps; stationarity is checked by the acceptance rules.
+  VALIDATION.md §7.
