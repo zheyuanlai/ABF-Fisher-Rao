@@ -14,9 +14,13 @@ Per evaluated step k (identical arithmetic and order to the validated kernel)
  (3) bias = ramp clip(M_j / max(C_j, 1), +-60) pi / a from the all-steps accumulators incl. step k  [serial]
  (5) save at save_steps[sp] == k (state at the START of step k, accumulators incl. step k)        [serial]
  (6) Euler-Maruyama move with the [step][slot][bead][xyz] noise                         [PARALLEL over walkers]
- (7) FR at nxt = k + 1 >= fr_start, (nxt - fr_start) % fr_every == 0, on the post-move CV: the validated
-     _fr_score and fr_select_native with the opportunity's block of N + 2 cap uniforms (child 2 of
-     SeedSequence([seed, N, 150])), whole-molecule copies                                          [serial]
+ (7) selection at nxt = k + 1 >= fr_start, (nxt - fr_start) % fr_every == 0, on the post-move CV, with the
+     validated functions and the opportunity's uniform block (child 2 of SeedSequence([seed, N, 150])):
+     'fr' _fr_score -> fr_select_native; 'linear' _fr_score -> _linear_score -> fr_select_native; 'laplacian'
+     (Diffusion) _fr_score -> _laplacian_score (cfg laplacian_scale) -> fr_select_native (N + 2 cap uniforms);
+     'smc' smc_select_native (2 N uniforms; no score; histograms 0..N); the KDE matrix is kde_matrix or, with cfg
+     kde_kernel 'images', kde_matrix_images; whole-molecule copies                                [serial]
+     (paper campaign 2026-12-13; the fixed / online R2 selection stop is not implemented and is refused)
 
 Parallel decomposition (one numba ``parallel=True`` kernel, threading layer omp = libgomp)
 -----------------------------------------------------------------------------------------
@@ -52,7 +56,8 @@ CLOCK_MONOTONIC from inside the kernel, the clock of time.perf_counter), ``wall_
   t_force_move_s  mean over threads of the time spent in walker work inside the parallel phases
   t_sync_s        parallel-phase wall minus that mean (launch + join + load-imbalance wait; best effort)
   t_abf_s         deposit staging + accumulator update + bias read (serial)
-  t_fr_s          FR score + selection + copies (kernel) + FR uniform draws (Python)
+  t_fr_s          selection of every method: score + selection + copies (kernel) + uniform draws (Python); its
+                  split (score / select / copies / draws) is meta["selection_timers"]
   t_save_s        saves (kernel)
   t_noise_s       replay-noise draws in Python (0 in counter mode)
   t_other_s       wall_total_s minus all of the above (driver, dispatch)
@@ -71,7 +76,8 @@ mismatch.  meta["numba_cache"] and meta["selfcheck"] record both.
 Public API
 ----------
   res = run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, threads=t, noise='counter'|'replay')
-  SHARED_KEYS (bitwise-identical to lta_ladder_numba.run_arm with diagnostics=False in replay mode), COST_KEYS
+  SHARED_KEYS (bitwise-identical to lta_ladder_numba.run_arm with diagnostics=False in replay mode), COST_KEYS,
+  SCORE_STAT_KEYS (score_stats=True; bitwise the validated engine's diagnostics=True values)
   kernel_selfcheck(), cache_info(), first_step_forces() (V-B1 fallback evidence from the kernel's own forces),
   counter_map_check() (kernel counter noise == parallel.philox.lta_noise_block over a whole run)
 CLI (python -m parallel.lta_parallel with PYTHONPATH=src): --vb1, --vb2, --vb3, --probe; see ``main``.
@@ -105,11 +111,13 @@ if _SRC not in sys.path:
 
 import lta_ladder_numba as E  # noqa: E402
 from lta_ladder_numba import (_mol_force, _wrap, _bin, _fr_score, fr_select_native,  # noqa: E402
+                              _laplacian_score, _linear_score, smc_select_native,
                               F_DT, F_NS, F_CPHI, F_CF, F_GPX, F_DPHI, F_FCLIP, F_DCLIP, F_RATE, F_DTEFF, F_SCLIP,
-                              F_BSCALE, F_GRID0, F_QV, F_LQ,
+                              F_BSCALE, F_GRID0, F_QV, F_LQ, F_LAPSCALE,
                               I_N, I_NG, I_NSTEPS, I_WARM, I_BURN, I_FRSTART, I_FREVERY, I_CAP, I_ISFR, I_FRON,
+                              I_SELRULE, I_SMCNB,
                               S_STEP, S_SP, S_REPL, S_NOPP, S_NOPPEV, S_NSCORE, S_NFE, NIST,
-                              A_FS, A_CS, A_FSP, A_CSP, A_BH, A_DH, NA, G_SSTD, G_SMAX, NFST)
+                              A_FS, A_CS, A_FSP, A_CSP, A_BH, A_DH, NA, G_SSTD, G_SMAX, G_NSAT, NFST)
 
 try:  # package import (python -m parallel.lta_parallel, or `import parallel.lta_parallel`)
     from . import philox as PX  # noqa: E402
@@ -120,8 +128,14 @@ from parallel.philox import lta_normals6  # noqa: E402
 ENGINE = "lta_parallel/1"
 NOISE_MODES = ("counter", "replay")
 PAD = 8                                     # busy-time slots one cache line apart
-T_PAR, T_ABF, T_SAVE, T_FR, T_NPAR = range(5)
-NT = 5
+# kernel timer slots; T_FR (the whole selection opportunity) contains T_SCORE (KDE + score + score statistics; 0 for
+# SMC-FR) and T_SELECT (fr_select_native / smc_select_native); the rest of T_FR is the copies and counters
+T_PAR, T_ABF, T_SAVE, T_FR, T_NPAR, T_SCORE, T_SELECT = range(7)
+NT = 7
+# selection methods (paper campaign 2026-12-13): every E.METHODS rule, run by the validated engine's numba functions
+METHODS = E.METHODS
+# keys the validated engine returns only with diagnostics=True; run_arm_parallel(..., score_stats=True) adds them
+SCORE_STAT_KEYS = ("fr_score_nearclip_frac",)
 
 # keys of the validated engine's diagnostics=False result that this engine reproduces (bitwise in replay mode)
 SHARED_KEYS = ("save_step", "save_t", "save_u", "M_all", "C_all", "M_prod", "C_prod", "cum_deaths", "cum_opps",
@@ -372,23 +386,53 @@ def _save(sp, ng, acc, ist, evh, sv_acc, sv_i, sv_evh):
 
 
 @_jit(error_model="numpy")
-def _fr_step(N, ng, cap, fr_on, fp, Kk, php, jp, frb, iopp, q, anc, acc, ist, fst, evh, cnt, pk, raw, sc, touched,
-             dp, cdf, cand, dsel, ssel, F, phi, fl, jb, fused):
-    """Phase (7) of the validated kernel (mode 0, diagnostics off) on the post-move CV (php, jp); with ``fused`` the
-    post-move evaluation (F, phi, fl, jb) of every clone is copied from its source.  Returns the number of FR
-    uniform blocks consumed (0 or 1)."""
+def _fr_step(N, ng, cap, fr_on, selrule, smc_nb, fp, Kk, php, jp, frb, iopp, q, anc, acc, ist, fst, evh, cnt, pk,
+             raw, sc, touched, p2, dp, cdf, cand, dsel, ssel, smc_bins, smc_H, smc_fac, smc_order, smc_sorted,
+             smc_start, smc_off, smc_dead, smc_extra, F, phi, fl, jb, fused, timers, tim):
+    """Phase (7) of the validated kernel (mode 0, diagnostics off) on the post-move CV (php, jp), statement for
+    statement: selrule 4 (SMC-FR) smc_select_native with the opportunity's 2N-uniform block (no score, no score
+    statistics); otherwise _fr_score (the KDE marginal pk of the kernel matrix Kk, historical or image sum, and the
+    uniform FR score), replaced by _laplacian_score (selrule 2, Diffusion) or _linear_score (selrule 3) on the same
+    pk, the score statistics incl. the near-clip fraction (G_NSAT), then fr_select_native with the N + 2 cap block.
+    With ``fused`` the post-move evaluation (F, phi, fl, jb) of every copy is copied from its source (sources never
+    die: birth-death sources have a negative score, deaths a positive one; SMC-FR sources are survivors).  Returns
+    the number of uniform blocks consumed (0 or 1)."""
     ist[S_NOPP] += 1
-    sstd, sabs = _fr_score(php, jp, N, ng, fp[F_DPHI], Kk, fp[F_GRID0], fp[F_QV], fp[F_LQ], fp[F_SCLIP], cnt, pk,
-                           raw, sc, touched)
-    fst[G_SSTD] += sstd
-    if sabs > fst[G_SMAX]:
-        fst[G_SMAX] = sabs
-    ist[S_NSCORE] += 1
     nev = 0
     used = 0
-    if fr_on:
-        nev = fr_select_native(sc, N, cap, fp[F_RATE], fp[F_DTEFF], frb[iopp], cand, dsel, ssel, dp, cdf)
-        used = 1
+    ta = now() if timers else 0.0
+    tb = ta
+    if selrule == 4:
+        if fr_on:
+            nev = smc_select_native(php, N, smc_nb, fp[F_RATE] * fp[F_DTEFF], frb[iopp], smc_bins, smc_H, smc_fac,
+                                    smc_order, smc_sorted, smc_start, smc_off, smc_dead, smc_extra, dsel, ssel)
+            used = 1
+    else:
+        sstd, sabs = _fr_score(php, jp, N, ng, fp[F_DPHI], Kk, fp[F_GRID0], fp[F_QV], fp[F_LQ], fp[F_SCLIP], cnt,
+                               pk, raw, sc, touched)
+        if selrule == 2:
+            sstd, sabs = _laplacian_score(php, N, ng, fp[F_DPHI], pk, fp[F_GRID0], fp[F_LAPSCALE], fp[F_SCLIP], raw,
+                                          sc, p2)
+        elif selrule == 3:
+            sstd, sabs = _linear_score(php, N, ng, fp[F_DPHI], pk, fp[F_GRID0], fp[F_QV], fp[F_SCLIP], raw, sc)
+        nsat = 0
+        for i in range(N):
+            if abs(sc[i]) >= 0.99 * fp[F_SCLIP]:
+                nsat += 1
+        fst[G_NSAT] += nsat / N
+        fst[G_SSTD] += sstd
+        if sabs > fst[G_SMAX]:
+            fst[G_SMAX] = sabs
+        ist[S_NSCORE] += 1
+        if timers:
+            tb = now()
+        if fr_on:
+            nev = fr_select_native(sc, N, cap, fp[F_RATE], fp[F_DTEFF], frb[iopp], cand, dsel, ssel, dp, cdf)
+            used = 1
+    if timers:
+        tc = now()
+        tim[T_SCORE] += tb - ta
+        tim[T_SELECT] += tc - tb
     for t in range(nev):
         d = dsel[t]
         s_ = ssel[t]
@@ -421,7 +465,8 @@ def _fr_step(N, ng, cap, fr_on, fp, Kk, php, jp, frb, iopp, q, anc, acc, ist, fs
 @_jit(parallel=True, error_model="numpy")
 def _kernel(n_eval, fp, ip, Ox, Oy, Oz, Kk, save_steps, noise, frb, k0, k1, counter, timers, t_start, nth,
             q, anc, acc, ist, fst, evh, sv_acc, sv_i, sv_evh, sv_wall, sv_nfe,
-            F, phi, fl, jb, bxs, phin, jn, tf, tc, touched, cnt, pk, raw, sc, dp, cdf, cand, dsel, ssel, tim, busy):
+            F, phi, fl, jb, bxs, phin, jn, tf, tc, touched, cnt, pk, raw, sc, dp, cdf, cand, dsel, ssel, tim, busy,
+            p2, smc_bins, smc_H, smc_fac, smc_order, smc_sorted, smc_start, smc_off, smc_dead, smc_extra):
     """Advance ``n_eval`` evaluated steps in place (state between calls: after the FR opportunity of step k-1 -> k,
     before the evaluation of step k = ist[S_STEP], as the validated kernel).  ``nth`` = numba.get_num_threads() of
     the caller (the number of static walker blocks; passed in because calling numba.get_num_threads() inside the
@@ -436,6 +481,8 @@ def _kernel(n_eval, fp, ip, Ox, Oy, Oz, Kk, save_steps, noise, frb, k0, k1, coun
     cap = ip[I_CAP]
     is_fr = ip[I_ISFR] != 0
     fr_on = ip[I_FRON] != 0
+    selrule = ip[I_SELRULE]
+    smc_nb = ip[I_SMCNB] if ip[I_SMCNB] > 0 else 1
     dt = fp[F_DT]
     ns = fp[F_NS]
     cphi = fp[F_CPHI]
@@ -514,11 +561,15 @@ def _kernel(n_eval, fp, ip, Ox, Oy, Oz, Kk, save_steps, noise, frb, k0, k1, coun
         if fr_now:
             ta = now() if timers else 0.0
             if fuse:
-                iopp += _fr_step(N, ng, cap, fr_on, fp, Kk, phi, jb, frb, iopp, q, anc, acc, ist, fst, evh, cnt, pk,
-                                 raw, sc, touched, dp, cdf, cand, dsel, ssel, F, phi, fl, jb, True)
+                iopp += _fr_step(N, ng, cap, fr_on, selrule, smc_nb, fp, Kk, phi, jb, frb, iopp, q, anc, acc, ist, fst,
+                                 evh, cnt, pk, raw, sc, touched, p2, dp, cdf, cand, dsel, ssel, smc_bins, smc_H,
+                                 smc_fac, smc_order, smc_sorted, smc_start, smc_off, smc_dead, smc_extra, F, phi, fl,
+                                 jb, True, timers, tim)
             else:
-                iopp += _fr_step(N, ng, cap, fr_on, fp, Kk, phin, jn, frb, iopp, q, anc, acc, ist, fst, evh, cnt, pk,
-                                 raw, sc, touched, dp, cdf, cand, dsel, ssel, F, phi, fl, jb, False)
+                iopp += _fr_step(N, ng, cap, fr_on, selrule, smc_nb, fp, Kk, phin, jn, frb, iopp, q, anc, acc, ist,
+                                 fst, evh, cnt, pk, raw, sc, touched, p2, dp, cdf, cand, dsel, ssel, smc_bins, smc_H,
+                                 smc_fac, smc_order, smc_sorted, smc_start, smc_off, smc_dead, smc_extra, F, phi, fl,
+                                 jb, False, timers, tim)
             if timers:
                 tim[T_FR] += now() - ta
         ist[S_STEP] = nxt
@@ -548,17 +599,24 @@ def resolve(cfg, N, seed, n_steps):
     return E.make_cfg(T_K, int(N), int(seed), n_steps=int(n_steps), diagnostics=False, **cc)
 
 
-def _alloc(N, ng, cap, S, nth):
+def _alloc(N, ng, hcap, S, nth, smc_nb=1):
+    """State and work arrays of one job; hcap = the event-histogram width - 1 (cap; N for SMC-FR, which has no cap),
+    smc_nb = the SMC-FR cell count (work arrays sized max(smc_nb, 1) as lta_ladder_numba._run_chunk)."""
+    nbs = max(int(smc_nb), 1)
     return dict(
         anc=np.arange(N, dtype=np.int64), acc=np.zeros((NA, ng)), ist=np.zeros(NIST, dtype=np.int64),
-        fst=np.zeros(NFST), evh=np.zeros(cap + 1, dtype=np.int64), sv_acc=np.zeros((S, 4, ng)),
-        sv_i=np.full((S, 3), -1, dtype=np.int64), sv_evh=np.zeros((S, cap + 1), dtype=np.int64),
+        fst=np.zeros(NFST), evh=np.zeros(hcap + 1, dtype=np.int64), sv_acc=np.zeros((S, 4, ng)),
+        sv_i=np.full((S, 3), -1, dtype=np.int64), sv_evh=np.zeros((S, hcap + 1), dtype=np.int64),
         sv_wall=np.full(S, np.nan), sv_nfe=np.full(S, -1, dtype=np.int64),
         F=np.zeros((N, 2, 3)), phi=np.zeros(N), fl=np.zeros(N), jb=np.zeros(N, dtype=np.int64), bxs=np.zeros(N),
         phin=np.zeros(N), jn=np.zeros(N, dtype=np.int64), tf=np.zeros(ng), tc=np.zeros(ng),
         touched=np.zeros(ng, dtype=np.int64), cnt=np.zeros(ng), pk=np.zeros(ng), raw=np.zeros(N), sc=np.zeros(N),
         dp=np.zeros(N), cdf=np.zeros(N), cand=np.zeros(N, dtype=np.int64), dsel=np.zeros(N, dtype=np.int64),
-        ssel=np.zeros(N, dtype=np.int64), tim=np.zeros(NT), busy=np.zeros(max(nth, 1) * PAD))
+        ssel=np.zeros(N, dtype=np.int64), tim=np.zeros(NT), busy=np.zeros(max(nth, 1) * PAD),
+        p2=np.zeros(ng), smc_bins=np.zeros(N, dtype=np.int64), smc_H=np.zeros(nbs), smc_fac=np.zeros(nbs),
+        smc_order=np.zeros(N, dtype=np.int64), smc_sorted=np.zeros(N, dtype=np.int64),
+        smc_start=np.zeros(nbs, dtype=np.int64), smc_off=np.zeros(N, dtype=np.int64),
+        smc_dead=np.zeros(N, dtype=np.int64), smc_extra=np.zeros(N, dtype=np.int64))
 
 
 def _call(n_eval, fp, ip, Ox, Oy, Oz, Kk, save_steps, noise, frb, k0, k1, counter, timers, t_start, q, st):
@@ -567,14 +625,18 @@ def _call(n_eval, fp, ip, Ox, Oy, Oz, Kk, save_steps, noise, frb, k0, k1, counte
                    np.int64(nth), q, st["anc"], st["acc"], st["ist"], st["fst"], st["evh"], st["sv_acc"], st["sv_i"],
                    st["sv_evh"], st["sv_wall"], st["sv_nfe"], st["F"], st["phi"], st["fl"], st["jb"], st["bxs"],
                    st["phin"], st["jn"], st["tf"], st["tc"], st["touched"], st["cnt"], st["pk"], st["raw"], st["sc"],
-                   st["dp"], st["cdf"], st["cand"], st["dsel"], st["ssel"], st["tim"], st["busy"])
+                   st["dp"], st["cdf"], st["cand"], st["dsel"], st["ssel"], st["tim"], st["busy"],
+                   st["p2"], st["smc_bins"], st["smc_H"], st["smc_fac"], st["smc_order"], st["smc_sorted"],
+                   st["smc_start"], st["smc_off"], st["smc_dead"], st["smc_extra"])
 
 
 def _warmup(fp, ip, Ox, Oy, Oz, Kk, q0, k0, k1, counter, timers, nth):
-    """JIT / cache load and OpenMP pool start: 5 evaluated steps of a dummy job with max(2, nth) walkers, FR at
-    every step (same argument types as the real call, so the real call does not compile)."""
+    """JIT / cache load and OpenMP pool start: 5 evaluated steps of a dummy job with max(2, nth) walkers, selection
+    at every step with the job's selection rule (ABF: the uniform FR score; same argument types as the real call,
+    so the real call does not compile).  SMC-FR: 2 Nw uniforms per opportunity and histograms 0..Nw (no cap)."""
     Nw = max(2, nth)
     ng = int(ip[I_NG])
+    smc = int(ip[I_SELRULE]) == 4
     ipw = ip.copy()
     ipw[I_N] = Nw
     ipw[I_NSTEPS] = 4
@@ -584,9 +646,9 @@ def _warmup(fp, ip, Ox, Oy, Oz, Kk, q0, k0, k1, counter, timers, nth):
     ipw[I_ISFR] = 1
     ipw[I_FRON] = 1
     qw = np.ascontiguousarray(q0[np.arange(Nw) % q0.shape[0]]).copy()
-    stw = _alloc(Nw, ng, 1, 1, nth)
+    stw = _alloc(Nw, ng, Nw if smc else 1, 1, nth, int(ip[I_SMCNB]))
     noise = np.zeros((4 if not counter else 0, Nw, 2, 3))
-    frb = np.random.default_rng(0).random((4, Nw + 2))
+    frb = np.random.default_rng(0).random((4, 2 * Nw if smc else Nw + 2))
     _call(5, fp, ipw, Ox, Oy, Oz, Kk, np.array([2], dtype=np.int64), noise, frb, k0, k1, counter, timers, now(),
           qw, stw)
 
@@ -643,7 +705,7 @@ def _setup(c, method):
     O, a, L = E.framework(c["framework_npz"])
     Ox, Oy, Oz = (np.ascontiguousarray(O[:, k]) for k in range(3))
     fp, ip, beta, fr_on = E._params(c, method, O, a, L, 0)
-    Kk, _, _ = E.kde_matrix(int(c["n_grid"]), float(c["kde_bandwidth"]))
+    Kk, _, _ = E._kde_kernel_for(c)       # kde_matrix (historical) or kde_matrix_images (cfg kde_kernel 'images')
     gens, rng_info = E.seed_streams(c["seed"], N, c["T_K"])
     q = np.ascontiguousarray(E.initial_conditions(gens[0], N, a, L, float(c["r0_bond"])), dtype=np.float64).copy()
     k0, k1 = PX.lta_key(c["seed"], N, c["T_K"])
@@ -654,15 +716,21 @@ def _setup(c, method):
 def _validate(cfg, method, N, seed, n_steps, save_steps, threads, noise, chunk_steps):
     if noise not in NOISE_MODES:
         raise ValueError(f"noise must be one of {NOISE_MODES}, not {noise!r}")
-    if method not in ("abf", "fr"):
-        # E.METHODS also lists 'laplacian' / 'linear' / 'smc', which this backend's kernel does not implement
-        raise ValueError(f"lta_parallel implements 'abf' and 'fr' only, not {method!r}")
+    if method not in METHODS:
+        raise ValueError(f"method must be one of {METHODS}, not {method!r}")
     threads = int(threads)
     if threads < 1:
         raise ValueError("threads must be >= 1")
     c = resolve(cfg, N, seed, n_steps)
-    if method == "fr" and c["N"] < 2:
-        raise ValueError("no FR arm at N = 1 (the uniform score is identically 0): run ABF only")
+    if method != "abf" and c["N"] < 2:
+        raise ValueError("no selection arm at N = 1 (the uniform score is identically 0): run ABF only")
+    if method == "laplacian" and (not math.isfinite(float(c["laplacian_scale"]))
+                                  or float(c["laplacian_scale"]) <= 0):
+        raise ValueError("laplacian_scale must be positive and finite")
+    if int(c.get("fr_stop_steps", -1)) >= 0 or c.get("fr_controller"):
+        # lta_ladder_numba's fixed / online (R2) selection stop is not implemented in this kernel: refuse rather
+        # than run the selection to the end
+        raise ValueError("fr_stop_steps / fr_controller (R2) are not implemented in the parallel engine")
     save_steps = np.ascontiguousarray(np.asarray(save_steps, dtype=np.int64).ravel())
     if save_steps.size and (np.any(np.diff(save_steps) <= 0) or save_steps[0] < 0
                             or save_steps[-1] > c["n_steps"]):
@@ -676,10 +744,13 @@ def _validate(cfg, method, N, seed, n_steps, save_steps, threads, noise, chunk_s
 
 
 def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, noise, timers=True, chunk_steps=None,
-                     _noise_override=None):
-    """Run ONE arm ('abf' or 'fr') of one LTA (N, seed) job on the walker-parallel engine (frozen interface).
+                     score_stats=False, _noise_override=None):
+    """Run ONE arm (method in METHODS: 'abf' | 'fr' | 'laplacian' | 'linear' | 'smc') of one LTA (N, seed) job on
+    the walker-parallel engine (frozen interface).
 
-    cfg         equal-budget engine_cfg (``lta_ladder_numba.make_cfg(150.0, N, seed, **cfg)``; diagnostics forced off)
+    cfg         equal-budget engine_cfg (``lta_ladder_numba.make_cfg(150.0, N, seed, **cfg)``; diagnostics forced off);
+                the validated engine's opt-in kde_kernel ('historical' default | 'images') and smc_bins apply;
+                fr_stop_steps >= 0 and fr_controller (R2) are refused (not implemented here)
     save_steps  sorted unique completed-step counts in [0, n_steps]
     threads     numba threads (numba.set_num_threads; restored on return; must be <= NUMBA_NUM_THREADS, numba's
                 pool size, default the host CPU count)
@@ -687,6 +758,8 @@ def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, nois
     timers      in-kernel phase timers (see module docstring)
     chunk_steps evaluated steps per kernel call (default: replay max(1, 1e6 // N) as the validated engine,
                 counter max(1, 4e6 // N)); results do not depend on it
+    score_stats  True adds SCORE_STAT_KEYS (fr_score_nearclip_frac: the validated engine's diagnostics-only score
+                statistic, always accumulated, as there)
     _noise_override  test hook: callable(step0, n_moves) -> (n_moves, N, 2, 3) noise used in replay mode
 
     The first call in a process runs ``kernel_selfcheck`` (milliseconds once compiled; it also absorbs the JIT /
@@ -700,10 +773,12 @@ def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, nois
     extra = dict(selfcheck=dict(passed=sc["passed"], wall_s=sc["wall_s"], ran_in_this_call=ran_now,
                                 fr_events=sc["fr_events"], N=sc["N"], n_steps=sc["n_steps"], seed=sc["seed"],
                                 pid=sc["pid"]))
-    return _run(c, method, save_steps, threads, noise, bool(timers), chunk_steps, _noise_override, extra)
+    return _run(c, method, save_steps, threads, noise, bool(timers), chunk_steps, _noise_override, extra,
+                score_stats=bool(score_stats))
 
 
-def _run(c, method, save_steps, threads, noise, timers, chunk_steps, noise_override=None, meta_extra=None):
+def _run(c, method, save_steps, threads, noise, timers, chunk_steps, noise_override=None, meta_extra=None,
+         score_stats=False):
     """The engine on an already validated job (``_validate``); no self-check."""
     reset_ok = E._reset_peak_rss()
     N = c["N"]
@@ -716,13 +791,15 @@ def _run(c, method, save_steps, threads, noise, timers, chunk_steps, noise_overr
     gen_noise, gen_fr = s["gen_noise"], s["gen_fr"]
     ng = int(c["n_grid"])
     cap = int(c["cap"])
+    hcap = N if method == "smc" else cap                 # SMC-FR has no cap: its histograms run to N
+    blk = E.selection_block_width(c, method)            # uniforms per opportunity: N + 2 cap, or 2 N (SMC-FR)
     fr_start, fr_every = int(c["fr_start_steps"]), int(c["fr_every"])
 
     prev_threads = numba.get_num_threads()
     numba.set_num_threads(threads)
     try:
         nth = numba.get_num_threads()
-        st = _alloc(N, ng, cap, save_steps.size, nth)
+        st = _alloc(N, ng, hcap, save_steps.size, nth, int(ip[I_SMCNB]))
         tw = time.perf_counter()
         _warmup(fp, ip, Ox, Oy, Oz, Kk, q, k0, k1, counter, timers, nth)
         warmup_s = time.perf_counter() - tw
@@ -730,7 +807,7 @@ def _run(c, method, save_steps, threads, noise, timers, chunk_steps, noise_overr
         if layer != "omp":
             raise RuntimeError(f"numba threading layer is {layer!r}, the backend requires 'omp'")
         empty_noise = np.zeros((0, N, 2, 3))
-        empty_frb = np.zeros((0, N + 2 * cap))
+        empty_frb = np.zeros((0, blk))
         ist = st["ist"]
         t_noise = 0.0
         t_frdraw = 0.0
@@ -751,10 +828,10 @@ def _run(c, method, save_steps, threads, noise, timers, chunk_steps, noise_overr
                 else:
                     nz = gen_noise.standard_normal((n_moves, N, 2, 3))
                 t_noise += now() - t0
-            if method == "fr" and fr_on:
+            if method != "abf" and fr_on:
                 t0 = now()
                 n_opp = E._n_opps_in(step0 + 1, step0 + n_moves, fr_start, fr_every)
-                frb = gen_fr.random((n_opp, N + 2 * cap))
+                frb = gen_fr.random((n_opp, blk))
                 t_frdraw += now() - t0
             else:
                 n_opp = 0
@@ -785,15 +862,31 @@ def _run(c, method, save_steps, threads, noise, timers, chunk_steps, noise_overr
         t_save = float(tim[T_SAVE])
         t_other = wall_total - (t_fm + t_sync + t_abf + t_fr + t_save + t_noise)
         npar = int(tim[T_NPAR])
+        t_sel = dict(t_sel_score_s=float(tim[T_SCORE]), t_sel_select_s=float(tim[T_SELECT]),
+                     t_sel_apply_s=float(tim[T_FR] - tim[T_SCORE] - tim[T_SELECT]), t_sel_uniform_draw_s=t_frdraw)
     else:
         t_fm = t_sync = t_abf = t_fr = t_save = t_other = float("nan")
         npar = -1
+        t_sel = dict(t_sel_score_s=float("nan"), t_sel_select_s=float("nan"), t_sel_apply_s=float("nan"),
+                     t_sel_uniform_draw_s=float("nan"))
     sv_acc, sv_i = st["sv_acc"], st["sv_i"]
     acc = st["acc"]
     peak, peak_method = E._peak_rss_mb(reset_ok)
     extra = dict(n_chunks=n_chunks, n_saves=int(S), peak_rss_method=peak_method,
                  run_end_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                 keys_shared_with_validated=list(SHARED_KEYS), cost_keys=list(COST_KEYS))
+                 keys_shared_with_validated=list(SHARED_KEYS), cost_keys=list(COST_KEYS),
+                 selection_rule=E.SELECTION_RULE_NAME[method], selection_rule_code=int(ip[I_SELRULE]),
+                 kde_kernel=c.get("kde_kernel", "historical"),
+                 smc_bins=(int(ip[I_SMCNB]) if method == "smc" else None),
+                 laplacian_scale=float(c["laplacian_scale"]), selection_block_width=int(blk),
+                 histogram_bins=int(hcap) + 1, selection_functions=_selection_functions(method),
+                 score_stats_returned=bool(score_stats),
+                 selection_timers=dict(t_sel, n_opportunities=int(ist[S_NOPP]),
+                                       definition=("t_fr_s = t_sel_score_s (_fr_score KDE marginal + score, "
+                                                   "+ _laplacian_score / _linear_score, + score statistics; 0 for "
+                                                   "SMC-FR) + t_sel_select_s (fr_select_native / smc_select_native) "
+                                                   "+ t_sel_apply_s (copies, histograms, counters) + "
+                                                   "t_sel_uniform_draw_s (PCG64 child-2 blocks, Python)")))
     extra.update(meta_extra or {})
     meta = _meta(c, method, threads, noise, timers, chunk_steps, layer, fr_on, k0, k1, s["rng_info"], extra)
     res = dict(
@@ -819,7 +912,19 @@ def _run(c, method, save_steps, threads, noise, timers, chunk_steps, noise_overr
         threads=np.int64(nth), noise_mode=noise, engine=ENGINE, peak_rss_mb=np.float64(peak),
         meta=json.dumps(meta, sort_keys=True, default=str),
     )
+    if score_stats:
+        res["fr_score_nearclip_frac"] = np.float64(st["fst"][G_NSAT] / max(int(ist[S_NSCORE]), 1))
     return res
+
+
+def _selection_functions(method):
+    """The validated engine's numba functions one selection opportunity of `method` calls (meta record)."""
+    if method == "abf":
+        return "none (ABF)"
+    if method == "smc":
+        return "lta_ladder_numba.smc_select_native (2 N uniforms per opportunity)"
+    extra = dict(fr="", laplacian=" -> _laplacian_score", linear=" -> _linear_score")[method]
+    return f"lta_ladder_numba._fr_score (kernel matrix: cfg kde_kernel){extra} -> fr_select_native (N + 2 cap uniforms)"
 
 
 # =====================================================================================
