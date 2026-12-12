@@ -12,11 +12,16 @@ Structure
   slot-order sum, bitwise, at any thread count), barrier, bias read + Euler-Maruyama move (+ the next step's force
   of the same walker).  One OpenMP parallel region per kernel call, two barriers per step.
 * The driver ``_drive_chunk`` is an @njit function that loops over the segments of a chunk and calls the kernel
-  through its ctypes function pointer (no Python per segment); after a segment it runs FR (validated numba
-  ``kde_density``, ``uniform_scores``, ``fr_resample`` with the opportunity's fixed block of
-  L = N + cap + max(N, cap) uniforms of PCG64(SeedSequence([seed, N, 1])), drawn per chunk in Python exactly as
-  ``run_arm`` draws them), the gather and counters of ``_advance``'s diagnostics-off path, then the save.
-  A segment ends at the next FR loop step + 1, the next save, or (replay) the noise-buffer length.
+  through its ctypes function pointer (no Python per segment); after a segment it runs the selection with the
+  validated numba functions and the opportunity's fixed block of L = N + cap + max(N, cap) uniforms of
+  PCG64(SeedSequence([seed, N, 1])), drawn per chunk in Python exactly as ``run_arm`` draws them, then the gather,
+  counters and score statistics of ``_advance``'s diagnostics-off path, then the save.  Methods (paper campaign
+  2026-12-13, gl.METHODS): 'fr' kde -> ``uniform_scores`` -> ``fr_resample``; 'linear' kde -> ``linear_scores`` ->
+  ``fr_resample``; 'laplacian' (Diffusion) kde -> ``laplacian_scores`` (cfg laplacian_scale) -> ``fr_resample``;
+  'smc' ``smc_select`` (no KDE / score / clip / cap; cfg smc_bins cells; histograms 0..N); 'abf' none.  kde is
+  ``kde_density`` (cfg kde_kernel 'historical', the default) or ``kde_density_mat`` with
+  ``neumann_image_kernel_matrix(eta)`` (kde_kernel 'images').
+  A segment ends at the next selection loop step + 1, the next save, or (replay) the noise-buffer length.
 * Kernel variants (``variant=`` / env GW_PARALLEL_VARIANT; all bitwise the same result, all covered by the tests):
   'owner_omp' (DEFAULT: the design brief's bin-owner deposit, two ``#pragma omp barrier`` per step),
   'replicated_omp' (every thread adds all N deposits in slot order into a private copy of the table: one barrier
@@ -36,9 +41,11 @@ Result contract: ``run_arm_parallel`` returns every key ``gateway_ladder_numba.r
 returns except the wall/provenance keys (wall_s, peak_rss_mb, n_checkpoints_written, resumed_from, meta), with the
 same names, dtypes and conventions (pre-deposit accumulators, N force evaluations per completed step), plus
 wall_s_at_save, n_force_evals_at_save (N k), wall_total_s, warmup_s, t_force_move_s, t_abf_s (deposit + bias
-read), t_sync_s (region launch + barrier + join waits), t_fr_s (incl. drawing the FR uniform blocks), t_save_s,
+read), t_sync_s (region launch + barrier + join waits), t_fr_s (the whole selection of every method, incl. drawing
+the uniform blocks; its split KDE + score / resampling / gather / draws is in meta timers_extra), t_save_s,
 threads, noise_mode, engine ('gateway_parallel/1') and meta (a JSON string: sources' sha256, git commit, compiler,
-flags, library versions, host, cpus, OpenMP binding, TSC frequency, driver overhead, extra timers, run signature).
+flags, library versions, host, cpus, OpenMP binding, TSC frequency, driver overhead, extra timers, run signature);
+with score_stats=True also sel_score_stats_cum (the validated engine returns it only with diagnostics=True).
 meta['cpus'] is the process allocation, os.sched_getaffinity(0) read at IMPORT (before this module loads libgomp:
 with OMP_PROC_BIND=close libgomp binds the initial thread to place 0 when it loads, after which the process-wide
 call returns that one cpu); the master's post-binding affinity is meta['cpus_master_bound'] and the team's cpus
@@ -79,6 +86,7 @@ counter map (step, slot, 0, 0) is the coordinate-wise embedding (injective for s
 backend's parallel.philox.check_counter_injective(N, n_steps, words=1) states it for one configuration).
 
 CLI (PYTHONPATH=src):  python -m parallel.gateway_parallel --vb1 --N 512 --method fr --threads 1,4,16 --out v.json
+                       (--method abf|fr|laplacian|linear|smc, --kde-kernel historical|images for vb1 / vb2 / probe)
                        python -m parallel.gateway_parallel --vb2 --N 512 --method fr --threads 1,2,4,8,16 --out v.json
                        python -m parallel.gateway_parallel --vb5 --N 512 --threads 16 --out v.json
                        python -m parallel.gateway_parallel --probe 512 16 20000   (development only)
@@ -164,9 +172,16 @@ N_ACC = 16                            # gw_kernel.c acc[] length
 # integer-counter slots shared with the validated engine
 I_SPTR, I_NOPP, I_NOPP_EV, I_KD, I_KC, I_DEATHS = gl.I_SPTR, gl.I_NOPP, gl.I_NOPP_EV, gl.I_KD, gl.I_KC, gl.I_DEATHS
 I_NFE, I_STEP, I_NOPP_D, N_ICTR = gl.I_NFE, gl.I_STEP, gl.I_NOPP_D, gl.N_ICTR
-# driver timer slots (seconds, CLOCK_MONOTONIC)
-TI_KERNEL, TI_FR, TI_SAVE, TI_REPLAY, TI_NSEG, TI_NFR = range(6)
+# driver timer slots (seconds, CLOCK_MONOTONIC); TI_FR is the whole selection opportunity, split into
+# TI_SEL_SCORE (KDE + score + score statistics; 0 for SMC-FR), TI_SEL_DRAW (fr_resample / smc_select) and the rest
+# (gather, counters, histograms)
+TI_KERNEL, TI_FR, TI_SAVE, TI_REPLAY, TI_NSEG, TI_NFR, TI_SEL_SCORE, TI_SEL_DRAW = range(8)
 N_TI = 8
+# selection methods (paper campaign 2026-12-13): every gl.METHODS rule, run by the validated engine's numba functions
+METHODS = gl.METHODS
+KDE_KERNELS = ("historical", "images")
+# keys the validated engine returns only with diagnostics=True; run_arm_parallel(..., score_stats=True) adds them
+SCORE_STAT_KEYS = ("sel_score_stats_cum",)
 
 
 def _sha256_file(path):
@@ -333,12 +348,15 @@ def omp_binding(threads):
 # numba driver
 # ---------------------------------------------------------------------------------------------------------------
 @njit
-def _record_save(sptr, Mh, Ch, ictr, ev_hist, dh_hist, o_M, o_C, o_fr, o_evh, o_dth, o_nfe, o_wall, wall):
-    """gateway_ladder_numba._rec_save with diag off, plus the wall stamp and the force-evaluation count."""
+def _record_save(sptr, Mh, Ch, ictr, ev_hist, dh_hist, sc, o_M, o_C, o_fr, o_evh, o_dth, o_sc, o_nfe, o_wall, wall):
+    """gateway_ladder_numba._rec_save with diag off (incl. the score statistics sc, which it saves for every
+    save), plus the wall stamp and the force-evaluation count."""
     nb = Mh.shape[0]
     for j in range(nb):
         o_M[sptr, j] = Mh[j]
         o_C[sptr, j] = Ch[j]
+    for k in range(sc.shape[0]):
+        o_sc[sptr, k] = sc[k]
     o_fr[sptr, 0] = ictr[I_DEATHS]
     o_fr[sptr, 1] = ictr[I_KD]
     o_fr[sptr, 2] = ictr[I_KC]
@@ -357,11 +375,18 @@ def _drive_chunk(c0, c1, N, fe, do_fr, gamma, ramp_steps, score_clip, cap, kern,
                  save_at, max_seg, fill, zext, t0,
                  ip, dp, key, X, Y, Mh, Ch, fx, fy, jb, bias, zbuf, fctr, acc,
                  ictr, ev_hist, dh_hist, o_M, o_C, o_fr, o_evh, o_dth, o_nfe, o_wall,
-                 p, hist, Sc, sel, die_c, clone_c, pool, tmpx, tmpy, ocnt, tim):
-    """Advance loop steps [c0, c1) segment by segment: kernel, then FR (if the segment's last loop step is an FR
-    step), then the save (if one is due at the segment end).  fill: 0 = draw the replay noise from numba's MT
-    (validated order), 1 = counter mode (noise inside the kernel), 2 = test hook: replay noise read from zext
-    (layout [step][zx|zy][slot] over the whole run).  Returns the number of FR opportunities used (ubuf blocks)."""
+                 p, hist, Sc, sel, die_c, clone_c, pool, tmpx, tmpy, ocnt, tim,
+                 selection_rule, laplacian_scale, kmat, smc_nb, sc, o_sc,
+                 smc_bins_, smc_H, smc_fac, smc_order, smc_sorted, smc_start, smc_off, smc_dead, smc_extra):
+    """Advance loop steps [c0, c1) segment by segment: kernel, then the selection (if the segment's last loop step
+    is a selection step), then the save (if one is due at the segment end).  fill: 0 = draw the replay noise from
+    numba's MT (validated order), 1 = counter mode (noise inside the kernel), 2 = test hook: replay noise read from
+    zext (layout [step][zx|zy][slot] over the whole run).  The selection block is gateway_ladder_numba._advance's
+    (diagnostics off), statement for statement: selection_rule 1 FR (uniform_scores), 2 Diffusion
+    (laplacian_scores), 3 Linear (linear_scores), each after kde_density (historical kernel) or kde_density_mat with
+    kmat (image kernel, kmat.shape[0] > 0), then fr_resample; 4 SMC-FR (smc_select: no KDE, score, clip or cap);
+    the score statistics sc as _advance.  Returns the number of selection opportunities used (ubuf blocks)."""
+    use_kmat = kmat.shape[0] > 0
     n_saves = save_at.shape[0]
     sptr = ictr[I_SPTR]
     kopp = 0
@@ -406,19 +431,54 @@ def _drive_chunk(c0, c1, N, fe, do_fr, gamma, ramp_steps, score_clip, cap, kern,
         ictr[I_NFE] += N * (end - step)
         tim[TI_NSEG] += 1.0
         sl = end - 1
-        # --- uniform FR on the post-move positions (gateway_ladder_numba._advance, diagnostics off) ---
+        # --- selection on the post-move positions (gateway_ladder_numba._advance, diagnostics off) ---
         if do_fr and (sl % fe) == 0:
             ta = _c_now()
             if ramp_steps > 0:
                 g = gamma * (1.0 - math.exp(-sl / ramp_steps))
             else:
                 g = gamma
-            gl.kde_density(X, N, kern, r_eta, dx, p, hist)
-            gl.uniform_scores(X, N, p, dx, score_clip, Sc)
-            kd, kc, nu = gl.fr_resample(Sc, N, g, dt_fr, cap, sel, die_c, clone_c, pool, ubuf, kopp * ublk, False)
+            if selection_rule == 4:
+                # SMC-FR: no KDE, score, clip or cap; kd = kc = replaced walkers (sel is the identity if 0)
+                tb = ta
+                nrep, nu = gl.smc_select(X, N, smc_nb, g * dt_fr, sel, smc_bins_, smc_H, smc_fac, smc_order,
+                                         smc_sorted, smc_start, smc_off, smc_dead, smc_extra, ubuf, kopp * ublk,
+                                         False)
+                kd = nrep
+                kc = nrep
+                sc[3] += nrep
+            else:
+                if use_kmat:
+                    gl.kde_density_mat(X, N, kmat, dx, p, hist)
+                else:
+                    gl.kde_density(X, N, kern, r_eta, dx, p, hist)
+                if selection_rule == 2:
+                    gl.laplacian_scores(X, N, p, dx, laplacian_scale, score_clip, Sc)
+                elif selection_rule == 3:
+                    gl.linear_scores(X, N, p, dx, score_clip, Sc)
+                else:
+                    gl.uniform_scores(X, N, p, dx, score_clip, Sc)
+                ms = 0.0
+                nsat = 0
+                for i in range(N):
+                    ms += Sc[i]
+                    if abs(Sc[i]) >= 0.99 * score_clip:
+                        nsat += 1
+                ms /= N
+                sc[0] += ms
+                sc[1] += abs(ms)
+                sc[2] += nsat / N
+                tb = _c_now()
+                kd, kc, nu = gl.fr_resample(Sc, N, g, dt_fr, cap, sel, die_c, clone_c, pool, ubuf, kopp * ublk,
+                                            False)
+                sc[4] += abs(kd - kc)
+            tc = _c_now()
             kopp += 1
             ictr[I_NOPP] += 1
-            ev_hist[kd + kc] += 1
+            if selection_rule == 4:
+                ev_hist[kd] += 1
+            else:
+                ev_hist[kd + kc] += 1
             nde = 0
             if kd + kc > 0:
                 ictr[I_NOPP_EV] += 1
@@ -440,15 +500,18 @@ def _drive_chunk(c0, c1, N, fe, do_fr, gamma, ramp_steps, score_clip, cap, kern,
                 ictr[I_DEATHS] += nde
                 if nde > 0:
                     ictr[I_NOPP_D] += 1
-            if nde > cap:
+            if selection_rule != 4 and nde > cap:
                 raise RuntimeError("realised deaths exceed the cap at one FR opportunity")
             dh_hist[nde] += 1
             tim[TI_FR] += _c_now() - ta
+            tim[TI_SEL_SCORE] += tb - ta
+            tim[TI_SEL_DRAW] += tc - tb
             tim[TI_NFR] += 1.0
         # --- save after `end` completed steps ---
         if sptr < n_saves and save_at[sptr] == end:
             ta = _c_now()
-            _record_save(sptr, Mh, Ch, ictr, ev_hist, dh_hist, o_M, o_C, o_fr, o_evh, o_dth, o_nfe, o_wall, ta - t0)
+            _record_save(sptr, Mh, Ch, ictr, ev_hist, dh_hist, sc, o_M, o_C, o_fr, o_evh, o_dth, o_sc, o_nfe, o_wall,
+                         ta - t0)
             sptr += 1
             tim[TI_SAVE] += _c_now() - ta
         step = end
@@ -460,8 +523,30 @@ def _drive_chunk(c0, c1, N, fe, do_fr, gamma, ramp_steps, score_clip, cap, kern,
 # ---------------------------------------------------------------------------------------------------------------
 # one run of the code path (used for the warm-up and the timed run)
 # ---------------------------------------------------------------------------------------------------------------
+def _selection_setup(c, method, N, cap):
+    """The selection constants of gateway_ladder_numba.run_arm: rule code, image-kernel matrix (np.zeros((0, 0)) =
+    historical kernel), SMC cell count and the histogram width (SMC-FR has no cap: bins 0..N)."""
+    dx = gl.grid_dx()
+    kde_kernel = c.get("kde_kernel", "historical")
+    kmat = gl.neumann_image_kernel_matrix(float(c["eta"]), dx) if kde_kernel == "images" else np.zeros((0, 0))
+    smc_nb = int(c.get("smc_bins", gl.SMC_BINS_DEFAULT))
+    hcap = N if method == "smc" else cap
+    return dict(rule=int(gl.SELECTION_RULE[method]), kde_kernel=kde_kernel, kmat=kmat, smc_nb=smc_nb, hcap=hcap)
+
+
+def _selection_functions(method, kde_kernel):
+    """The validated engine's numba functions one selection opportunity of `method` calls (meta record)."""
+    if method == "abf":
+        return "none (ABF)"
+    if method == "smc":
+        return "gateway_ladder_numba.smc_select (uniform block L per opportunity, as every rule)"
+    kde = "kde_density_mat (neumann_image_kernel_matrix)" if kde_kernel == "images" else "kde_density"
+    score = dict(fr="uniform_scores", laplacian="laplacian_scores", linear="linear_scores")[method]
+    return f"gateway_ladder_numba.{kde} -> {score} -> fr_resample"
+
+
 def _core(c, kn, N, seed, n_steps, save_at, x0, y0, is_fr, noise_seed, key, threads, fill, timers, zext=None,
-          chunk_opps=CHUNK_OPPS, variant=0, sample_log2=TIMER_SAMPLE_LOG2):
+          chunk_opps=CHUNK_OPPS, variant=0, sample_log2=TIMER_SAMPLE_LOG2, method="fr"):
     lib = load_kernel()
     nb = int(c["nb"])
     h = float(c["h"])
@@ -469,6 +554,8 @@ def _core(c, kn, N, seed, n_steps, save_at, x0, y0, is_fr, noise_seed, key, thre
     kern, r_eta = gl.gaussian_kernel_np(float(c["eta"]), dx)
     cap, L, fe = int(kn["cap"]), int(kn["fr_block"]), int(kn["fr_every"])
     do_fr = bool(is_fr and N >= 2)
+    sset = _selection_setup(c, method, N, cap)
+    hcap, smc_nb = sset["hcap"], sset["smc_nb"]
     S = len(save_at)
     X = _aligned_zeros(N)
     X[:] = x0
@@ -482,13 +569,15 @@ def _core(c, kn, N, seed, n_steps, save_at, x0, y0, is_fr, noise_seed, key, thre
     bias = _aligned_zeros(N)
     ictr = np.zeros(N_ICTR, dtype=np.int64)
     fctr = np.zeros(1)
-    ev_hist = np.zeros(cap + 1, dtype=np.int64)
-    dh_hist = np.zeros(cap + 1, dtype=np.int64)
+    ev_hist = np.zeros(hcap + 1, dtype=np.int64)
+    dh_hist = np.zeros(hcap + 1, dtype=np.int64)
+    sc = np.zeros(gl.N_SCORE_STATS)
     o_M = np.zeros((S, nb))
     o_C = np.zeros((S, nb))
     o_fr = np.zeros((S, 6), dtype=np.int64)
-    o_evh = np.zeros((S, cap + 1), dtype=np.int64)
-    o_dth = np.zeros((S, cap + 1), dtype=np.int64)
+    o_evh = np.zeros((S, hcap + 1), dtype=np.int64)
+    o_dth = np.zeros((S, hcap + 1), dtype=np.int64)
+    o_sc = np.zeros((S, gl.N_SCORE_STATS))
     o_nfe = np.zeros(S, dtype=np.int64)
     o_wall = np.full(S, np.nan)
     p = np.zeros(gl.N_GRID)
@@ -501,6 +590,16 @@ def _core(c, kn, N, seed, n_steps, save_at, x0, y0, is_fr, noise_seed, key, thre
     tmpx = np.zeros(N)
     tmpy = np.zeros(N)
     ocnt = np.zeros(N, dtype=np.int64)
+    # SMC-FR work arrays (gateway_ladder_numba._advance's shapes)
+    smc_bins_ = np.zeros(N, dtype=np.int64)
+    smc_H = np.zeros(max(smc_nb, 1))
+    smc_fac = np.zeros(max(smc_nb, 1))
+    smc_order = np.zeros(N, dtype=np.int64)
+    smc_sorted = np.zeros(N, dtype=np.int64)
+    smc_start = np.zeros(max(smc_nb, 1), dtype=np.int64)
+    smc_off = np.zeros(N, dtype=np.int64)
+    smc_dead = np.zeros(N, dtype=np.int64)
+    smc_extra = np.zeros(N, dtype=np.int64)
     mode = 0 if fill in (0, 2) else 1
     # kernel timer mode (gw_kernel.c ip[6]) m = 1 + sample_log2: m = 1 every step; m >= 2 sampling gaps uniform on
     # [1, 2^m] (mean ~2^(m-1) = 2^sample_log2)
@@ -536,8 +635,8 @@ def _core(c, kn, N, seed, n_steps, save_at, x0, y0, is_fr, noise_seed, key, thre
     tsc0 = lib.gw_rdtsc()
     ta = lib.gw_now()
     while ictr[I_SPTR] < S and save_at[ictr[I_SPTR]] == 0:          # saves of the initial state
-        _record_save(ictr[I_SPTR], Mh, Ch, ictr, ev_hist, dh_hist, o_M, o_C, o_fr, o_evh, o_dth, o_nfe, o_wall,
-                     lib.gw_now() - t0)
+        _record_save(ictr[I_SPTR], Mh, Ch, ictr, ev_hist, dh_hist, sc, o_M, o_C, o_fr, o_evh, o_dth, o_sc, o_nfe,
+                     o_wall, lib.gw_now() - t0)
         ictr[I_SPTR] += 1
     t_save_py += lib.gw_now() - ta
     step = 0
@@ -557,7 +656,9 @@ def _core(c, kn, N, seed, n_steps, save_at, x0, y0, is_fr, noise_seed, key, thre
                             save_at, max_seg, int(fill), zext, t0,
                             ip, dp, keyarr, X, Y, Mh, Ch, fx, fy, jb, bias, zbuf, fctr, acc,
                             ictr, ev_hist, dh_hist, o_M, o_C, o_fr, o_evh, o_dth, o_nfe, o_wall,
-                            p, hist, Sc, sel, die_c, clone_c, pool, tmpx, tmpy, ocnt, tim)
+                            p, hist, Sc, sel, die_c, clone_c, pool, tmpx, tmpy, ocnt, tim,
+                            sset["rule"], float(c["laplacian_scale"]), sset["kmat"], int(smc_nb), sc, o_sc,
+                            smc_bins_, smc_H, smc_fac, smc_order, smc_sorted, smc_start, smc_off, smc_dead, smc_extra)
         if used != n_opp:
             raise RuntimeError(f"FR opportunities used {used} != drawn blocks {n_opp} in chunk [{step}, {c1})")
         if fill == 0 and gl.mt_has_gauss() != 0:
@@ -570,9 +671,9 @@ def _core(c, kn, N, seed, n_steps, save_at, x0, y0, is_fr, noise_seed, key, thre
     if int(ictr[I_SPTR]) != S or int(ictr[I_NFE]) != N * int(n_steps) or int(ictr[I_STEP]) != int(n_steps):
         raise RuntimeError("run incomplete: not every save fired or the force count is wrong")
     return dict(X=X.copy(), Y=Y.copy(), ictr=ictr, fctr=fctr, ev_hist=ev_hist, dh_hist=dh_hist, o_M=o_M, o_C=o_C,
-                o_fr=o_fr, o_evh=o_evh, o_dth=o_dth, o_nfe=o_nfe, o_wall=o_wall, acc=acc, tim=tim, t0=t0, t_end=t_end,
-                tsc0=tsc0, tsc_end=tsc_end, t_fr_py=t_fr_py, t_save_py=t_save_py, n_chunks=n_chunks,
-                max_seg=max_seg)
+                o_fr=o_fr, o_evh=o_evh, o_dth=o_dth, o_sc=o_sc, o_nfe=o_nfe, o_wall=o_wall, acc=acc, tim=tim, t0=t0,
+                t_end=t_end, tsc0=tsc0, tsc_end=tsc_end, t_fr_py=t_fr_py, t_save_py=t_save_py, n_chunks=n_chunks,
+                max_seg=max_seg, sset=sset)
 
 
 def _check_model(cfg):
@@ -595,13 +696,16 @@ def _peak_rss_mb():
 
 
 def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, noise, timers=True, warmup=True,
-                     variant=None, _noise_ext=None, _timer_sample_log2=None):
-    """Run ONE arm (method 'abf' | 'fr') of the gateway (N, seed) job for n_steps loop steps on `threads` OpenMP
-    threads with `noise` 'replay' | 'counter'; returns the result dict (module docstring).  warmup=False skips the
-    warm-up run (tests only: the timers then include JIT compilation).  variant: kernel variant name (VARIANTS;
-    default DEFAULT_VARIANT = env GW_PARALLEL_VARIANT or 'replicated_dissem', Amendment 2); every variant computes bitwise the same
-    result.  _noise_ext (test hook, replay layout (n_steps, 2, N)) replaces the replay stream by the given
-    normals.  _timer_sample_log2 (development / tests): timer sampling with mean gap ~2^k steps (default
+                     variant=None, score_stats=False, _noise_ext=None, _timer_sample_log2=None):
+    """Run ONE arm (method in METHODS: 'abf' | 'fr' | 'laplacian' | 'linear' | 'smc') of the gateway (N, seed) job
+    for n_steps loop steps on `threads` OpenMP threads with `noise` 'replay' | 'counter'; returns the result dict
+    (module docstring).  cfg may set the validated engine's opt-in kde_kernel ('historical' default | 'images')
+    and smc_bins.  warmup=False skips the warm-up run (tests only: the timers then include JIT compilation).
+    variant: kernel variant name (VARIANTS; default DEFAULT_VARIANT = env GW_PARALLEL_VARIANT or
+    'replicated_dissem', Amendment 2); every variant computes bitwise the same result.  score_stats=True adds
+    SCORE_STAT_KEYS (sel_score_stats_cum: the validated engine's diagnostics-only score statistics, always
+    accumulated, as there).  _noise_ext (test hook, replay layout (n_steps, 2, N)) replaces the replay stream by
+    the given normals.  _timer_sample_log2 (development / tests): timer sampling with mean gap ~2^k steps (default
     TIMER_SAMPLE_LOG2; 0 = phase reads on every step, the full-cost instrumentation)."""
     t_entry = time.monotonic()            # CLOCK_MONOTONIC, the clock of gw_now()
     lib = load_kernel()
@@ -617,10 +721,8 @@ def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, nois
     if not 0 <= slog2 <= 30:
         raise ValueError("_timer_sample_log2 must be in [0, 30]")
     _check_model(cfg)
-    if method not in ("abf", "fr"):
-        # gl._prepare also accepts 'laplacian' / 'linear' / 'smc' (paper campaign 2026-12-13), which this C kernel
-        # does not implement: refuse instead of silently running the uniform FR score
-        raise ValueError(f"the C/OpenMP gateway backend implements 'abf' and 'fr' only, not {method!r}")
+    if method not in METHODS:
+        raise ValueError(f"method must be one of {METHODS}, not {method!r}")
     clean_cfg = {k: v for k, v in (cfg or {}).items() if k not in ("alpha", "lam", "model")}
     P = gl._prepare(clean_cfg, method, N, seed, n_steps, save_steps, None, None, False, None, None, False)
     c, kn, h, N, seed, n_steps, is_fr = P["c"], P["kn"], P["h"], P["N"], P["seed"], P["n_steps"], P["is_fr"]
@@ -637,9 +739,10 @@ def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, nois
         n_w = int(min(n_steps, (2 * fe + 2) if is_fr else 512))
         zw = None if _noise_ext is None else np.ascontiguousarray(_noise_ext).reshape(-1)[: 2 * N * n_w]
         _core(c, kn, N, seed, n_w, np.array([n_w], dtype=np.int64), x0, y0, is_fr, noise_seed, key, threads, fill,
-              timers, zext=zw, variant=VARIANTS[variant], sample_log2=slog2)
+              timers, zext=zw, variant=VARIANTS[variant], sample_log2=slog2, method=method)
     R = _core(c, kn, N, seed, n_steps, save_at, x0, y0, is_fr, noise_seed, key, threads, fill, timers,
-              zext=_noise_ext, variant=VARIANTS[variant], sample_log2=slog2)
+              zext=_noise_ext, variant=VARIANTS[variant], sample_log2=slog2, method=method)
+    sset = R["sset"]
     wall_total = R["t_end"] - R["t0"]
     freq = (R["tsc_end"] - R["tsc0"]) / wall_total if wall_total > 0 else float("nan")
     acc, tim = R["acc"], R["tim"]
@@ -689,6 +792,11 @@ def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, nois
         fr_stream="numpy Generator(PCG64(SeedSequence([seed, N, 1]))); opportunity k owns doubles [kL, (k+1)L)",
         fr_block_L=int(kn["fr_block"]), cap=int(kn["cap"]), fr_every=int(kn["fr_every"]),
         ramp_steps=float(kn["ramp_steps"]), dt_fr=float(kn["dt_fr"]),
+        selection_rule=gl.SELECTION_RULE_NAME[method], selection_rule_code=int(sset["rule"]),
+        kde_kernel=sset["kde_kernel"], smc_bins=(int(sset["smc_nb"]) if method == "smc" else None),
+        laplacian_scale=float(c["laplacian_scale"]), histogram_bins=int(sset["hcap"]) + 1,
+        selection_functions=_selection_functions(method, sset["kde_kernel"]),
+        score_stats_returned=bool(score_stats),
         accumulator_convention=("pre-deposit (gateway_ladder_numba): the save at completed-step count k holds the "
                                 "deposits of the states 0..k-1 (C_all[k].sum() = N k)"),
         force_eval_convention="N per completed step: n_force_evals_at_save = N k, n_force_evals = N n_steps",
@@ -704,7 +812,9 @@ def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, nois
                      "mean: exact copies + the step loop's sampled share"),
             t_sync_s=("exact region launch wait + join wait + the step loop's sampled share of barrier waits "
                       "(2 per step owner, 1 per step replicated), team mean"),
-            t_fr_s="driver FR (KDE, scores, resampling, gather, counters) + Python PCG64 block draws",
+            t_fr_s=("driver selection, every method (KDE + score + score statistics + fr_resample, or SMC-FR "
+                    "smc_select; gather, counters, histograms) + Python PCG64 block draws; split in timers_extra "
+                    "t_sel_density_score_s + t_sel_resample_s + t_sel_apply_s + t_sel_uniform_draw_s"),
             t_save_s="driver saves (copy of M, C, counters)",
             sampling=("phase reads inside the step loop only on the sampled steps s_0 = 0, s_(i+1) = s_i + 1 + "
                       "(mix64(s_i) >> (63 - k)), mix64 = splitmix64 finaliser of (s + 1) * 0x9E3779B97F4A7C15, "
@@ -720,7 +830,15 @@ def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, nois
                           driver_overhead_per_segment_s=(driver_resid / n_seg if n_seg else float("nan")),
                           n_segments=n_seg, n_kernel_calls=int(acc[8]), n_fr_calls=int(tim[TI_NFR]),
                           n_chunks=int(R["n_chunks"]), replay_max_segment_steps=int(R["max_seg"]),
-                          tsc_hz=freq),
+                          tsc_hz=freq,
+                          t_sel_density_score_s=float(tim[TI_SEL_SCORE]),
+                          t_sel_resample_s=float(tim[TI_SEL_DRAW]),
+                          t_sel_apply_s=float(tim[TI_FR] - tim[TI_SEL_SCORE] - tim[TI_SEL_DRAW]),
+                          t_sel_uniform_draw_s=float(R["t_fr_py"]),
+                          sel_split=("t_sel_density_score_s: KDE (historical kernel_np or image matrix) + score + "
+                                     "score statistics (0 for SMC-FR); t_sel_resample_s: fr_resample / smc_select; "
+                                     "t_sel_apply_s: gather + counters + histograms; t_sel_uniform_draw_s: PCG64 "
+                                     "blocks (Python); their sum is t_fr_s")),
         warmup=bool(warmup), peak_rss_mb=_peak_rss_mb(),
         omp=dict(env_set_by_module=os.environ.get("GW_PARALLEL_KEEP_OMP_ENV") != "1",
                  env_before_import=_OMP_ENV_BEFORE,
@@ -754,6 +872,8 @@ def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, nois
         t_save_s=t_save, threads=threads, noise_mode=noise, engine=ENGINE,
         meta=json.dumps(meta, sort_keys=True, default=_json_default),
     )
+    if score_stats:
+        res["sel_score_stats_cum"] = R["o_sc"]
     return res
 
 
@@ -1022,7 +1142,9 @@ def _main(argv=None):
     g.add_argument("--overhead", metavar="N_LIST",
                    help="development timer-overhead check at these N (comma list; counter mode, timers on vs off)")
     ap.add_argument("--N", type=int)
-    ap.add_argument("--method", choices=("abf", "fr"), default="fr")
+    ap.add_argument("--method", choices=METHODS, default="fr")
+    ap.add_argument("--kde-kernel", choices=KDE_KERNELS, default=None,
+                    help="cfg kde_kernel (default: the production cfg's, i.e. historical)")
     ap.add_argument("--threads", default=None,
                     help="comma list (V-B1 / V-B2; default 1,4,16); one value for V-B5 (default: the first of "
                          "1,4,16) and --overhead (default 1)")
@@ -1045,11 +1167,12 @@ def _main(argv=None):
     if a.vb5 and a.vb5_criterion == "event" and not (a.amendment and a.amendment.strip()):
         ap.error("--vb5-criterion event needs --amendment '<dated amendment reference>'")
     thr = [int(v) for v in str(a.threads or ("1" if a.overhead else "1,4,16")).split(",") if v.strip()]
+    cfg = None if a.kde_kernel is None else dict(production_cfg(), kde_kernel=a.kde_kernel)
     t0 = time.monotonic()
     if a.vb1:
-        out = vb1(a.N, a.method, thr, seed=a.seed, n_steps=a.steps, variant=a.variant)
+        out = vb1(a.N, a.method, thr, seed=a.seed, n_steps=a.steps, variant=a.variant, cfg=cfg)
     elif a.vb2:
-        out = vb2(a.N, a.method, thr, seed=a.seed, n_steps=a.steps, variant=a.variant)
+        out = vb2(a.N, a.method, thr, seed=a.seed, n_steps=a.steps, variant=a.variant, cfg=cfg)
     elif a.vb5:
         out = vb5(a.N, thr[0], seed=a.seed, n_steps=a.steps, variant=a.variant, criterion=a.vb5_criterion,
                   amendment=a.amendment)
@@ -1060,7 +1183,7 @@ def _main(argv=None):
     else:
         N, T, n = a.probe
         out = probe(N, T, n, method=a.method, noise=a.noise, seed=a.seed, timers=not a.no_timers,
-                    variant=a.variant)
+                    variant=a.variant, cfg=cfg)
     out["cli_wall_s"] = time.monotonic() - t0
     out["cpus"] = allocated_cpus()                       # the process allocation (import time, before libgomp)
     out["cpus_master_bound"] = sorted(os.sched_getaffinity(0))
