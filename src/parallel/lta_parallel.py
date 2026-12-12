@@ -654,8 +654,9 @@ def _setup(c, method):
 def _validate(cfg, method, N, seed, n_steps, save_steps, threads, noise, chunk_steps):
     if noise not in NOISE_MODES:
         raise ValueError(f"noise must be one of {NOISE_MODES}, not {noise!r}")
-    if method not in E.METHODS:
-        raise ValueError(f"method must be one of {E.METHODS}, not {method!r}")
+    if method not in ("abf", "fr"):
+        # E.METHODS also lists 'laplacian' / 'linear' / 'smc', which this backend's kernel does not implement
+        raise ValueError(f"lta_parallel implements 'abf' and 'fr' only, not {method!r}")
     threads = int(threads)
     if threads < 1:
         raise ValueError("threads must be >= 1")

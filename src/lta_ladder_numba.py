@@ -137,7 +137,14 @@ EPS = 1.0e-12
 SENT = -(2 ** 62)                   # "no cage yet" label
 BUDGET = 307_200_000
 LADDER_N = (1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1)
-METHODS = ("abf", "fr", "laplacian")
+METHODS = ("abf", "fr", "laplacian", "linear", "smc")   # 'linear' / 'smc': paper campaign 2026-12-13
+SELECTION_RULE = dict(abf=0, fr=1, laplacian=2, linear=3, smc=4)
+SELECTION_RULE_NAME = dict(abf="abf", fr="fr", laplacian="lrs_laplacian", linear="linear_ratio",
+                           smc="smc_fr_grouped_systematic")
+SMC_BINS_DEFAULT = 45
+# opt-in cfg keys without a DEFAULT_CFG entry (absent -> historical behaviour, and the job fingerprint of every
+# historical request is unchanged): kde_kernel in ('historical', 'images'), smc_bins (method 'smc')
+OPTIONAL_CFG_KEYS = ("kde_kernel", "smc_bins")
 ENGINE = "lta_ladder_numba/2"
 # result keys present only with diagnostics=True (omitted, and listed in meta.omitted_keys, when off)
 DIAG_ONLY_KEYS = ("hist_inst", "region_frac", "events_window_crossings", "events_translocations",
@@ -226,13 +233,14 @@ NFP = 28
 I_N, I_NG, I_NSTEPS, I_WARM, I_BURN, I_FRSTART, I_FREVERY, I_CAP, I_ISFR, I_FRON = range(10)
 I_GWIN, I_ACCU, I_DIAG, I_MODE, I_NTR, I_REC = range(10, 16)
 I_FRSTOP = 16
-I_SELRULE = 17  # 0=ABF, 1=Fisher-Rao, 2=LRS Laplacian
-NIP = 18
+I_SELRULE = 17  # 0=ABF, 1=Fisher-Rao, 2=LRS Laplacian, 3=linear ratio, 4=SMC-FR (grouped systematic)
+I_SMCNB = 18
+NIP = 19
 (S_STEP, S_SP, S_TP, S_TRANS, S_PREVOK, S_REPL, S_NOPP, S_NOPPEV, S_WCROSS, S_TRANSLOC,
  S_FIRSTWIN, S_FIRSTOPP, S_NSCORE, S_RPU, S_RPP, S_RPS, S_NFE, S_EVLOG, S_BADSRC) = range(19)
 NIST = 19
-G_SSTD, G_SMAX = 0, 1
-NFST = 2
+G_SSTD, G_SMAX, G_NSAT = 0, 1, 2   # G_NSAT: sum over scored opportunities of the fraction |S| >= 0.99 clip
+NFST = 3
 W_HLC, W_REPC, W_PREV, W_LCELL, W_LCAGE, W_EVWIN, W_EVOPP = range(7)
 NW = 7
 A_FS, A_CS, A_FSP, A_CSP, A_USP, A_BH, A_DH = range(7)
@@ -570,6 +578,143 @@ def _laplacian_score(phin, N, ng, dphi, pk, grid0, scale, clip, raw, sc, p2):
 
 
 @njit(cache=True, error_model="numpy")
+def _linear_score(phin, N, ng, dphi, pk, grid0, qv, clip, raw, sc):
+    """ABF-Linear (paper campaign 2026-12-13): _fr_score with log(p/q) - KL replaced by (p/q - 1) - chi^2 on the
+    same KDE marginal pk (computed by _fr_score), then the same centring and 3 x (clip, recentre)."""
+    c2 = 0.0
+    for k in range(ng):
+        v = pk[k]
+        c2 += v * (v / qv - 1.0)
+    c2 = c2 * dphi
+    for i in range(N):
+        xx = (phin[i] - grid0) / dphi
+        f0 = np.floor(xx)
+        fr = xx - f0
+        i0 = np.int64(f0)
+        p0 = pk[i0 % ng]
+        p1 = pk[(i0 + 1) % ng]
+        pat = (1.0 - fr) * p0 + fr * p1
+        qat = (1.0 - fr) * qv + fr * qv
+        raw[i] = (pat / (qat if qat > EPS else EPS) - 1.0) - c2
+    m = 0.0
+    for i in range(N):
+        m += raw[i]
+    m = m / N
+    for i in range(N):
+        sc[i] = raw[i] - m
+    for _ in range(3):
+        m = 0.0
+        for i in range(N):
+            v = sc[i]
+            if v < -clip:
+                v = -clip
+            elif v > clip:
+                v = clip
+            sc[i] = v
+            m += v
+        m = m / N
+        for i in range(N):
+            sc[i] = sc[i] - m
+    m = 0.0
+    amax = 0.0
+    for i in range(N):
+        m += sc[i]
+        if abs(sc[i]) > amax:
+            amax = abs(sc[i])
+    m = m / N
+    v2 = 0.0
+    for i in range(N):
+        d = sc[i] - m
+        v2 += d * d
+    return math.sqrt(v2 / N), amax
+
+
+@njit(cache=True, error_model="numpy")
+def smc_select_native(phin, N, nbs, strength, ublk, bins, H, fac, order, sorted_idx, start, off, dead, extra,
+                      dsel, ssel):
+    """ABF-SMC-FR selection for one opportunity (paper campaign 2026-12-13; the law of
+    gateway_smc_numba.smc_weights / smc_offspring_systematic / offspring_to_gather): nbs equal cells of
+    [-pi, pi), w_i proportional to H_{b_i}^(alpha - 1), alpha = exp(-strength); grouped systematic resampling
+    (walkers ordered by cell, random order inside a cell, one uniform); survivors keep their slot, the extra copies
+    fill the dead slots in random order.  Uniforms from ublk (length >= 2N - 1).  Fills (dsel, ssel)[:n] with
+    (dead slot, source) pairs; sources are survivors, so the pairs can be applied in any order.  Returns n."""
+    for j in range(nbs):
+        H[j] = 0.0
+    for i in range(N):
+        j = np.int64(math.floor((phin[i] + PI) / TWO_PI * nbs))
+        if j < 0:
+            j = 0
+        elif j > nbs - 1:
+            j = nbs - 1
+        bins[i] = j
+        H[j] += 1.0
+    am1 = math.expm1(-strength)
+    tot = 0.0
+    for j in range(nbs):
+        if H[j] > 0.0:
+            fac[j] = math.exp(am1 * math.log(H[j]))
+            tot += H[j] * fac[j]
+        else:
+            fac[j] = 0.0
+    k = 0
+    for i in range(N):
+        order[i] = i
+    for t in range(N - 1):
+        j = t + np.int64(ublk[k] * (N - t))
+        k += 1
+        if j > N - 1:
+            j = N - 1
+        tmp = order[t]
+        order[t] = order[j]
+        order[j] = tmp
+    acc = 0
+    for j in range(nbs):
+        start[j] = acc
+        acc += np.int64(H[j])
+    for t in range(N):
+        i = order[t]
+        b = bins[i]
+        sorted_idx[start[b]] = i
+        start[b] += 1
+    U = ublk[k]
+    k += 1
+    cdf = 0.0
+    placed = 0
+    for t in range(N):
+        i = sorted_idx[t]
+        cdf += N * fac[bins[i]] / tot
+        if t == N - 1:
+            cdf = float(N)
+        cc = 0
+        while placed < N and U + placed < cdf:
+            cc += 1
+            placed += 1
+        off[i] = cc
+    nd = 0
+    ne = 0
+    for i in range(N):
+        if off[i] == 0:
+            dead[nd] = i
+            nd += 1
+        else:
+            for _ in range(off[i] - 1):
+                extra[ne] = i
+                ne += 1
+    for t in range(ne - 1):
+        j = t + np.int64(ublk[k] * (ne - t))
+        k += 1
+        if j > ne - 1:
+            j = ne - 1
+        tmp = extra[t]
+        extra[t] = extra[j]
+        extra[j] = tmp
+    for t in range(nd):
+        dsel[t] = dead[t]
+        ssel[t] = extra[t]
+    return nd
+
+
+@njit(cache=True, error_model="numpy")
 def fr_select_native(sc, N, cap, rate, dt_eff, ublk, cand, dsel, ssel, dp, cdf):
     """The engine's own FR selection for one opportunity (score ``sc`` given, uniforms ``ublk`` of
     length N + 2 cap).  Fills dsel[:n] (dying slots) and ssel[:n] (sources); returns n.  Exposed for
@@ -689,6 +834,16 @@ def _run_chunk(n_eval, fp, ip, Ox, Oy, Oz, Kk, save_steps, trace_steps, noise, f
     pk = np.empty(ng)
     p2 = np.empty(ng)
     fam = np.zeros(N, np.int64)
+    smc_nb = ip[I_SMCNB] if ip[I_SMCNB] > 0 else 1
+    smc_bins = np.empty(N, np.int64)
+    smc_H = np.zeros(smc_nb)
+    smc_fac = np.zeros(smc_nb)
+    smc_order = np.empty(N, np.int64)
+    smc_sorted = np.empty(N, np.int64)
+    smc_start = np.zeros(smc_nb, np.int64)
+    smc_off = np.empty(N, np.int64)
+    smc_dead = np.empty(N, np.int64)
+    smc_extra = np.empty(N, np.int64)
     imove = 0
     iopp = 0
     for _it in range(n_eval):
@@ -858,59 +1013,74 @@ def _run_chunk(n_eval, fp, ip, Ox, Oy, Oz, Kk, save_steps, trace_steps, noise, f
                 for i in range(N):
                     _true_event(nxt, i, xn[i], _region(phin[i], a, wh, cm), a, wst, ist)
             ist[S_NOPP] += 1
-            sstd, sabs = _fr_score(phin, jn, N, ng, dphi, Kk, fp[F_GRID0], fp[F_QV], fp[F_LQ], fp[F_SCLIP],
-                                   cnt, pk, raw, sc, touched)
-            if ip[I_SELRULE] == 2:
-                sstd, sabs = _laplacian_score(phin, N, ng, dphi, pk, fp[F_GRID0],
-                                               fp[F_LAPSCALE], fp[F_SCLIP], raw, sc, p2)
-            fst[G_SSTD] += sstd
-            if sabs > fst[G_SMAX]:
-                fst[G_SMAX] = sabs
-            ist[S_NSCORE] += 1
-            nev = 0
-            if fr_on:
-                if mode == 0:
-                    nev = fr_select_native(sc, N, cap, fp[F_RATE], fp[F_DTEFF], frb[iopp], cand, dsel, ssel,
-                                           dp, cdf)
+            if ip[I_SELRULE] == 4:
+                nev = 0
+                if fr_on and mode == 0:
+                    nev = smc_select_native(phin, N, smc_nb, fp[F_RATE] * fp[F_DTEFF], frb[iopp], smc_bins, smc_H,
+                                            smc_fac, smc_order, smc_sorted, smc_start, smc_off, smc_dead,
+                                            smc_extra, dsel, ssel)
                     iopp += 1
-                else:
-                    # replay of torch's draws: rand(N) always; randperm(n) if n > cap; multinomial idx
-                    urow = rp_u[ist[S_RPU]]
-                    ist[S_RPU] += 1
-                    rate = fp[F_RATE]
-                    dte = fp[F_DTEFF]
-                    sbw = 0.0
-                    sdw = 0.0
-                    for i in range(N):
-                        s = sc[i]
-                        dw = s if s > 0.0 else 0.0
-                        bw = -s if -s > 0.0 else 0.0
-                        dp[i] = 1.0 - math.exp(((-rate) * dw) * dte) if dw > 0.0 else 0.0
-                        sbw += bw
-                        sdw += dw
-                    if not (sbw <= EPS or sdw <= EPS):
-                        n = 0
+            else:
+                sstd, sabs = _fr_score(phin, jn, N, ng, dphi, Kk, fp[F_GRID0], fp[F_QV], fp[F_LQ], fp[F_SCLIP],
+                                       cnt, pk, raw, sc, touched)
+                if ip[I_SELRULE] == 2:
+                    sstd, sabs = _laplacian_score(phin, N, ng, dphi, pk, fp[F_GRID0],
+                                                   fp[F_LAPSCALE], fp[F_SCLIP], raw, sc, p2)
+                elif ip[I_SELRULE] == 3:
+                    sstd, sabs = _linear_score(phin, N, ng, dphi, pk, fp[F_GRID0], fp[F_QV], fp[F_SCLIP], raw, sc)
+                nsat = 0
+                for i in range(N):
+                    if abs(sc[i]) >= 0.99 * fp[F_SCLIP]:
+                        nsat += 1
+                fst[G_NSAT] += nsat / N
+                fst[G_SSTD] += sstd
+                if sabs > fst[G_SMAX]:
+                    fst[G_SMAX] = sabs
+                ist[S_NSCORE] += 1
+                nev = 0
+                if fr_on:
+                    if mode == 0:
+                        nev = fr_select_native(sc, N, cap, fp[F_RATE], fp[F_DTEFF], frb[iopp], cand, dsel, ssel,
+                                               dp, cdf)
+                        iopp += 1
+                    else:
+                        # replay of torch's draws: rand(N) always; randperm(n) if n > cap; multinomial idx
+                        urow = rp_u[ist[S_RPU]]
+                        ist[S_RPU] += 1
+                        rate = fp[F_RATE]
+                        dte = fp[F_DTEFF]
+                        sbw = 0.0
+                        sdw = 0.0
                         for i in range(N):
-                            if urow[i] < dp[i]:
-                                cand[n] = i
-                                n += 1
-                        if n > 0:
-                            if n > cap:
-                                p0 = ist[S_RPP]
-                                for t in range(cap):
-                                    dsel[t] = cand[rp_perm[p0 + t]]
-                                for t in range(cap):
-                                    cand[t] = dsel[t]
-                                ist[S_RPP] = p0 + n
-                                n = cap
-                            p0 = ist[S_RPS]
-                            for t in range(n):
-                                ssel[t] = rp_src[p0 + t]
-                                dsel[t] = cand[t]
-                                if not (sc[ssel[t]] < 0.0):
-                                    ist[S_BADSRC] += 1
-                            ist[S_RPS] = p0 + n
-                            nev = n
+                            s = sc[i]
+                            dw = s if s > 0.0 else 0.0
+                            bw = -s if -s > 0.0 else 0.0
+                            dp[i] = 1.0 - math.exp(((-rate) * dw) * dte) if dw > 0.0 else 0.0
+                            sbw += bw
+                            sdw += dw
+                        if not (sbw <= EPS or sdw <= EPS):
+                            n = 0
+                            for i in range(N):
+                                if urow[i] < dp[i]:
+                                    cand[n] = i
+                                    n += 1
+                            if n > 0:
+                                if n > cap:
+                                    p0 = ist[S_RPP]
+                                    for t in range(cap):
+                                        dsel[t] = cand[rp_perm[p0 + t]]
+                                    for t in range(cap):
+                                        cand[t] = dsel[t]
+                                    ist[S_RPP] = p0 + n
+                                    n = cap
+                                p0 = ist[S_RPS]
+                                for t in range(n):
+                                    ssel[t] = rp_src[p0 + t]
+                                    dsel[t] = cand[t]
+                                    if not (sc[ssel[t]] < 0.0):
+                                        ist[S_BADSRC] += 1
+                                ist[S_RPS] = p0 + n
+                                nev = n
             for t in range(nev):
                 d = dsel[t]
                 s_ = ssel[t]
@@ -959,7 +1129,7 @@ def make_cfg(T_K, N, seed, **overrides):
     c = dict(DEFAULT_CFG)
     c.update(T_K=float(T_K), N=int(N), seed=int(seed))
     for k, v in overrides.items():
-        if k not in DEFAULT_CFG:
+        if k not in DEFAULT_CFG and k not in OPTIONAL_CFG_KEYS:
             raise KeyError(f"unknown cfg key {k!r}")
         c[k] = v
     return resolve_cfg(c)
@@ -969,7 +1139,7 @@ def resolve_cfg(cfg):
     """Defaults filled, derived integers computed (n_steps, cap, window steps), validated."""
     c = dict(DEFAULT_CFG)
     for k, v in cfg.items():
-        if k not in DEFAULT_CFG and k not in ("cap", "genealogy_window_steps", "n_trace"):
+        if k not in DEFAULT_CFG and k not in ("cap", "genealogy_window_steps", "n_trace") + OPTIONAL_CFG_KEYS:
             raise KeyError(f"unknown cfg key {k!r}")
         c[k] = v
     # deposit clip: core_lta clamps f_loc at +-8 abf_force_clip; a different value must be asked for explicitly
@@ -999,6 +1169,10 @@ def resolve_cfg(cfg):
         c[k] = int(c[k])
     if c["fr_every"] < 1:
         raise ValueError("fr_every must be >= 1")
+    if c.get("kde_kernel", "historical") not in ("historical", "images"):
+        raise ValueError("kde_kernel must be 'historical' or 'images'")
+    if "smc_bins" in c and int(c["smc_bins"]) < 1:
+        raise ValueError("smc_bins must be >= 1")
     c["cap"] = max(int(c["cap_min"]), int(float(c["max_event_fraction"]) * N))
     c["genealogy_window_steps"] = int(round(float(c["genealogy_window_tu"]) / float(c["h"])))
     c["n_trace"] = min(N, int(c["n_trace_max"]))
@@ -1083,6 +1257,34 @@ def trace_grid(c):
     return np.unique(np.concatenate([dense, sparse])), m
 
 
+def kde_matrix_images(ng, bw, n_sigma=12.0):
+    """Paper campaign (2026-12-13), opt-in cfg kde_kernel = 'images': the wrapped Gaussian summed over every 2 pi
+    image within n_sigma bandwidths (the exact periodic heat kernel; kde_matrix keeps only the nearest image,
+    which is wrong at bandwidths ~ 1 rad).  Same grid and (unnormalised) convention as kde_matrix."""
+    dphi = TWO_PI / ng
+    grid = -PI + (np.arange(ng, dtype=np.float64) + 0.5) * dphi
+    d = grid[:, None] - grid[None, :]
+    d = d - TWO_PI * np.rint(d / TWO_PI)
+    bw = max(float(bw), EPS)
+    M = int(math.ceil(n_sigma * bw / TWO_PI)) + 1
+    K = np.zeros((ng, ng))
+    for m in range(-M, M + 1):
+        K += np.exp(-0.5 * ((d + TWO_PI * m) / bw) ** 2)
+    return np.ascontiguousarray(K), grid, dphi
+
+
+def _kde_kernel_for(c):
+    if c.get("kde_kernel", "historical") == "images":
+        return kde_matrix_images(int(c["n_grid"]), float(c["kde_bandwidth"]))
+    return kde_matrix(int(c["n_grid"]), float(c["kde_bandwidth"]))
+
+
+def selection_block_width(c, method):
+    """Uniforms per selection opportunity: N + 2 cap (birth-death), 2 N (SMC-FR)."""
+    N = int(c["N"])
+    return 2 * N if method == "smc" else N + 2 * int(c["cap"])
+
+
 def _n_opps_in(lo, hi, fr_start, fr_every, fr_stop=-1):
     """Number of FR opportunities nxt in [lo, hi] (and nxt < fr_stop when fr_stop >= 0)."""
     if fr_stop >= 0:
@@ -1158,7 +1360,8 @@ def _params(c, method, O, a, L, mode):
     ip[I_NTR] = int(c["n_trace"])
     ip[I_REC] = 1 if c["record_events"] else 0
     ip[I_FRSTOP] = int(c.get("fr_stop_steps", -1))
-    ip[I_SELRULE] = 2 if method == "laplacian" else (1 if is_fr else 0)
+    ip[I_SELRULE] = SELECTION_RULE[method]
+    ip[I_SMCNB] = int(c.get("smc_bins", SMC_BINS_DEFAULT)) if method == "smc" else 0
     return fp, ip, beta, fr_on
 
 
@@ -1166,10 +1369,10 @@ _STATE_KEYS = ("q", "anc", "ancw", "wst", "acc", "ist", "fst", "sv_acc", "sv_reg
                "traces", "traces_anc", "evh", "ev_counts", "ev_log")
 
 
-def _new_state(c, q0, S, K, n_opps_total):
+def _new_state(c, q0, S, K, n_opps_total, hcap=None):
     N = int(c["N"])
     ng = int(c["n_grid"])
-    cap = int(c["cap"])
+    cap = int(c["cap"]) if hcap is None else int(hcap)   # SMC-FR: no cap, histograms run to N
     st = dict(
         q=np.ascontiguousarray(q0, dtype=np.float64).copy(),
         anc=np.arange(N, dtype=np.int64),
@@ -1351,8 +1554,11 @@ def run_arm(cfg, method, save_steps, *, checkpoint_path=None, checkpoint_every_s
     O, a, L = framework(c["framework_npz"])
     Ox, Oy, Oz = (np.ascontiguousarray(O[:, k]) for k in range(3))
     fp, ip, beta, fr_on = _params(c, method, O, a, L, mode)
-    Kk, _, dphi = kde_matrix(int(c["n_grid"]), float(c["kde_bandwidth"]))
+    Kk, _, dphi = _kde_kernel_for(c)
     cap = int(c["cap"])
+    blk = selection_block_width(c, method)
+    if method == "smc" and replay is not None:
+        raise ValueError("replay (torch equivalence) is defined for birth-death only, not 'smc'")
     fr_start, fr_every = int(c["fr_start_steps"]), int(c["fr_every"])
     n_opps_total = _n_opps_in(1, n_steps, fr_start, fr_every) if method != "abf" else 0
     ctl = None
@@ -1420,7 +1626,7 @@ def run_arm(cfg, method, save_steps, *, checkpoint_path=None, checkpoint_every_s
             q0 = np.asarray(replay["q0"], dtype=np.float64).reshape(N, 2, 3)
         else:
             q0 = initial_conditions(gen_ic, N, a, L, float(c["r0_bond"]))
-        st = _new_state(c, q0, save_steps.size, trace_steps.size, n_opps_total)
+        st = _new_state(c, q0, save_steps.size, trace_steps.size, n_opps_total, N if method == "smc" else None)
         _init_labels(st["q"], fp, st["wst"])
     if replay is not None:
         rp_noise = np.ascontiguousarray(replay["noise"], dtype=np.float64).reshape(-1, N, 2, 3)
@@ -1433,7 +1639,7 @@ def run_arm(cfg, method, save_steps, *, checkpoint_path=None, checkpoint_every_s
         rp_u = np.zeros((0, N))
         rp_perm = np.zeros(0, dtype=np.int64)
         rp_src = np.zeros(0, dtype=np.int64)
-    empty_frb = np.zeros((0, N + 2 * cap))
+    empty_frb = np.zeros((0, blk))
 
     def close_session():
         session.update(peak_rss_mb=_peak_rss_mb(reset_ok)[0], wall_s=time.perf_counter() - t0,
@@ -1484,7 +1690,7 @@ def run_arm(cfg, method, save_steps, *, checkpoint_path=None, checkpoint_every_s
             noise = gen_noise.standard_normal((n_moves, N, 2, 3))
         if method != "abf" and fr_on and replay is None:
             n_opp = _n_opps_in(step0 + 1, step0 + n_moves, fr_start, fr_every, int(ip[I_FRSTOP]))
-            frb = gen_fr.random((n_opp, N + 2 * cap))
+            frb = gen_fr.random((n_opp, blk))
         else:
             n_opp = 0
             frb = empty_frb
@@ -1544,7 +1750,12 @@ def _build_result(c, method, st, save_steps, trace_steps, trace_mult, rng_info, 
         B=int(N * n_steps), t_total=float(n_steps * h),
         knobs={k: dict(steps=v, t=v * h) for k, v in knob_steps.items()},
         fr_rate=float(c["fr_rate"]), score_clip=float(c["score_clip"]), kde_bandwidth=float(c["kde_bandwidth"]),
-        laplacian_scale=float(c["laplacian_scale"]), selection_rule=("lrs_laplacian" if method == "laplacian" else method),
+        laplacian_scale=float(c["laplacian_scale"]), selection_rule=SELECTION_RULE_NAME[method],
+        kde_kernel=c.get("kde_kernel", "historical"),
+        smc_bins=(int(c.get("smc_bins", SMC_BINS_DEFAULT)) if method == "smc" else None),
+        selection_block_width=selection_block_width(c, method),
+        smc_event_convention=("method 'smc': cum_deaths = replaced walkers; events_per_opp_hist bins the replaced "
+                              "count per opportunity (bins 0..N, no cap); no score statistics"),
         max_event_fraction=float(c["max_event_fraction"]), cap=int(c["cap"]), cap_min=int(c["cap_min"]),
         cap_rule=("finite-N extension cap = max(cap_min, floor(0.02 N))" if int(c["cap_min"]) >= 1
                   else "historical cap = int(0.02 N) (FR off below N = 50)"),
@@ -1620,6 +1831,7 @@ def _build_result(c, method, st, save_steps, trace_steps, trace_mult, rng_info, 
         total_replacement_events=np.int64(ist[S_REPL]), n_fr_opps=np.int64(ist[S_NOPP]),
         fr_score_std=np.float64(st["fst"][G_SSTD] / max(int(ist[S_NSCORE]), 1)),
         fr_score_absmax=np.float64(st["fst"][G_SMAX]),
+        fr_score_nearclip_frac=np.float64(st["fst"][G_NSAT] / max(int(ist[S_NSCORE]), 1)),
         n_force_evals=np.int64(ist[S_NFE]), wall_s=np.float64(wall),
         peak_rss_mb=np.float64(peak),
         n_checkpoints_written=np.int64(n_ckpt), resumed_from=np.asarray(resumed_from, dtype=np.int64),

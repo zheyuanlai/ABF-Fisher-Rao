@@ -168,10 +168,19 @@ PROFILE_SNAPSHOT_U = (0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 1.00)
 I_SPTR, I_TPTR, I_NOPP, I_NOPP_EV, I_KD, I_KC, I_DEATHS, I_LR, I_RL, I_FIRST, I_NFE, I_STEP, I_NOPP_D = range(13)
 N_ICTR = 13
 
+# selection rules (paper campaign 2026-12-13 added 'linear' and 'smc'; 'laplacian' is ABF-Diffusion)
+METHODS = ("abf", "fr", "laplacian", "linear", "smc")
+SELECTION_RULE = dict(abf=0, fr=1, laplacian=2, linear=3, smc=4)
+SELECTION_RULE_NAME = dict(abf="abf", fr="fr", laplacian="lrs_laplacian", linear="linear_ratio",
+                           smc="smc_fr_grouped_systematic")
+SMC_BINS_DEFAULT = 45
+N_SCORE_STATS = 4     # cumulative over opportunities: sum mean S, sum |mean S|, sum near-clip fraction, SMC replaced
+
 # keys present only with diagnostics=True (omitted, not filled with initial values, when diagnostics=False)
 DIAG_ONLY_KEYS = ("hist_inst", "region_frac", "events_cum", "lineage_visited", "first_arrival_step", "first_arrival_t",
                   "gen_nuniq_run", "gen_ess_run", "gen_maxfam_run", "gen_nuniq_win", "gen_ess_win", "gen_maxfam_win",
-                  "gen_win_age_steps", "traces_step", "traces_t", "traces", "traces_anc", "traces_rebirth")
+                  "gen_win_age_steps", "traces_step", "traces_t", "traces", "traces_anc", "traces_rebirth",
+                  "y_sum_inst", "y2_sum_inst")
 
 # common (lta_ladder_numba) name -> this engine's key, for the quantities both engines save
 COMMON_KEYS = dict(
@@ -227,6 +236,28 @@ def gaussian_kernel_np(bw, dx):
     t = np.arange(-r, r + 1, dtype=np.float64)
     k = np.exp(-0.5 * (t * dx / bw) ** 2)
     return k / (k.sum() * dx), r
+
+
+def neumann_image_kernel_matrix(bw, dx, G=None, n_sigma=12.0):
+    """Paper campaign (2026-12-13), opt-in ``cfg["kde_kernel"] = "images"``: Gaussian smoothing on the N_GRID nodes
+    with the exact Neumann heat kernel of the reflecting interval [XMIN, XMAX] (method of images),
+
+        K[i, k] = sum_m  g(x_i - x_k - 2 m L) + g(x_i + x_k - 2 m L),   x measured from XMIN, L = XMAX - XMIN,
+
+    summed over every image within n_sigma bandwidths (unnormalised: kde_density_mat normalises p by its trapezoid
+    mass exactly as kde_density does).  Unlike gaussian_kernel_np (4-sigma truncation, one reflection, the wall
+    node not doubled) it stays exact at bandwidths comparable to L."""
+    G = N_GRID if G is None else int(G)
+    bw = float(bw)
+    L = (G - 1) * dx
+    xs = np.arange(G, dtype=np.float64) * dx
+    M = int(math.ceil((n_sigma * bw + L) / (2.0 * L))) + 1
+    d = xs[:, None] - xs[None, :]
+    a = xs[:, None] + xs[None, :]
+    K = np.zeros((G, G))
+    for m in range(-M, M + 1):
+        K += np.exp(-0.5 * ((d - 2.0 * m * L) / bw) ** 2) + np.exp(-0.5 * ((a - 2.0 * m * L) / bw) ** 2)
+    return np.ascontiguousarray(K)
 
 
 def grid_dx():
@@ -482,6 +513,168 @@ def uniform_scores(X, n, p, dx, clip, S_out):
 
 
 @njit(cache=True)
+def kde_density_mat(X, n, K, dx, p_out, hist):
+    """kde_density with a dense smoothing matrix (neumann_image_kernel_matrix): the same nearest-node binning, the
+    same trapezoid normalisation and EPS floor; only the kernel differs.  Paper campaign 2026-12-13."""
+    G = N_GRID
+    for k in range(G):
+        hist[k] = 0.0
+        p_out[k] = 0.0
+    for i in range(n):
+        k = int(np.rint((X[i] - XMIN) / dx))
+        if k < 0:
+            k = 0
+        elif k > G - 1:
+            k = G - 1
+        hist[k] += 1.0
+    for k in range(G):
+        c = hist[k]
+        if c == 0.0:
+            continue
+        for i in range(G):
+            p_out[i] += c * K[i, k]
+    inv_n = 1.0 / n
+    s = 0.0
+    for k in range(G):
+        p_out[k] *= inv_n
+        s += p_out[k]
+    mass = dx * (s - 0.5 * (p_out[0] + p_out[G - 1]))
+    if mass < EPS:
+        mass = EPS
+    for k in range(G):
+        v = p_out[k] / mass
+        p_out[k] = v if v > EPS else EPS
+    return mass
+
+
+@njit(cache=True)
+def linear_scores(X, n, p, dx, clip, S_out):
+    """ABF-Linear (paper campaign 2026-12-13): uniform_scores with log r replaced by r - 1, r = p / q:
+    S = (r(x) - 1) - integral p (r - 1) (= chi^2(p || q)), the same linear interpolation, the same clip and, as
+    uniform_scores, no empirical recentring.  Returns the centring constant."""
+    G = N_GRID
+    q = 1.0 / (dx * (G - 1))
+    inv_q = 1.0 / q
+    c2 = 0.0
+    prev = p[0] * (p[0] * inv_q - 1.0)
+    for k in range(1, G):
+        cur = p[k] * (p[k] * inv_q - 1.0)
+        c2 += 0.5 * (cur + prev) * dx
+        prev = cur
+    for i in range(n):
+        pos = (X[i] - XMIN) / dx
+        if pos < 0.0:
+            pos = 0.0
+        elif pos > G - 1.0:
+            pos = G - 1.0
+        i0 = int(math.floor(pos))
+        if i0 > G - 2:
+            i0 = G - 2
+        frac = pos - i0
+        v = p[i0] + frac * (p[i0 + 1] - p[i0])
+        if v < EPS:
+            v = EPS
+        s = v * inv_q - 1.0 - c2
+        if s > clip:
+            s = clip
+        elif s < -clip:
+            s = -clip
+        S_out[i] = s
+    return c2
+
+
+@njit(cache=True)
+def smc_select(X, n, nbs, strength, sel, bins, H, fac, order, sorted_idx, start, off, dead, extra, ubuf, u0,
+               internal):
+    """ABF-SMC-FR selection (paper campaign 2026-12-13; gateway_smc_numba.smc_weights / smc_offspring_systematic /
+    offspring_to_gather with the uniforms read from the opportunity's block ubuf[u0:]).  nbs equal cells on
+    [XMIN, XMAX]; w_i proportional to H_{b_i}^(alpha - 1), alpha = exp(-strength); grouped systematic resampling
+    (walkers ordered by cell, random order inside a cell, one uniform); survivors keep their slot and the extra
+    copies fill the dead slots in random order.  Writes the gather index into sel; returns (replaced, uniforms)."""
+    for j in range(nbs):
+        H[j] = 0.0
+    for i in range(n):
+        j = int(math.floor((X[i] - XMIN) / (XMAX - XMIN) * nbs))
+        if j < 0:
+            j = 0
+        elif j > nbs - 1:
+            j = nbs - 1
+        bins[i] = j
+        H[j] += 1.0
+    am1 = math.expm1(-strength)                 # alpha - 1
+    tot = 0.0
+    for j in range(nbs):
+        if H[j] > 0.0:
+            fac[j] = math.exp(am1 * math.log(H[j]))
+            tot += H[j] * fac[j]
+        else:
+            fac[j] = 0.0
+    k = u0
+    for i in range(n):
+        order[i] = i
+    for t in range(n - 1):
+        if internal:
+            u = np.random.random()
+        else:
+            u = ubuf[k]
+        k += 1
+        j = t + int(u * (n - t))
+        if j > n - 1:
+            j = n - 1
+        tmp = order[t]; order[t] = order[j]; order[j] = tmp
+    acc = 0
+    for j in range(nbs):
+        start[j] = acc
+        acc += int(H[j])
+    for t in range(n):
+        i = order[t]
+        b = bins[i]
+        sorted_idx[start[b]] = i
+        start[b] += 1
+    if internal:
+        U = np.random.random()
+    else:
+        U = ubuf[k]
+    k += 1
+    cdf = 0.0
+    placed = 0
+    for t in range(n):
+        i = sorted_idx[t]
+        cdf += n * fac[bins[i]] / tot
+        if t == n - 1:
+            cdf = float(n)
+        c = 0
+        while placed < n and U + placed < cdf:
+            c += 1
+            placed += 1
+        off[i] = c
+    nd = 0
+    ne = 0
+    for i in range(n):
+        sel[i] = i
+        if off[i] == 0:
+            dead[nd] = i
+            nd += 1
+        else:
+            for _ in range(off[i] - 1):
+                extra[ne] = i
+                ne += 1
+    for t in range(ne - 1):
+        if internal:
+            u = np.random.random()
+        else:
+            u = ubuf[k]
+        k += 1
+        j = t + int(u * (ne - t))
+        if j > ne - 1:
+            j = ne - 1
+        tmp = extra[t]; extra[t] = extra[j]; extra[j] = tmp
+    for t in range(nd):
+        sel[dead[t]] = extra[t]
+    return nd, k - u0
+
+
+@njit(cache=True)
 def laplacian_scores(X, n, p, dx, scale, clip, S_out):
     """LRS (2007), book Eq. (6.26): score = -scale * p''/p (positive -> death).
 
@@ -661,11 +854,13 @@ def _family_stats(lab, N, cnt):
 
 @njit(cache=True)
 def _rec_save(ptr, N, nb, is_fr, diag, X, Mh, Ch, anc_w, anc_r, visited, ictr, ev_hist, dh_hist,
-              o_M, o_C, o_hist, o_reg, o_ev, o_vis, o_gen, o_fr, o_evh, o_dth, cnt):
+              o_M, o_C, o_hist, o_reg, o_ev, o_vis, o_gen, o_fr, o_evh, o_dth, cnt, Y, sc, o_sc, o_y1, o_y2):
     delta = (XMAX - XMIN) / nb
     for j in range(nb):
         o_M[ptr, j] = Mh[j]
         o_C[ptr, j] = Ch[j]
+    for k in range(sc.shape[0]):
+        o_sc[ptr, k] = sc[k]
     o_fr[ptr, 0] = ictr[I_DEATHS]
     o_fr[ptr, 1] = ictr[I_KD]
     o_fr[ptr, 2] = ictr[I_KC]
@@ -682,7 +877,10 @@ def _rec_save(ptr, N, nb, is_fr, diag, X, Mh, Ch, anc_w, anc_r, visited, ictr, e
     nv = 0
     for i in range(N):
         x = X[i]
-        o_hist[ptr, _bin_of(x, delta, nb)] += 1
+        jb_ = _bin_of(x, delta, nb)
+        o_hist[ptr, jb_] += 1
+        o_y1[ptr, jb_] += Y[i]
+        o_y2[ptr, jb_] += Y[i] * Y[i]
         if x < -X_BASIN:
             nl += 1
         elif x > X_BASIN:
@@ -721,13 +919,13 @@ def _rec_trace(ptr, n_tr, N, X, anc_r, wid, wgen, inv, tr_x, tr_anc, tr_gen):
 @njit(cache=True)
 def _record_initial(N, nb, is_fr, diag, n_tr, save_at, trace_at, X, Mh, Ch, anc_w, anc_r, visited, wid, wgen, ictr,
                     ev_hist, dh_hist, o_M, o_C, o_hist, o_reg, o_ev, o_vis, o_gen, o_fr, o_evh, o_dth,
-                    tr_x, tr_anc, tr_gen):
+                    tr_x, tr_anc, tr_gen, Y, sc, o_sc, o_y1, o_y2):
     """Saves / traces requested at completed-step count 0 (the initial state)."""
     cnt = np.zeros(N, dtype=np.int64)
     inv = np.zeros(max(n_tr, 1), dtype=np.int64)
     while ictr[I_SPTR] < save_at.shape[0] and save_at[ictr[I_SPTR]] == 0:
         _rec_save(ictr[I_SPTR], N, nb, is_fr, diag, X, Mh, Ch, anc_w, anc_r, visited, ictr, ev_hist, dh_hist,
-                  o_M, o_C, o_hist, o_reg, o_ev, o_vis, o_gen, o_fr, o_evh, o_dth, cnt)
+                  o_M, o_C, o_hist, o_reg, o_ev, o_vis, o_gen, o_fr, o_evh, o_dth, cnt, Y, sc, o_sc, o_y1, o_y2)
         ictr[I_SPTR] += 1
     while diag and ictr[I_TPTR] < trace_at.shape[0] and trace_at[ictr[I_TPTR]] == 0:
         _rec_trace(ictr[I_TPTR], n_tr, N, X, anc_r, wid, wgen, inv, tr_x, tr_anc, tr_gen)
@@ -739,7 +937,8 @@ def _advance(step0, step1, N, h, beta, H, oout, oin, s, nb, min_count,
              is_fr, selection_rule, laplacian_scale, gamma, ramp_steps, fr_every, score_clip, cap, kern, r_eta, dx, ubuf, ublk, fr_internal,
              diag, win_steps, save_at, trace_at, n_tr,
              X, Y, Mh, Ch, anc_w, anc_r, label, visited, wid, wgen, ictr, fctr, ev_hist, dh_hist,
-             o_M, o_C, o_hist, o_reg, o_ev, o_vis, o_gen, o_fr, o_evh, o_dth, tr_x, tr_anc, tr_gen):
+             o_M, o_C, o_hist, o_reg, o_ev, o_vis, o_gen, o_fr, o_evh, o_dth, tr_x, tr_anc, tr_gen,
+             kmat, smc_nb, sc, o_sc, o_y1, o_y2):
     """Advance one arm from completed step ``step0`` to ``step1`` in place.  Langevin normals come from numba's
     np.random (state restored by the caller); FR uniforms from ubuf (block ublk per opportunity, the first block
     belonging to the first FR step >= step0), or from np.random if fr_internal.  Everything under ``diag`` (labels,
@@ -754,6 +953,12 @@ def _advance(step0, step1, N, h, beta, H, oout, oin, s, nb, min_count,
     cnt = np.zeros(N, dtype=np.int64)
     claimed = np.zeros(N, dtype=np.int64); freeid = np.empty(N, dtype=np.int64)
     inv = np.zeros(max(n_tr, 1), dtype=np.int64)
+    # paper campaign (2026-12-13): SMC-FR work arrays, dense image kernel (kmat.shape[0] == 0: historical kernel)
+    smc_bins_ = np.empty(N, dtype=np.int64); smc_H = np.zeros(max(smc_nb, 1)); smc_fac = np.zeros(max(smc_nb, 1))
+    smc_order = np.empty(N, dtype=np.int64); smc_sorted = np.empty(N, dtype=np.int64)
+    smc_start = np.zeros(max(smc_nb, 1), dtype=np.int64); smc_off = np.empty(N, dtype=np.int64)
+    smc_dead = np.empty(N, dtype=np.int64); smc_extra = np.empty(N, dtype=np.int64)
+    use_kmat = kmat.shape[0] > 0
     n_saves = save_at.shape[0]
     n_traces = trace_at.shape[0]
     amp = math.sqrt(2.0 * h / beta)
@@ -824,15 +1029,43 @@ def _advance(step0, step1, N, h, beta, H, oout, oin, s, nb, min_count,
                 g = gamma * (1.0 - math.exp(-step / ramp_steps))
             else:
                 g = gamma
-            kde_density(X, N, kern, r_eta, dx, p, hist)
-            if selection_rule == 2:
-                laplacian_scores(X, N, p, dx, laplacian_scale, score_clip, S)
+            if selection_rule == 4:
+                # SMC-FR: no KDE, score, clip or cap; kd = kc = replaced walkers (sel is the identity if 0)
+                nrep, nu = smc_select(X, N, smc_nb, g * dt_fr, sel, smc_bins_, smc_H, smc_fac, smc_order,
+                                      smc_sorted, smc_start, smc_off, smc_dead, smc_extra, ubuf, kopp * ublk,
+                                      fr_internal)
+                kd = nrep
+                kc = nrep
+                sc[3] += nrep
             else:
-                uniform_scores(X, N, p, dx, score_clip, S)
-            kd, kc, nu = fr_resample(S, N, g, dt_fr, cap, sel, die_c, clone_c, pool, ubuf, kopp * ublk, fr_internal)
+                if use_kmat:
+                    kde_density_mat(X, N, kmat, dx, p, hist)
+                else:
+                    kde_density(X, N, kern, r_eta, dx, p, hist)
+                if selection_rule == 2:
+                    laplacian_scores(X, N, p, dx, laplacian_scale, score_clip, S)
+                elif selection_rule == 3:
+                    linear_scores(X, N, p, dx, score_clip, S)
+                else:
+                    uniform_scores(X, N, p, dx, score_clip, S)
+                ms = 0.0
+                nsat = 0
+                for i in range(N):
+                    ms += S[i]
+                    if abs(S[i]) >= 0.99 * score_clip:
+                        nsat += 1
+                ms /= N
+                sc[0] += ms
+                sc[1] += abs(ms)
+                sc[2] += nsat / N
+                kd, kc, nu = fr_resample(S, N, g, dt_fr, cap, sel, die_c, clone_c, pool, ubuf, kopp * ublk,
+                                         fr_internal)
             kopp += 1
             ictr[I_NOPP] += 1
-            ev_hist[kd + kc] += 1
+            if selection_rule == 4:
+                ev_hist[kd] += 1
+            else:
+                ev_hist[kd + kc] += 1
             nde = 0
             if kd + kc > 0:
                 ictr[I_NOPP_EV] += 1
@@ -894,7 +1127,7 @@ def _advance(step0, step1, N, h, beta, H, oout, oin, s, nb, min_count,
                             wgen[w] += 1
                     for i in range(N):
                         wid[i] = tmpi[i]
-            if nde > cap:
+            if selection_rule != 4 and nde > cap:
                 raise RuntimeError("realised deaths exceed the cap at one FR opportunity")
             dh_hist[nde] += 1
         # --- traces and saves after step + 1 completed steps ---
@@ -906,7 +1139,8 @@ def _advance(step0, step1, N, h, beta, H, oout, oin, s, nb, min_count,
             ictr[I_LR] = n_lr; ictr[I_RL] = n_rl
             while sptr < n_saves and save_at[sptr] == step + 1:
                 _rec_save(sptr, N, nb, is_fr, diag, X, Mh, Ch, anc_w, anc_r, visited, ictr, ev_hist, dh_hist,
-                          o_M, o_C, o_hist, o_reg, o_ev, o_vis, o_gen, o_fr, o_evh, o_dth, cnt)
+                          o_M, o_C, o_hist, o_reg, o_ev, o_vis, o_gen, o_fr, o_evh, o_dth, cnt, Y, sc, o_sc, o_y1,
+                          o_y2)
                 sptr += 1
     ictr[I_SPTR] = sptr
     ictr[I_TPTR] = tptr
@@ -923,7 +1157,7 @@ def _advance(step0, step1, N, h, beta, H, oout, oin, s, nb, min_count,
 # ---------------------------------------------------------------------------------------------------------
 _STATE_ARRAYS = ("X", "Y", "Mh", "Ch", "anc_w", "anc_r", "label", "visited", "wid", "wgen", "ictr", "fctr",
                  "ev_hist", "dh_hist", "o_M", "o_C", "o_hist", "o_reg", "o_ev", "o_vis", "o_gen", "o_fr", "o_evh",
-                 "o_dth", "tr_x", "tr_anc", "tr_gen")
+                 "o_dth", "tr_x", "tr_anc", "tr_gen", "sc", "o_sc", "o_y1", "o_y2")
 
 
 def _git_commit():
@@ -1013,8 +1247,12 @@ def _prepare(cfg, method, N, seed, n_steps, save_steps, trace_steps=None, noise_
              x0=None, y0=None, fr_internal=False):
     """Validate the request and build everything that defines the run, including its signature."""
     c = full_cfg(cfg)
-    if method not in ("abf", "fr", "laplacian"):
-        raise ValueError("method must be 'abf', 'fr' or 'laplacian'")
+    if method not in METHODS:
+        raise ValueError(f"method must be one of {METHODS}")
+    if c.get("kde_kernel", "historical") not in ("historical", "images"):
+        raise ValueError("kde_kernel must be 'historical' or 'images'")
+    if method == "smc" and int(c.get("smc_bins", SMC_BINS_DEFAULT)) < 1:
+        raise ValueError("smc_bins must be >= 1")
     N = int(N); n_steps = int(n_steps); seed = int(seed)
     if N < 1 or n_steps < 1:
         raise ValueError("N and n_steps must be >= 1")
@@ -1092,9 +1330,13 @@ def run_arm(cfg, method, N, seed, n_steps, save_steps, *, trace_steps=None, nois
     nb = int(c["nb"])
     dx = grid_dx()
     kern, r_eta = gaussian_kernel_np(float(c["eta"]), dx)
+    kde_kernel = c.get("kde_kernel", "historical")
+    kmat = neumann_image_kernel_matrix(float(c["eta"]), dx) if kde_kernel == "images" else np.zeros((0, 0))
+    smc_nb = int(c.get("smc_bins", SMC_BINS_DEFAULT))
     S, K = len(save_at), len(trace_at)
     n_tr = min(N, N_TRACE_MAX)
     cap, L = kn["cap"], kn["fr_block"]
+    hcap = N if method == "smc" else cap          # SMC has no cap: its histograms run to N
     if chunk_steps is None:
         chunk_steps = max(1, (1 << 23) // N)
     if int(chunk_steps) != chunk_steps or int(chunk_steps) < 1:
@@ -1132,20 +1374,23 @@ def run_arm(cfg, method, N, seed, n_steps, save_steps, *, trace_steps=None, nois
                   label=lab0, visited=(x0 > X_BASIN).astype(np.int64),
                   wid=np.arange(N, dtype=np.int64), wgen=np.zeros(N, dtype=np.int64),
                   ictr=np.zeros(N_ICTR, dtype=np.int64), fctr=np.zeros(1),
-                  ev_hist=np.zeros(cap + 1, dtype=np.int64), dh_hist=np.zeros(cap + 1, dtype=np.int64),
+                  ev_hist=np.zeros(hcap + 1, dtype=np.int64), dh_hist=np.zeros(hcap + 1, dtype=np.int64),
                   o_M=np.zeros((S, nb)), o_C=np.zeros((S, nb)), o_hist=np.zeros((S, nb), dtype=np.int64),
                   o_reg=np.full((S, 3), np.nan), o_ev=np.zeros((S, 2), dtype=np.int64),
                   o_vis=np.zeros((S, 1), dtype=np.int64), o_gen=np.full((S, 6), np.nan),
-                  o_fr=np.zeros((S, 6), dtype=np.int64), o_evh=np.zeros((S, cap + 1), dtype=np.int64),
-                  o_dth=np.zeros((S, cap + 1), dtype=np.int64), tr_x=np.full((K, n_tr), np.nan),
-                  tr_anc=np.full((K, n_tr), -1, dtype=np.int64), tr_gen=np.full((K, n_tr), -1, dtype=np.int64))
+                  o_fr=np.zeros((S, 6), dtype=np.int64), o_evh=np.zeros((S, hcap + 1), dtype=np.int64),
+                  o_dth=np.zeros((S, hcap + 1), dtype=np.int64), tr_x=np.full((K, n_tr), np.nan),
+                  tr_anc=np.full((K, n_tr), -1, dtype=np.int64), tr_gen=np.full((K, n_tr), -1, dtype=np.int64),
+                  sc=np.zeros(N_SCORE_STATS), o_sc=np.zeros((S, N_SCORE_STATS)),
+                  o_y1=np.zeros((S, nb)), o_y2=np.zeros((S, nb)))
         st["ictr"][I_FIRST] = 0 if np.any(x0 > X_BASIN) else -1
         _mt_seed(noise_seed)
         mt_idx, mt_key = mt_get()
         _record_initial(N, nb, is_fr, diag, n_tr, save_at, trace_at, st["X"], st["Mh"], st["Ch"], st["anc_w"],
                         st["anc_r"], st["visited"], st["wid"], st["wgen"], st["ictr"], st["ev_hist"], st["dh_hist"],
                         st["o_M"], st["o_C"], st["o_hist"], st["o_reg"], st["o_ev"], st["o_vis"], st["o_gen"],
-                        st["o_fr"], st["o_evh"], st["o_dth"], st["tr_x"], st["tr_anc"], st["tr_gen"])
+                        st["o_fr"], st["o_evh"], st["o_dth"], st["tr_x"], st["tr_anc"], st["tr_gen"],
+                        st["Y"], st["sc"], st["o_sc"], st["o_y1"], st["o_y2"])
     session["start_step"] = int(st["ictr"][I_STEP])
     sessions.append(session)
 
@@ -1179,14 +1424,15 @@ def run_arm(cfg, method, N, seed, n_steps, save_steps, *, trace_steps=None, nois
         mt_set(mt_idx, mt_key)
         _advance(step, step1, N, h, float(c["beta"]), float(c["H"]), float(c["omega_out"]), float(c["omega_in"]),
                  float(c["s"]), nb, float(c["min_count"]),
-                 is_fr, (2 if method == "laplacian" else 1), float(c["laplacian_scale"]),
+                 is_fr, int(SELECTION_RULE[method]), float(c["laplacian_scale"]),
                  float(c["gamma"]), float(kn["ramp_steps"]), int(fe), float(c["score_clip"]), int(cap),
                  kern, int(r_eta), float(dx), ubuf, int(L), fr_internal,
                  diag, int(kn["window_steps"]), save_at, trace_at, int(n_tr),
                  st["X"], st["Y"], st["Mh"], st["Ch"], st["anc_w"], st["anc_r"], st["label"], st["visited"],
                  st["wid"], st["wgen"], st["ictr"], st["fctr"], st["ev_hist"], st["dh_hist"],
                  st["o_M"], st["o_C"], st["o_hist"], st["o_reg"], st["o_ev"], st["o_vis"], st["o_gen"], st["o_fr"],
-                 st["o_evh"], st["o_dth"], st["tr_x"], st["tr_anc"], st["tr_gen"])
+                 st["o_evh"], st["o_dth"], st["tr_x"], st["tr_anc"], st["tr_gen"],
+                 kmat, int(smc_nb), st["sc"], st["o_sc"], st["o_y1"], st["o_y2"])
         mt_idx, mt_key = mt_get()
         step = step1
         assert int(st["ictr"][I_STEP]) == step
@@ -1224,7 +1470,13 @@ def run_arm(cfg, method, N, seed, n_steps, save_steps, *, trace_steps=None, nois
         cap=cap, fr_every=kn["fr_every"], fr_interval_t=c["fr_interval_t"], dt_fr=kn["dt_fr"],
         ramp_steps=kn["ramp_steps"], ramp_t=c["ramp_t"], window_steps=kn["window_steps"],
         genealogy_window_t=c["genealogy_window_t"], gamma=c["gamma"], eta=c["eta"], score_clip=c["score_clip"],
-        laplacian_scale=c["laplacian_scale"], selection_rule=("lrs_laplacian" if method == "laplacian" else method),
+        laplacian_scale=c["laplacian_scale"], selection_rule=SELECTION_RULE_NAME[method],
+        kde_kernel=kde_kernel, smc_bins=(smc_nb if method == "smc" else None),
+        score_stats_definition=("sel_score_stats_cum[:, k], cumulative over KDE-arm opportunities: k=0 sum of the "
+                                "walker-mean final score, k=1 sum of its absolute value, k=2 sum of the fraction of "
+                                "walkers with |S| >= 0.99 clip; k=3 (SMC only) cumulative replaced walkers"),
+        smc_event_convention=("method 'smc': fr_kd_cum = fr_kc_cum = replaced walkers; fr_events_hist / "
+                              "fr_deaths_hist bin the replaced count per opportunity (bins 0..N, no cap)"),
         max_event_fraction=c["max_event_fraction"], cap_min=c["cap_min"], nb=nb, min_count=c["min_count"],
         cell=dict(beta=c["beta"], H=c["H"], omega_out=c["omega_out"], omega_in=c["omega_in"], s=c["s"]),
         n_saves=S, n_traces=K, n_trace_slots=n_tr, trace_late_dt_t=P["trace_late_dt"],
@@ -1286,6 +1538,7 @@ def run_arm(cfg, method, N, seed, n_steps, save_steps, *, trace_steps=None, nois
         fr_opp_cum=st["o_fr"][:, 3], fr_opp_event_cum=st["o_fr"][:, 4], fr_opp_death_cum=st["o_fr"][:, 5],
         fr_events_hist=st["ev_hist"], fr_events_hist_cum=st["o_evh"],
         fr_deaths_hist=st["dh_hist"], fr_deaths_hist_cum=st["o_dth"],
+        sel_score_stats_cum=st["o_sc"], y_sum_inst=st["o_y1"], y2_sum_inst=st["o_y2"],
         traces_step=trace_at.copy(), traces_t=trace_at * h, traces=st["tr_x"], traces_anc=st["tr_anc"],
         traces_rebirth=st["tr_gen"],
         X_final=st["X"], Y_final=st["Y"], max_abs_bias=np.float64(st["fctr"][0]),

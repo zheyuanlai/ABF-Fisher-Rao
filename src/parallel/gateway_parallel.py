@@ -617,6 +617,10 @@ def run_arm_parallel(cfg, method, N, seed, n_steps, save_steps, *, threads, nois
     if not 0 <= slog2 <= 30:
         raise ValueError("_timer_sample_log2 must be in [0, 30]")
     _check_model(cfg)
+    if method not in ("abf", "fr"):
+        # gl._prepare also accepts 'laplacian' / 'linear' / 'smc' (paper campaign 2026-12-13), which this C kernel
+        # does not implement: refuse instead of silently running the uniform FR score
+        raise ValueError(f"the C/OpenMP gateway backend implements 'abf' and 'fr' only, not {method!r}")
     clean_cfg = {k: v for k, v in (cfg or {}).items() if k not in ("alpha", "lam", "model")}
     P = gl._prepare(clean_cfg, method, N, seed, n_steps, save_steps, None, None, False, None, None, False)
     c, kn, h, N, seed, n_steps, is_fr = P["c"], P["kn"], P["h"], P["N"], P["seed"], P["n_steps"], P["is_fr"]
