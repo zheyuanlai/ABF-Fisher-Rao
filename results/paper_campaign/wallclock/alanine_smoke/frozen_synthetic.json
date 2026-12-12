@@ -1,0 +1,33 @@
+{
+ "_note": "SYNTHETIC knobs for the wc_alanine smoke only (tuned methods at the anchor, SMC at the FR rate); not the frozen configuration",
+ "benchmarks": {
+  "alanine_phi": {
+   "arms": {
+    "fr": {
+     "knobs": {
+      "fr_rate": 0.05,
+      "kde_bandwidth": 0.15
+     }
+    },
+    "linear": {
+     "knobs": {
+      "fr_rate": 0.05,
+      "kde_bandwidth": 0.15
+     }
+    },
+    "laplacian": {
+     "knobs": {
+      "fr_rate": 0.05,
+      "kde_bandwidth": 0.15,
+      "laplacian_scale": 1.0
+     }
+    },
+    "smc": {
+     "knobs": {
+      "fr_rate": 0.05
+     }
+    }
+   }
+  }
+ }
+}

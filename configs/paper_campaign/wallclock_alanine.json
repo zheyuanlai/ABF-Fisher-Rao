@@ -1,0 +1,21 @@
+{
+ "_status": "DRAFT 2026-12-13, before the freeze: the Experiment II alanine design (plan §6) as far as every scope option shares it (throughput benchmark, fixed replica). The allocation part waits for the user's scope decision; nothing here runs before the freeze.",
+ "study": "paper_campaign_wallclock_alanine",
+ "engine": "configs/paper_campaign/benchmarks.json alanine.base_1d + cv phi + init (c7eq, init_equil_ps) + the arm's knobs (abf: none; abf_w10: strong_abf; fr / linear / laplacian / smc: results/paper_campaign/calibration/frozen.json alanine_phi); only n_replicas, n_steps, save_every, rng_seed, wall_cap_s and store_accumulators change per job",
+ "arms": ["abf", "abf_w10", "fr", "linear", "laplacian", "smc"],
+ "science": {
+  "fixed_N": 2048,
+  "fixed_n_steps": 100000,
+  "fixed_save_every": 1000,
+  "fixed_wall_cap_s": 3600.0,
+  "bench_N": [16, 64, 128, 256, 512, 1024, 2048],
+  "bench_steps": 2000,
+  "thresholds_file": "results/paper_campaign/alanine/thresholds.json",
+  "threshold_names": ["loose", "mid", "strict"]
+ },
+ "hardware": "one NVIDIA A100-SXM4-40GB per run (NSCC ASPIRE2A gdev / g1, select=1:ncpus=16:ngpus=1), one seed per process, child pinned to two cores of the job's cpuset, OMP_NUM_THREADS=1; every record stores the hardware it ran on",
+ "software": {"env": "deca26", "torch": "2.6.0+cu124"},
+ "seeds": {"fixed": [9940000, 9940015], "bench": [9940100, 9940102], "smoke": [9940190, 9940191]},
+ "order_seed": 20261213,
+ "guards": {"run_timeout_s": 4200}
+}
