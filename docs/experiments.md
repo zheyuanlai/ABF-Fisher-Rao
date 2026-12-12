@@ -220,3 +220,18 @@ process on 2 physical cores of an AMD EPYC 7713; torch 2.6.0+cu124. Results: `do
   seeds 652000-7 at N = 16 on the A100.
 * Step cost 3.3-3.8 ms up to N = 1024 (host-bound; A40 node 2.3-3.5 ms), 4.2 / 5.1 / 7.4 ms at 2048 / 4096 / 8192
   (A40 4.6 / 7.2 / 13.1). Node-to-node spread ±10-15 % at N <= 128.
+
+## Paper campaign: 5 methods x 6 benchmarks + wall-clock (branch `paper-campaign-20261213`, from 2026-12-13)
+
+The final numerical campaign of the user's brief (pasted 2026-12-13). Design and decisions: `docs/paper_campaign/`
+(`AUDIT.md` = Phase 0 inventory, `EXPERIMENT_PLAN.md` = design; next `VALIDATION.md`, `COMPUTE_LEDGER.md`,
+`PREREGISTRATION.md`). Methods: ABF, ABF-Diffusion (`laplacian` / `diffusion_uniform`), ABF-Linear (`linear` /
+`linear_uniform`), ABF-FR, ABF-SMC-FR (`smc` / `smc_uniform`). Benchmarks: B1 gateway (`gateway_ladder_numba`),
+B2 MSVE three-hole (`threewell_numba`), B3 LTA 150 K (`lta_ladder_numba`), B4-B6 alanine phi / psi / (phi, psi)
+(`alanine.core1d_ala`, `alanine.core2d_ala`). CPU jobs: `qsub -P personal-e1297740 -v TASK=scripts/paper_campaign/nscc/tasks/<task>.sh scripts/paper_campaign/nscc/cpu_task.pbs`
+(logs `/scratch/users/nus/e1297740/logs/pc_<task>_<job>.log`).
+
+| date (UTC) | job | task | queue | commit | outcome |
+|---|---|---|---|---|---|
+| 2026-12-13 | (login node) | Phase 1: new arms + opt-in image KDE in all engines; quick bitwise checks of every historical arm vs the previous commit (gateway N 64, LTA N 64, B2 vs meta_engine, alanine 1-D / 2-D CPU), selection active | login | 7fb596b3, 6177c232, a1dd9b08 | all bitwise; now durable as `scripts/paper_campaign/validate.py regress` |
+| 2026-12-13 | 26477310 | phase2_tests.sh: validate.py regress (numba, alanine CPU) vs 1b98401a + new tests + existing suites, one process per file | normal (CPU, 128 cores, 4:00) | 92af57c0 | queued |
