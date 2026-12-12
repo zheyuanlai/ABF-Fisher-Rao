@@ -23,3 +23,16 @@ Recorded as they are found, before the results they qualify. Each entry names it
   `reference_tilted` init undoes the tilt along φ (P(φ > 0) 0.335 against 0.495); the ψ init matches its target.
   The accumulators pool [10, 100] ps only, and the acceptance rules check stationarity in that window.
   VALIDATION.md §7.
+
+## Calibration
+
+* **B2 configurations sit at the activity floor.** On B2 the pilot I_F ratio grows with the realised turnover R for
+  every method (Diffusion at σ 0.1: R 0.29 → 34 gives ratio 1.004 → 1.26). The negative-benchmark rule (plan §4.2
+  item 6: the lowest-ratio safe and active rung) therefore freezes each method just above the floor R = 0.223: FR
+  0.224, Linear 0.281, Diffusion 0.292. The B2 comparison is at matched, minimal activity by design. It tests
+  whether a minimally active method still harms, not how much a strongly active one would.
+* **The common κ axis does not equalise Diffusion's activity across σ.** κ normalises the first-mode rate, but at
+  small bandwidth the Laplacian score is dominated by high-frequency KDE noise. On B2, the realised R per unit
+  κ/κ₀ of Diffusion is ≈ 600 at σ 0.1 and ≈ 1.4 at σ 2.25 (≈ 400×). Its frozen B2 dose (κ₀/2048, σ 0.1) is
+  therefore far down the ladder in κ but not in activity. The activity floor, not κ, is the quantity matched
+  across methods. Evidence: `results/paper_campaign/calibration/b2/decision.json`.
