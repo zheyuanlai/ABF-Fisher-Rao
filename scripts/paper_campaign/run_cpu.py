@@ -43,9 +43,17 @@ def main(argv=None):
     for jf in a.jobfiles:
         with open(os.path.join(ROOT, jf)) as f:
             jobs += json.load(f)["jobs"]
-    outs = [j["out"] for j in jobs]
-    if len(set(outs)) != len(outs):
-        raise SystemExit("duplicate output paths in the job files")
+    seen, uniq = {}, []
+    for j in jobs:                       # the same output requested twice (e.g. a re-asked rung): run it once
+        if j["out"] in seen:
+            if {k: v for k, v in j.items() if k != "stage"} != {k: v for k, v in seen[j["out"]].items() if k != "stage"}:
+                raise SystemExit(f"conflicting jobs for {j['out']}")
+            continue
+        seen[j["out"]] = j
+        uniq.append(j)
+    if len(uniq) != len(jobs):
+        print(f"{len(jobs) - len(uniq)} duplicate job entries dropped", flush=True)
+    jobs = uniq
     jobs.sort(key=lambda j: COST.get(j["bench"], 100.0), reverse=True)
     print(f"[{time.strftime('%H:%M:%S')}] {len(jobs)} jobs on {a.procs} processes", flush=True)
     led = os.path.join(ROOT, a.ledger)

@@ -200,7 +200,10 @@ def main():
         print(f"wrote {os.path.relpath(path, ROOT)}: {len(jobs)} jobs")
     else:
         for b in a.bench:
-            decide(b, a.write_ext)
+            try:
+                decide(b, a.write_ext)
+            except SystemExit as e:          # one benchmark incomplete must not stop the others
+                print(f"{b}: not decided: {e}", flush=True)
 
 
 if __name__ == "__main__":
