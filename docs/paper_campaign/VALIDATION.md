@@ -128,6 +128,38 @@ turnover falls accordingly (FR 0.77 → 0.38, Linear 0.80 → 0.41, SMC 1.06 →
 * Alanine 2-D frozen mode: zero-field guard and curl checks in A4; the sign check and the clip-fraction-0 requirement
   run with the reference build (Phase 3).
 
-## 5. Open items of Phase 2
+## 5. Smoke of the alanine cases (A100)
 
-* Alanine smoke (A100): jobs 26477408 (φ, ψ; 16 × 2048) and 26477434 (2-D; 8 × 2048).
+Jobs 26477408 (φ, ψ: 16 seeds × 2048 walkers per process) and 26477434 (2-D: 8 × 2048), 10 ps, all five methods at
+the anchor (fr_rate 0.05, bandwidth 0.15 rad, Diffusion a = 1, image kernel), CUDA-graph replay, one A100-SXM4-40GB
+each. Check: `scripts/paper_campaign/alanine_smoke_check.py` (run in the `ltafl` env: the historical analysis helpers
+need Python ≥ 3.12) → `results/paper_campaign/alanine/smoke_summary.{json,md}`. **ALANINE_SMOKE_CHECK PASSED, 0
+problems**:
+
+* every run file loads with finite PMFs; force evaluations are equal across the five methods of each stage;
+* every selection arm made events on every seed; near-clip and cap-hit fractions lie in [0, 1]; no force clipping;
+* medians at 10 ps (events / N; near-clip fraction; windowed ancestor ESS minimum):
+
+  | stage | FR | Linear | Diffusion | SMC-FR |
+  |---|---|---|---|---|
+  | φ | 0.14; 0.03; 0.85 | 0.28; 0.15; 0.75 | 0.35; 0.29; 0.72 | 0.17; –; 0.84 |
+  | ψ | 0.07; 0.005; 0.92 | 0.09; 0.002; 0.88 | 0.36; 0.27; 0.72 | 0.07; –; 0.91 |
+  | 2-D | 0.15; 0.03; 0.86 | 0.32; 0.23; 0.72 | 0.41; 0.40; 0.71 | 0.18; –; 0.85 |
+
+* as on the CPU benchmarks, Diffusion at the anchor (σ₀, a = 1/λ₁) has 27–40 % of its walkers at the clip and the
+  highest turnover: its score is noise-dominated there, which the calibration ladder (down to κ₀/64 and up to
+  σ = 1.18 rad) is built to reach;
+* I_F over [1, 10] ps differs by at most a few per cent between methods (10 ps is far too short to rank them; the
+  smoke checks plumbing, not performance);
+* cost: 23.2 ms per step (1-D, 16 × 2048), 18.1 ms (2-D, 8 × 2048); peak GPU memory 1.06 / 2.27 GiB.
+
+The run files record no commit (`git=` empty): compute nodes have no git binary. Fixed before any later stage:
+`git_provenance` now reads `.git` directly (commit 1359ae41), and later runs record the commit.
+
+All smoke stages ran before the alanine engines gained the `wmax_age` key (a diagnostic; bitwise regression in §1),
+so the smoke run files do not carry it; every Phase 3 run does.
+
+## 6. Open items of Phase 2
+
+None. The alanine mean-force references and the 2-D sign check run in Phase 3 (job 26477627), with the acceptance
+rules of `scripts/paper_campaign/make_alanine.py` evaluated by `scripts/paper_campaign/alanine_reference.py`.
