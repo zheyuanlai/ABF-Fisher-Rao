@@ -69,6 +69,10 @@ score means death.
   points at the anchor rung, Linear in the gateway and B2 is empirically recentred (centre, 3 × (clip, recentre),
   as in LTA and alanine) and FR is left as accepted. Otherwise the mirror convention stays. The decision and its
   numbers go into `VALIDATION.md`.
+  * B2 (amended 2026-12-13, before any smoke number): B2's law replaces each death by one clone drawn ∝ S⁻, so it
+    has no pool-law surplus and the unchosen share is 0 there by construction for every arm. The **gateway**
+    measurement therefore decides for both engines, which share the KL-centred convention. B2's residual mean score
+    (FR and Linear, anchor rung) is reported next to it.
 
 **Common clip and cap.** The clip value and event cap of each engine's accepted FR are used unchanged by FR,
 Linear and Diffusion:
@@ -299,12 +303,19 @@ verdicts, realised R, clip and cap fractions and the chosen configuration. The f
 
   | benchmark | t₀ | T | weighting |
   |---|---|---|---|
-  | gateway | first save (0.2) | 40 | uniform on [−1.5, 1.5] |
-  | LTA | first save | 60 | uniform over 180 bins |
+  | gateway | 0.2 (first save of the uniform budget grid) | 40 | uniform on [−1.5, 1.5] |
+  | LTA | step 20 000 (4 t.u.: end of burn-in = first selection opportunity) | 60 | uniform over 180 bins |
   | B2 | 0 | 200 | uniform on [−2.5, 2.5] |
   | alanine | 1 ps | 100 ps | equilibrium (8 kT mask) and uniform, both prominent |
 
   Also e_F(T), Ī_F′, e_F′(T).
+  * Integration: trapezoid in physical time over every save of the run's grid inside [t₀, T]. Gateway and LTA use
+    the accepted budget save grid (200 uniform + 24 log-spaced in u, plus the physical checkpoints); B2 saves every
+    0.5; alanine every 1 ps.
+  * LTA t₀ (decided 2026-12-13, before any campaign run): every arm is identical up to step 20 000 (no selection),
+    and the reported estimator switches from the all-steps to the production accumulators there. Integrating from
+    the first save would add a common term to every I and compress every G toward 0. The window [first save, T] is
+    reported as a secondary column.
 * **Secondary (mechanism, never the quality claim):**
   * marginal TV and KL from uniform, with finite-N floors;
   * minimum marginal density (smoothing and floor documented);
