@@ -1,0 +1,246 @@
+{
+ "check": "bitwise regression (alanine) vs base 1b98401a",
+ "passed": true,
+ "rows": [
+  {
+   "engine": "alanine1d_phi",
+   "method": "abf",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    0,
+    0
+   ]
+  },
+  {
+   "engine": "alanine1d_phi",
+   "method": "fr_uniform",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    23,
+    25
+   ]
+  },
+  {
+   "engine": "alanine1d_phi",
+   "method": "smc_uniform",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    16,
+    20
+   ]
+  },
+  {
+   "engine": "alanine1d_phi",
+   "method": "linear_uniform",
+   "cfg": {},
+   "new_arm": true,
+   "events": [
+    37,
+    43
+   ],
+   "finite": true
+  },
+  {
+   "engine": "alanine1d_phi",
+   "method": "diffusion_uniform",
+   "cfg": {
+    "laplacian_scale": 1.0
+   },
+   "new_arm": true,
+   "events": [
+    61,
+    61
+   ],
+   "finite": true
+  },
+  {
+   "engine": "alanine1d_phi",
+   "method": "diffusion_uniform",
+   "cfg": {
+    "kde_kernel": "images",
+    "kde_bandwidth": 1.2,
+    "laplacian_scale": 1.0
+   },
+   "new_arm": true,
+   "events": [
+    12,
+    5
+   ],
+   "finite": true
+  },
+  {
+   "engine": "alanine1d_psi",
+   "method": "abf",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    0,
+    0
+   ]
+  },
+  {
+   "engine": "alanine1d_psi",
+   "method": "fr_uniform",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    27,
+    31
+   ]
+  },
+  {
+   "engine": "alanine1d_psi",
+   "method": "smc_uniform",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    21,
+    15
+   ]
+  },
+  {
+   "engine": "alanine1d_psi",
+   "method": "linear_uniform",
+   "cfg": {},
+   "new_arm": true,
+   "events": [
+    52,
+    44
+   ],
+   "finite": true
+  },
+  {
+   "engine": "alanine1d_psi",
+   "method": "diffusion_uniform",
+   "cfg": {
+    "laplacian_scale": 1.0
+   },
+   "new_arm": true,
+   "events": [
+    60,
+    61
+   ],
+   "finite": true
+  },
+  {
+   "engine": "alanine1d_psi",
+   "method": "diffusion_uniform",
+   "cfg": {
+    "kde_kernel": "images",
+    "kde_bandwidth": 1.2,
+    "laplacian_scale": 1.0
+   },
+   "new_arm": true,
+   "events": [
+    7,
+    11
+   ],
+   "finite": true
+  },
+  {
+   "engine": "alanine2d_kernel",
+   "method": "abf",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    0,
+    0
+   ]
+  },
+  {
+   "engine": "alanine2d_kernel",
+   "method": "fr_uniform",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    7,
+    13
+   ]
+  },
+  {
+   "engine": "alanine2d_kernel",
+   "method": "smc_uniform",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    3,
+    1
+   ]
+  },
+  {
+   "engine": "alanine2d_histogram",
+   "method": "abf",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    0,
+    0
+   ]
+  },
+  {
+   "engine": "alanine2d_histogram",
+   "method": "fr_uniform",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    3,
+    13
+   ]
+  },
+  {
+   "engine": "alanine2d_histogram",
+   "method": "smc_uniform",
+   "bitwise": true,
+   "differing": [],
+   "hash_same": true,
+   "events": [
+    0,
+    1
+   ]
+  },
+  {
+   "engine": "alanine2d_kernel",
+   "method": "linear_uniform",
+   "cfg": {},
+   "new_arm": true,
+   "events": [
+    32,
+    30
+   ],
+   "finite": true
+  },
+  {
+   "engine": "alanine2d_kernel",
+   "method": "diffusion_uniform",
+   "cfg": {
+    "laplacian_scale": 1.0,
+    "kde_kernel": "images",
+    "kde_bandwidth": 0.6
+   },
+   "new_arm": true,
+   "events": [
+    24,
+    34
+   ],
+   "finite": true
+  }
+ ],
+ "host": "x1000c0s5b0n0",
+ "python": "3.11.17",
+ "wall_s": 53.107330560684204,
+ "finished_utc": "2026-12-12T18:37:24Z"
+}

@@ -1,8 +1,8 @@
 # Paper campaign: preregistration
 
-**Status: DRAFT, not frozen.** Everything below except §3 (the frozen configurations) and the alanine thresholds of
-§6 is fixed as of 2026-12-13. The file is frozen by one commit that fills §3 from the calibration decisions and
-records its hash in §9; no production seed is run before that commit. Later changes go to §8 (deviations), never
+**Status: DRAFT, not frozen.** Everything below except §3 (the frozen configurations) is fixed as of 2026-12-13.
+The file is frozen by one commit that fills §3 from the calibration decisions and records its hash in §9; no
+production seed is run before that commit. Later changes go to §8 (deviations), never
 into the text above it.
 
 Design and reasons: `EXPERIMENT_PLAN.md`. Validation evidence: `VALIDATION.md`. Costs: `COMPUTE_LEDGER.md`.
@@ -87,10 +87,12 @@ dropped.
 W_ε = wall time of the first save after which e_F ≤ ε at every later save; censored runs stay censored.
 
 * gateway ε = 0.02 / 0.0055 / 0.002; LTA ε = 0.5 / 0.13 / 0.03 kJ/mol (historical).
-* alanine φ: candidates 1.0 / 0.5 / 0.25 kJ/mol. Admissible only if ≥ 1.5 × the reference noise floor of e_F and
-  reached persistently by at least half of the historical NSCC ABF φ runs (`results/alanine_marginal/L_abf`, 16
-  seeds); otherwise the next admissible value (0.35) replaces 0.25. **Frozen value: pending** (needs the rebuilt
-  references, Phase 3).
+* alanine φ (equilibrium-weighted e_F): **1.0 / 0.5 / 0.35 kJ/mol, frozen 2026-12-13** by the predeclared rule
+  (`scripts/paper_campaign/alanine_thresholds.py` → `results/paper_campaign/alanine/thresholds.json`). A candidate
+  is admissible if it is ≥ 1.5 × the reference noise floor (0.20 kJ/mol) and is reached persistently by at least half of
+  the 16 historical NSCC ABF φ runs. 1.0 and 0.5 pass (16/16). 0.25 fails both conditions (below 0.30; 1/16
+  persistent), so 0.35 replaces it (16/16). The rule needs only the MBAR free-energy reference, not the rebuilt
+  mean-force references.
 
 ## 7. Exclusions
 
