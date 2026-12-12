@@ -174,7 +174,8 @@ SELECTION_RULE = dict(abf=0, fr=1, laplacian=2, linear=3, smc=4)
 SELECTION_RULE_NAME = dict(abf="abf", fr="fr", laplacian="lrs_laplacian", linear="linear_ratio",
                            smc="smc_fr_grouped_systematic")
 SMC_BINS_DEFAULT = 45
-N_SCORE_STATS = 4     # cumulative over opportunities: sum mean S, sum |mean S|, sum near-clip fraction, SMC replaced
+N_SCORE_STATS = 5     # cumulative over opportunities: sum mean S, sum |mean S|, sum near-clip fraction, SMC replaced,
+                      # sum |kd - kc| (pool law: replacements not chosen by score -- uniform-survivor fills or displacements)
 
 # keys present only with diagnostics=True (omitted, not filled with initial values, when diagnostics=False)
 DIAG_ONLY_KEYS = ("hist_inst", "region_frac", "events_cum", "lineage_visited", "first_arrival_step", "first_arrival_t",
@@ -1060,6 +1061,7 @@ def _advance(step0, step1, N, h, beta, H, oout, oin, s, nb, min_count,
                 sc[2] += nsat / N
                 kd, kc, nu = fr_resample(S, N, g, dt_fr, cap, sel, die_c, clone_c, pool, ubuf, kopp * ublk,
                                          fr_internal)
+                sc[4] += abs(kd - kc)
             kopp += 1
             ictr[I_NOPP] += 1
             if selection_rule == 4:
@@ -1474,7 +1476,9 @@ def run_arm(cfg, method, N, seed, n_steps, save_steps, *, trace_steps=None, nois
         kde_kernel=kde_kernel, smc_bins=(smc_nb if method == "smc" else None),
         score_stats_definition=("sel_score_stats_cum[:, k], cumulative over KDE-arm opportunities: k=0 sum of the "
                                 "walker-mean final score, k=1 sum of its absolute value, k=2 sum of the fraction of "
-                                "walkers with |S| >= 0.99 clip; k=3 (SMC only) cumulative replaced walkers"),
+                                "walkers with |S| >= 0.99 clip; k=3 (SMC only) cumulative replaced walkers; k=4 (birth-death) sum over "
+                                "opportunities of |kd - kc|, the pool law's replacements not chosen by score (uniform "
+                                "survivor copies filling surplus deaths, or survivors displaced by surplus clones)"),
         smc_event_convention=("method 'smc': fr_kd_cum = fr_kc_cum = replaced walkers; fr_events_hist / "
                               "fr_deaths_hist bin the replaced count per opportunity (bins 0..N, no cap)"),
         max_event_fraction=c["max_event_fraction"], cap_min=c["cap_min"], nb=nb, min_count=c["min_count"],

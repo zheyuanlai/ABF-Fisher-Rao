@@ -110,9 +110,11 @@ class AlaSimConfig:
     # paper campaign (2026-12-13), dropped from the hash at their defaults:
     #   kde_kernel "images": wrapped Gaussian summed over all 2 pi images (exact at wide bandwidths)
     #   laplacian_scale: a of ABF-Diffusion, raw score -a (p_11 + p_22)/p (diffusion_uniform only)
-    #   bias_mode "frozen": the caller's fixed CV-space gradient field (frozen_grad) is applied at full strength from
-    #       step 0 instead of the adaptive estimate; the estimator keeps accumulating (method-neutral mean-force
-    #       reference runs); frozen_label names the field and enters the hash
+    #   bias_mode "frozen" (method 'abf' only): the caller's periodic potential frozen_potential (n, n) on the torus
+    #       grid -- the smoothed, capped reference free energy -- is applied through ps.spectral_gradient, the operator
+    #       the adaptive path uses for gB = grad B, at full strength from step 0; the field is conservative by
+    #       construction (curl checked at start-up), the estimator keeps accumulating (method-neutral mean-force
+    #       reference runs); frozen_label names the potential and enters the hash
     kde_kernel: str = "historical"
     laplacian_scale: float = 1.0
     bias_mode: str = "adaptive"
@@ -301,7 +303,7 @@ def _dihedral_iupac_t(x, idx):
 def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, basin_labels,
                     device, dtype=torch.float64, reference_F=None, dump_dir=None,
                     force_fn=None, rare_basin=2, extra_angle_atoms=None,
-                    checkpoint_path=None, checkpoint_every=0, verbose=True, frozen_grad=None):
+                    checkpoint_path=None, checkpoint_every=0, verbose=True, frozen_potential=None):
     """Run ``R = len(seeds)`` matched-seed replicas of ``method``.
 
     ``init_positions``  ``(R, N, A, 3)`` -- identical across arms for a given seed.
@@ -340,10 +342,12 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
     if sim.bias_mode not in ("adaptive", "frozen"):
         raise ValueError(f"unknown bias_mode {sim.bias_mode!r}")
     is_frozen = sim.bias_mode == "frozen"
-    if is_frozen != (frozen_grad is not None):
-        raise ValueError("frozen_grad must be given exactly when bias_mode == 'frozen'")
+    if is_frozen != (frozen_potential is not None):
+        raise ValueError("frozen_potential must be given exactly when bias_mode == 'frozen'")
     if is_frozen and not sim.frozen_label:
         raise ValueError("bias_mode 'frozen' needs a frozen_label (it is part of the config hash)")
+    if is_frozen and method != "abf":
+        raise ValueError("bias_mode 'frozen' is for method 'abf' only (mean-force reference runs)")
     R, N = len(seeds), sim.n_replicas
     A = tff.n_atoms
     beta = 1.0 / (KB * sim.temperature)
@@ -355,11 +359,17 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
     else:
         Kk1 = per.kernel_matrix(g1c, sim.kde_bandwidth, sim.kde_kernel)
         Kk2 = per.kernel_matrix(g2c, sim.kde_bandwidth, sim.kde_kernel)
+    frozen_curl = float("nan")
     if is_frozen:
-        fz1 = torch.as_tensor(np.asarray(frozen_grad[0]), device=device, dtype=dtype).expand(R, n, n).contiguous()
-        fz2 = torch.as_tensor(np.asarray(frozen_grad[1]), device=device, dtype=dtype).expand(R, n, n).contiguous()
-        if not (bool(torch.isfinite(fz1).all()) and bool(torch.isfinite(fz2).all())):
-            raise ValueError("frozen_grad must be finite")
+        Bf = torch.as_tensor(np.asarray(frozen_potential, dtype=np.float64), device=device, dtype=dtype)
+        if tuple(Bf.shape) != (n, n) or not bool(torch.isfinite(Bf).all()):
+            raise ValueError(f"frozen_potential must be a finite ({n}, {n}) array")
+        s1, s2 = ps.spectral_gradient(Bf[None], dz1, dz2)
+        frozen_curl = float(ps.curl_norm(s1, s2, dz1, dz2).max())
+        if not frozen_curl < 1e-8:
+            raise AssertionError(f"frozen field is not conservative (curl norm {frozen_curl:.3e})")
+        fz1 = s1.expand(R, n, n).contiguous()
+        fz2 = s2.expand(R, n, n).contiguous()
 
     # --- RNG: method-independent dynamics, per-seed FR ---
     gen_dyn = torch.Generator(device=device).manual_seed(int(sim.rng_seed))
@@ -723,7 +733,7 @@ def run_sampler_ala(method, tff, cv, sim: AlaSimConfig, seeds, init_positions, b
                sel_n_opps=int(n_sel_opps), sel_n_scored=int(n_sel_scored),
                sel_nearclip_frac=(sel_nearclip / max(n_sel_scored, 1)).cpu().numpy(),
                sel_caphit_frac=(sel_caphit.to(torch.float64) / max(n_sel_opps, 1)).cpu().numpy(),
-               kde_kernel=sim.kde_kernel, bias_mode=sim.bias_mode,
+               kde_kernel=sim.kde_kernel, bias_mode=sim.bias_mode, frozen_curl_norm=frozen_curl,
                clip_fraction=float(n_clip.item()) / max(float(n_force_eval.item()), 1.0),
                force_evaluations=int(n_force_eval.item()),
                aggregate_simulated_ps=float(sim.n_steps * sim.dt * R * N),

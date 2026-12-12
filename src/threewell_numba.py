@@ -36,7 +36,9 @@ N + 2 cap doubles (birth-death) or 2 N doubles ('smc'); initial ensemble from PC
 Diagnostics added (pure reads, no RNG): per save the per-ABF-bin sums of y and y^2 (conditional law of the hidden
 coordinate), gate-channel fractions (upper: |x| <= 0.5 and y > 0.9 [meta_engine's frac_upper]; lower: |x| <= 0.5 and
 y < 0.519, the y of the maximum), true well-to-well transitions under the hysteresis labels x < -0.5 / x > 0.5
-(labels travel with clones, so a clone never counts as a crossing), split by the channel of the walker's last gate
+between core sets (discs of radius 0.5 about the deep minima (+-1.048, -0.042): the shallow upper well reaches past
+|x| = 0.5 at y ~ 1.3, so an x threshold would count rattling in it; labels travel with clones, so a clone never
+counts as a crossing), split by the channel of the walker's last gate
 passage (y at its last |x| < 0.1 visit above / below 0.519); per opportunity the score mean, near-clip fraction and
 cap binding.
 """
@@ -59,7 +61,8 @@ N_KDE = 601
 ENGINE_VERSION = "threewell_numba/1"
 METHODS = ("abf", "fr", "laplacian", "linear", "smc")
 RULE = dict(fr=1, laplacian=2, linear=3)
-X_BASIN = 0.5
+X_BASIN = 0.5              # meta_engine's region convention for frac_left / frac_gate / frac_right (unchanged)
+X_DEEP, Y_DEEP, R_CORE = 1.048, -0.042, 0.5   # transition core sets: discs of radius R_CORE about the deep minima
 Y_CHANNEL = 0.519          # y of the maximum (0, 0.519) between the lower and upper gate channels
 X_GATE = 0.1               # a walker with |x| < X_GATE is "in the gate"; its y there classifies the channel
 SMC_BINS_DEFAULT = 30
@@ -142,7 +145,8 @@ def advance(x, y, M, C, n_steps, h, beta, nb, min_count, zx, zy, jb, lab, yg, ct
             xi = x[i]
             if xi > -X_GATE and xi < X_GATE:
                 yg[i] = y[i]
-            if xi > X_BASIN:
+            dyc = y[i] - Y_DEEP
+            if (xi - X_DEEP) * (xi - X_DEEP) + dyc * dyc < R_CORE * R_CORE:
                 if lab[i] == -1:
                     ctr[0] += 1
                     if yg[i] > Y_CHANNEL:
@@ -150,7 +154,7 @@ def advance(x, y, M, C, n_steps, h, beta, nb, min_count, zx, zy, jb, lab, yg, ct
                     else:
                         ctr[3] += 1
                 lab[i] = 1
-            elif xi < -X_BASIN:
+            elif (xi + X_DEEP) * (xi + X_DEEP) + dyc * dyc < R_CORE * R_CORE:
                 if lab[i] == 1:
                     ctr[1] += 1
                     if yg[i] > Y_CHANNEL:
@@ -500,7 +504,9 @@ def run_arm(cfg, method, seed, keep_traj=False):
     zx, zy, jb = np.zeros(N), np.zeros(N), np.zeros(N, np.int64)
     anc = np.arange(N, dtype=np.int64)
     ancw = np.arange(N, dtype=np.int64)
-    lab = np.where(x < -X_BASIN, -1, np.where(x > X_BASIN, 1, 0)).astype(np.int64)
+    r2l = (x + X_DEEP) ** 2 + (y - Y_DEEP) ** 2
+    r2r = (x - X_DEEP) ** 2 + (y - Y_DEEP) ** 2
+    lab = np.where(r2l < R_CORE ** 2, -1, np.where(r2r < R_CORE ** 2, 1, 0)).astype(np.int64)
     yg = y.copy()
     ctr = np.zeros(4, dtype=np.int64)
     stats = np.zeros(2)

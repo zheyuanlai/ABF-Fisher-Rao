@@ -57,6 +57,18 @@ score means death.
   * Validation test 4 ("centred scores sum to zero") applies to the empirically centred pipelines only; the accepted
     gateway FR is not altered to pass it.
 * Diffusion keeps the PR #8 code (empirically centred) in every engine.
+* **Open until the Phase 2 smoke (gateway and B2 Linear).** Without recentring, the gateway Linear score had a
+  residual mean of +1.36 per opportunity at clip 3, with ~25 % of walkers near the clip (N 64, active rate). The
+  gateway pool law refills surplus deaths with uniform survivor copies, or displaces survivors with surplus clones.
+  The engines now record, per arm, the residual mean score and Σ|kd − kc| (pool-law replacements not chosen by
+  score). At production settings (N 2048, the anchor κ and σ rungs) the smoke measures, for FR and Linear:
+  * the residual mean;
+  * the share of replacements that were not chosen by score.
+
+  Decision rule, written before the numbers: if Linear's unchosen share exceeds FR's by more than 10 percentage
+  points at the anchor rung, Linear in the gateway and B2 is empirically recentred (centre, 3 × (clip, recentre),
+  as in LTA and alanine) and FR is left as accepted. Otherwise the mirror convention stays. The decision and its
+  numbers go into `VALIDATION.md`.
 
 **Common clip and cap.** The clip value and event cap of each engine's accepted FR are used unchanged by FR,
 Linear and Diffusion:
@@ -83,8 +95,12 @@ biases its amplitude by +68 %. The campaign therefore adds an opt-in knob `kde_k
 * the reflecting gateway / B2 intervals: the Neumann heat kernel by the method of images.
 
 Every KDE-based arm (FR, Linear, Diffusion) of every benchmark uses it. At the historical bandwidths it differs from
-the old kernel below float64 resolution in the periodic engines and by the 4σ tail (~3 × 10⁻⁴ relative) in the
-gateway. The default (`"historical"`) stays bitwise unchanged, so all archived runs and tests are reproducible.
+the old kernel:
+* periodic engines: below float64 resolution;
+* gateway: in the 4σ tail, and at the wall node, whose own image the historical kernel does not double. For a
+  uniform sample that is a 3.7 % density dip at the wall node at σ = 0.1. At σ = 1.35 it gives a spurious Laplacian
+  score of about 2/3 of the ε = 0.1 first-mode amplitude. The walls carry ~e⁻⁴⁰ of the gateway's mass, so no
+  historical gateway result is affected. The default (`"historical"`) stays bitwise unchanged, so all archived runs and tests are reproducible.
 
 **Laplacian discretisation.** Three-point periodic (alanine 1-D, LTA) or Neumann ghost-node (gateway, B2) second
 differences of p̂ on the engine's KDE grid; five-point periodic stencil on the alanine 97 × 97 torus
@@ -139,8 +155,13 @@ allocation.
   histogram mean force of such a run therefore converges to the conditional mean force whatever the bias.
 * φ and ψ: the 1-D engine's existing `bias_mode = "frozen"` with a Fourier-smoothed reference bias, as historically
   (`phi_oracle_c7eq` window [20, 100] ps, 16 seeds; ψ started at equilibrium, window [5, 50] ps).
-* (φ, ψ): a new frozen-bias mode in the 2-D engine, bias = gradient of a smoothed, capped 2-D reference, late window,
-  adaptive box c_min 800 on pooled sums, Poisson-projected. This replaces the old 2-D reference, which pooled two FR
+* (φ, ψ): a new frozen-bias mode in the 2-D engine (method ABF only), late window, adaptive box c_min 800 on pooled
+  sums, Poisson-projected.
+  * The bias is the spectral gradient of a periodic potential, the smoothed and capped 2-D MBAR free energy, through
+    the same operator the adaptive path uses (`ps.spectral_gradient`). It is therefore conservative; the engine
+    checks the curl at start-up.
+  * The reference build requires the run's force-clip fraction to be 0. A sign check must pass: the frozen run's
+    `kl_uniform` falls below a zero-field run's on the same seeds. This replaces the old 2-D reference, which pooled two FR
   runs (`hu02_t5`, `hu02_t20`).
 * These runs use reference-construction seeds that are never scored. Their noise (weighted RMS standard error) is
   reported as each error's floor.
@@ -226,18 +247,24 @@ The brief's initial diffusion scale γ_D = γ/λ₁ (a = 1/λ₁) is exactly κ_
 1. **Seeds.** 8 fresh pilot seeds per benchmark, used for every rung of every method, with the ABF arm on the same
    seeds. Pilot seeds are never production seeds.
 2. **First pass.** For each σ rung, κ ∈ {0.5, 1, 2} κ₀.
-3. **Edge extension.** If the best κ at a σ is the top rung, add 2κ, then 4κ, … until it is not the best, up to
-   32 κ₀. The floor is 0.5 κ₀: no rung below half the accepted dose. Each method's extra rungs are reported (they
-   depend on where its optimum lies, not on a privilege).
+3. **Edge extension (symmetric; corrected 2026-12-13, before any pilot).** If the best κ at a σ is the top rung,
+   add 2κ, then 4κ, … until it is not the best, up to 32 κ₀. If it is the bottom rung, add κ/2, κ/4, … until it is not
+   the best or until the rung is **inactive**: its median realised turnover R = replaced / N over the run is below
+   the activity floor, 10 % of ABF-FR's median R at the anchor (κ₀, σ₀) on the same pilot seeds. Inactive rungs are
+   not eligible. Each method's extra rungs are reported (they depend on where its optimum lies, not on a privilege).
+
+   Why the correction: at equal nominal κ, Linear replaces more walkers than FR in every engine smoke (LTA 82 vs 46,
+   alanine 1-D ≈ 40 vs 24, 2-D ≈ 31 vs 10). With an upward-only extension and a 0.5 κ₀ floor, an optimum below the
+   floor would have been unreachable.
 4. **Safety.** Median over seeds of the minimum windowed ancestor ESS/N ≥ 0.15, and of the maximum windowed family
    share ≤ 0.10 (the R2 / PR #8 thresholds; windows as in each engine). Unsafe rungs are excluded.
 5. **Objective.** The median over pilot seeds of I_F(config) / I_F(ABF), paired by seed.
    * Alanine is tuned on the **equilibrium-weighted** I_F (the historical primary). The uniform-weighted ratio is
      reported for every rung and enters the sensitivity figure.
    * Ties within 2 % of the best go to the lower realised turnover R.
-6. **Negative-benchmark rule.** If no safe rung of a method beats ABF's median pilot I_F, the method is frozen at
-   κ₀ (the accepted dose) with the σ whose median I_F is lowest at κ₀. Nothing is tuned into inactivity, and the
-   rule is the same for every method and benchmark.
+6. **Negative-benchmark rule.** The frozen configuration is the safe, active rung with the lowest median pilot
+   I_F ratio, whether or not it beats ABF. The activity floor (step 3) is what prevents tuning a harmful method into
+   inactivity. The rule is the same for every method and benchmark.
 7. **SMC-FR.** Not tuned: γ_SMC = γ_FR (nominal), fixed cells (§1).
 
 **Pruning (reference-free, before the ladders).** On the ABF pilot runs' saved instantaneous histograms, the score
