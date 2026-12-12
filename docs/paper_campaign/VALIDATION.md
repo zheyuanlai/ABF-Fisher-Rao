@@ -153,8 +153,11 @@ problems**:
   smoke checks plumbing, not performance);
 * cost: 23.2 ms per step (1-D, 16 × 2048), 18.1 ms (2-D, 8 × 2048); peak GPU memory 1.06 / 2.27 GiB.
 
-The run files record no commit (`git=` empty): compute nodes have no git binary. Fixed before any later stage:
-`git_provenance` now reads `.git` directly (commit 1359ae41), and later runs record the commit.
+The φ and 2-D smoke run files record no commit (`git=` empty): compute nodes have no git binary. Fixed during the
+smoke: `git_provenance` now reads `.git` directly (commit 1359ae41); the ψ stage, which started after the fix,
+records 2206c445, and every later run records its commit. `scripts/paper_campaign/audit.py alanine` also recomputes
+each run's engine config hash from the stage file (the hash covers every knob at a non-default value): it matches for
+the smoke ψ stage and the first pilot stages.
 
 All smoke stages ran before the alanine engines gained the `wmax_age` key (a diagnostic; bitwise regression in §1),
 so the smoke run files do not carry it; every Phase 3 run does.
