@@ -412,17 +412,17 @@ Fixed view (N = 1024, 16 pinned cores): loose level 0.5 kJ/mol at 3.3-4.2 s for 
 | view | arm | N | loose 1 | mid 0.5 | strict 0.35 |
 |---|---|---|---|---|---|
 | fixed | ABF | 2048 | 76.3 s | 231 s | 323 s |
-| fixed | ABF-w10 | 2048 | 84.4 s | 123 s | 221 s |
+| fixed | ABF-w10 | 2048 | 88.4 s | 123 s | 221 s |
 | fixed | ABF-Diffusion | 2048 | 76.3 s | 129 s | 189 s |
-| fixed | ABF-Linear | 2048 | 78.3 s | 135 s | 195 s |
-| fixed | ABF-FR | 2048 | 76.3 s | 133 s | 195 s |
-| fixed | ABF-SMC-FR | 2048 | 78.3 s | 133 s | 195 s |
-| chosen | ABF | 16 | 82.3 s | 179 s | 279 s |
-| chosen | ABF-w10 | 128 | 68.3 s | 86.4 s | 173 s |
-| chosen | ABF-Diffusion | 1024 | 70.3 s | 114 s | 165 s |
+| fixed | ABF-Linear | 2048 | 78.3 s | 131 s | 195 s |
+| fixed | ABF-FR | 2048 | 78.3 s | 131 s | 197 s |
+| fixed | ABF-SMC-FR | 2048 | 76.3 s | 131 s | 195 s |
+| chosen | ABF | 16 | 82.3 s | 143 s | 255 s |
+| chosen | ABF-w10 | 128 | 70.3 s | 92.4 s | 185 s |
+| chosen | ABF-Diffusion | 1024 | 70.3 s | 112 s | 163 s |
 | chosen | ABF-Linear | 1024 | 70.3 s | 116 s | 181 s |
-| chosen | ABF-FR | 1024 | 72.3 s | 118 s | 183 s |
-| chosen | ABF-SMC-FR | 1024 | 72.3 s | 133 s | 199 s |
+| chosen | ABF-FR | 1024 | 70.3 s | 118 s | 189 s |
+| chosen | ABF-SMC-FR | 1024 | 72.3 s | 127 s | 187 s |
 
-PROVISIONAL at this build (fixed view 6-10 of 16 seeds per arm; chosen view 4-9 of 16 seeds per arm; 94 of 192 planned records); re-run `convergence.py wallclock`, then `build`, when the confirmation is complete, and update the numbers in this paragraph. Fixed view (N = 2048, A100): the selection arms and ABF-w10 reach the mid level 0.5 kJ/mol at 123-135 s and the strict level 0.35 at 189-221 s, against 231 s and 323 s for ABF. In the best-allocation view ABF runs at N = 16 and needs 40 times fewer force evaluations than the N = 1024 selection arms to reach the strict level (1.3e6 against 4.6e7-5.5e7). It is still slower in wall clock (279 s against 165-199 s) because small-N runs on the A100 are limited by the host, not by the force evaluations.
+PROVISIONAL at this build (fixed view 10-13 of 16 seeds per arm; chosen view 10-10 of 16 seeds per arm; 123 of 192 planned records); re-run `convergence.py wallclock`, then `build`, when the confirmation is complete, and update the numbers in this paragraph. Fixed view (N = 2048, A100; numbers at the 18:00 SGT export): the selection arms and ABF-w10 reach the mid level 0.5 kJ/mol at 123-131 s and the strict level 0.35 at 189-221 s, against 231 s and 323 s for ABF. In the best-allocation view ABF runs at N = 16 and needs about 40 times fewer force evaluations than the N = 1024 selection arms to reach the strict level (1.2e6 against 4.5e7-5.1e7). It is still slower in wall clock (255 s against 163-189 s), because small-N runs on the A100 are limited by the host, not by the force evaluations.
 

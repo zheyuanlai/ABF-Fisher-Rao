@@ -189,7 +189,7 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
 |---|---|---|---|---|---|
 | gateway | fixed N = 2048 (16 pinned cores); best allocation ABF 64, Diffusion 64, Linear 128, FR 128, SMC-FR 64 (8 pinned cores) | AMD EPYC 7713 | Figure 5 grid: 240 log-spaced points from 0.001 s; fixed-view CSV to the last run end (31.5 s), best allocation to 60 s | 0.02 / 0.0055 / 0.002 (reduced energy) | final, 32 seeds per arm and view (9941300–31) |
 | lta | fixed N = 1024; best allocation ABF 32, Diffusion 256, Linear 256, FR 128, SMC-FR 128 (16 pinned cores in both views) | AMD EPYC 7713 | as gateway; fixed view to 52.3 s, best allocation to 60 s | 0.5 / 0.13 / 0.03 kJ/mol | final, 32 seeds (9942300–31) |
-| alanine_phi | fixed N = 2048; best allocation ABF 16, ABF-w10 128, Diffusion / Linear / FR / SMC-FR 1024 | NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) | 240 linear points from 0 s; fixed view to 421.8 s, best allocation to 480 s | 1.0 / 0.5 / 0.35 kJ/mol | **PROVISIONAL**: 6–10 of 16 seeds per arm (fixed), 4–9 (best allocation) at the build |
+| alanine_phi | fixed N = 2048; best allocation ABF 16, ABF-w10 128, Diffusion / Linear / FR / SMC-FR 1024 | NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) | 240 linear points from 0 s; fixed view to 421.8 s, best allocation to 480 s | 1.0 / 0.5 / 0.35 kJ/mol | **PROVISIONAL**: 10–13 of 16 seeds per arm (fixed) and 10 (best allocation) at the 18:00 SGT export; 123 of 192 planned records |
 
 * Panels:
   * (a) fixed view, e_F against timed wall clock. Each seed's final value is held after its run ends (dotted); the

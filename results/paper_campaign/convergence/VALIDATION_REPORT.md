@@ -842,41 +842,41 @@ Per-seed Table 1 values are not stored in `table1.json` (it holds arm quartiles 
 | wallclock lta chosen: medians = Figure 5 curves (summaries/wallclock.json, 6 significant digits) wherever Figure 5 is defined | PASS | 1197 points, max rel dev 4.5e-06 |
 | wallclock alanine_phi: meta present | PASS |  |
 | wallclock alanine_phi: figure present | PASS |  |
-| wallclock alanine_phi: PROVISIONAL | INFO | seeds per view and arm: fixed abf 9/16, abf_w10 6/16, diffusion 10/16, linear 8/16, fr 7/16, smc_fr 8/16; chosen abf 9/16, abf_w10 7/16, diffusion 9/16, linear 8/16, fr 9/16, smc_fr 4/16 |
+| wallclock alanine_phi: PROVISIONAL | INFO | seeds per view and arm: fixed abf 13/16, abf_w10 10/16, diffusion 10/16, linear 10/16, fr 10/16, smc_fr 10/16; chosen abf 10/16, abf_w10 10/16, diffusion 10/16, linear 10/16, fr 10/16, smc_fr 10/16 |
 | wallclock alanine_phi fixed: e_F vs wall CSV present | PASS |  |
 | wallclock alanine_phi fixed: finite, positive | PASS |  |
 | wallclock alanine_phi fixed: wall grid strictly increasing | PASS |  |
-| wallclock alanine_phi fixed abf: seed sets agree (wide raw file) | PASS | n 9 |
+| wallclock alanine_phi fixed abf: seed sets agree (wide raw file) | PASS | n 13 |
 | wallclock alanine_phi fixed abf: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 101 saves |
-| wallclock alanine_phi fixed abf_w10: seed sets agree (wide raw file) | PASS | n 6 |
+| wallclock alanine_phi fixed abf_w10: seed sets agree (wide raw file) | PASS | n 10 |
 | wallclock alanine_phi fixed abf_w10: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 101 saves |
 | wallclock alanine_phi fixed diffusion: seed sets agree (wide raw file) | PASS | n 10 |
 | wallclock alanine_phi fixed diffusion: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 101 saves |
-| wallclock alanine_phi fixed linear: seed sets agree (wide raw file) | PASS | n 8 |
+| wallclock alanine_phi fixed linear: seed sets agree (wide raw file) | PASS | n 10 |
 | wallclock alanine_phi fixed linear: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 101 saves |
-| wallclock alanine_phi fixed fr: seed sets agree (wide raw file) | PASS | n 7 |
+| wallclock alanine_phi fixed fr: seed sets agree (wide raw file) | PASS | n 10 |
 | wallclock alanine_phi fixed fr: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 101 saves |
-| wallclock alanine_phi fixed smc_fr: seed sets agree (wide raw file) | PASS | n 8 |
+| wallclock alanine_phi fixed smc_fr: seed sets agree (wide raw file) | PASS | n 10 |
 | wallclock alanine_phi fixed smc_fr: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 101 saves |
-| wallclock alanine_phi fixed: wall CSV = quartiles of the per-seed step curves | PASS | max rel dev 7.4e-10 |
+| wallclock alanine_phi fixed: wall CSV = quartiles of the per-seed step curves | PASS | max rel dev 6.7e-10 |
 | wallclock alanine_phi fixed: per-seed step curves = zero-order hold of the raw (wall, e_F) saves | PASS | max rel dev 1.1e-11 |
 | wallclock alanine_phi fixed: Figure 5 comparison | INFO | skipped: summaries/wallclock.json was written while this confirmation was incomplete (it is re-made with analyze.py --wallclock) |
 | wallclock alanine_phi chosen: e_F vs wall CSV present | PASS |  |
 | wallclock alanine_phi chosen: finite, positive | PASS |  |
 | wallclock alanine_phi chosen: wall grid strictly increasing | PASS |  |
-| wallclock alanine_phi chosen abf: seed sets agree (long raw file) | PASS | n 9 |
+| wallclock alanine_phi chosen abf: seed sets agree (long raw file) | PASS | n 10 |
 | wallclock alanine_phi chosen abf: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 141 saves |
-| wallclock alanine_phi chosen abf_w10: seed sets agree (long raw file) | PASS | n 7 |
+| wallclock alanine_phi chosen abf_w10: seed sets agree (long raw file) | PASS | n 10 |
 | wallclock alanine_phi chosen abf_w10: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 128 saves |
-| wallclock alanine_phi chosen diffusion: seed sets agree (long raw file) | PASS | n 9 |
+| wallclock alanine_phi chosen diffusion: seed sets agree (long raw file) | PASS | n 10 |
 | wallclock alanine_phi chosen diffusion: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 126 saves |
-| wallclock alanine_phi chosen linear: seed sets agree (long raw file) | PASS | n 8 |
+| wallclock alanine_phi chosen linear: seed sets agree (long raw file) | PASS | n 10 |
 | wallclock alanine_phi chosen linear: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 127 saves |
-| wallclock alanine_phi chosen fr: seed sets agree (long raw file) | PASS | n 9 |
+| wallclock alanine_phi chosen fr: seed sets agree (long raw file) | PASS | n 10 |
 | wallclock alanine_phi chosen fr: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 126 saves |
-| wallclock alanine_phi chosen smc_fr: seed sets agree (long raw file) | PASS | n 4 |
-| wallclock alanine_phi chosen smc_fr: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 127 saves |
-| wallclock alanine_phi chosen: wall CSV = quartiles of the per-seed step curves | PASS | max rel dev 6.0e-10 |
+| wallclock alanine_phi chosen smc_fr: seed sets agree (long raw file) | PASS | n 10 |
+| wallclock alanine_phi chosen smc_fr: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix | PASS | 126 saves |
+| wallclock alanine_phi chosen: wall CSV = quartiles of the per-seed step curves | PASS | max rel dev 7.3e-10 |
 | wallclock alanine_phi chosen: per-seed step curves = zero-order hold of the raw (wall, e_F) saves | PASS | max rel dev 1.1e-11 |
 | wallclock alanine_phi chosen: Figure 5 comparison | INFO | skipped: summaries/wallclock.json was written while this confirmation was incomplete (it is re-made with analyze.py --wallclock) |
 

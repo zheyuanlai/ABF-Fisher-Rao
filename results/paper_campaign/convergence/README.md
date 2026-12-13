@@ -102,7 +102,8 @@ The raw run files (`*.npz`) are git-ignored and live in the main checkout on NSC
         scripts/paper_campaign/nscc/cpu_task.pbs
    ```
 
-   It is the same as running these two commands:
+   It is the same as running these two commands. The committed `wallclock/` comes from a later login-node run of the
+   second command (FIGURE_PROVENANCE.md, conventions):
 
    ```bash
    PYTHONPATH=src python -s scripts/paper_campaign/convergence.py export --data /scratch/users/nus/e1297740/ABF-Fisher-Rao --procs 16 --commit <sha>
@@ -120,7 +121,7 @@ The raw run files (`*.npz`) are git-ignored and live in the main checkout on NSC
    summary comes from `scripts/paper_campaign/convergence_notes.py`.
 
 3. When the alanine Experiment II confirmation is complete (16 seeds per arm and view), re-run the `wallclock`
-   stage (about 10 s; it can run on the login node because it only reads the small records), then `build` and the
+   stage (about 30 s; it can run on the login node because it only reads the small records), then `build` and the
    validator. The alanine figure and meta then lose the PROVISIONAL label automatically
    (`wallclock/meta/alanine_phi.json → complete`). Also update the alanine paragraph in `convergence_notes.py`.
 
