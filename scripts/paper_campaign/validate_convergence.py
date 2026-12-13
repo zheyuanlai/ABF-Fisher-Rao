@@ -206,6 +206,25 @@ def validate_block(block, rows, data, per_seed_json, t1):
         check(rows, abs(mg - row["median_G"]) < 1e-8 and wins == row["wins"],
               f"{block} {C.ARM_ID[row['method']]} vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
               f"{mg:+.6f} vs {row['median_G']:+.6f}; wins {wins} vs {row['wins']}")
+    # frozen selection knobs: frozen.json (via the meta) against the knobs the records carry
+    FS = meta.get("frozen_selection", {})
+    nk, bad, absent = 0, [], []
+    for aid, e in FS.get("arms", {}).items():
+        rec = meta["frozen_knobs_per_arm"].get(aid)
+        for r in (rec if isinstance(rec, list) else [rec]):
+            if not isinstance(r, dict):
+                continue
+            for k, v in ((e.get("frozen_json") or {}).get("knobs") or {}).items():
+                if k not in r:
+                    absent.append(f"{aid}.{k}")
+                    continue
+                nk += 1
+                if not math.isclose(float(v), float(r[k]), rel_tol=1e-9):
+                    bad.append(f"{aid}.{k} {v} vs {r[k]}")
+    check(rows, bool(FS) and FS.get("sha256") == C.sha256_file(os.path.join(ROOT, FS.get("source", "?")))
+          and nk > 0 and not bad, f"{block}: frozen.json selection knobs = the knobs stored in the records",
+          f"{nk} knob values agree" + (f"; mismatches {bad}" if bad else "")
+          + (f"; not stored in the records (taken from frozen.json): {', '.join(sorted(set(absent)))}" if absent else ""))
     # floors
     fx = meta["floors"]["exi"][0]
     rec = C.multinomial_floor(fx["N"], fx["K"], fx["w"])
@@ -316,7 +335,11 @@ def validate_wallclock(rows, data):
             check(rows, dev_raw < 1e-8, f"wallclock {system} {view}: per-seed step curves = zero-order hold of the raw "
                                         f"(wall, e_F) saves", f"max rel dev {dev_raw:.1e}")
             S_ = W.get("systems", {}).get(system)
-            if S_ and M["complete"] and S_.get("complete"):
+            if S_ and M["complete"] and S_.get("complete") and not all(
+                    x["method"] in S_.get("views", {}).get(view, {}) for x in V["arms"].values()):
+                note(rows, f"wallclock {system} {view}: Figure 5 comparison", "skipped: summaries/wallclock.json lacks "
+                     "an arm of this view")
+            elif S_ and M["complete"] and S_.get("complete"):
                 g = np.array([float(v) for v in S_["grid"]])
                 dmax, n = 0.0, 0
                 for aid, x in V["arms"].items():

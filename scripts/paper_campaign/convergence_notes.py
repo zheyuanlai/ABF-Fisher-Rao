@@ -89,8 +89,7 @@ WC_NOTES = {
         "Linear and FR, and Diffusion and SMC-FR do not reach it within W$_{cap}$ = 60 s. Exploratory; Table 4 holds "
         "the preregistered statistics."),
     "alanine_phi": (
-        "PROVISIONAL at this build ({counts}; {records}); re-run `convergence.py wallclock`, then `build`, when "
-        "the confirmation is complete, and update the numbers in this paragraph. Fixed view "
+        "Fixed view "
         "(N = 2048, A100; numbers at the 18:00 SGT export): the selection arms and ABF-w10 reach the mid level "
         "0.5 kJ/mol at 123-131 s and the strict level 0.35 at 189-221 s, against 231 s and 323 s for ABF. In the "
         "best-allocation view ABF runs at N = 16 and needs about 40 times fewer force evaluations than the N = 1024 "

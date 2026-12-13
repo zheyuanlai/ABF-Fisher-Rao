@@ -390,6 +390,12 @@ def frozen_selection(block, arms, cfg):
     return out
 
 
+def nrange(M, view):
+    """'10' or '10-13': the range of seeds per arm in one Experiment II view."""
+    n = [a["n"] for a in M["views"][view]["arms"].values()]
+    return f"{min(n)}" if min(n) == max(n) else f"{min(n)}-{max(n)}"
+
+
 def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck):
     import cells
     B = cells.benchmarks()
@@ -602,8 +608,7 @@ def wallclock_figures():
         info = M["info"]
         hw = wc_hw(M)
         prov = "" if M["complete"] else ("; PROVISIONAL: " + ", ".join(
-            f"{v} {min(a['n'] for a in M['views'][v]['arms'].values())}-{max(a['n'] for a in M['views'][v]['arms'].values())}"
-            f"/{len(info['seeds'])} seeds" for v in ("fixed", "chosen") if M["views"][v]["arms"]))
+            f"{v} {nrange(M, v)}/{len(info['seeds'])} seeds" for v in ("fixed", "chosen") if M["views"][v]["arms"]))
         fig, axes = plt.subplots(1, 3, figsize=(7.65, 2.45))
         lab = {}
         for k, view in enumerate(("fixed", "chosen")):
@@ -774,9 +779,13 @@ def write_summary(summary, wc, t1):
                 c = cr.get(view, {}).get(aid, {})
                 L.append(f"| {view} | {P.LABEL[a['method']]} | {'/'.join(map(str, a['N']))} | "
                          + " | ".join(f"{c[k]:.3g} s" if math.isfinite(c[k]) else "not within the grid" for k in th) + f" |")
-        cnt = "; ".join(f"{v} view {min(a['n'] for a in M['views'][v]['arms'].values())}-"
-                        f"{max(a['n'] for a in M['views'][v]['arms'].values())} of {len(M['info']['seeds'])} seeds per arm"
-                        for v in ("fixed", "chosen") if M["views"][v]["arms"])
-        L += ["", N.WC_NOTES.get(system, "").replace("{counts}", cnt).replace(
-            "{records}", f"{M['info'].get('n_records', '?')} of {M['info'].get('n_planned', '?')} planned records"), ""]
+        pre = ""
+        if not M["complete"]:
+            cnt = "; ".join(f"{v} view {nrange(M, v)} of {len(M['info']['seeds'])} seeds per arm"
+                            for v in ("fixed", "chosen") if M["views"][v]["arms"])
+            pre = (f"PROVISIONAL at this build ({cnt}; {M['info'].get('n_records', '?')} of "
+                   f"{M['info'].get('n_planned', '?')} planned records; export started {M['generator']['started_utc']}). "
+                   "When the confirmation is complete, re-run `convergence.py wallclock`, `build` and "
+                   "`validate_convergence.py`, and update the numbers below by hand. ")
+        L += ["", pre + N.WC_NOTES.get(system, ""), ""]
     open(os.path.join(C.OUTC, "CONVERGENCE_SUMMARY.md"), "w").write("\n".join(L) + "\n")
