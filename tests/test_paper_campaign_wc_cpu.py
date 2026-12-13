@@ -11,6 +11,14 @@ Login-node sized (no engine run):
   W7  knobs: frozen (provisional file from freeze.frozen_table) == Experiment I's builder for 5 arms x 2 systems;
       the provisional file is never written at the calibration's frozen.json
   W8  save grids: union of Experiment I's grid and the expB u-grid; the equality plan reads the pilot records
+  W9  run signature: analysis values (thresholds, W*, rules, docs, censoring) never change it; N, n_steps,
+      threads, seed, replicate, noise, timeout and implementation do
+  W10 W* by rule from the fixed-replica runs (replicate selection, exclusion, floor) and Ibar_F^wall(W*)
+  W11 contention: the net rule (own-tick skew cancels, foreign load and SMT siblings count, 'short' < 8 s and never
+      contended, the context-switch criterion, unsound telemetry); endpoint windows < 8 s inherit the whole run's
+      verdict; a repeat on any window assessed on its own; per-endpoint replicate selection (last one, flagged)
+  W12 rescore-endpoints: new thresholds re-scored from the stored e_F / wall arrays (no rerun), the stored arrays
+      reproduce the stored endpoints, the analyses refuse records scored with other thresholds
 """
 import json
 import math
@@ -207,3 +215,236 @@ def test_w8_equal_plan_reads_pilot_records(system, frozen):
     for j, p in zip(rep, need):
         with np.load(p) as z:
             assert np.array_equal(W.job_grid(j), z["save_step"])
+
+
+# ---------------------------------------------------------------------------------------------------- W9 signature
+def _analysis_edited_config():
+    import copy
+    X2 = copy.deepcopy(X)
+    for s in W.SYSTEMS:
+        S2 = X2["systems"][s]
+        S2["thresholds"] = {k: 3.0 * v for k, v in S2["thresholds"].items()}
+        S2["W_star_s"] = 123.0
+        S2["W_star_rule"] = "edited"
+        S2["W_star_doc"] = "edited"
+    X2["allocation_rule"]["tie"] = "edited"
+    X2["law"]["margin"] = 0.5
+    X2["law"]["rule"] = "edited"
+    X2["contention"]["rule"] = "edited"
+    X2["_status"] = "edited"
+    return X2
+
+
+@pytest.mark.parametrize("system", W.SYSTEMS)
+def test_w9_signature_ignores_analysis_values(system, frozen):
+    X2 = _analysis_edited_config()
+    jobs = W.plan_fixed(system, X) + W.plan_bench(system, X, smoke=True) + W.plan_law(system, X, smoke=True)
+    jobs2 = W.plan_fixed(system, X2) + W.plan_bench(system, X2, smoke=True) + W.plan_law(system, X2, smoke=True)
+    assert jobs == jobs2
+    for j, j2 in zip(jobs, jobs2):
+        assert W.job_signature(j, frozen, X) == W.job_signature(j2, frozen, X2)
+    inputs = json.dumps(W.signature_inputs(jobs[0], frozen), default=str)
+    assert "wallclock_cpu.json" not in inputs and "thresholds" not in inputs and "W_star" not in inputs
+    for name in ("endpoints", "score_run", "finalize", "net_contention", "pick_replicate", "w_star",
+                 "decide_allocation", "summarize_bench", "law_summary", "rescore_contention"):
+        assert name not in W.RUN_PATH
+    j = jobs[0]
+    assert W.job_signature(dict(j, W_censor_s=1.0), frozen) == W.job_signature(dict(j, W_censor_s=2.0), frozen)
+
+
+@pytest.mark.parametrize("system", W.SYSTEMS)
+def test_w9_signature_changes_with_the_run(system, frozen):
+    j = W.plan_fixed(system, X)[0]
+    base = W.job_signature(j, frozen)
+    for change in (dict(n_steps=j["n_steps"] + 1600), dict(N=j["N"] // 2), dict(threads=8), dict(seed=j["seed"] + 1),
+                   dict(replicate=1), dict(noise="replay"), dict(timeout_s=1.0), dict(impl="serial")):
+        assert W.job_signature(dict(j, **change), frozen) != base, change
+
+
+# ---------------------------------------------------------------------------------------------------- W10 W* by rule
+def _rec(out, system, method, seed, wall, status="uncontended", replicate=0, N=None, n_steps=None):
+    S = X["systems"][system]
+    N = int(S["N_fixed"]) if N is None else N
+    n_steps = int(S["n_steps_fixed"]) if n_steps is None else n_steps
+    job = W.make_job("fixed", system, method, N, seed, n_steps, "parallel", 16, "counter")
+    job["replicate"] = replicate
+    p = W.job_paths(job, out)
+    os.makedirs(os.path.dirname(p["json"]), exist_ok=True)
+    rec = dict(status="complete", key=W.job_key(job), job=job, system=system, method=method, N=N, seed=seed,
+               endpoints=dict(completion_wall_s=wall), contention_status=dict(whole_run=status),
+               hardware=dict(cpu_model="test cpu"))
+    W.C.write_json(p["json"], rec)
+    np.savez(p["ef"], e_F=np.array([1.0, 0.5, 0.25]), wall_s_at_save=np.array([1.0, 2.0, wall]),
+             save_step=np.array([1, 2, 3]))
+
+
+def test_w10_w_star_rule(tmp_path):
+    out = str(tmp_path / "complete")
+    seeds = W.seed_block("gateway", "fixed", X)
+    rng = np.random.default_rng(1)
+    base = {"abf": 30.0, "laplacian": 30.9, "linear": 31.5, "fr": 31.6, "smc": 30.3}
+    walls = {m: {s: float(b + rng.normal(0.0, 0.2)) for s in seeds} for m, b in base.items()}
+    for m, ws in walls.items():
+        for s, w in ws.items():
+            _rec(out, "gateway", m, s, w)
+    # a contended first replicate is replaced by its first acceptable repeat ('short' is acceptable) ...
+    _rec(out, "gateway", "abf", seeds[0], 10.0, status="contended")
+    _rec(out, "gateway", "abf", seeds[0], 29.1, status="short", replicate=1)
+    walls["abf"][seeds[0]] = 29.1
+    # ... and a seed without an acceptable replicate keeps its LAST replicate, flagged and counted (never dropped)
+    _rec(out, "gateway", "abf", seeds[1], 5.0, status="contended")
+    _rec(out, "gateway", "abf", seeds[1], 5.5, status="unknown", replicate=1)
+    walls["abf"][seeds[1]] = 5.5
+    s = W.w_star("gateway", out, X, e_flat=2.0)
+    assert "problem" not in s, s.get("problem")
+    med = {m: float(np.median(list(v.values()))) for m, v in walls.items()}
+    a = s["arms"]["abf"]
+    assert a["n"] == 16 and a["flagged"] == [seeds[1]] and s["flagged_seeds"] == 1
+    assert a["replicates"][a["seeds"].index(seeds[0])] == 1 and a["replicates"][a["seeds"].index(seeds[1])] == 1
+    assert s["W_star_s"] == math.floor(min(med.values())) and s["argmin_arm"] == min(med, key=med.get)
+    assert os.path.exists(os.path.join(out, "gateway", "fixed", "w_star.json"))
+    r = next(x for x in s["runs"] if x["method"] == "fr" and x["seed"] == seeds[2])
+    Ws = s["W_star_s"]                                   # e = 2 on [0, 1), 1 on [1, 2), 0.5 on [2, wall), 0.25 after
+    expect = (2.0 * 1 + 1.0 * 1 + 0.5 * (Ws - 2.0)) / Ws
+    assert r["Ibar_F_wall"] == pytest.approx(expect, rel=1e-12) and r["W_star_covered"]
+    # an incomplete set (3 seeds, a short horizon) is flagged but the value is kept; a missing arm leaves W* undefined
+    out2 = str(tmp_path / "partial")
+    for m in base:
+        for s_ in seeds[:3]:
+            _rec(out2, "gateway", m, s_, 3.0, n_steps=1000)
+    s2 = W.w_star("gateway", out2, X, e_flat=2.0, write=False)
+    assert "3 of 16 seeds" in s2["problem"] and "n_steps 1000" in s2["problem"] and s2["W_star_s"] == 3.0
+    _rec(out2, "lta", "abf", 1, 40.0)
+    assert "W* undefined" in W.w_star("lta", out2, X, e_flat=2.0, write=False)["problem"]
+
+
+def test_w10_analyses_refuse_other_thresholds():
+    thr = W.thresholds("gateway", X)
+    ok = dict(key="a", endpoints=dict(thresholds=dict(thr)))
+    W.check_scored_thresholds([ok], "gateway", X)
+    for bad in (dict(key="b", endpoints=dict(thresholds=dict(thr, mid=thr["mid"] * 2))), dict(key="c", endpoints={})):
+        with pytest.raises(W.WCError):
+            W.check_scored_thresholds([ok, bad], "gateway", X)
+
+
+# ---------------------------------------------------------------------------------------------------- W11 contention
+def _tel(n=10, own0=None, dv=0.0, t_start=1000.0):
+    cores = list(range(16))
+    cpus = cores + [c + 128 for c in cores]
+    t = t_start + np.arange(1, n + 1, dtype=float)
+    busy = np.zeros((n, 32))
+    busy[:, :16] = 100.0
+    own = busy.copy()
+    if own0 is not None:
+        own[:, 0] = own0
+    return dict(t=t, tp=t - 1.0, busy=busy, own=own, tot=np.full((n, 32), 100.0), dv=np.full(n, dv),
+                init=np.zeros(n, dtype=np.int64), x=np.zeros(n, dtype=np.int64), pid=np.full(n, 7, dtype=np.int64),
+                cpus=cpus, cores=cores)
+
+
+def test_w11_net_contention_rule():
+    t0 = 1000.0
+    # own-tick skew between adjacent intervals (own 130 / 70 on the main thread's core): expB flags it, net cancels it
+    skew = _tel(own0=np.tile([130.0, 70.0], 5))
+    v, eb = W.net_contention(skew, t0, 10.0, 16, pid=7)
+    assert eb["status"] == "contended" and eb["max_foreign_busy"] > 0.10
+    assert v["status"] == "uncontended" and v["net_foreign_busy"] == pytest.approx(0.0) and not v["contended"]
+    # real foreign load (20 % of core 0 every interval): contended under both
+    foreign = _tel(own0=np.full(10, 80.0))
+    v, eb = W.net_contention(foreign, t0, 10.0, 16, pid=7)
+    assert v["status"] == "contended" and v["net_foreign_busy_lower"] == pytest.approx(0.2) and v["worst_cpu"] == 0
+    assert eb["status"] == "contended"
+    # foreign load on an SMT sibling of a run core counts
+    sib = _tel()
+    sib["busy"][:, 16] = 20.0
+    assert W.net_contention(sib, t0, 10.0, 16, pid=7)[0]["status"] == "contended"
+    # a window < 8 s is 'short' (not assessable), even with foreign load; not a reason to repeat
+    assert W.MIN_ASSESS_S == X["contention"]["min_window_s"] == 8.0
+    v, _ = W.net_contention(foreign, t0, 7.5, 16, pid=7)
+    assert v["status"] == "short" and not v["contended"] and "short" in W.ACCEPT
+    # ... and never contended: a context-switch rate above the threshold is only recorded in its reasons
+    v, _ = W.net_contention(_tel(dv=200.0), t0, 3.0, 16, pid=7)
+    assert v["status"] == "short" and any("involuntary" in r for r in v["reasons"])
+    v, _ = W.net_contention(_tel(dv=200.0), t0, 9.0, 16, pid=7)
+    assert v["status"] == "contended"
+    # telemetry not covering the window: unknown
+    v, _ = W.net_contention(skew, t0, 20.0, 16, pid=7)
+    assert v["status"] == "unknown" and v["contended"]
+
+
+def test_w11_pick_replicate():
+    def r(rep, **cs):
+        return dict(job=dict(replicate=rep), contention_status=cs)
+    a, b = r(0, whole_run="contended", W_mid="contended"), r(1, whole_run="uncontended", W_mid="short")
+    assert W.pick_replicate([b, a])[0] is b
+    assert W.pick_replicate([a, b], "W_mid") == (b, "short", False)
+    c = r(0, whole_run="short", W_loose="contended")
+    assert W.pick_replicate([c]) == (c, "short", False)
+    assert W.pick_replicate([c], "W_loose") == (c, "contended", True)
+    x, y, z = r(0, whole_run="contended"), r(1, whole_run="unknown"), r(2, whole_run="contended")
+    assert W.pick_replicate([z, x, y]) == (z, "contended", True)          # none acceptable: the last, flagged
+
+
+def _wrec(wall_total, W_loose, W_mid, W_strict=math.inf, t0=1000.0):
+    rec = dict(t0_epoch=t0, threads=16, pid=7, wall_total_s=wall_total)
+    return rec, dict(W_loose=W_loose, W_mid=W_mid, W_strict=W_strict)
+
+
+def test_w11_endpoint_windows_and_repeat_trigger():
+    clean = _tel(n=40)
+    rec, ep = _wrec(30.0, 5.0, 12.0)
+    cont, cont_b = W.window_verdicts(clean, rec, ep, 8.0)
+    assert {k: v["source"] for k, v in cont.items()} == dict(whole_run="own", W_loose="inherited", W_mid="own",
+                                                             W_strict="own")
+    assert all(v["status"] == "uncontended" for v in cont.values()) and set(cont_b) == set(cont)
+    assert cont["W_strict"]["window_s"] == 30.0 and cont["W_loose"]["own_status"] == "short"
+    assert not W.needs_repeat(dict(rec, contention=cont))
+    # foreign load late in the run: whole run contended; the short loose window inherits it; mid (first 12 s) is clean
+    late = _tel(n=40, own0=np.array([100.0] * 20 + [60.0] * 20))
+    cont, _ = W.window_verdicts(late, rec, ep, 8.0)
+    assert cont["whole_run"]["status"] == "contended" and cont["W_loose"]["status"] == "contended"
+    assert cont["W_loose"]["source"] == "inherited" and cont["W_mid"]["status"] == "uncontended"
+    assert W.needs_repeat(dict(rec, contention=cont))
+    # foreign load early: the whole run stays under 0.10 (270 / 3000) but the 9-s mid window (270 / 900) is
+    # contended: any window assessed on its own triggers the repeat
+    early = _tel(n=40, own0=np.array([70.0] * 9 + [100.0] * 31))
+    rec9, ep9 = _wrec(30.0, 5.0, 9.0)
+    cont, _ = W.window_verdicts(early, rec9, ep9, 8.0)
+    assert cont["whole_run"]["status"] == "uncontended" and cont["W_mid"]["status"] == "contended"
+    assert cont["W_loose"]["status"] == "uncontended"                     # inherits the whole run's verdict
+    assert W.needs_repeat(dict(rec9, contention=cont))
+    # a whole run shorter than 8 s: every window short, never repeated, even with foreign load
+    rec6, ep6 = _wrec(6.0, 2.0, math.inf)
+    cont, _ = W.window_verdicts(_tel(n=10, own0=np.full(10, 50.0)), rec6, ep6, 8.0)
+    assert all(v["status"] == "short" and v["source"] == "short" for v in cont.values())
+    assert not W.needs_repeat(dict(rec6, contention=cont))
+
+
+def test_w12_rescore_endpoints(tmp_path):
+    import copy
+    out = str(tmp_path)
+    e = np.array([1.0, 0.5, 0.2, 0.05, 0.01])
+    wall, step = np.array([1.0, 2.0, 3.0, 4.0, 5.0]), np.array([10, 20, 30, 40, 50], dtype=np.int64)
+    job = W.make_job("pilot", "gateway", "fr", 64, 9941200, 50, "parallel", 4, "counter", W_censor_s=60.0)
+    p = W.job_paths(job, out)
+    os.makedirs(os.path.dirname(p["json"]), exist_ok=True)
+    thr = W.thresholds("gateway", X)
+    ep = W.endpoints(e, wall, step, 64, thr, 2.0, None, None, 60.0, None)
+    ep.update(thresholds=thr, Ibar_F_exp1=0.123)
+    W.C.write_json(p["json"], dict(status="complete", key=W.job_key(job), job=job, impl="parallel", N=64,
+                                   mode="packed", endpoints=ep))
+    np.savez(p["ef"], e_F=e, wall_s_at_save=wall, save_step=step, n_force_evals_at_save=np.zeros(0))
+    assert math.isinf(ep["W_mid"])                                       # 0.01 > mid 0.0055: never reached
+    # the same thresholds: nothing to do; forced, the stored arrays reproduce the stored endpoints exactly
+    assert W.rescore_endpoints("gateway", "pilot", out, X)["unchanged"] == 1
+    assert W.rescore_endpoints("gateway", "pilot", out, X, write=False, force=True)["endpoints_identical"] == 1
+    # new thresholds: re-scored from the stored arrays, threshold-independent keys kept, history recorded
+    X2 = copy.deepcopy(X)
+    X2["systems"]["gateway"]["thresholds"]["mid"] = 0.06
+    with pytest.raises(W.WCError):
+        W.check_scored_thresholds([W.C.read_json(p["json"])], "gateway", X2)
+    res = W.rescore_endpoints("gateway", "pilot", out, X2)
+    r = W.C.read_json(p["json"])
+    assert res["rescored"] == 1 and r["endpoints"]["W_mid"] == 4.0 and r["endpoints"]["Ibar_F_exp1"] == 0.123
+    assert r["endpoints"]["thresholds"]["mid"] == 0.06 and r["rescored"][0]["old_thresholds"] == thr
+    W.check_scored_thresholds([r], "gateway", X2)

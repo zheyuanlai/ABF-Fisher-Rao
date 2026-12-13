@@ -1,0 +1,247 @@
+{
+ "W_star_s": 5.0,
+ "argmin_arm": "abf",
+ "arms": {
+  "abf": {
+   "N": 1024,
+   "config": "abf_N1024_t16",
+   "flagged": [],
+   "median_completion_wall_s": 5.870587560522836,
+   "n": 2,
+   "replicates": [
+    0,
+    0
+   ],
+   "seeds": [
+    9942900,
+    9942901
+   ],
+   "verdicts": [
+    "uncontended",
+    "uncontended"
+   ],
+   "walls": [
+    5.801631213049404,
+    5.939543907996267
+   ]
+  },
+  "fr": {
+   "N": 1024,
+   "config": "fr_N1024_t16",
+   "flagged": [],
+   "median_completion_wall_s": 6.035477961064316,
+   "n": 2,
+   "replicates": [
+    0,
+    0
+   ],
+   "seeds": [
+    9942900,
+    9942901
+   ],
+   "verdicts": [
+    "uncontended",
+    "uncontended"
+   ],
+   "walls": [
+    6.068319269106723,
+    6.002636653021909
+   ]
+  },
+  "laplacian": {
+   "N": 1024,
+   "config": "laplacian_N1024_t16",
+   "flagged": [],
+   "median_completion_wall_s": 5.980148793023545,
+   "n": 2,
+   "replicates": [
+    0,
+    0
+   ],
+   "seeds": [
+    9942900,
+    9942901
+   ],
+   "verdicts": [
+    "uncontended",
+    "uncontended"
+   ],
+   "walls": [
+    5.993245566030964,
+    5.967052020016126
+   ]
+  },
+  "linear": {
+   "N": 1024,
+   "config": "linear_N1024_t16",
+   "flagged": [],
+   "median_completion_wall_s": 6.106310227012727,
+   "n": 2,
+   "replicates": [
+    0,
+    0
+   ],
+   "seeds": [
+    9942900,
+    9942901
+   ],
+   "verdicts": [
+    "uncontended",
+    "uncontended"
+   ],
+   "walls": [
+    6.128877070965245,
+    6.0837433830602095
+   ]
+  },
+  "smc": {
+   "N": 1024,
+   "config": "smc_N1024_t16",
+   "flagged": [],
+   "median_completion_wall_s": 6.002461624040734,
+   "n": 2,
+   "replicates": [
+    0,
+    0
+   ],
+   "seeds": [
+    9942900,
+    9942901
+   ],
+   "verdicts": [
+    "uncontended",
+    "uncontended"
+   ],
+   "walls": [
+    5.831995200016536,
+    6.172928048064932
+   ]
+  }
+ },
+ "expected": {
+  "N": 1024,
+  "n_seeds": 2,
+  "n_steps": 40000,
+  "stage": "smoke"
+ },
+ "flagged_seeds": 0,
+ "hardware": [
+  "AMD EPYC 7713 64-Core Processor"
+ ],
+ "min_median_completion_wall_s": 5.870587560522836,
+ "out_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/.claude/worktrees/agent-a61d3dd7c280c3578/results/paper_campaign/wallclock/cpu_smoke/26478847",
+ "rule": "as gateway (16 fixed-replica seeds at N 1024, horizon 300 000 steps)",
+ "runs": [
+  {
+   "Ibar_F_wall": 1.788294371979076,
+   "N": 1024,
+   "W_star_covered": true,
+   "key": "smoke|lta|fixed|abf_N1024_t16|s9942900|r0",
+   "kind": "fixed",
+   "method": "abf",
+   "replicate": 0,
+   "seed": 9942900,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 2.033045793757465,
+   "N": 1024,
+   "W_star_covered": true,
+   "key": "smoke|lta|fixed|abf_N1024_t16|s9942901|r0",
+   "kind": "fixed",
+   "method": "abf",
+   "replicate": 0,
+   "seed": 9942901,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 1.6770652906528525,
+   "N": 1024,
+   "W_star_covered": true,
+   "key": "smoke|lta|fixed|fr_N1024_t16|s9942900|r0",
+   "kind": "fixed",
+   "method": "fr",
+   "replicate": 0,
+   "seed": 9942900,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 1.9047263264348004,
+   "N": 1024,
+   "W_star_covered": true,
+   "key": "smoke|lta|fixed|fr_N1024_t16|s9942901|r0",
+   "kind": "fixed",
+   "method": "fr",
+   "replicate": 0,
+   "seed": 9942901,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 1.6574642421137866,
+   "N": 1024,
+   "W_star_covered": true,
+   "key": "smoke|lta|fixed|laplacian_N1024_t16|s9942900|r0",
+   "kind": "fixed",
+   "method": "laplacian",
+   "replicate": 0,
+   "seed": 9942900,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 1.922621022527294,
+   "N": 1024,
+   "W_star_covered": true,
+   "key": "smoke|lta|fixed|laplacian_N1024_t16|s9942901|r0",
+   "kind": "fixed",
+   "method": "laplacian",
+   "replicate": 0,
+   "seed": 9942901,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 1.6568380768765412,
+   "N": 1024,
+   "W_star_covered": true,
+   "key": "smoke|lta|fixed|linear_N1024_t16|s9942900|r0",
+   "kind": "fixed",
+   "method": "linear",
+   "replicate": 0,
+   "seed": 9942900,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 1.909044077384717,
+   "N": 1024,
+   "W_star_covered": true,
+   "key": "smoke|lta|fixed|linear_N1024_t16|s9942901|r0",
+   "kind": "fixed",
+   "method": "linear",
+   "replicate": 0,
+   "seed": 9942901,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 1.6553618873409062,
+   "N": 1024,
+   "W_star_covered": true,
+   "key": "smoke|lta|fixed|smc_N1024_t16|s9942900|r0",
+   "kind": "fixed",
+   "method": "smc",
+   "replicate": 0,
+   "seed": 9942900,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 1.9757034502434698,
+   "N": 1024,
+   "W_star_covered": true,
+   "key": "smoke|lta|fixed|smc_N1024_t16|s9942901|r0",
+   "kind": "fixed",
+   "method": "smc",
+   "replicate": 0,
+   "seed": 9942901,
+   "verdict": "uncontended"
+  }
+ ],
+ "system": "lta"
+}
