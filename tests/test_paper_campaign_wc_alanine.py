@@ -363,3 +363,37 @@ def test_A13_rescore(tmp_path):
     assert W.rescore("pilot", x, str(tmp_path)) == 1
     W.check_scored([json.load(open(W.job_paths(j, str(tmp_path))["json"]))], x)
     assert W.rescore("pilot", x, str(tmp_path)) == 0                               # idempotent
+
+
+def test_A15_speedups(tmp_path):
+    """The §6.1 speed-up through wc_cpu.speedup_paired: per view, vs ABF (and vs ABF-w10), paired by seed; a gap is
+    'incomplete' unless declared in confirm/failures.json, then +inf."""
+    from wc_cpu import speedup_paired
+    seeds = W.seed_block("confirm", X())
+    names = list(W.spec(X())["threshold_names"])
+    rng = np.random.default_rng(7)
+    base = {s: sorted(rng.uniform(50.0, 300.0, len(names)), reverse=False) for s in seeds}
+    fac = {"abf": 1.0, "abf_w10": 0.9, "fr": 0.6, "linear": 0.7, "laplacian": 0.8, "smc": 0.65}
+    rows = {}
+    for arm, f in fac.items():
+        for view in ("chosen", "fixed"):
+            rows[(arm, view)] = [(dict(seed=s), {f"W_{n}": base[s][i] * f for i, n in enumerate(names)})
+                                 for s in seeds]
+    out = W.speedups(rows, seeds, names, str(tmp_path))
+    for view in ("chosen", "fixed"):
+        v = out[view]["fr_vs_abf"]["mid"]
+        assert v["ratio"] == pytest.approx(0.6) and v["lo"] == pytest.approx(0.6) and v["hi"] == pytest.approx(0.6)
+        assert out[view]["fr_vs_abf_w10"]["mid"]["ratio"] == pytest.approx(0.6 / 0.9)
+        assert set(out[view]) == {f"{a}_vs_abf" for a in fac if a != "abf"} | \
+            {f"{a}_vs_abf_w10" for a in ("fr", "linear", "laplacian", "smc")}
+    i = names.index("mid")
+    ref = speedup_paired([base[s][i] * 0.7 for s in seeds], [base[s][i] for s in seeds])
+    assert out["fixed"]["linear_vs_abf"]["mid"] == ref
+    rows[("smc", "chosen")] = rows[("smc", "chosen")][1:]
+    out2 = W.speedups(rows, seeds, names, str(tmp_path))
+    assert out2["chosen"]["smc_vs_abf"]["mid"] == {"status": "incomplete"}
+    assert out2["fixed"]["smc_vs_abf"]["mid"]["n_seeds"] == len(seeds)
+    os.makedirs(tmp_path / "confirm", exist_ok=True)
+    json.dump({"smc": [int(seeds[0])]}, open(tmp_path / "confirm" / "failures.json", "w"))
+    v = W.speedups(rows, seeds, names, str(tmp_path))["chosen"]["smc_vs_abf"]["mid"]
+    assert v["n_seeds"] == len(seeds) and v["reached_M"] == len(seeds) - 1

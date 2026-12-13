@@ -956,8 +956,37 @@ def summarize_confirm(X=None, out_root=OUT_ROOT, smoke=False, write=True):
             d["Ibar_F_exp1"] = _describe([AC.num(v.get("Ibar_F_exp1")) for _, v in rr])
             d["Ibar_F_u_exp1"] = _describe([AC.num(v.get("Ibar_F_u_exp1")) for _, v in rr])
         out["arms"].setdefault(a, {})[view] = d
+    out["speedup"] = speedups(rows, confirm_seeds(X, smoke), names, out_root)
     if write:
         AC.jdump(out, os.path.join(out_root, "confirm", "summary.json"))
+    return out
+
+
+SPEEDUP_REFS = {"abf": ("abf_w10", "fr", "linear", "laplacian", "smc"),     # PREREGISTRATION §6.1 (vs ABF)
+                "abf_w10": ("fr", "linear", "laplacian", "smc")}           # secondary: vs the strong-ABF arm
+
+
+def speedups(rows, seeds, names, out_root=OUT_ROOT):
+    """wc_cpu.speedup_paired (the CPU layer's code) per view ('chosen', 'fixed'), reference arm, arm and threshold,
+    on the timed W_eps of the paired confirmation seeds.  A seed missing from an arm enters as +inf only if declared
+    in <out>/confirm/failures.json ({arm: [seeds]}); any other gap leaves that speed-up 'incomplete'."""
+    from wc_cpu import read_failures, speedup_paired
+    fail = read_failures(os.path.join(out_root, "confirm", "failures.json"))
+    seeds = [int(x) for x in seeds]
+    W = {}
+    for (arm, view), rr in rows.items():
+        by = {int(r["seed"]): v for r, v in rr}
+        for n in names:
+            if all(s in by or (arm, s) in fail for s in seeds):
+                W[(arm, view, n)] = [AC.num(by[s][f"W_{n}"]) if s in by else math.inf for s in seeds]
+    out = {}
+    for view in ("chosen", "fixed"):
+        for ref, arms in SPEEDUP_REFS.items():
+            for arm in arms:
+                for n in names:
+                    a, b = W.get((arm, view, n)), W.get((ref, view, n))
+                    out.setdefault(view, {}).setdefault(f"{arm}_vs_{ref}", {})[n] = (
+                        dict(status="incomplete") if a is None or b is None else speedup_paired(a, b))
     return out
 
 

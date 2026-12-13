@@ -1767,6 +1767,158 @@ def boot_ratio(a, b, n_boot=10_000, seed=20261213):
                 hi=float(np.percentile(r, 97.5)))
 
 
+def _median_inf_rows(x):
+    """Row-wise quantile_inf(., 50) of a 2-D array (+inf = censored): numpy's linear interpolation, +inf as soon as
+    an interpolation neighbour is +inf."""
+    x = np.sort(np.asarray(x, dtype=float), axis=1)
+    n = x.shape[1]
+    p = 0.5 * (n - 1)
+    lo, hi = int(math.floor(p)), int(math.ceil(p))
+    a, b = x[:, lo], x[:, hi]
+    with np.errstate(invalid="ignore"):
+        m = a + (b - a) * (p - lo)
+    return np.where(np.isinf(a) | np.isinf(b), np.inf, m)
+
+
+def _ratio_inf(a, b):
+    """a / b for medians in (0, +inf]: +inf / finite = +inf, finite / +inf = 0, +inf / +inf = NaN (not identifiable)."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = a / b
+    r = np.where(np.isinf(a) & np.isfinite(b), np.inf, r)
+    r = np.where(np.isfinite(a) & np.isinf(b), 0.0, r)
+    return np.where(np.isinf(a) & np.isinf(b), np.nan, r)
+
+
+def speedup_paired(w_m, w_ref, n_boot=10_000, seed=20261213, level=0.95):
+    """PREREGISTRATION §6.1 speed-up of method M against a reference arm at one threshold: the ratio of the medians
+    of W_eps over the paired seeds, median(W_M) / median(W_ref) (< 1: M reaches eps sooner), with a percentile CI
+    from a paired bootstrap (resample the seed indices, both arms together; n_boot resamples,
+    numpy default_rng(seed)).  +inf = censored (or a run failed twice), kept, never dropped; medians are quantile_inf.
+    Not identifiable (reported as None): the point ratio when both medians are +inf; the lower bound when it is 0
+    (the reference's resampled median +inf), the upper bound when it is +inf (M's resampled median +inf); both bounds
+    when any resample has both medians +inf.  w_m[i] and w_ref[i] must belong to the same seed."""
+    a, b = np.asarray(w_m, dtype=float), np.asarray(w_ref, dtype=float)
+    if a.shape != b.shape or a.ndim != 1 or a.size == 0:
+        raise WCError(f"speedup_paired: need two equal-length 1-D samples, got {a.shape} and {b.shape}")
+    if np.isnan(a).any() or np.isnan(b).any():
+        raise WCError("speedup_paired: NaN in a sample (a missing seed must be declared failed, i.e. +inf)")
+    ma, mb = quantile_inf(a, 50), quantile_inf(b, 50)
+    point = float(_ratio_inf(ma, mb))
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, a.size, (int(n_boot), a.size))
+    r = _ratio_inf(_median_inf_rows(a[idx]), _median_inf_rows(b[idx]))
+    n_nan = int(np.isnan(r).sum())
+    q = 100.0 * (1.0 - level) / 2.0
+    lo = hi = None
+    if n_nan == 0:
+        lo, hi = quantile_inf(r, q), quantile_inf(r, 100.0 - q)
+        lo = None if lo <= 0.0 else float(lo)
+        hi = None if math.isinf(hi) else float(hi)
+    return dict(ratio=None if math.isnan(point) else point, lo=lo, hi=hi, level=level, n_seeds=int(a.size),
+                median_M=ma, median_ref=mb, reached_M=int(np.isfinite(a).sum()), reached_ref=int(np.isfinite(b).sum()),
+                n_boot=int(n_boot), boot_seed=int(seed), frac_resamples_M_inf=float(np.mean(np.isinf(r))),
+                frac_resamples_ref_inf=float(np.mean(r == 0.0)), n_resamples_not_identifiable=n_nan)
+
+
+def read_failures(path):
+    """Declared second failures (PREREGISTRATION §4, §6.1): {arm: [seeds]} -> {(arm, seed)}; a missing file = none."""
+    if not os.path.exists(path):
+        return set()
+    return {(str(m), int(s)) for m, ss in C.read_json(path).items() for s in ss}
+
+
+def _fixed_view_cpu(rec, out_root, X):
+    """The fixed-replica view of a confirmation record: its endpoints, except that a run planned once for both roles
+    (the chosen arm equal to the fixed one, plan_confirm) is re-scored without the allocation cap W_censor."""
+    ep = rec["endpoints"]
+    if rec["job"].get("W_censor_s") is None:
+        return ep
+    with np.load(job_paths(rec["job"], out_root)["ef"]) as z:
+        e, wall, step = (np.asarray(z[k]) for k in ("e_F", "wall_s_at_save", "save_step"))
+    ep2 = endpoints(e, wall, step, int(rec["N"]), ep["thresholds"], float(ep["e_flat"]), None, None, None)
+    keep = {k: v for k, v in ep2.items()
+            if k.startswith(("W_", "censored_", "idx_", "step_", "force_")) and k != "W_censor_s"}
+    return dict(ep, **keep, W_censor_s=None)
+
+
+def summarize_confirm(system, out_root=None, X=None, write=True, failures=None):
+    """Experiment II confirmation summary of one CPU system (PREREGISTRATION §6.1): per method and view -- 'chosen'
+    (each method's chosen arm, allocation view, censored at the pilot cap) and 'fixed' (the fixed-replica arm of the
+    confirmation, whole run) -- the median / quartiles / reach of W_eps, W_eps^interp and force evaluations per
+    threshold, Experiment I's Ibar_F (fixed view), Ibar_F^wall(W*) (from w_star.json) and flagged seeds; then the
+    speed-up (speedup_paired) of every selection method against ABF in both views at every threshold.  Per seed and
+    endpoint the first replicate acceptable for that endpoint's window, else the last one, flagged (pick_replicate).
+    A seed missing from an arm enters as +inf only if declared in <out>/<system>/confirm/failures.json; any other gap
+    leaves the speed-ups uncomputed ('incomplete')."""
+    X = X or load_config()
+    out_root = out_root or OUT_ROOT
+    recs = load_records(system, "confirm", out_root)
+    check_scored_thresholds(recs, system, X)
+    S = scfg(system, X)
+    seeds = list(seed_block(system, "confirm", X))
+    if recs and {r["job"].get("stage") for r in recs} == {"smoke"}:
+        seeds = sorted({int(r["seed"]) for r in recs})
+    fail = read_failures(failures or os.path.join(out_root, system, "confirm", "failures.json"))
+    nf = int(S["n_steps_fixed"]) if seeds == list(seed_block(system, "confirm", X)) else None
+    names = list(thresholds(system, X))
+    ws = {}
+    wp = os.path.join(out_root, system, "fixed", "w_star.json")
+    if os.path.exists(wp):
+        ws = {r["key"]: r["Ibar_F_wall"] for r in C.read_json(wp).get("runs", [])}
+    views = {"chosen": collections.defaultdict(dict), "fixed": collections.defaultdict(dict)}
+    for (m, N, cfg, seed), reps in by_seed(recs).items():
+        j = reps[0]["job"]
+        if j.get("role") == "chosen":
+            views["chosen"][m][seed] = reps
+        is_fixed = int(N) == int(S["N_fixed"]) and j["impl"] == "parallel" and \
+            int(j["threads"]) == int(S["threads_fixed"]) and (nf is None or int(j["n_steps"]) == nf)
+        if j.get("role") == "fixed" or (j.get("role") == "chosen" and is_fixed and nf is not None):
+            views["fixed"][m][seed] = reps
+    out = dict(system=system, stage="smoke" if nf is None else "main", thresholds=thresholds(system, X),
+               seeds=seeds, declared_failures=sorted(map(list, fail)), arms={}, speedup={},
+               hardware=sorted({r["hardware"]["cpu_model"] for r in recs}) if recs else [])
+    W_by = {}
+    for view, arms in views.items():
+        for m in methods(X):
+            per = arms.get(m, {})
+            missing = [s for s in seeds if s not in per and (m, s) not in fail]
+            d = dict(n=len(per), missing=missing, failed=[s for s in seeds if s not in per and (m, s) in fail],
+                     N=sorted({int(rr[0]["N"]) for rr in per.values()}), flagged={})
+            for n in names:
+                picks = {s: pick_replicate(per[s], f"W_{n}") for s in per}
+                eps = {s: (_fixed_view_cpu(p[0], out_root, X) if view == "fixed" else p[0]["endpoints"])
+                       for s, p in picks.items()}
+                d["flagged"][n] = sorted(s for s, p in picks.items() if p[2])
+                W_by[(view, m, n)] = (None if missing else
+                                      [num(eps[s][f"W_{n}"]) if s in eps else math.inf for s in seeds])
+                for key in (f"W_{n}", f"W_{n}_interp", f"force_evals_{n}"):
+                    v = [num(eps[s][key]) if s in eps else math.inf for s in seeds if s in eps or (m, s) in fail]
+                    d[key] = dict(median=quantile_inf(v, 50) if v else math.nan,
+                                  q25=quantile_inf(v, 25) if v else math.nan,
+                                  q75=quantile_inf(v, 75) if v else math.nan,
+                                  reached=int(np.isfinite(v).sum()), n=len(v))
+            whole = {s: pick_replicate(per[s], "whole_run")[0] for s in per}
+            if view == "fixed":
+                v = [num(r["endpoints"].get("Ibar_F_exp1")) for r in whole.values()]
+                d["Ibar_F_exp1"] = dict(median=float(np.median(v)) if v else math.nan, n=len(v))
+            if ws:
+                v = [ws.get(r["key"], math.nan) for r in whole.values()]
+                d["Ibar_F_wall"] = dict(median=float(np.nanmedian(v)) if v else math.nan, n=len(v))
+            out["arms"].setdefault(m, {})[view] = d
+    for view in views:
+        for m in methods(X):
+            if m == "abf":
+                continue
+            for n in names:
+                a, b = W_by.get((view, m, n)), W_by.get((view, "abf", n))
+                out["speedup"].setdefault(view, {}).setdefault(m, {})[n] = (
+                    dict(status="incomplete") if a is None or b is None else speedup_paired(a, b))
+    if write:
+        C.write_json(os.path.join(out_root, system, "confirm", "summary.json"), out)
+    return out
+
+
 def law_summary(system, out_root=None, X=None, write=True):
     X = X or load_config()
     out_root = out_root or OUT_ROOT
@@ -2011,7 +2163,7 @@ def main(argv=None):
     c.add_argument("--telemetry", default=None)
     c.add_argument("--hold", action="store_true")
     for name in ("summarize-bench", "decide-allocation", "law-summary", "check-equal", "check-scorer", "warm",
-                 "warm-serial", "w-star"):
+                 "warm-serial", "w-star", "summarize-confirm"):
         s = sub.add_parser(name)
         s.add_argument("--system", choices=SYSTEMS, required=True)
         if name == "warm":
@@ -2089,6 +2241,13 @@ def main(argv=None):
               f"{ {m: round(v['median_completion_wall_s'], 3) for m, v in s['arms'].items()} }; "
               f"{s.get('problem', 'ok')}; {s['hardware']})", flush=True)
         return 0 if math.isfinite(s["W_star_s"]) and "problem" not in s else 1
+    if a.cmd == "summarize-confirm":
+        s = summarize_confirm(a.system, out_root, X)
+        for view, d in s["speedup"].items():
+            for m, dd in d.items():
+                print(f"SPEEDUP {a.system} {view} {m} vs abf " + " ".join(
+                    f"{n}: {v.get('status') or (v['ratio'], v['lo'], v['hi'])}" for n, v in dd.items()), flush=True)
+        return 0
     if a.cmd == "rescore-contention":
         s = rescore_contention(out_root, X, out_name=a.out_name)
         print(json.dumps(C.json_safe({k: v for k, v in s.items() if k != "runs"}), indent=1), flush=True)

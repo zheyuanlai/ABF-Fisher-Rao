@@ -591,3 +591,28 @@ an AMD EPYC 7713; commit 9ce5684a run from the worktree): **PASSED**, 8 of 8 che
   on its GPU. No run was flagged.
 * Not exercised on the GPU: the shared role (a chosen N 2048), because the smoke's decision was N 16. It is covered
   by tests A3 and A5.
+
+## 13. The Experiment II speed-up statistic (PREREGISTRATION §6.1), both layers
+
+One function, `wc_cpu.speedup_paired`, serves both layers:
+* `wc_cpu.py summarize-confirm --system <s>` (new; it also runs at the end of every `wc_cpu.sh` confirm job);
+* `wc_alanine.py summarize-confirm` (`speedups`).
+
+Tests (login node, ltafl; `tests/test_paper_campaign_wc_cpu.py` W13, `tests/test_paper_campaign_wc_alanine.py` A15;
+both files 43/43 pass after the merge of `paper-campaign-wc-ala`):
+* **Point and CI.** The point ratio equals median / median. The CI equals a brute-force loop over the same 10 000
+  index draws with `quantile_inf` per resample.
+* **Pairing.** W_M = 2 W_ABF seed by seed gives exactly [2, 2]; an unpaired bootstrap would spread.
+* **Censoring.** Censored seeds are kept as +∞. M censored on more than half the seeds gives S = +∞ with the upper
+  bound not identifiable. The same for the reference gives S = 0 with the lower bound not identifiable. Both give
+  nothing identifiable. NaN and length mismatches raise.
+* **CPU summary.**
+  * Both views on 32 synthetic seeds.
+  * A dual-role run (chosen = fixed arm) is censored at the 60 s pilot cap in the chosen view and re-scored without
+    it in the fixed view (strict 70 s).
+  * A missing seed makes that arm's speed-ups "incomplete"; declaring it in `confirm/failures.json` makes it +∞.
+* **Alanine summary.**
+  * Every arm against ABF, and every selection arm against ABF-w10.
+  * The same gap and failure rules.
+  * Run on the real smoke-26479616 records: all censored, so not identifiable; arms absent from the smoke are
+    "incomplete".

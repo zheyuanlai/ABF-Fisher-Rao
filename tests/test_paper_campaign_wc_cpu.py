@@ -448,3 +448,125 @@ def test_w12_rescore_endpoints(tmp_path):
     assert res["rescored"] == 1 and r["endpoints"]["W_mid"] == 4.0 and r["endpoints"]["Ibar_F_exp1"] == 0.123
     assert r["endpoints"]["thresholds"]["mid"] == 0.06 and r["rescored"][0]["old_thresholds"] == thr
     W.check_scored_thresholds([r], "gateway", X2)
+
+
+# ------------------------------------------------------------------------------------------------ W13 speed-up
+def _speedup_brute(a, b, n_boot=10_000, seed=20261213):
+    """Reference: the same draws, one resample at a time with quantile_inf."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    idx = np.random.default_rng(seed).integers(0, a.size, (n_boot, a.size))
+    out = []
+    for row in idx:
+        ma, mb = W.quantile_inf(a[row], 50), W.quantile_inf(b[row], 50)
+        out.append(math.nan if math.isinf(ma) and math.isinf(mb) else
+                   math.inf if math.isinf(ma) else 0.0 if math.isinf(mb) else ma / mb)
+    return np.array(out)
+
+
+def test_w13_speedup_paired():
+    rng = np.random.default_rng(5)
+    b = rng.uniform(10.0, 30.0, 32)
+    a = b * rng.uniform(0.5, 0.9, 32)
+    s = W.speedup_paired(a, b)
+    r = _speedup_brute(a, b)
+    assert s["ratio"] == pytest.approx(np.median(a) / np.median(b), rel=1e-14)
+    assert s["lo"] == pytest.approx(np.percentile(r, 2.5), rel=1e-12)
+    assert s["hi"] == pytest.approx(np.percentile(r, 97.5), rel=1e-12)
+    assert s["n_seeds"] == 32 and s["n_boot"] == 10_000 and s["boot_seed"] == 20261213
+    # paired: W_M = 2 W_ref seed by seed -> every resample gives exactly 2 (an unpaired bootstrap would spread)
+    t = W.speedup_paired(2.0 * b, b)
+    assert t["ratio"] == pytest.approx(2.0) and t["lo"] == pytest.approx(2.0) and t["hi"] == pytest.approx(2.0)
+    # censoring: kept as +inf, never dropped; the medians and every resample follow quantile_inf
+    a2 = a.copy()
+    a2[:10] = np.inf
+    s2 = W.speedup_paired(a2, b)
+    r2 = _speedup_brute(a2, b)
+    assert s2["reached_M"] == 22 and s2["median_M"] == W.quantile_inf(a2, 50)
+    assert s2["ratio"] == pytest.approx(W.quantile_inf(a2, 50) / np.median(b))
+    assert s2["frac_resamples_M_inf"] == pytest.approx(np.mean(np.isinf(r2)))
+    hi = W.quantile_inf(r2, 97.5)
+    assert (s2["hi"] is None) == math.isinf(hi) and (s2["hi"] is None or s2["hi"] == pytest.approx(hi))
+    # M censored on more than half the seeds: point +inf, upper bound not identifiable
+    a3 = a.copy()
+    a3[:20] = np.inf
+    s3 = W.speedup_paired(a3, b)
+    assert s3["ratio"] == math.inf and s3["hi"] is None
+    # the reference censored on more than half: point 0, lower bound not identifiable
+    b4 = b.copy()
+    b4[:20] = np.inf
+    s4 = W.speedup_paired(a, b4)
+    assert s4["ratio"] == 0.0 and s4["lo"] is None
+    # both censored on more than half: nothing identifiable
+    s5 = W.speedup_paired(a3, b4)
+    assert s5["ratio"] is None and s5["lo"] is None and s5["hi"] is None and s5["n_resamples_not_identifiable"] > 0
+    with pytest.raises(W.WCError):
+        W.speedup_paired(a[:5], b[:4])
+    with pytest.raises(W.WCError):
+        W.speedup_paired(np.r_[a[:4], np.nan], b[:5])
+
+
+def _crec(out, system, method, seed, N, n_steps, role, Ws, W_censor=None, replicate=0, status="uncontended"):
+    job = W.make_job("confirm", system, method, N, seed, n_steps, "parallel", 16, "counter", role=role,
+                     W_censor_s=W_censor)
+    job["config"] += f"_{role}"
+    job["replicate"] = replicate
+    p = W.job_paths(job, out)
+    os.makedirs(os.path.dirname(p["json"]), exist_ok=True)
+    thr = W.thresholds(system, X)
+    ep = dict(thresholds=thr, e_flat=2.0, Ibar_F_exp1=0.1, completion_wall_s=max(Ws) + 1.0)
+    for n, w in zip(thr, Ws):
+        cens = math.isinf(w) or (W_censor is not None and w > W_censor)
+        ep.update({f"W_{n}": math.inf if cens else w, f"W_{n}_interp": math.inf if cens else w,
+                   f"force_evals_{n}": math.inf if cens else 1.0})
+    rec = dict(status="complete", key=W.job_key(job), job=job, system=system, method=method, N=N, seed=seed,
+               endpoints=ep, contention_status={"whole_run": status, **{f"W_{n}": status for n in thr}},
+               hardware=dict(cpu_model="test cpu"))
+    W.C.write_json(p["json"], rec)
+    # e_F crosses every threshold of the system at the stored walls (for the uncapped re-score of a dual-role run)
+    walls = sorted(w for w in Ws if math.isfinite(w))
+    e = [2.0] + [v * 0.99 for v in thr.values()][:len(walls)]
+    np.savez(p["ef"], e_F=np.array(e), wall_s_at_save=np.array([0.5] + walls), save_step=np.arange(1, len(e) + 1))
+
+
+def test_w13_summarize_confirm(tmp_path):
+    out = str(tmp_path)
+    sysn = "gateway"
+    S = X["systems"][sysn]
+    seeds = W.seed_block(sysn, "confirm", X)
+    rng = np.random.default_rng(3)
+    for m in M:
+        for s in seeds:
+            f = 1.0 if m == "abf" else 0.7
+            w = sorted(rng.uniform(5.0, 25.0, 3) * f)
+            # chosen arm at N 256 (censored at the 60 s cap) and the fixed arm; FR's chosen arm IS the fixed arm
+            if m == "fr":
+                _crec(out, sysn, m, s, S["N_fixed"], S["n_steps_fixed"], "chosen", w, W_censor=60.0)
+            else:
+                _crec(out, sysn, m, s, 256, 5000, "chosen", w, W_censor=60.0)
+                _crec(out, sysn, m, s, S["N_fixed"], S["n_steps_fixed"], "fixed", w)
+    # a dual-role run crossing strict after the 60 s cap: censored in the chosen view, 70 s in the fixed view
+    _crec(out, sysn, "fr", seeds[0], S["N_fixed"], S["n_steps_fixed"], "chosen", [30.0, 50.0, 70.0], W_censor=60.0)
+    rec = W.C.read_json(W.job_paths(next(r["job"] for r in W.load_records(sysn, "confirm", out)
+                                         if r["method"] == "fr" and r["seed"] == seeds[0]), out)["json"])
+    assert W.num(rec["endpoints"]["W_strict"]) == math.inf
+    fv = W._fixed_view_cpu(rec, out, X)
+    assert fv["W_strict"] == 70.0 and fv["W_mid"] == 50.0 and fv["W_censor_s"] is None
+    s = W.summarize_confirm(sysn, out, X)
+    assert s["arms"]["fr"]["chosen"]["W_strict"]["reached"] == 31 and s["arms"]["fr"]["fixed"]["W_strict"]["reached"] == 32
+    for view in ("chosen", "fixed"):
+        assert s["arms"]["fr"][view]["n"] == 32 and not s["arms"]["fr"][view]["missing"]
+        for m in M[1:]:
+            for n in W.thresholds(sysn, X):
+                v = s["speedup"][view][m][n]
+                assert v["n_seeds"] == 32 and v["ratio"] < 1.0 and v["hi"] is not None
+    # a missing seed leaves the speed-ups of that arm incomplete, unless declared failed (+inf)
+    os.remove(W.job_paths(dict(W.make_job("confirm", sysn, "linear", 256, seeds[0], 5000, "parallel", 16, "counter",
+                                          role="chosen", W_censor_s=60.0),
+                               config=W.config_name("linear", 256, "parallel", 16) + "_chosen"), out)["json"])
+    s2 = W.summarize_confirm(sysn, out, X, write=False)
+    assert s2["speedup"]["chosen"]["linear"]["mid"] == {"status": "incomplete"}
+    assert s2["arms"]["linear"]["chosen"]["missing"] == [seeds[0]]
+    W.C.write_json(os.path.join(out, sysn, "confirm", "failures.json"), {"linear": [seeds[0]]})
+    s3 = W.summarize_confirm(sysn, out, X, write=False)
+    v = s3["speedup"]["chosen"]["linear"]["mid"]
+    assert v["n_seeds"] == 32 and v["reached_M"] == 31

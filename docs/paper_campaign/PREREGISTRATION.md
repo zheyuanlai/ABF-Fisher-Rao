@@ -187,11 +187,23 @@ W_ε = wall time of the first save after which e_F ≤ ε at every later save; c
   * median W_ε with quartiles, W_ε^interp, and force evaluations;
   * Ī_F^wall(W\*) and Experiment I's Ī_F;
   * hosts and flagged seeds.
-* **Speed-up (proposed; to be implemented in the layers before any confirmation data are read).** For method M
-  against ABF at threshold ε: the ratio of the median W_ε over the confirmation seeds.
-  * Two views: fixed replica, M vs ABF (claim d1); each method's chosen arm, M vs ABF (claims d2, d3).
-  * Each ratio comes with a 95 % paired bootstrap CI: 10 000 resamples of seeds, numpy `default_rng(20261213)`.
-  * A bound whose resampled medians are +∞ is reported as not identifiable.
+* **Speed-up** (`wc_cpu.speedup_paired`, one function for both systems; the CPU and alanine `summarize-confirm`
+  commands). For method M against ABF at threshold ε, on the timed W_ε of the confirmation seeds (CPU 32, alanine 16):
+  S = median(W_M) / median(W_ABF), so S < 1 means M reaches ε sooner. Medians are `quantile_inf`; censored and
+  twice-failed runs are +∞ and are never dropped.
+  * Two views on the same seeds: the fixed replica, M vs ABF (claim d1), and each method's chosen arm, M vs ABF
+    (claims d2, d3). On CPU the fixed view is the confirmation's own fixed-replica arm. When a method's chosen arm
+    is the fixed arm (planned and run once), its fixed view is that run re-scored without the pilot cap.
+  * 95 % CI: paired bootstrap of seeds (one index draw for both arms), 10 000 resamples, numpy
+    `default_rng(20261213)`, the 2.5 and 97.5 percentiles (`quantile_inf`) of the resampled ratios.
+  * Not identifiable (reported as such, never as a number):
+    * S, when both medians are +∞ (+∞ / finite is reported as +∞, finite / +∞ as 0);
+    * the lower bound when it is 0;
+    * the upper bound when it is +∞;
+    * both bounds if any resample has both medians +∞.
+  * A seed missing from an arm enters as +∞ only if declared failed twice in the layer's
+    `confirm/failures.json`. Any other gap leaves that speed-up "incomplete".
+  * Alanine also reports each selection arm against ABF-w10 (secondary).
   * Descriptive: no test, outside both §5 families.
 
 ### 6.2 CPU: gateway and LTA 150 K (DRAFT; `wallclock_cpu.json`)
@@ -222,7 +234,15 @@ W_ε = wall time of the first save after which e_F ≤ ε at every later save; c
   * B: gateway 3.2768 × 10⁹, LTA 3.072 × 10⁸ walker-steps.
   * n_steps = max(n_min, min(⌈B / N⌉, ⌈1.15 W_cap / (N c\*)⌉)), with c\* the bench's median wall per
     walker-step. n_min is 1000 for gateway and 25 000 for LTA.
-* **Confirmation.** 32 seeds (+300–331): each method's chosen arm plus the five fixed-replica arms.
+* **Confirmation.** 32 seeds (+300–331): each method's chosen arm plus the five fixed-replica arms. A chosen arm
+  equal to the fixed arm (same N, implementation, threads and horizon; at N_fixed the pilot horizon is B / N_fixed,
+  the fixed horizon) runs once and serves both views.
+* **Which block feeds what (CPU).**
+  * The 16-seed fixed block (`fixed`, +0–15) feeds W\* only, plus a descriptive Experiment I Ī_F.
+  * The 32-seed confirmation feeds:
+    * every reported W_ε, force evaluation and Ī_F^wall(W\*), in both views;
+    * Experiment I's Ī_F of the fixed view;
+    * both speed-up views (§6.1).
 * **Contention** (the net rule):
   * Telemetry: per-cpu /proc/stat at 1 Hz.
   * Window verdict:
@@ -302,7 +322,13 @@ W_ε = wall time of the first save after which e_F ≤ ε at every later save; c
 7. `w-star` and the summaries;
 8. the law check (CPU).
 
-The decision file is committed before the first confirmation run.
+The decision file (`allocation.json`) is committed and pushed before the first confirmation job is submitted. Compute
+nodes have no git, so no job chains a decision into a confirmation:
+* CPU: `decide-allocation` runs at the end of the pilot job (`wc_cpu.sh`, WC_KIND=pilot), and confirmation is a
+  separate job (WC_KIND=confirm).
+* Alanine: `wc_alanine.py decide` runs on the login node after the whole pilot.
+
+The smoke tasks alone run pilot → decide → confirm in one job.
 
 ### 6.5 What Experiment II does not claim
 
