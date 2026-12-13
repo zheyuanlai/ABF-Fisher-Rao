@@ -29,7 +29,10 @@ Job kinds (plan <kind> --system gateway|lta [--smoke]):
            packed one process per core, untimed (law-summary: descriptive margin)
   equal    the equality check: replay-mode runs through this layer vs the existing pilot records (check-equal)
 Execution: run --jobs FILE [--mode timed|packed]; timed = one run per CCD unit with the registry, the 1 Hz monitor
-and the contention verdicts; packed = one single-thread process per core, no telemetry.
+and the contention verdicts (net_contention: net foreign busy over the window, 'short' below 5 s; expB_alloc's
+per-interval verdict kept as the covariate contention_expB); packed = one single-thread process per core, no telemetry.
+Analysis: w-star (W* by rule from the fixed-replica runs, never an input), rescore-contention (offline verdicts from
+the saved telemetry).  A run's signature covers only what changes the run (signature_inputs), never the config file.
 
     python scripts/paper_campaign/wc_cpu.py plan fixed --system gateway
     python scripts/paper_campaign/wc_cpu.py run --jobs results/paper_campaign/wallclock/cpu/jobs/gateway_fixed.jsonl
@@ -120,6 +123,17 @@ ENGINE_FILES = {
     ("gateway", "exp1"): ("src/gateway_ladder_numba.py", "scripts/paper_campaign/cells.py"),
     ("lta", "exp1"): ("src/lta_ladder_numba.py", "scripts/paper_campaign/cells.py"),
 }
+# The run signature (job_signature) covers only what changes a run: every job field except the analysis-only ones
+# (N, n_steps, seed, replicate, impl, threads, noise, mode, timeout, grid, n_pre, ...), the save grid, the engine spec
+# (Experiment I's engine_cfg + the frozen knobs, T_K, backend), the engine sources, the shared run-path modules and the
+# source text of this module's run-path functions.  The config file, the thresholds, the allocation rule, the law
+# rule, the contention verdicts, the endpoints and every summary are analysis: editing them never stales a run.
+SIG_FILES = ("configs/paper_campaign/benchmarks.json", "scripts/paper_campaign/cells.py",
+             "scripts/final_campaign/expB_common.py", "scripts/final_campaign/expB_alloc.py")
+RUN_PATH = ("_safe_env", "frozen_knobs", "engine_cfg", "expb_spec", "exp1_grid", "union_grid", "job_grid",
+            "_preimport", "run_child", "_run_exp1", "child_cmd", "Units", "run_timed", "run_packed")
+SIG_EXCLUDE_JOB_KEYS = ("W_censor_s",)     # censoring of the endpoints: analysis
+MIN_ASSESS_S = 5.0                         # contention: windows shorter than this are 'short' (not assessable)
 # keys of a run result that are timing, cost, provenance or labels (gateway_parallel.TIMING_KEYS, lta_parallel.COST_KEYS,
 # expB_common.CONTRACT_EXTRA / WALL_PROVENANCE_KEYS, the score-statistics keys of score_stats=True): every OTHER key
 # of this layer's result is science and must be bitwise the reference's in the equality check
@@ -408,19 +422,32 @@ def job_paths(job, out_root=None):
                 tel_jsonl=base + ".telemetry.jsonl", tel_npz=base + ".telemetry.npz")
 
 
-SIG_JOB_KEYS = ("kind", "system", "method", "N", "seed", "n_steps", "impl", "threads", "noise", "stage", "grid",
-                "n_pre", "replicate")
+def run_path_sha():
+    """sha256 of the source text of this module's run-path functions (RUN_PATH); analysis code is not hashed."""
+    if "run_path" not in _SHA:
+        import inspect
+        g = globals()
+        _SHA["run_path"] = hashlib.sha256("\n".join(inspect.getsource(g[n]) for n in RUN_PATH).encode()).hexdigest()
+    return _SHA["run_path"]
+
+
+def signature_inputs(job, frozen_path=None):
+    """Everything that changes a run, and nothing else (see SIG_FILES): no config file, no thresholds, no W*."""
+    system = job["system"]
+    return dict(version=VERSION,
+                job={k: job[k] for k in sorted(job) if k not in SIG_EXCLUDE_JOB_KEYS},
+                grid_sha=C.sha256_array(job_grid(job)),
+                spec=cfg_digest(expb_spec(system, job["method"], frozen_path)),
+                knobs=frozen_knobs(system, job["method"], frozen_path),
+                engine_sources={f: sha_file(f) for f in ENGINE_FILES[(system, job["impl"])]},
+                shared_sources={f: sha_file(f) for f in SIG_FILES},
+                run_path_sha256=run_path_sha())
 
 
 def job_signature(job, frozen_path=None, X=None):
-    X = X or load_config()
-    grid = job_grid(job)
-    d = dict(version=VERSION, job={k: job.get(k) for k in SIG_JOB_KEYS},
-             grid_sha=C.sha256_array(grid),
-             engine_cfg=cfg_digest(engine_cfg(job["system"], job["method"], frozen_path)),
-             sources=sources_sha(job["system"], job["impl"]),
-             system_cfg=cfg_digest({k: v for k, v in scfg(job["system"], X).items() if not k.endswith("doc")}))
-    return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:20]
+    """X is accepted for call compatibility and ignored: the config's analysis values never enter the signature."""
+    d = signature_inputs(job, frozen_path)
+    return hashlib.sha256(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:20]
 
 
 def record_status(job, out_root=None, frozen_path=None):
@@ -921,15 +948,14 @@ def score_run(job, out_root=None, X=None):
     step = np.asarray(res["save_step"], dtype=np.int64)
     wall = np.asarray(res["wall_s_at_save"], dtype=float)
     S = scfg(job["system"], X)
-    smoke = job.get("stage") == "smoke"
-    W_star = float(X["smoke"]["W_star_s"]) if smoke else float(S["W_star_s"])
     exp1 = None
     if job["kind"] in ("fixed", "law", "confirm", "equal") and int(job["N"]) == int(S["N_fixed"]):
         t0, T = exp1_window(job["system"])
         tt = np.asarray(res["save_t"], dtype=float)
         if tt[-1] >= T - 1e-9:
             exp1 = (exp1_grid(job["system"], int(job["n_steps"])), tt, t0, T)
-    ep = endpoints(e["e_F"], wall, step, int(job["N"]), thresholds(job["system"], X), sc.e_flat, W_star,
+    # Ibar_F^wall(W*) is not computed here: W* is an analysis output (w_star, from the fixed runs)
+    ep = endpoints(e["e_F"], wall, step, int(job["N"]), thresholds(job["system"], X), sc.e_flat, None,
                    res.get("n_force_evals_at_save"), job.get("W_censor_s"), exp1)
     tmp = paths["ef"] + f".tmp{os.getpid()}.npz"
     np.savez_compressed(tmp, save_step=step, wall_s_at_save=wall, e_F=e["e_F"], e_Fp=e["e_Fp"],
@@ -993,6 +1019,95 @@ def child_cmd(job, out_root, frozen_path, telemetry=None):
     return cmd
 
 
+ACCEPT = ("uncontended", "short")          # verdicts that neither trigger a repeat nor exclude a run from the analysis
+EXPB_KEYS = ("status", "reasons", "max_foreign_busy", "max_foreign_busy_lower", "worst_cpu", "ccd_max_foreign_busy",
+             "ccd_max_foreign_busy_lower", "ctx_per_thread_s", "n_intervals", "n_incomplete", "n_rows_own_moved")
+
+
+def net_contention(tel, t0_epoch, window_s, threads, pid=None, busy_thr=None, ctx_thr=None, min_window_s=None):
+    """This layer's contention verdict over the wall window [t0, t0 + window_s] (config contention.rule) ->
+    (verdict, expB covariate).
+
+    Net foreign busy per cpu (the run's own cores and their SMT siblings) = max(sum_i (busy_i - own_i), 0) /
+    sum_i total_i over the 1-s sample intervals overlapping the window: summed over the window, so the run's own-tick
+    skew between adjacent intervals cancels (expB_alloc.contention sums the positive parts per interval; its verdict
+    is returned as the covariate).  Rows with incomplete own accounting bound it as in expB: the upper bound takes
+    their own ticks as recorded, the lower bound counts no foreign busy on the run's cores in those rows.
+      short        window < min_window_s (5 s): not assessable at 1 Hz; never a reason to repeat;
+                   contended only by the context-switch criterion
+      contended    lower bound > busy_thr on any cpu, or > ctx_thr involuntary switches per thread-second
+      uncontended  no upper bound exceeds a threshold and the telemetry is sound
+      unknown      otherwise (unsound telemetry: not covered, gap, overlap, another process's rows, no jiffies)
+    Soundness checks and the switch rate are expB_alloc.contention's over the same window."""
+    busy_thr = A.BUSY_THRESHOLD if busy_thr is None else float(busy_thr)
+    ctx_thr = A.CTX_THRESHOLD if ctx_thr is None else float(ctx_thr)
+    min_window_s = MIN_ASSESS_S if min_window_s is None else float(min_window_s)
+    eb = A.contention(tel, t0_epoch, window_s, threads, busy_thr=busy_thr, ctx_thr=ctx_thr, pid=pid)
+    cov = {k: eb.get(k) for k in EXPB_KEYS}
+    out = dict(rule="net", window=eb["window"], window_s=float(window_s), threads=int(threads),
+               busy_threshold=busy_thr, ctx_threshold=ctx_thr, min_window_s=min_window_s)
+    if not eb.get("n_intervals"):
+        return dict(out, status="unknown", contended=True, reasons=list(eb["reasons"]), net_foreign_busy=math.nan,
+                    net_foreign_busy_lower=math.nan, worst_cpu=None, ctx_per_thread_s=math.nan, n_intervals=0,
+                    covered=False), cov
+    a, b = float(t0_epoch), float(t0_epoch) + float(window_s)
+    t, tp = np.asarray(tel["t"], float), np.asarray(tel["tp"], float)
+    sel = (t > a) & (tp < b) if b > a else (t >= a) & (tp <= a)
+    S = t.size
+    busy = np.asarray(tel["busy"], float)[sel]
+    own = np.asarray(tel["own"], float)[sel]
+    tot = np.asarray(tel["tot"], float)[sel]
+    init = np.asarray(tel.get("init", np.zeros(S)), dtype=np.int64)[sel]
+    xx = np.asarray(tel.get("x", np.zeros(S)), dtype=np.int64)[sel]
+    inc = (init == 1) | (xx != 0)
+    cpus = [int(c) for c in tel["cpus"]]
+    cores = set(int(c) for c in tel.get("cores", []))
+    is_core = np.array([c in cores for c in cpus], dtype=bool)
+    sibs = set(A.sibling(c) for c in cores)
+    in_scope = np.array([(c in cores) or (c in sibs) for c in cpus], dtype=bool)
+    if not in_scope.any():
+        in_scope = np.ones(len(cpus), dtype=bool)
+    d = busy - own
+    du = d.sum(axis=0)
+    dl = np.where(inc[:, None] & is_core[None, :], 0.0, d).sum(axis=0)
+    T = tot.sum(axis=0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        fu = np.where(T > 0, np.maximum(du, 0.0) / np.where(T > 0, T, 1.0), np.nan)
+        fl = np.where(T > 0, np.maximum(dl, 0.0) / np.where(T > 0, T, 1.0), np.nan)
+    finite = np.isfinite(fu) & in_scope
+    mf = float(np.max(fu[finite])) if finite.any() else math.nan
+    mfl = float(np.max(fl[finite])) if finite.any() else math.nan
+    worst = int(cpus[int(np.nanargmax(np.where(finite, fu, -1.0)))]) if finite.any() else None
+    rate = num(eb.get("ctx_per_thread_s"))
+    rate_u = rate if not inc.any() else math.inf
+    ctx_hit = math.isfinite(rate) and rate > ctx_thr
+    unsound = (not eb.get("covered")) or bool(eb.get("gap")) or not bool(np.all(np.isfinite(fu[in_scope])))
+    reasons = []
+    if finite.any() and mfl > busy_thr:
+        reasons.append(f"net foreign busy {mfl:.3f} > {busy_thr} on cpu {worst}")
+    elif finite.any() and mf > busy_thr:
+        reasons.append(f"net foreign busy upper bound {mf:.3f} > {busy_thr} on cpu {worst} (incomplete own accounting)")
+    if ctx_hit:
+        reasons.append(f"{rate:.2f} involuntary switches per thread-second > {ctx_thr}")
+    # expB's soundness reasons (coverage, gap, overlap, another process, jiffies, incomplete own accounting)
+    reasons += [r for r in eb["reasons"] if not r.startswith("foreign busy") and "involuntary" not in r]
+    if eb.get("mixed_pid") or eb.get("overlap"):
+        status = "unknown"
+    elif float(window_s) < min_window_s:
+        status = "contended" if ctx_hit else "short"
+        reasons.append(f"window {float(window_s):.2f} s < {min_window_s} s: not assessable at 1 Hz")
+    elif (finite.any() and mfl > busy_thr) or ctx_hit:
+        status = "contended"
+    elif unsound or not math.isfinite(rate) or not (finite.any() and mf <= busy_thr and rate_u <= ctx_thr):
+        status = "unknown"
+    else:
+        status = "uncontended"
+    return dict(out, status=status, contended=status not in ACCEPT, reasons=reasons, net_foreign_busy=mf,
+                net_foreign_busy_lower=mfl, worst_cpu=worst, ctx_per_thread_s=rate, n_intervals=int(sel.sum()),
+                n_incomplete=int(inc.sum()), covered=bool(eb.get("covered")), gap=bool(eb.get("gap")),
+                overlap=bool(eb.get("overlap")), mixed_pid=bool(eb.get("mixed_pid"))), cov
+
+
 def finalize(job, rc, proc_wall, tel, alloc, out_root, ledger, X, mode, frozen_path=None):
     """Score, endpoints, contention verdicts, ledger row; status 'complete' (or 'failed')."""
     paths = job_paths(job, out_root)
@@ -1025,13 +1140,15 @@ def finalize(job, rc, proc_wall, tel, alloc, out_root, ledger, X, mode, frozen_p
             for name in ("loose", "mid", "strict"):
                 W = ep[f"W_{name}"]
                 windows[f"W_{name}"] = float(rec["wall_total_s"]) if math.isinf(W) else W
-        cont = {}
+        cont, cont_b = {}, {}
         for wname, w in windows.items():
-            cont[wname] = A.contention(tel, float(rec["t0_epoch"]), w, int(rec["threads"]), pid=rec.get("pid"))
-            cont[wname]["ccd_scope"] = {k: v for k, v in A.contention(
+            cont[wname], cont_b[wname] = net_contention(tel, float(rec["t0_epoch"]), w, int(rec["threads"]),
+                                                        pid=rec.get("pid"))
+            cont_b[wname]["ccd_scope"] = {k: v for k, v in A.contention(
                 tel, float(rec["t0_epoch"]), w, int(rec["threads"]), pid=rec.get("pid"), scope="ccd").items()
                 if k in ("status", "max_foreign_busy", "max_foreign_busy_lower", "worst_cpu")}
-        rec["contention"] = cont
+        rec["contention"] = cont                    # the verdict (config contention.rule: net, 'short' < 5 s)
+        rec["contention_expB"] = cont_b             # covariate: expB_alloc.contention (positive parts per interval)
         rec["contention_status"] = {k: v["status"] for k, v in cont.items()}
         rec["telemetry"] = os.path.basename(paths["tel_npz"]) if tel is not None else None
     else:
@@ -1077,7 +1194,7 @@ def pending_from(jobs, out_root, frozen_path, X):
                 out.append(j)
                 break
             rec = C.read_json(job_paths(j, out_root)["json"])
-            if not repeatable(j) or rec.get("contention_status", {}).get("whole_run") == "uncontended":
+            if not repeatable(j) or rec.get("contention_status", {}).get("whole_run") in ACCEPT:
                 break
     return out, ran
 
@@ -1140,7 +1257,7 @@ def run_timed(jobs, out_root=None, frozen_path=None, ledger=None, registry_root=
                 if rec.get("status") == "complete":
                     done += 1
                     j = r["job"]
-                    if (j["kind"] in TIMED_KINDS and rec["contention_status"].get("whole_run") != "uncontended"
+                    if (j["kind"] in TIMED_KINDS and rec["contention_status"].get("whole_run") not in ACCEPT
                             and int(j.get("replicate", 0)) < max_rep):
                         pending.appendleft(dict(j, replicate=int(j.get("replicate", 0)) + 1))
                         _log(f"  repeat queued: {job_key(pending[0])} ({rec['contention_status']['whole_run']})")
@@ -1292,6 +1409,7 @@ def summarize_bench(system, out_root=None, X=None, write=True):
         clean = [float(r["throughput"]["s_per_walker_step"]) for r in rr
                  if r.get("contention_status", {}).get("whole_run") == "uncontended"]
         table.append(dict(method=m, N=N, impl=impl, threads=t, n=len(v), n_uncontended=len(clean),
+                          n_short=sum(r.get("contention_status", {}).get("whole_run") == "short" for r in rr),
                           s_per_walker_step=float(np.median(v)), us_per_walker_step=1e6 * float(np.median(v)),
                           us_per_walker_step_all=[1e6 * x for x in v],
                           contention=[r.get("contention_status", {}).get("whole_run") for r in rr],
@@ -1342,29 +1460,54 @@ def choose_N(per_N, tie_frac=0.03):
                    medians=med, reached=reach, median_W_loose=wl[N])
 
 
+def pick_replicate(reps, window="whole_run"):
+    """reps: the records of one job over its replicates -> (record, verdict) of the first replicate whose verdict for
+    `window` (whole_run, W_loose, W_mid, W_strict) is uncontended or short, else (None, verdicts): that endpoint of
+    that seed is excluded (config contention.repeat_rule)."""
+    reps = sorted(reps, key=lambda r: int(r["job"].get("replicate", 0)))
+    seen = []
+    for r in reps:
+        cs = r.get("contention_status", {})
+        st = cs.get(window, cs.get("whole_run"))
+        if st in ACCEPT:
+            return r, st
+        seen.append(st)
+    return None, seen
+
+
+def by_seed(recs):
+    """{(method, N, config, seed): [records over replicates]}."""
+    g = collections.defaultdict(list)
+    for r in recs:
+        g[(r["method"], int(r["N"]), r["job"]["config"], int(r["seed"]))].append(r)
+    return g
+
+
 def decide_allocation(system, out_root=None, X=None, write=True):
+    """Each method's N by the config's allocation rule; per seed and endpoint the first replicate uncontended (or
+    short) for that endpoint's window."""
     X = X or load_config()
     out_root = out_root or OUT_ROOT
     recs = load_records(system, "pilot", out_root)
-    by = collections.defaultdict(lambda: collections.defaultdict(dict))
-    for r in recs:
-        j = r["job"]
-        rep = int(j.get("replicate", 0))
-        cur = by[r["method"]][int(r["N"])].get(int(r["seed"]))
-        if cur is None or rep < cur[0]:
-            by[r["method"]][int(r["N"])][int(r["seed"])] = (rep, r)
+    by = collections.defaultdict(lambda: collections.defaultdict(list))
+    for (m, N, _cfg, _s), reps in by_seed(recs).items():
+        by[m][N].append(reps)
     out = dict(system=system, rule=X["allocation_rule"], methods={})
     for m in methods(X):
         per_N, arms = {}, {}
         for N, seeds in sorted(by[m].items()):
-            rs = [v[1] for v in seeds.values()]
-            ep = [r["endpoints"] for r in rs]
-            per_N[N] = dict(W_mid=[num(e["W_mid"]) for e in ep], W_loose=[num(e["W_loose"]) for e in ep],
-                            fe_mid=[num(e["force_evals_mid"]) for e in ep])
-            j0 = rs[0]["job"]
-            arms[N] = dict(impl=j0["impl"], threads=int(j0["threads"]), n_steps=int(j0["n_steps"]), n_seeds=len(rs),
-                           R_median=float(np.median([r["counters"]["R"] for r in rs])),
-                           median_W_mid=quantile_inf(per_N[N]["W_mid"], 50),
+            mid = [pick_replicate(reps, "W_mid")[0] for reps in seeds]
+            loose = [pick_replicate(reps, "W_loose")[0] for reps in seeds]
+            rs = [r for r in mid if r is not None]
+            per_N[N] = dict(W_mid=[num(r["endpoints"]["W_mid"]) for r in rs],
+                            W_loose=[num(r["endpoints"]["W_loose"]) for r in loose if r is not None],
+                            fe_mid=[num(r["endpoints"]["force_evals_mid"]) for r in rs])
+            j0 = seeds[0][0]["job"]
+            arms[N] = dict(impl=j0["impl"], threads=int(j0["threads"]), n_steps=int(j0["n_steps"]),
+                           n_seeds=len(seeds), n_excluded_mid=sum(r is None for r in mid),
+                           n_excluded_loose=sum(r is None for r in loose),
+                           R_median=float(np.median([r["counters"]["R"] for r in rs])) if rs else math.nan,
+                           median_W_mid=quantile_inf(per_N[N]["W_mid"], 50) if rs else math.inf,
                            reached_mid=int(np.sum(np.isfinite(per_N[N]["W_mid"]))))
         if not per_N:
             out["methods"][m] = dict(status="no pilot records")
@@ -1374,6 +1517,117 @@ def decide_allocation(system, out_root=None, X=None, write=True):
                                  per_N={str(k): v for k, v in arms.items()})
     if write:
         C.write_json(os.path.join(out_root, system, "pilot", "allocation.json"), out)
+    return out
+
+
+def w_star(system, out_root=None, X=None, write=True, kinds=("fixed", "confirm"), e_flat=None):
+    """W* by rule (config systems.<s>.W_star_rule), an analysis output: the smallest over the five arms of the median
+    completion wall time (endpoints.completion_wall_s: the timed wall at the last save of the full Experiment I
+    horizon) of the fixed-replica runs, floored to whole seconds; per seed the first replicate uncontended (or short)
+    for the whole run.  Then Ibar_F^wall(W*) (expB_common.ibar_wall on the run's e_F(wall) from <base>.ef.npz) for
+    every run of `kinds`.  Written to <out>/<system>/fixed/w_star.json with its inputs."""
+    X = X or load_config()
+    out_root = out_root or OUT_ROOT
+    recs = load_records(system, "fixed", out_root)
+    arms = {}
+    for (m, N, cfg, seed), reps in sorted(by_seed(recs).items()):
+        r, st = pick_replicate(reps, "whole_run")
+        a = arms.setdefault(m, dict(N=N, config=cfg, seeds=[], walls=[], replicates=[], verdicts=[], excluded=[]))
+        if r is None:
+            a["excluded"].append(dict(seed=seed, verdicts=st))
+            continue
+        a["seeds"].append(seed)
+        a["walls"].append(float(r["endpoints"]["completion_wall_s"]))
+        a["replicates"].append(int(r["job"].get("replicate", 0)))
+        a["verdicts"].append(st)
+    for a in arms.values():
+        a["n"] = len(a["walls"])
+        a["median_completion_wall_s"] = float(np.median(a["walls"])) if a["walls"] else math.nan
+    rule = scfg(system, X).get("W_star_rule")
+    out = dict(system=system, rule=rule, out_root=out_root, arms=arms, W_star_s=math.nan, argmin_arm=None,
+               hardware=sorted({r["hardware"]["cpu_model"] for r in recs}) if recs else [])
+    meds = {m: a["median_completion_wall_s"] for m, a in arms.items() if math.isfinite(a["median_completion_wall_s"])}
+    missing = [m for m in methods(X) if m not in meds]
+    if missing:
+        out["problem"] = f"no fixed-replica runs for {missing}: W* undefined"
+    elif meds:
+        arg = min(meds, key=lambda m: meds[m])
+        out.update(W_star_s=float(math.floor(meds[arg])), argmin_arm=arg, min_median_completion_wall_s=meds[arg])
+        Ws = out["W_star_s"]
+        e_flat = scorer(system).e_flat if e_flat is None else float(e_flat)
+        runs = []
+        for kind in kinds:
+            for r in load_records(system, kind, out_root):
+                p = job_paths(r["job"], out_root)["ef"]
+                if not os.path.exists(p):
+                    continue
+                with np.load(p) as z:
+                    e, wall = np.asarray(z["e_F"], float), np.asarray(z["wall_s_at_save"], float)
+                runs.append(dict(kind=kind, key=r["key"], method=r["method"], N=int(r["N"]), seed=int(r["seed"]),
+                                 replicate=int(r["job"].get("replicate", 0)),
+                                 verdict=r.get("contention_status", {}).get("whole_run"),
+                                 Ibar_F_wall=float(C.ibar_wall(e, wall, Ws, e_flat)),
+                                 W_star_covered=bool(wall[-1] >= Ws)))
+        out["runs"] = runs
+    if write:
+        C.write_json(os.path.join(out_root, system, "fixed", "w_star.json"), out)
+    return out
+
+
+def rescore_contention(out_root=None, write=True, out_name="contention_rescore.json"):
+    """Offline: the current verdict rule (net_contention) and the expB covariate for every timed record with
+    telemetry under out_root, from <base>.telemetry.npz; the records are not modified.  Written to
+    <out_root>/<out_name>."""
+    out_root = out_root or OUT_ROOT
+    rows = []
+    for p in sorted(glob.glob(os.path.join(out_root, "*", "*", "*", "s*.json"))):
+        if p.endswith(".failed.json"):
+            continue
+        r = C.read_json(p)
+        tp = p[:-5] + ".telemetry.npz"
+        if r.get("status") != "complete" or r.get("mode") != "timed" or not os.path.exists(tp):
+            continue
+        tel = A.load_telemetry_npz(tp)
+        windows = {"whole_run": float(r["wall_total_s"])}
+        for name in ("loose", "mid", "strict"):
+            if r.get("endpoints") and f"W_{name}" in r["endpoints"]:
+                W = num(r["endpoints"][f"W_{name}"])
+                windows[f"W_{name}"] = float(r["wall_total_s"]) if math.isinf(W) else W
+        row = dict(key=r["key"], system=r["system"], kind=r["job"]["kind"], threads=int(r["threads"]),
+                   replicate=int(r["job"].get("replicate", 0)), wall_total_s=float(r["wall_total_s"]),
+                   recorded=r.get("contention_status", {}), windows={})
+        for wn, w in windows.items():
+            v, eb = net_contention(tel, float(r["t0_epoch"]), w, int(r["threads"]), pid=r.get("pid"))
+            row["windows"][wn] = dict(window_s=w, status=v["status"], net_foreign_busy=v["net_foreign_busy"],
+                                      worst_cpu=v["worst_cpu"], expB_status=eb["status"],
+                                      expB_max_foreign_busy=eb["max_foreign_busy"])
+        rows.append(row)
+
+    def count(sel, field="status", window="whole_run"):
+        return dict(collections.Counter(r["windows"][window][field] for r in rows if sel(r)))
+    out = dict(out_root=out_root, n_runs=len(rows), rule="net (min window %.0f s)" % MIN_ASSESS_S,
+               whole_run=dict(net=count(lambda r: True), expB=count(lambda r: True, "expB_status")),
+               by_kind={f"{s}/{k}": dict(n=sum(r["system"] == s and r["kind"] == k for r in rows),
+                                         net=count(lambda r, s=s, k=k: r["system"] == s and r["kind"] == k),
+                                         expB=count(lambda r, s=s, k=k: r["system"] == s and r["kind"] == k,
+                                                    "expB_status"))
+                        for s, k in sorted({(r["system"], r["kind"]) for r in rows})},
+               by_window={b: dict(n=sum(lo <= r["wall_total_s"] < hi for r in rows),
+                                  net=count(lambda r, lo=lo, hi=hi: lo <= r["wall_total_s"] < hi),
+                                  expB=count(lambda r, lo=lo, hi=hi: lo <= r["wall_total_s"] < hi, "expB_status"))
+                          for b, lo, hi in (("<5s", 0, 5), ("5-20s", 5, 20), (">=20s", 20, math.inf))},
+               max_net_foreign_busy_assessable=max([r["windows"]["whole_run"]["net_foreign_busy"] for r in rows
+                                                    if r["windows"]["whole_run"]["status"] != "short"
+                                                    and math.isfinite(num(r["windows"]["whole_run"]["net_foreign_busy"]))]
+                                                   or [math.nan]),
+               endpoint_windows={wn: dict(net=dict(collections.Counter(r["windows"][wn]["status"] for r in rows
+                                                                       if wn in r["windows"])),
+                                          expB=dict(collections.Counter(r["windows"][wn]["expB_status"] for r in rows
+                                                                        if wn in r["windows"])))
+                                 for wn in ("W_loose", "W_mid", "W_strict")},
+               runs=rows)
+    if write:
+        C.write_json(os.path.join(out_root, out_name), out)
     return out
 
 
@@ -1633,7 +1887,7 @@ def main(argv=None):
     c.add_argument("--telemetry", default=None)
     c.add_argument("--hold", action="store_true")
     for name in ("summarize-bench", "decide-allocation", "law-summary", "check-equal", "check-scorer", "warm",
-                 "warm-serial"):
+                 "warm-serial", "w-star"):
         s = sub.add_parser(name)
         s.add_argument("--system", choices=SYSTEMS, required=True)
         if name == "warm":
@@ -1643,6 +1897,8 @@ def main(argv=None):
     sub.add_parser("topology")
     sub.add_parser("knob-check")
     sub.add_parser("smoke-report")
+    rc_ = sub.add_parser("rescore-contention")
+    rc_.add_argument("--out-name", default="contention_rescore.json")
     a = ap.parse_args(argv)
     out_root = os.path.abspath(a.out_root) if a.out_root else OUT_ROOT
     frozen = os.path.abspath(a.frozen) if a.frozen else None
@@ -1697,6 +1953,16 @@ def main(argv=None):
         s = decide_allocation(a.system, out_root, X)
         for m, d in s["methods"].items():
             print(m, json.dumps(d.get("chosen")), d.get("decision", {}).get("identifiable"), flush=True)
+        return 0
+    if a.cmd == "w-star":
+        s = w_star(a.system, out_root, X)
+        print(f"W_STAR {a.system} {s['W_star_s']} s (argmin arm {s['argmin_arm']}; medians "
+              f"{ {m: round(v['median_completion_wall_s'], 3) for m, v in s['arms'].items()} }; "
+              f"{s.get('problem', 'ok')}; {s['hardware']})", flush=True)
+        return 0 if math.isfinite(s["W_star_s"]) else 1
+    if a.cmd == "rescore-contention":
+        s = rescore_contention(out_root, out_name=a.out_name)
+        print(json.dumps(C.json_safe({k: v for k, v in s.items() if k != "runs"}), indent=1), flush=True)
         return 0
     if a.cmd == "law-summary":
         print(json.dumps(C.json_safe(law_summary(a.system, out_root, X)), indent=1)[:4000], flush=True)

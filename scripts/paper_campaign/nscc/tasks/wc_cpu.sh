@@ -41,6 +41,8 @@ else
   $W run --jobs "$JOBS"; rc=$?
   [ "$WC_KIND" = bench ] && $W summarize-bench --system "$WC_SYSTEM"
   [ "$WC_KIND" = pilot ] && $W decide-allocation --system "$WC_SYSTEM"
+  # W* by rule from the fixed-replica runs (+ Ibar_F^wall(W*) of every fixed and confirmation run)
+  { [ "$WC_KIND" = fixed ] || [ "$WC_KIND" = confirm ]; } && $W w-star --system "$WC_SYSTEM"
 fi
 if [ "$rc" -eq 0 ]; then echo "WC_CPU $WC_KIND $WC_SYSTEM DONE"; else echo "WC_CPU $WC_KIND $WC_SYSTEM FAILED (rc $rc)"; fi
 exit "$rc"

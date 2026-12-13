@@ -326,7 +326,37 @@ Commit b471f520. Node time 10 min 54 s (≈ 23 core-hours). **WC_CPU_SMOKE PASSE
   * Bench is not repeated: it takes the median of 3 over all windows and records the uncontended count.
   * Pilot and confirmation runs are repeated up to twice. Here the repeats cleared 4 of 4.
 
-  A rule for windows under 10 s is an open decision before the bench and pilot.
+  **Decision (2026-12-13): the net rule** (`wc_cpu.net_contention`, config `contention.rule`):
+  * A window is contended iff, on any of the run's cpus (cores and their SMT siblings), the net foreign busy over the
+    window exceeds 0.10: max(Σ(busy - own), 0) / Σ total. Summing over the window lets the own-tick skew between
+    adjacent intervals cancel.
+  * The context-switch criterion (> 5 involuntary switches per thread-second) is unchanged.
+  * A window shorter than 5 s is **short**: not assessable at 1 Hz, so not contended and never a reason to repeat.
+  * Every record keeps the expB per-interval verdict as the covariate `contention_expB`.
+  * Max repeats stays 2. The analysis takes, per seed and endpoint, the first replicate that is uncontended or short
+    for that endpoint's window; a seed with none is excluded for that endpoint and counted.
+
+  **Re-score of the smoke**, offline on the login node from the node's saved telemetry; the records are unchanged:
+  * output: `results/paper_campaign/wallclock/cpu_smoke/26478847/contention_rescore.json`;
+  * command: `wc_cpu.py --out-root <smoke> rescore-contention`.
+
+  | 94 whole-run windows | net rule | expB covariate |
+  |---|---|---|
+  | contended | **0** | 22 |
+  | unknown | 0 | 0 |
+  | short (< 5 s) | **64** | — |
+  | uncontended | 30 | 72 |
+
+  * All 64 windows under 5 s are short: the 14 gateway fixed, the 30 gateway bench and 20 of the LTA bench.
+  * All 30 windows of 5 s or more are uncontended: the 10 LTA fixed, 10 LTA bench and the 10 replays. Their largest
+    net foreign busy is 0.041 (LTA fixed, 6 s).
+  * Endpoint windows, net rule (expB covariate in brackets):
+    * W_loose: 11 uncontended, 23 short (5 contended);
+    * W_mid: 17 uncontended, 17 short (4 contended);
+    * W_strict: 20 uncontended, 14 short (5 contended).
+  * Production fixed runs (30-49 s) are assessable. Bench windows at large N with 16 threads (about 3 s for gateway at
+    N 2048) will be short, which is harmless: bench takes the median of its 3 repeats and records `n_uncontended` and
+    `n_short`.
 
 **Equality check (a)**. Each method at the frozen rung runs through the layer in replay mode (8 threads, one CCD):
 
@@ -361,6 +391,34 @@ So a full Experiment I horizon takes 29.6-31.8 s (gateway) and 44.9-49.1 s (LTA)
 extrapolated from 10 % (gateway) and 13 % (LTA) of the horizon, with two seeds. Selection adds about 7 % (gateway) and
 10 % (LTA) to ABF's cost at N_fixed on the two-seed means; the worst seed pair adds 8 % (FR) and 13 % (Linear).
 
+**W\* (decided 2026-12-13: by rule, an analysis output, never an input)**. W\* is the smallest, over the five arms,
+of the median completion wall time of the 16 fixed-replica runs, floored to whole seconds. Per seed it uses the first
+replicate that is uncontended or short for the whole run.
+* Command: `wc_cpu.py w-star --system <s>`, which writes `<out>/<system>/fixed/w_star.json` with every arm's walls,
+  replicates and verdicts, the argmin arm, and Ibar_F^wall(W\*) of every fixed and confirmation run.
+* Expected from the throughput above: about 29 s (gateway) and 44 s (LTA).
+* As a check of the code on the smoke's short fixed runs (10 % and 13 % of the horizon), it gives 2 s for gateway
+  (ABF median 2.97 s) and 5 s for LTA (ABF median 5.87 s); AMD EPYC 7713.
+
+**Run signature (2026-12-13)**. A record's signature covers only what changes the run (`wc_cpu.signature_inputs`):
+* every job field except the analysis-only censoring cap (N, n_steps, seed, replicate, implementation, threads,
+  noise, mode, timeout, grid, n_pre);
+* the save grid;
+* the engine spec (Experiment I's engine_cfg with the frozen knobs, T_K, backend);
+* the engine sources, `benchmarks.json`, `cells.py`, `expB_common.py` and `expB_alloc.py`;
+* the source text of the layer's run-path functions.
+
+The config file, thresholds, W\*, the allocation and law rules and the docs are not included. Editing them never
+stales a finished run (tests W9).
+
+A login-node end-to-end check exercised the new run-time code: 2 timed gateway runs (N 16, 3200 steps, 2 threads;
+AMD EPYC-Milan VM).
+* The child's signature matched the driver's.
+* Both windows were short, and no repeat was queued.
+* `contention_expB` was recorded, and the endpoints no longer carry W\*.
+
+No PBS re-check was needed: the verdict change was re-scored on the node's own telemetry, and no engine code changed.
+
 **Bench smoke** (one repeat, N 16 and 256; median µs per walker-step of the fastest implementation; AMD EPYC 7713):
 
 * Gateway N 16: t 1 0.091-0.109 and t 16 0.099-0.104 (within 10 % of each other; t 1 is the fastest or wins the 3 % tie for FR, Linear and SMC-FR); the serial engine is 0.115-0.141.
@@ -383,6 +441,14 @@ Provenance:
 * No file was written under `results/final_campaign`, `configs/final_campaign` (main tree and worktree) or
   `~/.cache` (checked with `find -newermt`).
 
-Not run (DRAFT, awaiting the freeze and the user's decision on the provisional values): bench, pilot, fixed, confirm
-and law. The pilot → allocation → confirmation → law-summary chain was exercised only at toy sizes, on the login node
+Decided 2026-12-13, recorded in the config's doc fields:
+* the pilot cap of 60 s, horizon factor 1.15 and cap at B;
+* the seed blocks;
+* the tie rules of `allocation_rule`;
+* the law check on ABF and FR only. Every method's selection path is already bitwise-validated in replay mode (job
+  26477834 and equality check (a) above);
+* W\* by rule;
+* the net contention rule.
+
+Not run (config still DRAFT until the freeze): bench, pilot, fixed, confirm and law. The pilot → allocation → confirmation → law-summary chain was exercised only at toy sizes, on the login node
 (plumbing, no timing).

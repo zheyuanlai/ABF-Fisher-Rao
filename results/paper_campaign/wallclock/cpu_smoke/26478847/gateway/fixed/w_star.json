@@ -1,0 +1,284 @@
+{
+ "W_star_s": 2.0,
+ "argmin_arm": "abf",
+ "arms": {
+  "abf": {
+   "N": 2048,
+   "config": "abf_N2048_t16",
+   "excluded": [],
+   "median_completion_wall_s": 2.968102384067606,
+   "n": 2,
+   "replicates": [
+    1,
+    0
+   ],
+   "seeds": [
+    9941900,
+    9941901
+   ],
+   "verdicts": [
+    "uncontended",
+    "uncontended"
+   ],
+   "walls": [
+    2.9696838330710307,
+    2.9665209350641817
+   ]
+  },
+  "fr": {
+   "N": 2048,
+   "config": "fr_N2048_t16",
+   "excluded": [],
+   "median_completion_wall_s": 3.0556823770166375,
+   "n": 2,
+   "replicates": [
+    0,
+    1
+   ],
+   "seeds": [
+    9941900,
+    9941901
+   ],
+   "verdicts": [
+    "uncontended",
+    "uncontended"
+   ],
+   "walls": [
+    3.1748230879893526,
+    2.9365416660439223
+   ]
+  },
+  "laplacian": {
+   "N": 2048,
+   "config": "laplacian_N2048_t16",
+   "excluded": [],
+   "median_completion_wall_s": 3.057469167455565,
+   "n": 2,
+   "replicates": [
+    1,
+    0
+   ],
+   "seeds": [
+    9941900,
+    9941901
+   ],
+   "verdicts": [
+    "uncontended",
+    "uncontended"
+   ],
+   "walls": [
+    3.0867565049557015,
+    3.028181829955429
+   ]
+  },
+  "linear": {
+   "N": 2048,
+   "config": "linear_N2048_t16",
+   "excluded": [],
+   "median_completion_wall_s": 2.995960815460421,
+   "n": 2,
+   "replicates": [
+    0,
+    1
+   ],
+   "seeds": [
+    9941900,
+    9941901
+   ],
+   "verdicts": [
+    "uncontended",
+    "uncontended"
+   ],
+   "walls": [
+    3.116031448938884,
+    2.8758901819819584
+   ]
+  },
+  "smc": {
+   "N": 2048,
+   "config": "smc_N2048_t16",
+   "excluded": [],
+   "median_completion_wall_s": 3.0330141085432842,
+   "n": 2,
+   "replicates": [
+    0,
+    0
+   ],
+   "seeds": [
+    9941900,
+    9941901
+   ],
+   "verdicts": [
+    "uncontended",
+    "uncontended"
+   ],
+   "walls": [
+    2.9861225520726293,
+    3.079905665013939
+   ]
+  }
+ },
+ "hardware": [
+  "AMD EPYC 7713 64-Core Processor"
+ ],
+ "min_median_completion_wall_s": 2.968102384067606,
+ "out_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/.claude/worktrees/agent-a61d3dd7c280c3578/results/paper_campaign/wallclock/cpu_smoke/26478847",
+ "rule": "W* = floor(min over the five arms of the median over the 16 fixed-replica seeds of the completion wall time (endpoints.completion_wall_s: timed wall at the last save of the Experiment I horizon), in whole seconds); per seed the first replicate uncontended (or short) for the whole run; computed by the analysis (wc_cpu.py w-star), never an input to a run",
+ "runs": [
+  {
+   "Ibar_F_wall": 0.16853272267905817,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|abf_N2048_t16|s9941900|r0",
+   "kind": "fixed",
+   "method": "abf",
+   "replicate": 0,
+   "seed": 9941900,
+   "verdict": "contended"
+  },
+  {
+   "Ibar_F_wall": 0.16942631698594635,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|abf_N2048_t16|s9941900|r1",
+   "kind": "fixed",
+   "method": "abf",
+   "replicate": 1,
+   "seed": 9941900,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 0.1613561391069471,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|abf_N2048_t16|s9941901|r0",
+   "kind": "fixed",
+   "method": "abf",
+   "replicate": 0,
+   "seed": 9941901,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 0.16801061697626343,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|fr_N2048_t16|s9941900|r0",
+   "kind": "fixed",
+   "method": "fr",
+   "replicate": 0,
+   "seed": 9941900,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 0.1711243311124248,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|fr_N2048_t16|s9941901|r0",
+   "kind": "fixed",
+   "method": "fr",
+   "replicate": 0,
+   "seed": 9941901,
+   "verdict": "contended"
+  },
+  {
+   "Ibar_F_wall": 0.16872380398541928,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|fr_N2048_t16|s9941901|r1",
+   "kind": "fixed",
+   "method": "fr",
+   "replicate": 1,
+   "seed": 9941901,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 0.18328026021805838,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|laplacian_N2048_t16|s9941900|r0",
+   "kind": "fixed",
+   "method": "laplacian",
+   "replicate": 0,
+   "seed": 9941900,
+   "verdict": "contended"
+  },
+  {
+   "Ibar_F_wall": 0.18500972413861425,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|laplacian_N2048_t16|s9941900|r1",
+   "kind": "fixed",
+   "method": "laplacian",
+   "replicate": 1,
+   "seed": 9941900,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 0.15069169317301784,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|laplacian_N2048_t16|s9941901|r0",
+   "kind": "fixed",
+   "method": "laplacian",
+   "replicate": 0,
+   "seed": 9941901,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 0.1682634130250493,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|linear_N2048_t16|s9941900|r0",
+   "kind": "fixed",
+   "method": "linear",
+   "replicate": 0,
+   "seed": 9941900,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 0.15071867806443284,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|linear_N2048_t16|s9941901|r0",
+   "kind": "fixed",
+   "method": "linear",
+   "replicate": 0,
+   "seed": 9941901,
+   "verdict": "contended"
+  },
+  {
+   "Ibar_F_wall": 0.13896856534557303,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|linear_N2048_t16|s9941901|r1",
+   "kind": "fixed",
+   "method": "linear",
+   "replicate": 1,
+   "seed": 9941901,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 0.1382654380429546,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|smc_N2048_t16|s9941900|r0",
+   "kind": "fixed",
+   "method": "smc",
+   "replicate": 0,
+   "seed": 9941900,
+   "verdict": "uncontended"
+  },
+  {
+   "Ibar_F_wall": 0.1239675674338011,
+   "N": 2048,
+   "W_star_covered": true,
+   "key": "smoke|gateway|fixed|smc_N2048_t16|s9941901|r0",
+   "kind": "fixed",
+   "method": "smc",
+   "replicate": 0,
+   "seed": 9941901,
+   "verdict": "uncontended"
+  }
+ ],
+ "system": "gateway"
+}
