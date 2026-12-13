@@ -1,0 +1,177 @@
+{
+ "rule": {
+  "_doc": "as wc_cpu (configs/paper_campaign/wallclock_cpu.json allocation_rule), implemented by the same function (wc_cpu.choose_N) on the pilot records' allocation view; decided by the user's option (b) on 2026-12-13",
+  "objective": "each arm picks the N in pilot.N minimising the median over its 4 pilot seeds of W_mid (mid = 0.5 kJ/mol, results/paper_campaign/alanine/thresholds.json; timed clock; censored = +inf, eqb_metrics.quantile_inf; W_mid > W_cap is censored)",
+  "tie_frac": 0.03,
+  "tie": "N whose median W_mid is within 3 % of the arm's smallest are tied; among them the largest number of seeds reaching mid wins, then the smaller median force evaluations to mid (N x steps at the W_mid save), then the smaller N",
+  "censoring": "an N whose median W_mid is +inf (with 4 seeds: at least 2 censored, quantile_inf takes the upper neighbour) is not identifiable and never chosen while another N is identifiable",
+  "all_censored": "if no N of an arm is identifiable, the arm's allocation is reported as 'not identifiable at mid' and its confirmation arm is the N with the most seeds reaching mid, then the smaller median W_loose, then the smaller N (so with no seed reaching mid or loose anywhere: N 16), flagged in allocation.json and in the paper",
+  "reported": "per (arm, N): seeds reaching mid, median W_mid / W_loose / force evaluations, selection events (a chosen N where a selection arm made no event in the median run is flagged 'selection inactive': the arm is ABF there), steady-state ms/step against the bench, hosts, covariate flags (flagged_seeds); written to <out>/pilot/allocation.json by `wc_alanine.py decide`, which refuses an incomplete pilot"
+ },
+ "W_cap_s": 3.0,
+ "B_walker_steps": 1024000,
+ "thresholds": {
+  "loose": 1.0,
+  "mid": 0.5,
+  "strict": 0.35
+ },
+ "stage": "smoke",
+ "n_runs": 4,
+ "missing": [],
+ "arms": {
+  "abf": {
+   "chosen": {
+    "N": 16,
+    "n_steps": 64000,
+    "W_cap_s": 3.0,
+    "selection_inactive": false
+   },
+   "decision": {
+    "identifiable": false,
+    "flag": "not identifiable at mid",
+    "median_W_mid": Infinity,
+    "reach": 0,
+    "medians": {
+     "16": Infinity,
+     "2048": Infinity
+    },
+    "reached": {
+     "16": 0,
+     "2048": 0
+    },
+    "median_W_loose": Infinity
+   },
+   "per_N": {
+    "16": {
+     "n_seeds": 1,
+     "seeds": [
+      9940900
+     ],
+     "n_steps": 64000,
+     "median_W_mid": Infinity,
+     "median_W_loose": Infinity,
+     "median_force_evals_mid": Infinity,
+     "reached_mid": 0,
+     "W_mid": [
+      Infinity
+     ],
+     "median_events": 0.0,
+     "n_zero_event_runs": 1,
+     "median_c_ss_ms_per_step": 3.3316346157031753,
+     "bench_c_ss_ms_per_step": null,
+     "c_ss_over_bench": null,
+     "n_truncated": 1,
+     "median_T_done_ps": 0.9,
+     "hosts": [
+      "x1000c0s3b0n0"
+     ],
+     "flagged_seeds": []
+    },
+    "2048": {
+     "n_seeds": 1,
+     "seeds": [
+      9940900
+     ],
+     "n_steps": 500,
+     "median_W_mid": Infinity,
+     "median_W_loose": Infinity,
+     "median_force_evals_mid": Infinity,
+     "reached_mid": 0,
+     "W_mid": [
+      Infinity
+     ],
+     "median_events": 0.0,
+     "n_zero_event_runs": 1,
+     "median_c_ss_ms_per_step": 4.166160796303302,
+     "bench_c_ss_ms_per_step": null,
+     "c_ss_over_bench": null,
+     "n_truncated": 0,
+     "median_T_done_ps": 0.5,
+     "hosts": [
+      "x1000c0s3b0n0"
+     ],
+     "flagged_seeds": []
+    }
+   }
+  },
+  "fr": {
+   "chosen": {
+    "N": 16,
+    "n_steps": 64000,
+    "W_cap_s": 3.0,
+    "selection_inactive": true
+   },
+   "decision": {
+    "identifiable": false,
+    "flag": "not identifiable at mid",
+    "median_W_mid": Infinity,
+    "reach": 0,
+    "medians": {
+     "16": Infinity,
+     "2048": Infinity
+    },
+    "reached": {
+     "16": 0,
+     "2048": 0
+    },
+    "median_W_loose": Infinity
+   },
+   "per_N": {
+    "16": {
+     "n_seeds": 1,
+     "seeds": [
+      9940900
+     ],
+     "n_steps": 64000,
+     "median_W_mid": Infinity,
+     "median_W_loose": Infinity,
+     "median_force_evals_mid": Infinity,
+     "reached_mid": 0,
+     "W_mid": [
+      Infinity
+     ],
+     "median_events": 0.0,
+     "n_zero_event_runs": 1,
+     "median_c_ss_ms_per_step": 3.365821544494894,
+     "bench_c_ss_ms_per_step": null,
+     "c_ss_over_bench": null,
+     "n_truncated": 1,
+     "median_T_done_ps": 0.9,
+     "hosts": [
+      "x1000c0s3b0n0"
+     ],
+     "flagged_seeds": []
+    },
+    "2048": {
+     "n_seeds": 1,
+     "seeds": [
+      9940900
+     ],
+     "n_steps": 500,
+     "median_W_mid": Infinity,
+     "median_W_loose": Infinity,
+     "median_force_evals_mid": Infinity,
+     "reached_mid": 0,
+     "W_mid": [
+      Infinity
+     ],
+     "median_events": 18.0,
+     "n_zero_event_runs": 0,
+     "median_c_ss_ms_per_step": 4.868176416028291,
+     "bench_c_ss_ms_per_step": null,
+     "c_ss_over_bench": null,
+     "n_truncated": 0,
+     "median_T_done_ps": 0.5,
+     "hosts": [
+      "x1000c0s3b0n0"
+     ],
+     "flagged_seeds": []
+    }
+   }
+  }
+ },
+ "hardware": [
+  "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4]"
+ ],
+ "flagged_seeds": 0
+}

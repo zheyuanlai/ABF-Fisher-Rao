@@ -561,3 +561,33 @@ PREREGISTRATION §6.3 and §8.1.
 * `ala_common.persistent_index` equals `expB_common.persistent_index` on 200 random series with NaNs.
 * `rescore` is idempotent, and the runner's reserve is cap + 300 s.
 * The analysis imports (`wc_cpu.choose_N`, `expB_common`) also load in the GPU env deca26.
+
+**GPU smoke 26479616** (gdev, 13:37–13:39 SGT, x1000c0s3b0n0, NVIDIA A100-SXM4-40GB GPU-ebe591c8 + 2 pinned cores of
+an AMD EPYC 7713; commit 9ce5684a run from the worktree): **PASSED**, 8 of 8 checks
+(`results/paper_campaign/wallclock/alanine_smoke/26479616/smoke_report.json`).
+
+* Plan: pilot abf, fr × N 16, 2048 (seed 9940900; W_cap 3 s; a save every 50 steps) → `decide` → confirmation
+  (seed 9940901) → `w-star`, all through the real runner. 8 runs and 4 initial ensembles, 0 failures, every list
+  complete.
+* **Wall-cap stop.** Every N 16 run (64 000 planned steps) stopped at 900 steps, at the first save past 3 s:
+  * last save at 3.06–3.10 s, the previous one at 2.89–2.93 s;
+  * overshoot 0.06–0.10 s.
+* **Completion at N 2048.** Every N 2048 run completed its 500 steps, in 2.17–2.34 s.
+* **Allocation.** Every run was censored at every threshold, as expected after ≤ 900 steps. `decide` took the
+  all-censored branch: N 16 for both arms, flagged "not identifiable at mid". FR was also flagged
+  "selection inactive" (0 events at N 16). The confirmation followed the decision: 2 fixed runs and 2 chosen runs.
+* **W\*.** 2 s (argmin fr); Ī_F^wall(W\*) was computed for all 4 confirmation runs.
+* **Cost.**
+
+  | quantity | value |
+  |---|---|
+  | steady state at N 16 | 3.33–3.37 ms/step |
+  | steady state at N 2048, ABF | 4.17–4.20 ms/step |
+  | steady state at N 2048, FR | 4.19–4.87 ms/step (4.87: the pilot run with 18 events in 500 steps) |
+  | process start overhead | 3.8–4.6 s |
+  | initial ensembles | 13.8 s (N 16), 27.7–28.4 s (N 2048) |
+
+* **Covariates.** Pinned-cpu net foreign busy fraction ≤ 0.0064. Each run's own PID was the only compute process
+  on its GPU. No run was flagged.
+* Not exercised on the GPU: the shared role (a chosen N 2048), because the smoke's decision was N 16. It is covered
+  by tests A3 and A5.
