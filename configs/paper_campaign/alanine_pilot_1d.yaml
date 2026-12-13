@@ -2991,6 +2991,54 @@
     "kde_bandwidth": 1.18,
     "laplacian_scale": 0.9918363247125284
    }
+  },
+  "pilot_psi_laplacian_m0.0078125_s0.15": {
+   "methods": [
+    "diffusion_uniform"
+   ],
+   "seeds": [
+    9831000,
+    9831001,
+    9831002,
+    9831003,
+    9831004,
+    9831005,
+    9831006,
+    9831007
+   ],
+   "init": "c7eq",
+   "init_seed": 9831,
+   "overrides": {
+    "rng_seed": 9831000,
+    "cv": "psi",
+    "fr_rate": 0.05,
+    "kde_bandwidth": 0.15,
+    "laplacian_scale": 0.0078125
+   }
+  },
+  "pilot_psi_laplacian_m0.03125_s0.15": {
+   "methods": [
+    "diffusion_uniform"
+   ],
+   "seeds": [
+    9831000,
+    9831001,
+    9831002,
+    9831003,
+    9831004,
+    9831005,
+    9831006,
+    9831007
+   ],
+   "init": "c7eq",
+   "init_seed": 9831,
+   "overrides": {
+    "rng_seed": 9831000,
+    "cv": "psi",
+    "fr_rate": 0.05,
+    "kde_bandwidth": 0.15,
+    "laplacian_scale": 0.03125
+   }
   }
  }
 }
