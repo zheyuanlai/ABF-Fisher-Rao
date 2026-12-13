@@ -257,3 +257,132 @@ Experiment I engine settings with the arm's knobs, one seed per process. Checks:
   fixed-replica run takes ≈ 7 min.
 * The first smoke (job 26478028) ran only its initial ensembles: the runner reserves the wall cap + 300 s per run, and
   the smoke had inherited the 3600 s fixed cap. Caps are now 1500 s (fixed) and 300 s (smoke).
+
+## 11. CPU wall-clock layer (Phase 5; job 26478847) — DRAFT
+
+`scripts/paper_campaign/wc_cpu.py` with `configs/paper_campaign/wallclock_cpu.json` (status DRAFT): Experiment II
+on CPU for gateway and LTA 150 K. Job kinds: fixed, bench, pilot, confirm, law and equal. The engine is Experiment
+I's `engine_cfg` plus the arm's frozen knobs, carried unchanged to every N. From the historical Experiment B code it
+imports leaves only:
+
+* `expB_common`: save grid, run adapters with a hand-built spec, persistent W / W_interp / Ibar_F^wall, host info,
+  run files, and a ledger with an explicit path.
+* `expB_alloc`: registry with an explicit root, idle sample, `taskset` launch, the 1 Hz monitor, contention.
+
+It uses no Experiment B configuration, scheduler or gate. Results go to `results/paper_campaign/wallclock/cpu`, and
+caches go to scratch outside `$HOME`.
+
+Hardware. One exclusive NSCC node, x1001c1s3b1n1 (queue qdev):
+
+* 2 × AMD EPYC 7713 64-Core, 256 logical cpus (SMT 2, sibling = c + 128).
+* NPS4: 8 NUMA nodes of 16 cores. L3 group of cpu 0 = 0-7,128-135.
+* `wc_cpu.py topology`: **matches** the config's CCD layout (CCD i = cores 8i..8i+7 + siblings).
+* The driver and the monitor run on the reserved CCD 15.
+* Every timing number below is from this node.
+
+Commit b471f520. Node time 10 min 54 s (≈ 23 core-hours). **WC_CPU_SMOKE PASSED.**
+
+* **Tests**: `tests/test_paper_campaign_wc_cpu.py` 16/16 on the node. They cover:
+  * plan sizes and seed blocks (disjoint, and disjoint from the alanine blocks);
+  * per-seed order `default_rng(20261213 + seed)`;
+  * endpoints on synthetic curves;
+  * default paths (nothing under `results/final_campaign`, `configs/final_campaign` or `$HOME`);
+  * frozen knobs == Experiment I's builder for 5 arms × 2 systems.
+* **Provisional frozen file**: `freeze.frozen_table`, gateway + LTA only, written under the smoke output directory
+  (never at `calibration/frozen.json`).
+* **Runs**: 0 failed.
+  * Tiny fixed: 20/20 (gateway 160 000 / LTA 40 000 steps, N_fixed, 16 threads on a CCD pair, counter noise).
+  * Tiny bench: 60/60 (N 16 and 256; serial, t 1, t 16).
+  * Equality: 10/10 replay runs plus 2 Experiment I references.
+* **Contention** (expB rule `expB_alloc.contention`, scope own, threshold 0.10, 1 Hz monitor): it flagged 22 of the
+  94 monitored windows.
+
+  | kind | gateway | LTA |
+  |---|---|---|
+  | fixed | 4/10 | 0/10 |
+  | repeats of the 4 flagged fixed runs | 0/4 | — |
+  | bench | 11/30 | 5/30 |
+  | replay (equality) | 2/5 | 0/5 |
+
+  By window length the counts are: under 5 s 18/64; 5-20 s 2/20; 20 s or more 2/10. The repeats reproduced the first
+  runs' science bitwise, which checks counter-mode reproducibility.
+
+  The flags come from the telemetry, not from foreign load on this exclusive node:
+  * The run's own ticks exceed what its cores can supply in one interval and fall short by the same amount in the next.
+    In gateway FR s9941901, the 16 run cores showed own 1982 against busy 1604 jiffies (1600 possible), then own 1220
+    against busy 1598.
+  * The rule sums max(busy - own, 0) per interval, so this phase skew adds up to foreign busy.
+  * The net per-cpu foreign busy over the window, max(Σ(busy - own), 0) / Σ total, is ≤ 0.007 on all four flagged
+    windows of 5 s or more:
+    * the two 353-s gateway replays: 0.007 net (expB 0.115 and 0.149);
+    * the two 11-s LTA serial bench windows: ≤ 0.005 net (expB 0.11-0.14).
+  * Under 5 s the 1 Hz telemetry cannot resolve 0.10 either way. The net statistic still reaches 0.14 on the 3-s fixed
+    windows (skew at t0 on the run's first core, which carries the main thread) and 0.68 on a 0.2-s bench window.
+
+  **Consequence for production**:
+  * Fixed runs (30-49 s) are unaffected.
+  * Bench windows at large N with 16 threads (about 3 s for gateway at N 2048) and short endpoint windows (W_loose)
+    will be flagged at about the smoke's rate.
+  * Bench is not repeated: it takes the median of 3 over all windows and records the uncontended count.
+  * Pilot and confirmation runs are repeated up to twice. Here the repeats cleared 4 of 4.
+
+  A rule for windows under 10 s is an open decision before the bench and pilot.
+
+**Equality check (a)**. Each method at the frozen rung runs through the layer in replay mode (8 threads, one CCD):
+
+* same seed, horizon and save grid as the pilot record `results/paper_campaign/pilot/<bench>/<cell>/s<seed>.npz`
+  (gateway s9800000, 1.6e6 steps; LTA s9820000, 300 000 steps; 225 saves each);
+* SMC-FR has no pilot cell: its reference is a fresh `cells.run` (Experiment I's path, diagnostics on) at the frozen
+  SMC knobs, same seed and horizon.
+
+Every science key of the layer's result is bitwise equal (dtype, shape, bytes): 20 keys for gateway, 24 for LTA. So
+are e_F (layer scorer vs `metrics.errors` on the reference) and Experiment I's Ibar_F: maximum |difference| 0.0 in
+each case.
+
+| system | ABF | Diffusion | Linear | FR | SMC-FR |
+|---|---|---|---|---|---|
+| gateway: selection events | 0 | 4 022 | 8 484 | 3 987 | 22 734 |
+| gateway: Ibar_F (Exp I) | 0.020700 | 0.016404 | 0.019728 | 0.014811 | 0.009024 |
+| LTA: selection events | 0 | 871 | 998 | 976 | 13 113 |
+| LTA: Ibar_F (Exp I, kJ/mol) | 0.3361 | 0.0848 | 0.0636 | 0.0718 | 0.0770 |
+
+**Check (b)**. The layer's scorer equals `metrics.errors` on the four pilot records per system (ABF and the three
+tuned rungs, 225 saves each): maximum |difference| **0.0** for e_F and e_Fp.
+
+**Throughput** (wall per walker-step after the warm-up, second half of the run; AMD EPYC 7713, 16 threads on one CCD
+pair, counter noise, two seeds each):
+
+| system (N, steps) | ABF | Diffusion | Linear | FR | SMC-FR |
+|---|---|---|---|---|---|
+| gateway (2048, 160 000) µs | 0.0090, 0.0091 | 0.0092, 0.0093 | 0.0095, 0.0094 | 0.0097, 0.0096 | 0.0090, 0.0094 |
+| LTA (1024, 40 000) µs | 0.142, 0.146 | 0.156, 0.155 | 0.160, 0.156 | 0.157, 0.153 | 0.145, 0.153 |
+
+So a full Experiment I horizon takes 29.6-31.8 s (gateway) and 44.9-49.1 s (LTA) per run on 16 cores. This is
+extrapolated from 10 % (gateway) and 13 % (LTA) of the horizon, with two seeds. Selection adds about 7 % (gateway) and
+10 % (LTA) to ABF's cost at N_fixed on the two-seed means; the worst seed pair adds 8 % (FR) and 13 % (Linear).
+
+**Bench smoke** (one repeat, N 16 and 256; median µs per walker-step of the fastest implementation; AMD EPYC 7713):
+
+* Gateway N 16: t 1 0.091-0.109 and t 16 0.099-0.104 (within 10 % of each other; t 1 is the fastest or wins the 3 % tie for FR, Linear and SMC-FR); the serial engine is 0.115-0.141.
+* Gateway N 256: 0.013-0.014 (t 16); parallel t 1 0.080-0.094; serial 0.12-0.18. These are short windows (62 500 steps); production windows are 10 % of B.
+* LTA N 16: 0.54-0.64 (t 16); the serial engine 1.43-1.65 is faster than parallel t 1 (1.80-2.05).
+* LTA N 256: 0.16-0.19 (t 16).
+
+**Other timings**:
+
+* Replay mode is bound by its serial noise generation: 353 s for gateway at 1.6e6 steps (any thread count), 89-96 s
+  for LTA at 8 threads.
+* The SMC-FR references took 437 s (gateway) and 499 s (LTA): serial, diagnostics on.
+* The uniform-draw timer of the selection, `t_sel_uniform_draw_s`, was 0.0006-0.0011 s per run on the node (gateway,
+  N 16) and 0.017 s at N 2048. The 0.05 s once seen on the login node was a cold-numba-cache artefact; the tasks warm
+  the cache first.
+
+Provenance:
+* The smoke ran the worktree at commit b471f520, recorded in every run record. The PBS wrapper log's "commit
+  8bd7a7f8" is the main tree's HEAD.
+* No file was written under `results/final_campaign`, `configs/final_campaign` (main tree and worktree) or
+  `~/.cache` (checked with `find -newermt`).
+
+Not run (DRAFT, awaiting the freeze and the user's decision on the provisional values): bench, pilot, fixed, confirm
+and law. The pilot → allocation → confirmation → law-summary chain was exercised only at toy sizes, on the login node
+(plumbing, no timing).

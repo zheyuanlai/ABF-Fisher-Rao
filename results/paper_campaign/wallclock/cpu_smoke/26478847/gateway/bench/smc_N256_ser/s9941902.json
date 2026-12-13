@@ -1,0 +1,288 @@
+{
+ "N": 256,
+ "allocation": {
+  "ccds": [
+   4
+  ],
+  "cores": [
+   32
+  ],
+  "cores_all": [
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39
+  ],
+  "cpus": [
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   160,
+   161,
+   162,
+   163,
+   164,
+   165,
+   166,
+   167
+  ],
+  "flagged": false,
+  "max_busy_at_launch": 0.04,
+  "waited_s": 0.013692617416381836
+ },
+ "benchmarks_sha256": "62336c30ae92b650febbf02f1dc04cd35ec6b45eeb04d25e3afe548a29398717",
+ "contention": {
+  "whole_run": {
+   "busy_threshold": 0.1,
+   "ccd_max_foreign_busy": 0.016666666666666666,
+   "ccd_max_foreign_busy_lower": 0.016666666666666666,
+   "ccd_scope": {
+    "max_foreign_busy": 0.016666666666666666,
+    "max_foreign_busy_lower": 0.016666666666666666,
+    "status": "uncontended",
+    "worst_cpu": 33
+   },
+   "contended": false,
+   "covered": true,
+   "ctx_per_thread_s": 1.3333333333333333,
+   "ctx_threshold": 5.0,
+   "foreign_busy": {
+    "160": 0.0,
+    "161": 0.0,
+    "162": 0.0,
+    "163": 0.0,
+    "164": 0.0,
+    "165": 0.0033333333333333335,
+    "166": 0.0033222591362126247,
+    "167": 0.0,
+    "32": 0.0033444816053511705,
+    "33": 0.016666666666666666,
+    "34": 0.0,
+    "35": 0.0,
+    "36": 0.0,
+    "37": 0.0,
+    "38": 0.0,
+    "39": 0.0
+   },
+   "gap": false,
+   "max_foreign_busy": 0.0033444816053511705,
+   "max_foreign_busy_lower": 0.0033444816053511705,
+   "mean_freq_mhz": 2879.0,
+   "mixed_pid": false,
+   "n_incomplete": 0,
+   "n_intervals": 3,
+   "n_rows_own_moved": 0,
+   "overlap": false,
+   "reasons": [],
+   "scope": "own",
+   "status": "uncontended",
+   "threads": 1,
+   "window": [
+    1797127469.4296896,
+    1797127471.6301951
+   ],
+   "worst_cpu": 32
+  }
+ },
+ "contention_status": {
+  "whole_run": "uncontended"
+ },
+ "counters": {
+  "R": 0.31640625,
+  "opportunities": 391,
+  "opportunities_with_death": 76,
+  "replacements": 81.0
+ },
+ "engine": "gateway_ladder_numba/2 (validated serial)",
+ "engine_cfg": {
+  "H": 0.5,
+  "beta": 16.0,
+  "cap_min": 1,
+  "eta": 0.1,
+  "fr_interval_t": 0.004,
+  "gamma": 5.981800823415798,
+  "genealogy_window_t": 1.6,
+  "h": 2.5e-05,
+  "kde_kernel": "images",
+  "max_event_fraction": 0.08,
+  "min_count": 1.0,
+  "nb": 180,
+  "omega_in": 32.0,
+  "omega_out": 1.0,
+  "ramp_t": 4.0,
+  "s": 0.1,
+  "score_clip": 3.0,
+  "smc_bins": 45,
+  "trace_early_dt_t": 0.1,
+  "trace_early_until_t": 40.0,
+  "trace_late_dt_t": 10.0,
+  "trace_max": 5000
+ },
+ "engine_cfg_sha256": "e6c761d62f38b8e2d8ae70ba2eb01c132a5ef37e498ea3a9a8dff9fe6a31475b",
+ "engine_file": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/.claude/worktrees/agent-a61d3dd7c280c3578/src/gateway_ladder_numba.py",
+ "engine_meta": {
+  "compiler": "numba (validated engine)",
+  "cpus": [
+   32
+  ],
+  "diagnostics": false,
+  "engine": "gateway_ladder_numba/2",
+  "engine_meta_digest": "88b47bfeb52f24a4e3a6d2e7e27598c3e80a73c9ced4af148c0af418b6a508f1",
+  "engine_sha256": "6ffdd4e403bfef6ea7397e0eb03a2ceeaf87d62f9d5b6b2e41b6404d88c659d5",
+  "git_commit": "unknown",
+  "git_dirty": null,
+  "host": "x1001c1s3b1n1",
+  "implementation": "serial",
+  "noise": "replay (the validated engine's own stream)",
+  "numba": "0.68.0",
+  "numpy": "2.5.4",
+  "platform": "Linux-4.18.0-553.189.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "python": "3.12.15",
+  "sources": {
+   "scripts/final_campaign/expB_common.py": "2dcd3e78652e6cd869549fd992d228cc6b127a65a6cc4b6dc004c49b1f8bb439",
+   "scripts/mechanism/parallel_benchmark.py": "4b58c5955a0de017fca0c64abe640693f3cc0dada53fd369b37a1cad5e1ef991",
+   "src/gateway_ladder_numba.py": "6ffdd4e403bfef6ea7397e0eb03a2ceeaf87d62f9d5b6b2e41b6404d88c659d5"
+  },
+  "t0_epoch": 1797127469.4296896,
+  "timing": "parallel_benchmark SaveClock hooks"
+ },
+ "engine_threads": 1,
+ "finalized_utc": "2026-12-13T02:04:34Z",
+ "finished_utc": "2026-12-13T02:04:31Z",
+ "frozen_file": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/.claude/worktrees/agent-a61d3dd7c280c3578/results/paper_campaign/wallclock/cpu_smoke/26478847/provisional_frozen.json",
+ "frozen_sha256": "127a35155eeec135a9aa16bbf278077ad8d7444251194be7643e94d892926800",
+ "git_commit": "b471f520",
+ "hardware": {
+  "cpu_model": "AMD EPYC 7713 64-Core Processor",
+  "hostname": "x1001c1s3b1n1",
+  "n_cpus_online": 256,
+  "n_pinned": 1,
+  "numpy": "2.5.4",
+  "pbs_jobid": "26478847.pbs101",
+  "pinned_cpus": "32",
+  "platform": "Linux-4.18.0-553.189.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "python": "3.12.15"
+ },
+ "holds": {
+  "end": {
+   "boundary": "end",
+   "row_t": 1797127472.112,
+   "seen": true,
+   "waited_s": 0.5031370470533147
+  },
+  "start": {
+   "boundary": "start",
+   "row_t": 1797127469.112,
+   "seen": true,
+   "waited_s": 0.7031566140940413
+  }
+ },
+ "host": {
+  "cpus": [
+   32
+  ],
+  "host": "x1001c1s3b1n1",
+  "numpy": "2.5.4",
+  "platform": "Linux-4.18.0-553.189.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "python": "3.12.15"
+ },
+ "impl": "serial",
+ "import_s": 0.0007498264312744141,
+ "job": {
+  "N": 256,
+  "config": "smc_N256_ser",
+  "grid": "union",
+  "impl": "serial",
+  "kind": "bench",
+  "method": "smc",
+  "mode": "timed",
+  "n_pre": 0,
+  "n_steps": 62500,
+  "noise": "replay",
+  "repeat": 0,
+  "replicate": 0,
+  "seed": 9941902,
+  "stage": "smoke",
+  "system": "gateway",
+  "threads": 1,
+  "timeout_s": 900.0
+ },
+ "key": "smoke|gateway|bench|smc_N256_ser|s9941902|r0",
+ "knobs": {
+  "gamma": 5.981800823415798
+ },
+ "libgomp_loaded_before_import": null,
+ "method": "smc",
+ "mode": "timed",
+ "n_force_evals": 16000000,
+ "n_saves": 611,
+ "n_steps": 62500,
+ "noise": "replay",
+ "omp_team_cpus": null,
+ "peak_rss_mb": 117.6015625,
+ "pid": 3969796,
+ "proc_wall_s": 6.39349889755249,
+ "process_age_s": 3.559999999939464,
+ "process_start_epoch": 1797127468.0833051,
+ "science_sha256": {
+  "C_all": "675b88619bfb3a6de55f2db8f1c5d784d834643ac55b3c8fab4ff327d5767ab7",
+  "M_all": "d1a08d30809dbfbd9d99abd033f5b931fe3897d3273e03760244632ba725ae79",
+  "save_step": "f5ba6294e6fefcb542fe96868d234eaf6cc8004df78aea1997e9afc603172b87"
+ },
+ "seed": 9941902,
+ "signature": "2463f0a94278ba5c2f73",
+ "sources_sha256": {
+  "configs/paper_campaign/benchmarks.json": "62336c30ae92b650febbf02f1dc04cd35ec6b45eeb04d25e3afe548a29398717",
+  "configs/paper_campaign/wallclock_cpu.json": "6a3b5cf49bd98547e39bdad31a38e4912542b25956cfc90f998858bc62f23aaa",
+  "scripts/final_campaign/expB_alloc.py": "cecaaff7e49543f5d5aac3f8c0ad44ef13f7970d45d9989b68d9949a57460d7f",
+  "scripts/final_campaign/expB_common.py": "2dcd3e78652e6cd869549fd992d228cc6b127a65a6cc4b6dc004c49b1f8bb439",
+  "scripts/mechanism/parallel_benchmark.py": "4b58c5955a0de017fca0c64abe640693f3cc0dada53fd369b37a1cad5e1ef991",
+  "scripts/paper_campaign/cells.py": "f3002567a4f3985ac1c7e07e34ce8fd9123c1dc252181734aa3fb184c6ca1177",
+  "scripts/paper_campaign/wc_cpu.py": "1eac9319f8f1998bbca25b2e95885188c5dffe2e113df4989486f0c65f6ab8e9",
+  "src/gateway_ladder_numba.py": "6ffdd4e403bfef6ea7397e0eb03a2ceeaf87d62f9d5b6b2e41b6404d88c659d5"
+ },
+ "start_overhead_s": 1.3463845252990723,
+ "status": "complete",
+ "system": "gateway",
+ "t0_epoch": 1797127469.4296896,
+ "t0_epoch_source": "serial wrapper clock start",
+ "telemetry": "s9941902.telemetry.npz",
+ "threads": 1,
+ "throughput": {
+  "measured_from_step": 0,
+  "s_per_walker_step": 1.3751288555795326e-07,
+  "s_per_walker_step_whole": 1.3751288555795326e-07,
+  "us_per_walker_step": 0.13751288555795327
+ },
+ "timer_split": {
+  "abf_update_s": null,
+  "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+  "dynamics_s": null,
+  "kde_score_s": null,
+  "other_s": null,
+  "replay_noise_s": null,
+  "saves_s": null,
+  "selection_s": null,
+  "sync_s": null
+ },
+ "timers": {
+  "t_abf_s": null,
+  "t_force_move_s": null,
+  "t_fr_s": null,
+  "t_save_s": null,
+  "t_sync_s": null
+ },
+ "version": "paper_campaign_wc_cpu/1",
+ "wall_total_s": 2.2005055909976363,
+ "warmup_s": 0.2848890119930729,
+ "wc_config_sha256": "6a3b5cf49bd98547e39bdad31a38e4912542b25956cfc90f998858bc62f23aaa"
+}
