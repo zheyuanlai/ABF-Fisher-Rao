@@ -114,7 +114,7 @@
  },
  "timeouts": {"fixed_s": 1800.0, "bench_s": 900.0, "pilot_extra_s": 600.0, "law_s": 3600.0, "equal_s": 1800.0},
  "smoke": {
-  "doc": "tiny versions of every kind for the layer's own smoke (output root results/paper_campaign/wallclock/cpu_smoke, provisional frozen file there)",
+  "doc": "the layer's smoke (scripts/paper_campaign/nscc/tasks/wc_cpu_smoke.sh; output root results/paper_campaign/wallclock/cpu_smoke/<PBS job>, provisional frozen file there): tiny fixed + bench timed on the node, plus the equality checks; the pilot / confirm / law entries size the optional pipeline exercise (WC_SMOKE_EXTRAS=1, off by default)",
   "fixed_n_steps": {"gateway": 160000, "lta": 40000},
   "bench_N": [16, 256],
   "bench_threads": [1, 16],

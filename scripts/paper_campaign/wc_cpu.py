@@ -570,11 +570,13 @@ def plan_confirm(system, X=None, smoke=False, out_root=None):
     for seed in seeds:
         for i in seed_order(seed, len(arms), X):
             m, N, impl, t, n, role = arms[i]
-            jobs.append(make_job("confirm", system, m, N, seed, n, impl, t, "counter",
-                                 stage="smoke" if smoke else "main", role=role,
-                                 timeout_s=max(2.0 * W + float(X["timeouts"]["pilot_extra_s"]),
-                                               float(X["timeouts"]["fixed_s"])),
-                                 W_censor_s=(W if role == "chosen" else None)))
+            j = make_job("confirm", system, m, N, seed, n, impl, t, "counter",
+                         stage="smoke" if smoke else "main", role=role,
+                         timeout_s=max(2.0 * W + float(X["timeouts"]["pilot_extra_s"]),
+                                       float(X["timeouts"]["fixed_s"])),
+                         W_censor_s=(W if role == "chosen" else None))
+            j["config"] += f"_{role}"
+            jobs.append(j)
     return jobs
 
 
@@ -865,8 +867,9 @@ def scorer(system):
 
 def endpoints(e, wall, step, N, thr, e_flat, W_star=None, nfe_at=None, W_censor=None, exp1=None):
     """Per-run endpoints (pure; expB_common leaves): W, W_interp, force evaluations to accuracy per threshold
-    (censored -> inf; W > W_censor is censored too), Ibar_F^wall(W*), final e_F.  exp1 = (exp1_steps, h, t0, T)
-    adds Experiment I's Ibar_F on the Experiment I subset of the grid."""
+    (censored -> inf; W > W_censor is censored too), Ibar_F^wall(W*), final e_F.  exp1 = (exp1_steps, save_t, t0, T)
+    adds Experiment I's Ibar_F (metrics.integrated over the run's own save times) on the Experiment I subset of the
+    grid."""
     e = np.asarray(e, dtype=float)
     wall = np.asarray(wall, dtype=float)
     step = np.asarray(step, dtype=np.int64)
@@ -896,9 +899,9 @@ def endpoints(e, wall, step, N, thr, e_flat, W_star=None, nfe_at=None, W_censor=
         out["Ibar_F_u"] = math.nan
     if exp1 is not None:
         import metrics
-        ex, h, t0, T = exp1
+        ex, tt, t0, T = exp1
         m = np.isin(step, np.asarray(ex, dtype=np.int64))
-        out["Ibar_F_exp1"] = metrics.integrated(step[m] * float(h), e[m], float(t0), float(T))
+        out["Ibar_F_exp1"] = metrics.integrated(np.asarray(tt, dtype=float)[m], e[m], float(t0), float(T))
         out["n_exp1_saves"] = int(m.sum())
     return out
 
@@ -921,10 +924,11 @@ def score_run(job, out_root=None, X=None):
     smoke = job.get("stage") == "smoke"
     W_star = float(X["smoke"]["W_star_s"]) if smoke else float(S["W_star_s"])
     exp1 = None
-    if job["kind"] in ("fixed", "law", "confirm") and int(job["N"]) == int(S["N_fixed"]):
+    if job["kind"] in ("fixed", "law", "confirm", "equal") and int(job["N"]) == int(S["N_fixed"]):
         t0, T = exp1_window(job["system"])
-        if step[-1] * h_of(job["system"]) >= T - 1e-9:
-            exp1 = (exp1_grid(job["system"], int(job["n_steps"])), h_of(job["system"]), t0, T)
+        tt = np.asarray(res["save_t"], dtype=float)
+        if tt[-1] >= T - 1e-9:
+            exp1 = (exp1_grid(job["system"], int(job["n_steps"])), tt, t0, T)
     ep = endpoints(e["e_F"], wall, step, int(job["N"]), thresholds(job["system"], X), sc.e_flat, W_star,
                    res.get("n_force_evals_at_save"), job.get("W_censor_s"), exp1)
     tmp = paths["ef"] + f".tmp{os.getpid()}.npz"
@@ -1448,10 +1452,43 @@ def check_scorer(system, paths=None):
     return dict(system=system, passed=all(o["bitwise"] and o["max_abs_diff"]["e_F"] == 0.0 for o in out), runs=out)
 
 
+def compare_pair(system, paths, ref_path):
+    """One layer run (job_paths dict: npz, ef, json) vs a reference result file written by the engine (pilot
+    record / cells.run): every science key of the layer's result (NON_SCIENCE excluded) must be in the reference and
+    bitwise equal (dtype, shape, bytes); e_F of the layer's scorer must equal metrics.errors on the reference
+    exactly; Experiment I's Ibar_F (when the run covers the window) must equal metrics.integrated on the reference."""
+    import metrics
+    mine = _load_npz(paths["npz"])
+    ref = _load_npz(ref_path)
+    science = sorted(k for k in mine if k not in NON_SCIENCE)
+    keys = [k for k in science if k in ref]
+    missing = [k for k in science if k not in ref]
+    diff = [k for k in keys if not same_bits(mine[k], ref[k])]
+    with np.load(paths["ef"]) as z:
+        ef = np.asarray(z["e_F"])
+    er = metrics.errors(system, metrics.load(system, ref_path))
+    ef_ref = er["e_F"]
+    dmax = float(np.max(np.abs(ef - ef_ref))) if ef.shape == ef_ref.shape else math.inf
+    rec = C.read_json(paths["json"])
+    out = dict(reference=os.path.relpath(ref_path, ROOT) if _under(ref_path, ROOT) else ref_path,
+               keys_compared=keys, n_keys=len(keys), keys_missing_in_reference=missing, keys_differing=diff,
+               reference_only_keys=sorted(k for k in ref if k not in mine and k not in NON_SCIENCE),
+               n_saves=int(ef.size), e_F_max_abs_diff=dmax, e_F_bitwise=bool(np.array_equal(ef, ef_ref)),
+               replacements=rec["counters"]["replacements"], opportunities=rec["counters"]["opportunities"],
+               threads=rec["threads"], noise=rec["noise"])
+    ib = (rec.get("endpoints") or {}).get("Ibar_F_exp1")
+    if ib is not None:
+        t0, T = metrics.window(system)
+        ib_ref = metrics.integrated(er["t"], ef_ref, t0, T)
+        out.update(Ibar_F_exp1=num(ib), Ibar_F_exp1_reference=ib_ref, Ibar_F_exp1_equal=bool(num(ib) == ib_ref))
+    out["passed"] = bool((not diff) and (not missing) and len(keys) >= 10 and ef.shape == ef_ref.shape
+                         and dmax == 0.0 and np.array_equal(ef, ef_ref) and out.get("Ibar_F_exp1_equal", True))
+    return out
+
+
 def check_equal(system, out_root=None, X=None, write=True, frozen_path=None):
     """Check (a): every replay-mode run of this layer vs its reference (pilot record; fresh Experiment I run for
     SMC-FR) on the shared result keys (bitwise) and on e_F (layer scorer vs metrics.errors on the reference)."""
-    import metrics
     X = X or load_config()
     out_root = out_root or OUT_ROOT
     rep_jobs, ref_jobs = plan_equal(system, X, frozen_path)
@@ -1474,26 +1511,8 @@ def check_equal(system, out_root=None, X=None, write=True, frozen_path=None):
             rows.append(row)
             ok = False
             continue
-        mine = _load_npz(p["npz"])
-        ref = _load_npz(ref_path)
-        science = sorted(k for k in mine if k not in NON_SCIENCE)
-        keys = [k for k in science if k in ref]
-        missing = [k for k in science if k not in ref]
-        diff = [k for k in keys if not same_bits(mine[k], ref[k])]
-        with np.load(p["ef"]) as z:
-            ef = np.asarray(z["e_F"])
-        ef_ref = metrics.errors(system, metrics.load(system, ref_path))["e_F"]
-        dmax = float(np.max(np.abs(ef - ef_ref))) if ef.shape == ef_ref.shape else math.inf
-        rec = C.read_json(p["json"])
-        passed = (not diff) and (not missing) and len(keys) >= 10 and ef.shape == ef_ref.shape and dmax == 0.0 \
-            and np.array_equal(ef, ef_ref)
-        row.update(reference=os.path.relpath(ref_path, ROOT) if _under(ref_path, ROOT) else ref_path,
-                   keys_compared=keys, n_keys=len(keys), keys_missing_in_reference=missing, keys_differing=diff,
-                   reference_only_keys=sorted(k for k in ref if k not in mine and k not in NON_SCIENCE),
-                   n_saves=int(ef.size), e_F_max_abs_diff=dmax, e_F_bitwise=bool(np.array_equal(ef, ef_ref)),
-                   replacements=rec["counters"]["replacements"], opportunities=rec["counters"]["opportunities"],
-                   threads=rec["threads"], noise=rec["noise"], passed=bool(passed))
-        ok &= bool(passed)
+        row.update(compare_pair(system, p, ref_path))
+        ok &= bool(row["passed"])
         rows.append(row)
     out = dict(system=system, passed=bool(ok and len(rows) == len(methods(X))), rows=rows,
                scorer_check=check_scorer(system))

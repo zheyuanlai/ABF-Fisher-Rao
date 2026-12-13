@@ -117,7 +117,7 @@ def test_w4_endpoints_synthetic():
     cap = W.endpoints(e, wall, step, 10, thr, e_flat=1.0, W_censor=4.5)
     assert cap["W_loose"] == 4.0 and math.isinf(cap["W_mid"]) and cap["W_mid_uncensored_by_cap"] == 5.0
     # Experiment I's Ibar_F over the subset of the grid (trapezoid in t = step h over [t0, T])
-    ex = W.endpoints(e, wall, step, 10, thr, 1.0, exp1=([100, 300, 500], 0.01, 1.0, 5.0))
+    ex = W.endpoints(e, wall, step, 10, thr, 1.0, exp1=([100, 300, 500], step * 0.01, 1.0, 5.0))
     t, ee = np.array([1.0, 3.0, 5.0]), np.array([0.5, 0.2, 0.004])
     assert ex["Ibar_F_exp1"] == pytest.approx(float(np.trapezoid(ee, t) / 4.0)) and ex["n_exp1_saves"] == 3
 
