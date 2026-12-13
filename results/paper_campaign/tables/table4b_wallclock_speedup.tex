@@ -20,35 +20,34 @@ B1 entropic gateway ($\epsilon$ 0.02 / 0.0055 / 0.002) & fixed replica & ABF & 2
  &  & ABF-FR & 128 & EPYC 7713, 8 cores & 32/32 & 0.427 [0.349, 0.492] & 1.38 [0.893, 2.65] & 5.2 [2.82, 10] & 0.816 [0.626, 0.986] & 0.498 [0.302, 1] & 0.333 [0.219, 0.523] \\
  &  & ABF-SMC-FR & 64 & EPYC 7713, 8 cores & 32/32 & 0.33 [0.273, 0.534] & 2.03 [1.12, 4.1] & 10.3 [6.47, 19.4] (31/32) & 0.631 [0.51, 0.832] & 0.731 [0.504, 1.56] & 0.662 [0.464, 1.17] \\
 \midrule
-B3 ethane / LTA 150 K ($\epsilon$ 0.5 / 0.13 / 0.03 kJ/mol) & fixed replica & ABF & 1024 & EPYC 7713, 16 cores & 25/32 & 7.13 [4.22, 9.32] & $\infty$ [41.1, $\infty$] (8/25) & $\infty$ [$\infty$, $\infty$] (0/25) & 1 (reference) & 1 (reference) & 1 (reference) \\
- &  & ABF-Diffusion & 1024 & EPYC 7713, 16 cores & 25/32 & 3.97 [3.6, 4.66] & 9.42 [8.18, 12.1] & $\infty$ [47.3, $\infty$] (8/25) & incomplete & incomplete & incomplete \\
- &  & ABF-Linear & 1024 & EPYC 7713, 16 cores & 26/32 & 3.35 [3.18, 3.53] & 6.08 [5.11, 7.2] & $\infty$ [47.3, $\infty$] (8/26) & incomplete & incomplete & incomplete \\
- &  & ABF-FR & 1024 & EPYC 7713, 16 cores & 26/32 & 3.38 [3.2, 3.51] & 5.7 [5.15, 6.78] & $\infty$ [46.2, $\infty$] (8/26) & incomplete & incomplete & incomplete \\
- &  & ABF-SMC-FR & 1024 & EPYC 7713, 16 cores & 25/32 & 3.19 [3.09, 3.3] & 6 [4.72, 7.5] & $\infty$ [$\infty$, $\infty$] (0/25) & incomplete & incomplete & incomplete \\
- & best allocation & ABF & 32 & EPYC 7713, 16 cores & 25/32 & 1.15 [0.704, 1.64] & 4.49 [3.22, 9.14] & $\infty$ [45.6, $\infty$] (12/25) & 1 (reference) & 1 (reference) & 1 (reference) \\
- &  & ABF-Diffusion & 256 & EPYC 7713, 16 cores & 26/32 & 1.41 [1.3, 1.52] & 4 [3.13, 4.72] & $\infty$ [29.8, $\infty$] (11/26) & incomplete & incomplete & incomplete \\
- &  & ABF-Linear & 256 & EPYC 7713, 16 cores & 26/32 & 1.12 [1.03, 1.26] & 3.08 [2.37, 5.14] & 55.6 [30, $\infty$] (14/26) & incomplete & incomplete & incomplete \\
- &  & ABF-FR & 128 & EPYC 7713, 16 cores & 25/32 & 0.686 [0.612, 0.802] & 3.48 [2.2, 5.6] & 56.8 [43.2, $\infty$] (14/25) & incomplete & incomplete & incomplete \\
- &  & ABF-SMC-FR & 128 & EPYC 7713, 16 cores & 25/32 & 0.616 [0.574, 0.716] & 4.53 [2.53, 6.86] & $\infty$ [57.7, $\infty$] (7/25) & incomplete & incomplete & incomplete \\
+B3 ethane / LTA 150 K ($\epsilon$ 0.5 / 0.13 / 0.03 kJ/mol) & fixed replica & ABF & 1024 & EPYC 7713, 16 cores & 32/32 & 7.13 [5.6, 9.38] & $\infty$ [41, $\infty$] (12/32) & $\infty$ [$\infty$, $\infty$] (0/32) & 1 (reference) & 1 (reference) & 1 (reference) \\
+ &  & ABF-Diffusion & 1024 & EPYC 7713, 16 cores & 32/32 & 3.99 [3.59, 4.47] & 9.47 [8.24, 12.1] & $\infty$ [39.7, $\infty$] (11/32) & 0.561 [0.447, 0.623] & 0$^{\ddagger}$ [n.i., 0.215] & n.i. [n.i., n.i.] \\
+ &  & ABF-Linear & 1024 & EPYC 7713, 16 cores & 32/32 & 3.31 [3.17, 3.52] & 5.87 [4.99, 7.08] & $\infty$ [$\infty$, $\infty$] (8/32) & 0.465 [0.375, 0.515] & 0$^{\ddagger}$ [n.i., 0.134] & n.i. [n.i., n.i.] \\
+ &  & ABF-FR & 1024 & EPYC 7713, 16 cores & 32/32 & 3.35 [3.19, 3.48] & 5.42 [4.94, 6.29] & $\infty$ [46.5, $\infty$] (9/32) & 0.47 [0.374, 0.52] & 0$^{\ddagger}$ [n.i., 0.127] & n.i. [n.i., n.i.] \\
+ &  & ABF-SMC-FR & 1024 & EPYC 7713, 16 cores & 32/32 & 3.18 [3.08, 3.31] & 5.85 [4.54, 6.84] & $\infty$ [$\infty$, $\infty$] (1/32) & 0.446 [0.354, 0.491] & 0$^{\ddagger}$ [n.i., 0.131] & n.i. [n.i., n.i.] \\
+ & best allocation & ABF & 32 & EPYC 7713, 16 cores & 32/32 & 0.955 [0.623, 1.49] & 4.01 [3.17, 9.09] & $\infty$ [49.3, $\infty$] (15/32) & 1 (reference) & 1 (reference) & 1 (reference) \\
+ &  & ABF-Diffusion & 256 & EPYC 7713, 16 cores & 32/32 & 1.41 [1.27, 1.5] & 3.87 [3.21, 4.59] & $\infty$ [30.4, $\infty$] (15/32) & 1.48 [1.06, 2.09] & 0.965 [0.534, 1.19] & n.i. [n.i., n.i.] \\
+ &  & ABF-Linear & 256 & EPYC 7713, 16 cores & 32/32 & 1.11 [1.02, 1.21] & 3.46 [2.42, 5.21] & 57.9 [34.7, $\infty$] (17/32) & 1.16 [0.834, 1.65] & 0.862 [0.418, 1.33] & 0$^{\ddagger}$ [n.i., n.i.] \\
+ &  & ABF-FR & 128 & EPYC 7713, 16 cores & 32/32 & 0.68 [0.613, 0.802] & 3.34 [2.08, 5.56] & 57.4 [42.1, $\infty$] (18/32) & 0.711 [0.491, 1.04] & 0.832 [0.428, 1.07] & 0$^{\ddagger}$ [n.i., n.i.] \\
+ &  & ABF-SMC-FR & 128 & EPYC 7713, 16 cores & 32/32 & 0.617 [0.578, 0.729] & 4.34 [2.47, 6.87] & $\infty$ [56.1, $\infty$] (9/32) & 0.646 [0.462, 0.945] & 1.08 [0.551, 1.55] & n.i. [n.i., n.i.] \\
 \midrule
 B4 alanine dipeptide, $\xi=\phi$ ($\epsilon$ 1 / 0.5 / 0.35 kJ/mol) & fixed replica & ABF & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 74 [72.6, 75] & 229 [215, 230] & 322 [305, 327] & 1 (reference) & 1 (reference) & 1 (reference) \\
- &  & ABF-w10 & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 2/16 & 84.1 [81.9, 86.3] & 117 [114, 120] & 199 [187, 211] & incomplete & incomplete & incomplete \\
+ &  & ABF-w10 & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 83.7 [81.7, 86.1] & 122 [117, 123] & 219 [197, 221] & incomplete & incomplete & incomplete \\
  &  & ABF-Diffusion & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 2/16 & 72.3 [72, 72.6] & 122 [121, 123] & 182 [179, 185] & incomplete & incomplete & incomplete \\
  &  & ABF-Linear & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 75.5 [75.2, 76.5] & 124 [123, 127] & 185 [184, 188] & incomplete & incomplete & incomplete \\
- &  & ABF-FR & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 1/16 & 76.7 [76.7, 76.7] & 128 [128, 128] & 196 [196, 196] & incomplete & incomplete & incomplete \\
- &  & ABF-SMC-FR & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 2/16 & 78.7 [77.6, 79.8] & 134 [133, 135] & 193 [189, 198] & incomplete & incomplete & incomplete \\
- & best allocation & ABF & 16 & A100-SXM4-40GB + 2 EPYC 7713 cores & 4/16 & 69.4 [56.9, 81] & 124 [106, 149] & 228 [156, 279] & 1 (reference) & 1 (reference) & 1 (reference) \\
- &  & ABF-w10 & 128 & A100-SXM4-40GB + 2 EPYC 7713 cores & 1/16 & 63 [63, 63] & 85 [85, 85] & 123 [123, 123] & incomplete & incomplete & incomplete \\
- &  & ABF-Diffusion & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 0/16 & -- & -- & -- & incomplete & incomplete & incomplete \\
- &  & ABF-Linear & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 0/16 & -- & -- & -- & incomplete & incomplete & incomplete \\
+ &  & ABF-FR & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 74.9 [73.4, 75.8] & 133 [131, 134] & 199 [198, 207] & incomplete & incomplete & incomplete \\
+ &  & ABF-SMC-FR & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 4/16 & 77.2 [76.3, 78.7] & 132 [129, 133] & 188 [183, 195] & incomplete & incomplete & incomplete \\
+ & best allocation & ABF & 16 & A100-SXM4-40GB + 2 EPYC 7713 cores & 5/16 & 58.1 [53.7, 80.7] & 133 [114, 134] & 277 [178, 284] (4/5) & 1 (reference) & 1 (reference) & 1 (reference) \\
+ &  & ABF-w10 & 128 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 66.3 [64.7, 75.5] & 85.2 [85.1, 102] & 123 [112, 137] & incomplete & incomplete & incomplete \\
+ &  & ABF-Diffusion & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 69.1 [67.2, 69.6] & 109 [107, 110] & 151 [150, 152] & incomplete & incomplete & incomplete \\
+ &  & ABF-Linear & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 1/16 & 69.1 [69.1, 69.1] & 116 [116, 116] & 160 [160, 160] & incomplete & incomplete & incomplete \\
  &  & ABF-FR & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 1/16 & 72.5 [72.5, 72.5] & 122 [122, 122] & 191 [191, 191] & incomplete & incomplete & incomplete \\
- &  & ABF-SMC-FR & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 0/16 & -- & -- & -- & incomplete & incomplete & incomplete \\
+ &  & ABF-SMC-FR & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 1/16 & 71.9 [71.9, 71.9] & 121 [121, 121] & 178 [178, 178] & incomplete & incomplete & incomplete \\
 \bottomrule
 \end{tabular}}
 \par\smallskip\raggedright\scriptsize
-$W_\epsilon$: timed wall-clock seconds at the first save after which $e_F$ $\le$ $\epsilon$ at every later save (process start-up and the initial ensemble excluded); median [IQR] over seeds by quantile\_inf (censored seeds = +$\infty$; (reached/n) when some are censored).  Fixed replica: censored at the end of the horizon; best allocation: censored at W\_cap.\\
+$W_\epsilon$: timed wall-clock seconds at the first save after which $e_F$ $\le$ $\epsilon$ at every later save (process start-up and the initial ensemble excluded); median [IQR] over seeds by quantile\_inf (censored seeds = +$\infty$; (reached/n) when some are censored).  Fixed replica: censored at the end of the horizon; best allocation: censored at $W_{cap}$.\\
 S = median $W_\epsilon$(method) / median $W_\epsilon$(ABF) over the paired confirmation seeds ($<$ 1: the method reaches $\epsilon$ sooner), 95 \% percentile CI from a paired bootstrap (10 000 resamples, numpy default\_rng(20261213)); PREREGISTRATION \S{}6.1.  Copied as written by wc\_cpu.speedup\_paired / wc\_alanine.speedups in the layers' confirm/summary.json; n.i. = not identifiable (a censored median in the ratio or in the bootstrap); $^{\ddagger}$ ratio 0: the method's median is finite and ABF's is +$\infty$; 'incomplete': seeds still missing (the layer computes no speed-up then).\\
 Hardware as in Table 4a: AMD EPYC 7713 (B1, B3; cores per run in Table 4a), NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 per run (B4).\\
-B3 provisional: fixed 25--26/32, best 25--26/32 seeds: still running; speed-ups not yet computed by the layer.\\
-B4 provisional: fixed 1--3/16, best 0--4/16 seeds: still running; speed-ups not yet computed by the layer.\\
+B4 provisional: fixed 2--4/16, best 1--5/16 seeds: still running; speed-ups not yet computed by the layer.\\
 \end{table*}

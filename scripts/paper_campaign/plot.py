@@ -1033,7 +1033,7 @@ def _wc_tta(ax, S, arms):
                         mew=1.0, color=c, mfc=c if filled else "white", alpha=0.5, zorder=3)
     ax.set_xticks(range(len(arms)), [SHORT[m] for m in arms])
     ax.tick_params(axis="x", labelsize=5.6 if len(arms) < 6 else 5.0, pad=1.5)
-    ax.set_xlim(-0.6, len(arms) - 0.4)
+    ax.set_xlim(-0.95, len(arms) - 0.45)
     ax.grid(axis="x", visible=False)
     _logy(ax)
 
@@ -1484,10 +1484,10 @@ def table4(d, out):
                 sh = _wv(b.get("selection_share"))
                 ib = st.get("Ibar_F_wall", {})
                 cov = [c for c in a.get("per_seed", {}).get("W_star_covered", []) if c is False]
-                ibt = (_wq(ib) if ib.get("n") else ("pending (W*)" if not math.isfinite(_wv(S["W_star"]["W_star_s"]))
+                ibt = (_wq(ib) if ib.get("n") else ("pending ($W^*$)" if not math.isfinite(_wv(S["W_star"]["W_star_s"]))
                                                      else "–"))
                 if cov:
-                    ibt += f" ({len(cov)} run{'s' if len(cov) > 1 else ''} ended before W*)"
+                    ibt += f" ({len(cov)} run{'s' if len(cov) > 1 else ''} ended before $W^*$)"
                 rows.append([sysc, vlab, LABEL[m], str(N[0]) if N and N[0] is not None else "–", cores,
                              f"{len(a.get('seeds', []))}/{a.get('n_expected', '?')}",
                              _wq({k: v for k, v in st.get("completion_wall_s", {}).items() if k != "reached"}),
@@ -1502,9 +1502,9 @@ def table4(d, out):
           "configuration at the chosen N); B4: " + hw["alanine_phi"]["text"] + " per run"
         + (" (" + "; ".join(hw["alanine_phi"].get("details", [])) + ")" if hw["alanine_phi"].get("details") else "")
         + ".",
-        "Fixed replica: N_fixed walkers over the Experiment I horizon (B1 N 2048 × 1.6e6 steps, B3 N 1024 × 3e5 steps, "
+        "Fixed replica: $N_{fixed}$ walkers over the Experiment I horizon (B1 N 2048 × 1.6e6 steps, B3 N 1024 × 3e5 steps, "
         "B4 N 2048 × 100 ps); best allocation: each method at its pilot-chosen N (smallest pilot median $W_{mid}$) for "
-        "B / N walker-steps or about 1.15 × W_cap, whichever is shorter, $W_\\epsilon$ above W_cap censored (W_cap 60 s "
+        "B / N walker-steps or about 1.15 × $W_{cap}$, whichever is shorter, $W_\\epsilon$ above $W_{cap}$ censored ($W_{cap}$ 60 s "
         "CPU, 480 s A100).  Completion wall: timed wall at the run's last save; ÷ ABF: ratio of median completion walls "
         "in the fixed view (same N and horizon).",
         "Bench: median wall per walker-step of the method at the run's (N, cores) over 3 bench repeats (CPU) or 3 bench "
@@ -1513,7 +1513,7 @@ def table4(d, out):
         f"{max(abs(_wv(x['ratio_matched']) - 1) for a in W['systems']['alanine_phi']['bench']['arms'].values() for x in a.values()) * 100:.1f} % "
         "at any bench N (3 seeds): no measurable overhead.",
         "Force evals to mid: N × steps at the $W_{mid}$ save, median over seeds (∞: the median is censored).",
-        "$\\bar I_F^{wall}(W^*)$ = (1/W*) ∫ e_F(w) dw over [0, W*] (e_flat before the first save), W* = floor(min over "
+        "$\\bar I_F^{wall}(W^*)$ = $(1/W^*)\\int_0^{W^*} e_F(w)\\,dw$ ($e_{flat}$ before the first save), $W^*$ = floor(min over "
         "methods of the median fixed-replica completion wall): B1 "
         + "; B3 ".join(f"{_g(_wv(W['systems'][s]['W_star']['W_star_s']))} s (argmin {W['systems'][s]['W_star']['argmin_arm']})"
                        if math.isfinite(_wv(W["systems"][s]["W_star"]["W_star_s"])) else "pending"
@@ -1527,7 +1527,7 @@ def table4(d, out):
         if st:
             notes.append(f"{WC_NAME[s][0]} {st}: the confirmation was still running when this table was made "
                          f"(summary source: {W['systems'][s]['speedup_source']}).")
-    notes.append("A run that ended before W* holds its final error up to W* (expB_common.ibar_wall).")
+    notes.append("A run that ended before $W^*$ holds its final error up to $W^*$ (expB_common.ibar_wall).")
     _write_table(out, "table4a_wallclock_cost", "Table 4a. Experiment II: measured timing, force evaluations and "
                  "computational overhead", header, _wblank(rows), notes,
                  tex_cols="p{2.0cm}p{1.3cm}lrp{2.0cm}lp{2.0cm}rrrrrp{2.6cm}")
@@ -1563,7 +1563,7 @@ def table4(d, out):
     notes = ["$W_\\epsilon$: timed wall-clock seconds at the first save after which $e_F$ ≤ ε at every later save "
              "(process start-up and the initial ensemble excluded); median [IQR] over seeds by quantile_inf (censored "
              "seeds = +∞; (reached/n) when some are censored).  Fixed replica: censored at the end of the horizon; "
-             "best allocation: censored at W_cap.",
+             "best allocation: censored at $W_{cap}$.",
              "S = median $W_\\epsilon$(method) / median $W_\\epsilon$(ABF) over the paired confirmation seeds (< 1: "
              "the method reaches ε sooner), 95 % percentile CI from a paired bootstrap (10 000 resamples, numpy "
              "default_rng(20261213)); PREREGISTRATION §6.1.  Copied as written by wc_cpu.speedup_paired / "
