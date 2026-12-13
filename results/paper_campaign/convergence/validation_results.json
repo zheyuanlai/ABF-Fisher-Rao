@@ -1,5 +1,5 @@
 {
- "n_pass": 833,
+ "n_pass": 987,
  "n_fail": 0,
  "checks": {
   "gateway": [
@@ -1327,12 +1327,12 @@
    {
     "check": "alanine_phi: arm order = campaign order",
     "status": "PASS",
-    "detail": "abf,abf_w10,diffusion,linear,fr,smc_fr"
+    "detail": "abf,diffusion,linear,fr,smc_fr"
    },
    {
     "check": "alanine_phi: figure arms / colours / labels = campaign palette (plot.PALETTE, plot.LABEL)",
     "status": "PASS",
-    "detail": "abf #333333; abf_w10 #ABABAB; diffusion #D55E00; linear #009E73; fr #0072B2; smc_fr #AA3377"
+    "detail": "abf #333333; diffusion #D55E00; linear #009E73; fr #0072B2; smc_fr #AA3377"
    },
    {
     "check": "alanine_phi: figure alanine_phi.pdf present",
@@ -1355,9 +1355,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_phi_eF.csv 19 numeric columns",
+    "check": "alanine_phi_eF.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_phi_eF.csv all values finite",
@@ -1430,9 +1430,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_phi_eFp.csv 19 numeric columns",
+    "check": "alanine_phi_eFp.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_phi_eFp.csv all values finite",
@@ -1505,9 +1505,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_phi_exi.csv 19 numeric columns",
+    "check": "alanine_phi_exi.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_phi_exi.csv all values finite",
@@ -1580,9 +1580,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_phi_eF_u.csv 19 numeric columns",
+    "check": "alanine_phi_eF_u.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_phi_eF_u.csv all values finite",
@@ -1650,9 +1650,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_phi_tv.csv 19 numeric columns",
+    "check": "alanine_phi_tv.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_phi_tv.csv all values finite",
@@ -1720,9 +1720,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_phi_phi_pos.csv 19 numeric columns",
+    "check": "alanine_phi_phi_pos.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_phi_phi_pos.csv all values finite",
@@ -1732,7 +1732,7 @@
    {
     "check": "alanine_phi_phi_pos.csv zeros (a fraction, not an error; linear axis)",
     "status": "INFO",
-    "detail": "14 exact zeros kept"
+    "detail": "10 exact zeros kept"
    },
    {
     "check": "alanine_phi_phi_pos.csv t strictly increasing",
@@ -1787,7 +1787,7 @@
    {
     "check": "alanine_phi: per-seed I_F (trapezoid of the per-seed e_F CSV over [1, 100]) = summaries/per_seed.json",
     "status": "PASS",
-    "detail": "192 seed-arm pairs, max rel dev 3.8e-11"
+    "detail": "160 seed-arm pairs, max rel dev 3.5e-11"
    },
    {
     "check": "alanine_phi: per-seed e_F(T) = summaries/per_seed.json",
@@ -1798,11 +1798,6 @@
     "check": "alanine_phi abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
     "detail": "n 32, max rel dev 2.7e-11"
-   },
-   {
-    "check": "alanine_phi abf_w10: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
-    "status": "PASS",
-    "detail": "n 32, max rel dev 1.5e-10"
    },
    {
     "check": "alanine_phi fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
@@ -1889,12 +1884,12 @@
    {
     "check": "alanine_psi: arm order = campaign order",
     "status": "PASS",
-    "detail": "abf,abf_w10,diffusion,linear,fr,smc_fr"
+    "detail": "abf,diffusion,linear,fr,smc_fr"
    },
    {
     "check": "alanine_psi: figure arms / colours / labels = campaign palette (plot.PALETTE, plot.LABEL)",
     "status": "PASS",
-    "detail": "abf #333333; abf_w10 #ABABAB; diffusion #D55E00; linear #009E73; fr #0072B2; smc_fr #AA3377"
+    "detail": "abf #333333; diffusion #D55E00; linear #009E73; fr #0072B2; smc_fr #AA3377"
    },
    {
     "check": "alanine_psi: figure alanine_psi.pdf present",
@@ -1917,9 +1912,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_psi_eF.csv 19 numeric columns",
+    "check": "alanine_psi_eF.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_psi_eF.csv all values finite",
@@ -1992,9 +1987,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_psi_eFp.csv 19 numeric columns",
+    "check": "alanine_psi_eFp.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_psi_eFp.csv all values finite",
@@ -2067,9 +2062,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_psi_exi.csv 19 numeric columns",
+    "check": "alanine_psi_exi.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_psi_exi.csv all values finite",
@@ -2142,9 +2137,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_psi_eF_u.csv 19 numeric columns",
+    "check": "alanine_psi_eF_u.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_psi_eF_u.csv all values finite",
@@ -2212,9 +2207,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_psi_tv.csv 19 numeric columns",
+    "check": "alanine_psi_tv.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_psi_tv.csv all values finite",
@@ -2282,9 +2277,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_psi_phi_pos.csv 19 numeric columns",
+    "check": "alanine_psi_phi_pos.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_psi_phi_pos.csv all values finite",
@@ -2294,7 +2289,7 @@
    {
     "check": "alanine_psi_phi_pos.csv zeros (a fraction, not an error; linear axis)",
     "status": "INFO",
-    "detail": "66 exact zeros kept"
+    "detail": "50 exact zeros kept"
    },
    {
     "check": "alanine_psi_phi_pos.csv t strictly increasing",
@@ -2349,7 +2344,7 @@
    {
     "check": "alanine_psi: per-seed I_F (trapezoid of the per-seed e_F CSV over [1, 100]) = summaries/per_seed.json",
     "status": "PASS",
-    "detail": "192 seed-arm pairs, max rel dev 4.1e-11"
+    "detail": "160 seed-arm pairs, max rel dev 4.1e-11"
    },
    {
     "check": "alanine_psi: per-seed e_F(T) = summaries/per_seed.json",
@@ -2360,11 +2355,6 @@
     "check": "alanine_psi abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
     "detail": "n 32, max rel dev 1.6e-10"
-   },
-   {
-    "check": "alanine_psi abf_w10: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
-    "status": "PASS",
-    "detail": "n 32, max rel dev 1.7e-10"
    },
    {
     "check": "alanine_psi fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
@@ -2451,12 +2441,12 @@
    {
     "check": "alanine_2d: arm order = campaign order",
     "status": "PASS",
-    "detail": "abf,abf_w10,diffusion,linear,fr,smc_fr"
+    "detail": "abf,diffusion,linear,fr,smc_fr"
    },
    {
     "check": "alanine_2d: figure arms / colours / labels = campaign palette (plot.PALETTE, plot.LABEL)",
     "status": "PASS",
-    "detail": "abf #333333; abf_w10 #ABABAB; diffusion #D55E00; linear #009E73; fr #0072B2; smc_fr #AA3377"
+    "detail": "abf #333333; diffusion #D55E00; linear #009E73; fr #0072B2; smc_fr #AA3377"
    },
    {
     "check": "alanine_2d: figure alanine_2d.pdf present",
@@ -2479,9 +2469,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_2d_eF.csv 19 numeric columns",
+    "check": "alanine_2d_eF.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_2d_eF.csv all values finite",
@@ -2554,9 +2544,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_2d_eFp.csv 19 numeric columns",
+    "check": "alanine_2d_eFp.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_2d_eFp.csv all values finite",
@@ -2629,9 +2619,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_2d_exi.csv 19 numeric columns",
+    "check": "alanine_2d_exi.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_2d_exi.csv all values finite",
@@ -2704,9 +2694,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_2d_eF_u.csv 19 numeric columns",
+    "check": "alanine_2d_eF_u.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_2d_eF_u.csv all values finite",
@@ -2774,9 +2764,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_2d_tv.csv 19 numeric columns",
+    "check": "alanine_2d_tv.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_2d_tv.csv all values finite",
@@ -2844,9 +2834,9 @@
     "detail": "t,abf_median,abf_q25,abf_q75,..."
    },
    {
-    "check": "alanine_2d_phi_pos.csv 19 numeric columns",
+    "check": "alanine_2d_phi_pos.csv 16 numeric columns",
     "status": "PASS",
-    "detail": "(101, 19)"
+    "detail": "(101, 16)"
    },
    {
     "check": "alanine_2d_phi_pos.csv all values finite",
@@ -2856,7 +2846,7 @@
    {
     "check": "alanine_2d_phi_pos.csv zeros (a fraction, not an error; linear axis)",
     "status": "INFO",
-    "detail": "19 exact zeros kept"
+    "detail": "15 exact zeros kept"
    },
    {
     "check": "alanine_2d_phi_pos.csv t strictly increasing",
@@ -2881,7 +2871,7 @@
    {
     "check": "alanine_2d_phi_pos.csv = quartiles of the per-seed files (every arm)",
     "status": "PASS",
-    "detail": "max rel dev 3.0e-10"
+    "detail": "max rel dev 2.9e-10"
    },
    {
     "check": "alanine_2d_phi_pos per-seed values finite (no missing seed record)",
@@ -2911,7 +2901,7 @@
    {
     "check": "alanine_2d: per-seed I_F (trapezoid of the per-seed e_F CSV over [1, 100]) = summaries/per_seed.json",
     "status": "PASS",
-    "detail": "192 seed-arm pairs, max rel dev 3.0e-11"
+    "detail": "160 seed-arm pairs, max rel dev 3.0e-11"
    },
    {
     "check": "alanine_2d: per-seed e_F(T) = summaries/per_seed.json",
@@ -2922,11 +2912,6 @@
     "check": "alanine_2d abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
     "detail": "n 32, max rel dev 5.2e-11"
-   },
-   {
-    "check": "alanine_2d abf_w10: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
-    "status": "PASS",
-    "detail": "n 32, max rel dev 4.4e-11"
    },
    {
     "check": "alanine_2d fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
@@ -3687,7 +3672,7 @@
    {
     "check": "wallclock gateway fixed: e_F vs wall CSV present",
     "status": "PASS",
-    "detail": ""
+    "detail": "wallclock/data/gateway_fixed_eF_vs_wall.csv"
    },
    {
     "check": "wallclock gateway fixed: finite, positive",
@@ -3767,7 +3752,7 @@
    {
     "check": "wallclock gateway chosen: e_F vs wall CSV present",
     "status": "PASS",
-    "detail": ""
+    "detail": "wallclock/data/gateway_chosen_eF_vs_wall.csv"
    },
    {
     "check": "wallclock gateway chosen: finite, positive",
@@ -3862,7 +3847,7 @@
    {
     "check": "wallclock lta fixed: e_F vs wall CSV present",
     "status": "PASS",
-    "detail": ""
+    "detail": "wallclock/data/lta_fixed_eF_vs_wall.csv"
    },
    {
     "check": "wallclock lta fixed: finite, positive",
@@ -3942,7 +3927,7 @@
    {
     "check": "wallclock lta chosen: e_F vs wall CSV present",
     "status": "PASS",
-    "detail": ""
+    "detail": "wallclock/data/lta_chosen_eF_vs_wall.csv"
    },
    {
     "check": "wallclock lta chosen: finite, positive",
@@ -4037,7 +4022,7 @@
    {
     "check": "wallclock alanine_phi fixed: e_F vs wall CSV present",
     "status": "PASS",
-    "detail": ""
+    "detail": "wallclock/data/alanine_phi_fixed_eF_vs_wall.csv"
    },
    {
     "check": "wallclock alanine_phi fixed: finite, positive",
@@ -4056,16 +4041,6 @@
    },
    {
     "check": "wallclock alanine_phi fixed abf: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
-    "status": "PASS",
-    "detail": "101 saves"
-   },
-   {
-    "check": "wallclock alanine_phi fixed abf_w10: seed sets agree (wide raw file)",
-    "status": "PASS",
-    "detail": "n 16"
-   },
-   {
-    "check": "wallclock alanine_phi fixed abf_w10: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
     "status": "PASS",
     "detail": "101 saves"
    },
@@ -4122,12 +4097,12 @@
    {
     "check": "wallclock alanine_phi fixed: medians = Figure 5 curves (summaries/wallclock.json, 6 significant digits) wherever Figure 5 is defined",
     "status": "PASS",
-    "detail": "1184 points, max rel dev 4.3e-06"
+    "detail": "987 points, max rel dev 4.1e-06"
    },
    {
     "check": "wallclock alanine_phi chosen: e_F vs wall CSV present",
     "status": "PASS",
-    "detail": ""
+    "detail": "wallclock/data/alanine_phi_chosen_eF_vs_wall.csv"
    },
    {
     "check": "wallclock alanine_phi chosen: finite, positive",
@@ -4148,16 +4123,6 @@
     "check": "wallclock alanine_phi chosen abf: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
     "status": "PASS",
     "detail": "141 saves"
-   },
-   {
-    "check": "wallclock alanine_phi chosen abf_w10: seed sets agree (long raw file)",
-    "status": "PASS",
-    "detail": "n 16"
-   },
-   {
-    "check": "wallclock alanine_phi chosen abf_w10: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
-    "status": "PASS",
-    "detail": "128 saves"
    },
    {
     "check": "wallclock alanine_phi chosen diffusion: seed sets agree (long raw file)",
@@ -4212,7 +4177,814 @@
    {
     "check": "wallclock alanine_phi chosen: medians = Figure 5 curves (summaries/wallclock.json, 6 significant digits) wherever Figure 5 is defined",
     "status": "PASS",
-    "detail": "1440 points, max rel dev 4.7e-06"
+    "detail": "1200 points, max rel dev 4.7e-06"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10: supplementary meta present",
+    "status": "PASS",
+    "detail": "wallclock/meta/supplementary/alanine_phi_abf_w10.json"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10: supplementary meta lists ABF-w10 only, both views, labelled SUPPLEMENTARY",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10: supplementary figure present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "wallclock alanine_phi: W* unchanged by the split (main and supplementary metas; full record in the supplementary one)",
+    "status": "PASS",
+    "detail": "W* 400.0 s, argmin abf"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 fixed: e_F vs wall CSV present",
+    "status": "PASS",
+    "detail": "wallclock/data_supplementary/alanine_phi_fixed_eF_vs_wall_abf_w10.csv"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 fixed: same wall grid as the main CSV; 4-column schema",
+    "status": "PASS",
+    "detail": "211 points"
+   },
+   {
+    "check": "wallclock alanine_phi fixed: finite, positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "wallclock alanine_phi fixed: wall grid strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 fixed abf_w10: seed sets agree (wide raw file)",
+    "status": "PASS",
+    "detail": "n 16"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 fixed abf_w10: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
+    "status": "PASS",
+    "detail": "101 saves"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 fixed: wall CSV = quartiles of the per-seed step curves",
+    "status": "PASS",
+    "detail": "max rel dev 6.5e-10"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 fixed: per-seed step curves = zero-order hold of the raw (wall, e_F) saves",
+    "status": "PASS",
+    "detail": "max rel dev 1.1e-11"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 fixed: medians = Figure 5 curves (summaries/wallclock.json, 6 significant digits) wherever Figure 5 is defined",
+    "status": "PASS",
+    "detail": "197 points, max rel dev 4.3e-06"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 chosen: e_F vs wall CSV present",
+    "status": "PASS",
+    "detail": "wallclock/data_supplementary/alanine_phi_chosen_eF_vs_wall_abf_w10.csv"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 chosen: same wall grid as the main CSV; 4-column schema",
+    "status": "PASS",
+    "detail": "240 points"
+   },
+   {
+    "check": "wallclock alanine_phi chosen: finite, positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "wallclock alanine_phi chosen: wall grid strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 chosen abf_w10: seed sets agree (long raw file)",
+    "status": "PASS",
+    "detail": "n 16"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 chosen abf_w10: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
+    "status": "PASS",
+    "detail": "128 saves"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 chosen: wall CSV = quartiles of the per-seed step curves",
+    "status": "PASS",
+    "detail": "max rel dev 6.6e-10"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 chosen: per-seed step curves = zero-order hold of the raw (wall, e_F) saves",
+    "status": "PASS",
+    "detail": "max rel dev 1.1e-11"
+   },
+   {
+    "check": "wallclock alanine_phi ABF-w10 chosen: medians = Figure 5 curves (summaries/wallclock.json, 6 significant digits) wherever Figure 5 is defined",
+    "status": "PASS",
+    "detail": "240 points, max rel dev 4.3e-06"
+   }
+  ],
+  "Supplementary: strong-ABF configuration ABF-w10 (main files free of it; its own files)": [
+   {
+    "check": "main package free of ABF-w10: data/*.csv headers",
+    "status": "PASS",
+    "detail": "18 files"
+   },
+   {
+    "check": "main package free of ABF-w10: data_supplementary/*.csv headers except *_abf_w10.csv",
+    "status": "PASS",
+    "detail": "37 files"
+   },
+   {
+    "check": "main package free of ABF-w10: per_seed/ file names",
+    "status": "PASS",
+    "detail": "90 files"
+   },
+   {
+    "check": "main package free of ABF-w10: figures/ file names (main figures)",
+    "status": "PASS",
+    "detail": "12 files"
+   },
+   {
+    "check": "main package free of ABF-w10: figures/supplementary/ file names except *_with_abf_w10",
+    "status": "PASS",
+    "detail": "14 files"
+   },
+   {
+    "check": "main package free of ABF-w10: meta/<block>.json (figure metas; full text)",
+    "status": "PASS",
+    "detail": "8 files"
+   },
+   {
+    "check": "main package free of ABF-w10: wallclock/data/*.csv names and headers",
+    "status": "PASS",
+    "detail": "36 files"
+   },
+   {
+    "check": "main package free of ABF-w10: wallclock/per_seed/ file names",
+    "status": "PASS",
+    "detail": "85 files"
+   },
+   {
+    "check": "main package free of ABF-w10: wallclock/meta/<system>.json (figure metas; full text)",
+    "status": "PASS",
+    "detail": "3 files"
+   },
+   {
+    "check": "main package free of ABF-w10: wallclock/figures/ file names (main figures)",
+    "status": "PASS",
+    "detail": "6 files"
+   },
+   {
+    "check": "alanine_phi ABF-w10: supplementary meta present",
+    "status": "PASS",
+    "detail": "meta/supplementary/alanine_phi_abf_w10.json"
+   },
+   {
+    "check": "alanine_phi ABF-w10: supplementary meta lists ABF-w10 only, labelled SUPPLEMENTARY, campaign palette",
+    "status": "PASS",
+    "detail": "#ABABAB"
+   },
+   {
+    "check": "alanine_phi ABF-w10: supplementary figure alanine_phi_with_abf_w10.pdf present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10: supplementary figure alanine_phi_with_abf_w10.png present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10: same 32 paired seeds as the main arms",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10: data_supplementary/alanine_phi_eF_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10 eF: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi ABF-w10 eF: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_phi_eF_abf_w10.csv"
+   },
+   {
+    "check": "alanine_phi ABF-w10 eF: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.8e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10 eF: == ABF before selection can act (t < 0.5)",
+    "status": "PASS",
+    "detail": "1 saves, max |diff| 0.0e+00"
+   },
+   {
+    "check": "alanine_phi ABF-w10: data_supplementary/alanine_phi_eFp_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10 eFp: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi ABF-w10 eFp: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_phi_eFp_abf_w10.csv"
+   },
+   {
+    "check": "alanine_phi ABF-w10 eFp: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.6e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10 eFp: == ABF before selection can act (t < 0.5)",
+    "status": "PASS",
+    "detail": "1 saves, max |diff| 0.0e+00"
+   },
+   {
+    "check": "alanine_phi ABF-w10: data_supplementary/alanine_phi_exi_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_phi_exi_abf_w10.csv"
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi: == ABF before selection can act (t < 0.5)",
+    "status": "PASS",
+    "detail": "1 saves, max |diff| 0.0e+00"
+   },
+   {
+    "check": "alanine_phi ABF-w10: data_supplementary/alanine_phi_eF_u_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10 eF_u: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi ABF-w10 eF_u: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_phi_eF_u_abf_w10.csv"
+   },
+   {
+    "check": "alanine_phi ABF-w10 eF_u: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.9e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10: data_supplementary/alanine_phi_tv_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10 tv: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi ABF-w10 tv: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_phi_tv_abf_w10.csv"
+   },
+   {
+    "check": "alanine_phi ABF-w10 tv: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.9e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10: data_supplementary/alanine_phi_phi_pos_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10 phi_pos: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi ABF-w10 phi_pos: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_phi_phi_pos_abf_w10.csv"
+   },
+   {
+    "check": "alanine_phi ABF-w10 phi_pos: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 2.7e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10: per-seed e_F file present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10: per-seed I_F and e_F(T) = summaries/per_seed.json",
+    "status": "PASS",
+    "detail": "32 seeds, max rel dev 2.1e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10: table1.json arms row present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10: quartiles of I_F and e_F(T) recomputed from the supplementary per-seed CSV = table1.json arms",
+    "status": "PASS",
+    "detail": "n 32, max rel dev 1.5e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10: table1.json holds its 5 secondary comparisons (alanine_phi_vs_w10)",
+    "status": "PASS",
+    "detail": "5 rows"
+   },
+   {
+    "check": "alanine_phi ABF-FR vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "-0.106528 vs -0.106528; wins 32 vs 32"
+   },
+   {
+    "check": "alanine_phi ABF-Linear vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "-0.105784 vs -0.105784; wins 31 vs 31"
+   },
+   {
+    "check": "alanine_phi ABF-Diffusion vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "-0.118902 vs -0.118902; wins 31 vs 31"
+   },
+   {
+    "check": "alanine_phi ABF-SMC-FR vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "-0.110558 vs -0.110558; wins 32 vs 32"
+   },
+   {
+    "check": "alanine_phi ABF-w10 vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "-0.039435 vs -0.039435; wins 27 vs 27"
+   },
+   {
+    "check": "alanine_phi ABF-w10: the build's reproduced secondary comparisons agree with table1.json",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10: supplementary meta present",
+    "status": "PASS",
+    "detail": "meta/supplementary/alanine_psi_abf_w10.json"
+   },
+   {
+    "check": "alanine_psi ABF-w10: supplementary meta lists ABF-w10 only, labelled SUPPLEMENTARY, campaign palette",
+    "status": "PASS",
+    "detail": "#ABABAB"
+   },
+   {
+    "check": "alanine_psi ABF-w10: supplementary figure alanine_psi_with_abf_w10.pdf present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10: supplementary figure alanine_psi_with_abf_w10.png present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10: same 32 paired seeds as the main arms",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10: data_supplementary/alanine_psi_eF_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10 eF: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi ABF-w10 eF: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_psi_eF_abf_w10.csv"
+   },
+   {
+    "check": "alanine_psi ABF-w10 eF: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 2.6e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10 eF: == ABF before selection can act (t < 0.5)",
+    "status": "PASS",
+    "detail": "1 saves, max |diff| 0.0e+00"
+   },
+   {
+    "check": "alanine_psi ABF-w10: data_supplementary/alanine_psi_eFp_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10 eFp: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi ABF-w10 eFp: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_psi_eFp_abf_w10.csv"
+   },
+   {
+    "check": "alanine_psi ABF-w10 eFp: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 1.5e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10 eFp: == ABF before selection can act (t < 0.5)",
+    "status": "PASS",
+    "detail": "1 saves, max |diff| 0.0e+00"
+   },
+   {
+    "check": "alanine_psi ABF-w10: data_supplementary/alanine_psi_exi_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_psi_exi_abf_w10.csv"
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi: == ABF before selection can act (t < 0.5)",
+    "status": "PASS",
+    "detail": "1 saves, max |diff| 0.0e+00"
+   },
+   {
+    "check": "alanine_psi ABF-w10: data_supplementary/alanine_psi_eF_u_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10 eF_u: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi ABF-w10 eF_u: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_psi_eF_u_abf_w10.csv"
+   },
+   {
+    "check": "alanine_psi ABF-w10 eF_u: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 1.2e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10: data_supplementary/alanine_psi_tv_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10 tv: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi ABF-w10 tv: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_psi_tv_abf_w10.csv"
+   },
+   {
+    "check": "alanine_psi ABF-w10 tv: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.9e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10: data_supplementary/alanine_psi_phi_pos_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10 phi_pos: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi ABF-w10 phi_pos: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_psi_phi_pos_abf_w10.csv"
+   },
+   {
+    "check": "alanine_psi ABF-w10 phi_pos: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.0e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10: per-seed e_F file present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10: per-seed I_F and e_F(T) = summaries/per_seed.json",
+    "status": "PASS",
+    "detail": "32 seeds, max rel dev 2.2e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10: table1.json arms row present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10: quartiles of I_F and e_F(T) recomputed from the supplementary per-seed CSV = table1.json arms",
+    "status": "PASS",
+    "detail": "n 32, max rel dev 1.7e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10: table1.json holds its 5 secondary comparisons (alanine_psi_vs_w10)",
+    "status": "PASS",
+    "detail": "5 rows"
+   },
+   {
+    "check": "alanine_psi ABF-FR vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "+0.001274 vs +0.001274; wins 11 vs 11"
+   },
+   {
+    "check": "alanine_psi ABF-Linear vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "+0.001742 vs +0.001742; wins 10 vs 10"
+   },
+   {
+    "check": "alanine_psi ABF-Diffusion vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "+0.001348 vs +0.001348; wins 12 vs 12"
+   },
+   {
+    "check": "alanine_psi ABF-SMC-FR vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "+0.001130 vs +0.001130; wins 11 vs 11"
+   },
+   {
+    "check": "alanine_psi ABF-w10 vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "-0.001718 vs -0.001718; wins 20 vs 20"
+   },
+   {
+    "check": "alanine_psi ABF-w10: the build's reproduced secondary comparisons agree with table1.json",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10: supplementary meta present",
+    "status": "PASS",
+    "detail": "meta/supplementary/alanine_2d_abf_w10.json"
+   },
+   {
+    "check": "alanine_2d ABF-w10: supplementary meta lists ABF-w10 only, labelled SUPPLEMENTARY, campaign palette",
+    "status": "PASS",
+    "detail": "#ABABAB"
+   },
+   {
+    "check": "alanine_2d ABF-w10: supplementary figure alanine_2d_with_abf_w10.pdf present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10: supplementary figure alanine_2d_with_abf_w10.png present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10: same 32 paired seeds as the main arms",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10: data_supplementary/alanine_2d_eF_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10 eF: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d ABF-w10 eF: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_2d_eF_abf_w10.csv"
+   },
+   {
+    "check": "alanine_2d ABF-w10 eF: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 3.0e-10"
+   },
+   {
+    "check": "alanine_2d ABF-w10 eF: == ABF before selection can act (t < 0.5)",
+    "status": "PASS",
+    "detail": "1 saves, max |diff| 0.0e+00"
+   },
+   {
+    "check": "alanine_2d ABF-w10: data_supplementary/alanine_2d_eFp_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10 eFp: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d ABF-w10 eFp: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_2d_eFp_abf_w10.csv"
+   },
+   {
+    "check": "alanine_2d ABF-w10 eFp: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_2d ABF-w10 eFp: == ABF before selection can act (t < 0.5)",
+    "status": "PASS",
+    "detail": "1 saves, max |diff| 0.0e+00"
+   },
+   {
+    "check": "alanine_2d ABF-w10: data_supplementary/alanine_2d_exi_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_2d_exi_abf_w10.csv"
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 1.5e-10"
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi: == ABF before selection can act (t < 0.5)",
+    "status": "PASS",
+    "detail": "1 saves, max |diff| 0.0e+00"
+   },
+   {
+    "check": "alanine_2d ABF-w10: data_supplementary/alanine_2d_eF_u_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10 eF_u: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d ABF-w10 eF_u: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_2d_eF_u_abf_w10.csv"
+   },
+   {
+    "check": "alanine_2d ABF-w10 eF_u: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.7e-10"
+   },
+   {
+    "check": "alanine_2d ABF-w10: data_supplementary/alanine_2d_tv_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10 tv: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d ABF-w10 tv: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_2d_tv_abf_w10.csv"
+   },
+   {
+    "check": "alanine_2d ABF-w10 tv: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_2d ABF-w10: data_supplementary/alanine_2d_phi_pos_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10 phi_pos: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d ABF-w10 phi_pos: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_2d_phi_pos_abf_w10.csv"
+   },
+   {
+    "check": "alanine_2d ABF-w10 phi_pos: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 3.0e-10"
+   },
+   {
+    "check": "alanine_2d ABF-w10: per-seed e_F file present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10: per-seed I_F and e_F(T) = summaries/per_seed.json",
+    "status": "PASS",
+    "detail": "32 seeds, max rel dev 8.9e-11"
+   },
+   {
+    "check": "alanine_2d ABF-w10: table1.json arms row present",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10: quartiles of I_F and e_F(T) recomputed from the supplementary per-seed CSV = table1.json arms",
+    "status": "PASS",
+    "detail": "n 32, max rel dev 4.4e-11"
+   },
+   {
+    "check": "alanine_2d ABF-w10: table1.json holds its 5 secondary comparisons (alanine_2d_vs_w10)",
+    "status": "PASS",
+    "detail": "5 rows"
+   },
+   {
+    "check": "alanine_2d ABF-FR vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "-0.068928 vs -0.068928; wins 32 vs 32"
+   },
+   {
+    "check": "alanine_2d ABF-Linear vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "-0.086740 vs -0.086740; wins 32 vs 32"
+   },
+   {
+    "check": "alanine_2d ABF-Diffusion vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "-0.069954 vs -0.069954; wins 32 vs 32"
+   },
+   {
+    "check": "alanine_2d ABF-SMC-FR vs ABF-w10: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "-0.069466 vs -0.069466; wins 32 vs 32"
+   },
+   {
+    "check": "alanine_2d ABF-w10 vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json (secondary)",
+    "status": "PASS",
+    "detail": "+0.073464 vs +0.073464; wins 0 vs 0"
+   },
+   {
+    "check": "alanine_2d ABF-w10: the build's reproduced secondary comparisons agree with table1.json",
+    "status": "PASS",
+    "detail": ""
    }
   ]
  }

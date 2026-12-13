@@ -22,12 +22,23 @@
   **The Experiment I files in this package come from this job**: `per_seed/`, `per_seed_supplementary/` and
   `meta/_export/`. Their exporter stamp is in `meta/_export/<block>.json → generator`.
 * `wallclock/` does **not** come from that job. It was re-exported on the login node at 2026-12-13
-  21:45:38 – 21:46:15 SGT (37 s) by `convergence.py wallclock --commit 3cac5084`, after the alanine confirmation
+  22:09:14 – 22:09:50 SGT (36 s) by `convergence.py wallclock --commit 7ea03138`, after the alanine confirmation
   had completed (192 of 192 records). The stamp is in `wallclock/meta/<system>.json → generator`. The stage only
   reads the small Experiment II records, so the login node is enough.
-  * Two earlier exports were provisional and are superseded: job 26484933 at 17:27 SGT and a login-node run at
-    18:00 SGT (46988d21; 123 of 192 records). The second introduced the long raw format for the capped alanine
-    runs.
+  * Three earlier exports are superseded: job 26484933 at 17:27 SGT and a login-node run at 18:00 SGT (46988d21;
+    123 of 192 records), both provisional; and the final 21:45 SGT run (3cac5084). The 18:00 run introduced the
+    long raw format for the capped alanine runs. The 22:09 run differs from the 21:45 run only in where ABF-w10 is
+    written (the supplementary files below); every main CSV equals the 21:45 one without its `abf_w10_*` columns,
+    byte for byte (checked).
+* **ABF is the only baseline in every main file.** The strong-ABF configuration ABF-w10 (alanine; ABF with a 10 ps
+  ramp) is SUPPLEMENTARY: secondary and descriptive, an ABF hyperparameter and not a method. Every selection method
+  uses the 5 ps ramp, so a comparison with ABF-w10 changes two things at once. Its files carry the suffix `_abf_w10`
+  in `data_supplementary/`, `per_seed_supplementary/`, `meta/supplementary/`, `figures/supplementary/` and the
+  wallclock `*_supplementary/` directories (user decision of 2026-12-13; data and summaries unchanged). Its
+  Experiment I per-seed files come from job 26484933 like all the others; they were moved from `per_seed/` with
+  `git mv`, unchanged. `meta/_export/<block>.json`, the exporter's own record, still lists every exported arm.
+  `validate_convergence.py` checks that no main CSV, per-seed file, figure or meta lists ABF-w10, and checks its own
+  files in the same way as the main ones.
 * The build (CSVs, figures, `meta/<bench>.json`, summary) and the validation ran on the login node; the build commit is
   in `meta/<bench>.json → provenance.build`.
 * Table 1: `results/paper_campaign/analysis/prod/table1.json` (sha256 db44f7628e92…), written by `collect.py prod`
@@ -179,7 +190,7 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
 2. **Runs.** `results/paper_campaign/alanine/prod_<cv>_b<k>_<arm>/raw/*.npz`.
    * 1-D: two batch files of 16 seeds per arm (k = 0, 1), 12 files per CV.
    * 2-D: four batch files of 8 seeds (k = 0–3), 24 files.
-   * Arms: abf, abf_w10, laplacian, linear, fr, smc.
+   * Arms: abf, laplacian, linear, fr, smc (main); abf_w10 (supplementary, see below).
 3. **Jobs.**
    * Production workers `ala_queue.sh` **26479313–26479328**: 1-D 8 gdev + 1 g1; 2-D 6 gdev + 1 g2.
    * Extra ψ workers **26480112–26480114**.
@@ -202,7 +213,8 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
 7. **ABF.**
    * Adaptive-box histogram estimator on 97 bins (97² cells): levels 4, trust threshold 800 samples (bins below it
      contribute zero force), force clip 200.
-   * Bias ramp 5000 steps = 5 ps (ABF-w10: 10 ps).
+   * Bias ramp 5000 steps = 5 ps for every method (supplementary ABF-w10: 10 000 steps = 10 ps,
+     `benchmarks.json → alanine.strong_abf`).
    * 1-D: periodic projection of the applied force. 2-D: Poisson projection every 50 steps.
 8. **Selection.**
    * Schedule: every 500 steps = 0.5 ps from t = 0 (`fr_start_steps` 0), never stopped (`fr_stop_steps` 0).
@@ -232,11 +244,10 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
       RMS. Both use the equilibrium weight.
     * e_ξ: L² against uniform from `marg_hist` × N (integer counts, checked).
     * Window [1, 100] ps.
-11. **Reproduced statistics.** Quartiles exact for all six arms. Median G:
+11. **Reproduced statistics.** Quartiles exact for all five methods. Median G:
     * B4: Diffusion −0.145, Linear −0.139, FR −0.140, SMC-FR −0.147, all 32/32 better.
     * B5: all four unresolved (|G| ≤ 0.0006; 13–17 wins).
     * B6: Linear −0.022 (29/32, better); Diffusion, FR and SMC-FR unresolved.
-    * ABF-w10 is a reference arm, not in family 1.
 12. **Caveats.**
     * **B4 weighting reversal**: the preregistered equilibrium-weighted e_F favours the selection arms (0.21 against
       0.31 kJ/mol at T). The uniform-weight e_F^u favours ABF (0.33 against 0.40–0.41). The ranking depends on where
@@ -270,6 +281,29 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
 
 ---
 
+## 8b. Supplementary: strong-ABF configuration ABF-w10 (alanine) — `*_abf_w10.*`
+
+SUPPLEMENTARY: strong-ABF configuration ABF-w10 (secondary, descriptive; an ABF hyperparameter, not a method; every
+selection method uses the 5 ps ramp, so a comparison with ABF-w10 changes two things at once).
+
+* Runs: `results/paper_campaign/alanine/prod_<cv>_b<k>_abf_w10/raw/*.npz` (2 files per 1-D CV, 4 for 2-D), the same
+  production jobs, seeds, N and engine as the five methods; method `abf` with `abf_warmup_steps` 10 000.
+* Files: `data_supplementary/alanine_{phi,psi,2d}_<metric>_abf_w10.csv` (eF, eFp, exi, eF_u, tv, phi_pos),
+  `per_seed_supplementary/` (same names), `meta/supplementary/alanine_*_abf_w10.json` (configuration incl.
+  `strong_abf`, schedule with the 10 ps ramp end, provenance, reproduced statistics, checkpoints, crossings),
+  `figures/supplementary/alanine_*_with_abf_w10` (the main panels with ABF-w10 added, grey dashed).
+* Reproduced: its Ī_F and e_F(T) quartiles equal `table1.json → arms`, and its five preregistered secondary
+  comparisons per CV (`table1.json → secondary`, blocks `alanine_*_vs_w10`: ABF-w10 vs ABF and each selection method
+  vs ABF-w10) are recomputed from the per-seed CSVs: median G and wins exact. B4: ABF-w10 vs ABF −0.039 (27/32);
+  selection vs ABF-w10 −0.106 to −0.119 (31–32/32). B5: within ±0.002. B6: ABF-w10 vs ABF +0.073 (0/32); selection
+  vs ABF-w10 −0.069 to −0.087 (32/32). Descriptive, no test.
+* Experiment II: `wallclock/{data,per_seed}_supplementary/alanine_phi_*_abf_w10.csv`,
+  `wallclock/meta/supplementary/alanine_phi_abf_w10.json` (with the full W* record) and
+  `wallclock/figures/supplementary/alanine_phi_with_abf_w10`; fixed view N = 2048, best allocation N = 128; the same
+  confirmation jobs and hardware as below; medians equal Figure 5's ABF-w10 curves (validated).
+
+---
+
 ## 9. Experiment II wall-clock curves — `wallclock/`
 
 | system | records (main tree) | jobs | seeds | hardware |
@@ -285,4 +319,6 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
   `analyze.py --wallclock` at 21:39 SGT from the complete records) to its 6 printed digits.
 * W* (the fixed-view cap of Ī_F^wall) comes from the separate `fixed` stage (jobs above); the curves themselves use only
   the confirmation records.
-* The alanine export is final: 192 of the 192 planned records, 16 of 16 seeds per arm in both views.
+* The alanine export is final: 192 of the 192 planned records, 16 of 16 seeds per arm in both views. The main
+  files and figure hold the five methods (160 records); ABF-w10's 32 records are in the supplementary files (§8b).
+  The wall grid is computed over every confirmation arm, as for Figure 5, and W* = 400 s (argmin ABF) is unchanged.

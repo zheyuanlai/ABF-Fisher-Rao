@@ -189,7 +189,6 @@ Figure `figures/alanine_phi.png`; data `data/alanine_phi_{eF,eFp,exi}.csv`; 32 s
 | arm | Ī$_F$ median [IQR] | e$_F$(T) median [IQR] | G vs ABF (median [95 % CI], wins) |
 |---|---|---|---|
 | ABF | 0.977 [0.952, 0.991] | 0.306 [0.292, 0.319] | – |
-| ABF-w10 | 0.939 [0.923, 0.953] | 0.233 [0.223, 0.241] | – |
 | ABF-Diffusion | 0.832 [0.809, 0.84] | 0.212 [0.207, 0.219] | -0.145 [-0.163, -0.126], 32/32 (better) |
 | ABF-Linear | 0.837 [0.819, 0.851] | 0.211 [0.207, 0.217] | -0.139 [-0.146, -0.132], 32/32 (better) |
 | ABF-FR | 0.834 [0.824, 0.855] | 0.216 [0.212, 0.225] | -0.140 [-0.149, -0.121], 32/32 (better) |
@@ -202,7 +201,6 @@ e$_F$ (kJ/mol)
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
 | ABF | 3.49 [3.33, 3.62] | 2.45 [2.41, 2.53] | 0.76 [0.716, 0.783] | 0.564 [0.546, 0.595] | 0.306 [0.292, 0.319] |
-| ABF-w10 | 3.23 [3.13, 3.35] | 3.95 [3.88, 4.09] | 0.658 [0.65, 0.673] | 0.338 [0.328, 0.351] | 0.233 [0.223, 0.241] |
 | ABF-Diffusion | 3.48 [3.33, 3.61] | 2.43 [2.37, 2.5] | 0.628 [0.614, 0.645] | 0.325 [0.311, 0.34] | 0.212 [0.207, 0.219] |
 | ABF-Linear | 3.52 [3.36, 3.62] | 2.45 [2.42, 2.48] | 0.638 [0.628, 0.657] | 0.338 [0.327, 0.348] | 0.211 [0.207, 0.217] |
 | ABF-FR | 3.5 [3.33, 3.62] | 2.45 [2.39, 2.49] | 0.636 [0.623, 0.645] | 0.335 [0.324, 0.354] | 0.216 [0.212, 0.225] |
@@ -213,7 +211,6 @@ e$_{F'}$ (kJ/mol/rad)
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
 | ABF | 3.51 [3.49, 3.52] | 1 [0.94, 1.07] | 0.882 [0.834, 0.955] | 0.648 [0.63, 0.695] | 0.3 [0.29, 0.326] |
-| ABF-w10 | 3.49 [3.48, 3.51] | 0.765 [0.716, 0.801] | 0.538 [0.52, 0.561] | 0.384 [0.353, 0.413] | 0.22 [0.2, 0.247] |
 | ABF-Diffusion | 3.5 [3.49, 3.52] | 0.814 [0.763, 0.858] | 0.596 [0.564, 0.636] | 0.325 [0.295, 0.355] | 0.158 [0.144, 0.172] |
 | ABF-Linear | 3.5 [3.49, 3.52] | 0.882 [0.809, 0.931] | 0.641 [0.601, 0.695] | 0.36 [0.34, 0.406] | 0.173 [0.155, 0.2] |
 | ABF-FR | 3.51 [3.49, 3.52] | 0.861 [0.815, 0.91] | 0.634 [0.603, 0.673] | 0.379 [0.325, 0.412] | 0.185 [0.161, 0.202] |
@@ -224,7 +221,6 @@ e$_\xi$ (rad^-1/2)
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
 | ABF | 0.86 [0.851, 0.879] | 0.583 [0.574, 0.602] | 0.261 [0.254, 0.266] | 0.0991 [0.0945, 0.103] | 0.0941 [0.0872, 0.0987] |
-| ABF-w10 | 0.895 [0.883, 0.907] | 0.155 [0.15, 0.162] | 0.324 [0.32, 0.334] | 0.112 [0.107, 0.119] | 0.0911 [0.0868, 0.0945] |
 | ABF-Diffusion | 0.84 [0.833, 0.854] | 0.565 [0.539, 0.574] | 0.244 [0.239, 0.251] | 0.113 [0.106, 0.119] | 0.0935 [0.0897, 0.0984] |
 | ABF-Linear | 0.847 [0.84, 0.86] | 0.558 [0.54, 0.568] | 0.252 [0.24, 0.259] | 0.112 [0.105, 0.115] | 0.0925 [0.09, 0.0996] |
 | ABF-FR | 0.846 [0.837, 0.859] | 0.558 [0.544, 0.573] | 0.244 [0.238, 0.251] | 0.109 [0.102, 0.115] | 0.0918 [0.0876, 0.097] |
@@ -235,13 +231,12 @@ e$_\xi$ (rad^-1/2)
 | arm | loose (1): first / stays | mid (0.5): first / stays | strict (0.35): first / stays |
 |---|---|---|---|
 | ABF | 19 / 19 | 58 / 58 | 86 / 86 |
-| ABF-w10 | 21 / 21 | 30 / 30 | 47 / 47 |
 | ABF-Diffusion | 19 / 19 | 31 / 31 | 46 / 46 |
 | ABF-Linear | 19 / 19 | 32 / 32 | 48 / 48 |
 | ABF-FR | 19 / 19 | 32 / 32 | 48 / 48 |
 | ABF-SMC-FR | 19 / 19 | 32 / 32 | 47 / 47 |
 
-**What the curves show.** e$_F$ is 1.96 kJ/mol at t = 0 (median; that save already holds the first deposit) and rises during the ABF ramp to 6.6-6.7 kJ/mol at t = 4 ps (ABF-w10: 6.4 at 6 ps). This is consistent with the 800-sample trust rule: bins below it contribute zero force, and in the ABF run of seed 9930000 the trusted region grows from 9 of 97 bins at t = 0 to 47 at 1 ps, 86 at 4 ps and all 97 at 5 ps. e$_F$ then falls in all arms alike to 0.86-0.88 at 20 ps (ABF-w10 1.04). From there ABF lags: it shows a shoulder at 0.71-0.76 kJ/mol between 25 and 35 ps and ends at 0.306, while the four selection arms end at 0.211-0.216 (confirmatory) and ABF-w10 at 0.233. The median crosses the strict level 0.35 kJ/mol at 46-48 ps for the selection arms and ABF-w10, and at 86 ps for ABF. e$_\xi$ dips at the ramp end (0.20-0.22 at 5 ps; ABF-w10 0.155 at 10 ps), rebounds to 0.57-0.60 at 9 ps and settles at 0.09-0.10, just above the 0.086 floor, after about 60 ps in every arm. Between 40 and 50 ps ABF's marginal is flatter than the selection arms' (0.099-0.108 against 0.109-0.132), so a flat marginal is not what separates the arms here. The uniform-weight e$_F^u$ (supplementary) reverses the ranking: at 100 ps ABF has 0.329 and ABF-w10 0.318, against 0.396-0.408 kJ/mol for the selection arms.
+**What the curves show.** e$_F$ is 1.96 kJ/mol at t = 0 (median; that save already holds the first deposit) and rises during the ABF ramp to 6.6-6.7 kJ/mol at t = 4 ps. This is consistent with the 800-sample trust rule: bins below it contribute zero force, and in the ABF run of seed 9930000 the trusted region grows from 9 of 97 bins at t = 0 to 47 at 1 ps, 86 at 4 ps and all 97 at 5 ps. e$_F$ then falls in all arms alike to 0.86-0.88 at 20 ps. From there ABF lags: it shows a shoulder at 0.71-0.76 kJ/mol between 25 and 35 ps and ends at 0.306, while the four selection arms end at 0.211-0.216 (confirmatory). The median crosses the strict level 0.35 kJ/mol at 46-48 ps for the selection arms and at 86 ps for ABF. e$_\xi$ dips at the ramp end (0.20-0.22 at 5 ps), rebounds to 0.57-0.60 at 9 ps and settles at 0.09-0.10, just above the 0.086 floor, after about 60 ps in every arm. Between 40 and 50 ps ABF's marginal is flatter than the selection arms' (0.099-0.108 against 0.109-0.132), so a flat marginal is not what separates the arms here. The uniform-weight e$_F^u$ (supplementary) reverses the ranking: at 100 ps ABF has 0.329, against 0.396-0.408 kJ/mol for the selection arms.
 
 ## B5 alanine dipeptide, ξ = ψ
 
@@ -252,7 +247,6 @@ Figure `figures/alanine_psi.png`; data `data/alanine_psi_{eF,eFp,exi}.csv`; 32 s
 | arm | Ī$_F$ median [IQR] | e$_F$(T) median [IQR] | G vs ABF (median [95 % CI], wins) |
 |---|---|---|---|
 | ABF | 2.22 [2.21, 2.22] | 2.15 [2.15, 2.16] | – |
-| ABF-w10 | 2.22 [2.21, 2.22] | 2.16 [2.15, 2.16] | – |
 | ABF-Diffusion | 2.22 [2.22, 2.22] | 2.15 [2.15, 2.16] | +0.000 [-0.001, +0.001], 14/32 (unresolved) |
 | ABF-Linear | 2.22 [2.22, 2.22] | 2.16 [2.15, 2.16] | +0.001 [-0.000, +0.002], 13/32 (unresolved) |
 | ABF-FR | 2.22 [2.21, 2.22] | 2.15 [2.15, 2.16] | -0.000 [-0.001, +0.002], 17/32 (unresolved) |
@@ -265,7 +259,6 @@ e$_F$ (kJ/mol)
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
 | ABF | 1.94 [1.88, 2.05] | 2.36 [2.35, 2.38] | 2.24 [2.24, 2.25] | 2.19 [2.19, 2.2] | 2.15 [2.15, 2.16] |
-| ABF-w10 | 1.85 [1.76, 1.89] | 2.34 [2.34, 2.36] | 2.25 [2.24, 2.26] | 2.2 [2.2, 2.21] | 2.16 [2.15, 2.16] |
 | ABF-Diffusion | 1.94 [1.88, 2.05] | 2.36 [2.35, 2.38] | 2.24 [2.24, 2.25] | 2.2 [2.19, 2.2] | 2.15 [2.15, 2.16] |
 | ABF-Linear | 1.94 [1.88, 2.07] | 2.36 [2.34, 2.37] | 2.24 [2.24, 2.25] | 2.2 [2.19, 2.2] | 2.16 [2.15, 2.16] |
 | ABF-FR | 1.94 [1.87, 2.05] | 2.36 [2.34, 2.37] | 2.25 [2.24, 2.25] | 2.2 [2.19, 2.2] | 2.15 [2.15, 2.16] |
@@ -276,7 +269,6 @@ e$_{F'}$ (kJ/mol/rad)
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
 | ABF | 3.4 [3.25, 3.6] | 3.89 [3.88, 3.91] | 3.64 [3.63, 3.65] | 3.53 [3.52, 3.54] | 3.43 [3.42, 3.44] |
-| ABF-w10 | 3.21 [3.03, 3.4] | 3.89 [3.85, 3.92] | 3.68 [3.67, 3.69] | 3.55 [3.55, 3.56] | 3.44 [3.43, 3.45] |
 | ABF-Diffusion | 3.4 [3.25, 3.61] | 3.88 [3.87, 3.9] | 3.64 [3.63, 3.66] | 3.54 [3.52, 3.54] | 3.43 [3.42, 3.44] |
 | ABF-Linear | 3.4 [3.24, 3.61] | 3.88 [3.86, 3.91] | 3.64 [3.64, 3.66] | 3.54 [3.53, 3.55] | 3.44 [3.43, 3.44] |
 | ABF-FR | 3.4 [3.25, 3.61] | 3.88 [3.87, 3.9] | 3.64 [3.64, 3.66] | 3.54 [3.52, 3.54] | 3.43 [3.42, 3.44] |
@@ -287,7 +279,6 @@ e$_\xi$ (rad^-1/2)
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
 | ABF | 0.477 [0.473, 0.482] | 0.126 [0.118, 0.135] | 0.118 [0.109, 0.122] | 0.0965 [0.0899, 0.101] | 0.0991 [0.0949, 0.104] |
-| ABF-w10 | 0.495 [0.49, 0.501] | 0.121 [0.116, 0.125] | 0.11 [0.108, 0.113] | 0.0961 [0.0932, 0.0996] | 0.0975 [0.0954, 0.101] |
 | ABF-Diffusion | 0.477 [0.472, 0.482] | 0.127 [0.123, 0.134] | 0.113 [0.109, 0.12] | 0.0925 [0.0894, 0.0958] | 0.1 [0.0946, 0.105] |
 | ABF-Linear | 0.476 [0.471, 0.481] | 0.125 [0.122, 0.133] | 0.116 [0.113, 0.119] | 0.0943 [0.0891, 0.0973] | 0.0959 [0.0916, 0.102] |
 | ABF-FR | 0.477 [0.472, 0.482] | 0.127 [0.12, 0.136] | 0.117 [0.111, 0.122] | 0.0931 [0.0888, 0.0969] | 0.0967 [0.0912, 0.1] |
@@ -298,7 +289,6 @@ e$_\xi$ (rad^-1/2)
 | arm | loose (4.3): first / stays | mid (2.69): first / stays | strict (2.15): first / stays |
 |---|---|---|---|
 | ABF | 0 / 0 | 0 / 0 | 0 / never |
-| ABF-w10 | 0 / 0 | 0 / 0 | 0 / never |
 | ABF-Diffusion | 0 / 0 | 0 / 0 | 0 / never |
 | ABF-Linear | 0 / 0 | 0 / 0 | 0 / never |
 | ABF-FR | 0 / 0 | 0 / 0 | 0 / never |
@@ -315,7 +305,6 @@ Figure `figures/alanine_2d.png`; data `data/alanine_2d_{eF,eFp,exi}.csv`; 32 see
 | arm | Ī$_F$ median [IQR] | e$_F$(T) median [IQR] | G vs ABF (median [95 % CI], wins) |
 |---|---|---|---|
 | ABF | 0.962 [0.954, 0.97] | 0.546 [0.542, 0.548] | – |
-| ABF-w10 | 1.03 [1.02, 1.04] | 0.539 [0.537, 0.546] | – |
 | ABF-Diffusion | 0.962 [0.951, 0.973] | 0.544 [0.539, 0.547] | +0.003 [-0.004, +0.006], 14/32 (unresolved) |
 | ABF-Linear | 0.943 [0.932, 0.95] | 0.538 [0.535, 0.541] | -0.022 [-0.025, -0.011], 29/32 (better) |
 | ABF-FR | 0.962 [0.951, 0.971] | 0.546 [0.54, 0.549] | -0.001 [-0.003, +0.006], 18/32 (unresolved) |
@@ -328,7 +317,6 @@ e$_F$ (kJ/mol)
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
 | ABF | 2.67 [2.64, 2.7] | 1.82 [1.75, 1.86] | 0.696 [0.69, 0.707] | 0.585 [0.578, 0.589] | 0.546 [0.542, 0.548] |
-| ABF-w10 | 2.54 [2.51, 2.58] | 3.93 [3.77, 4.01] | 0.677 [0.667, 0.681] | 0.572 [0.564, 0.577] | 0.539 [0.537, 0.546] |
 | ABF-Diffusion | 2.67 [2.64, 2.7] | 1.83 [1.77, 1.9] | 0.697 [0.689, 0.714] | 0.587 [0.58, 0.59] | 0.544 [0.539, 0.547] |
 | ABF-Linear | 2.67 [2.64, 2.7] | 1.78 [1.72, 1.85] | 0.678 [0.668, 0.687] | 0.571 [0.568, 0.577] | 0.538 [0.535, 0.541] |
 | ABF-FR | 2.67 [2.64, 2.7] | 1.8 [1.74, 1.88] | 0.701 [0.693, 0.708] | 0.586 [0.579, 0.596] | 0.546 [0.54, 0.549] |
@@ -339,7 +327,6 @@ e$_{F'}$ (kJ/mol/rad)
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
 | ABF | 4.69 [4.65, 4.71] | 1.53 [1.5, 1.57] | 1.26 [1.25, 1.3] | 1.01 [0.996, 1.05] | 0.801 [0.771, 0.826] |
-| ABF-w10 | 4.68 [4.64, 4.72] | 1.45 [1.43, 1.53] | 0.996 [0.978, 1.01] | 0.839 [0.822, 0.852] | 0.689 [0.674, 0.705] |
 | ABF-Diffusion | 4.69 [4.65, 4.71] | 1.52 [1.49, 1.57] | 1.28 [1.24, 1.31] | 1.03 [0.992, 1.04] | 0.797 [0.772, 0.811] |
 | ABF-Linear | 4.69 [4.63, 4.71] | 1.52 [1.47, 1.55] | 1.24 [1.21, 1.27] | 1.01 [0.979, 1.03] | 0.789 [0.766, 0.805] |
 | ABF-FR | 4.69 [4.64, 4.71] | 1.54 [1.52, 1.57] | 1.28 [1.25, 1.3] | 1.04 [1.01, 1.05] | 0.798 [0.775, 0.815] |
@@ -350,7 +337,6 @@ e$_\xi$ (rad^-1)
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
 | ABF | 0.787 [0.777, 0.791] | 0.402 [0.397, 0.405] | 0.343 [0.341, 0.344] | 0.341 [0.34, 0.342] | 0.341 [0.339, 0.342] |
-| ABF-w10 | 0.826 [0.82, 0.835] | 0.351 [0.349, 0.353] | 0.342 [0.341, 0.344] | 0.341 [0.339, 0.342] | 0.341 [0.339, 0.342] |
 | ABF-Diffusion | 0.784 [0.776, 0.789] | 0.403 [0.397, 0.407] | 0.344 [0.342, 0.344] | 0.341 [0.34, 0.343] | 0.34 [0.339, 0.343] |
 | ABF-Linear | 0.766 [0.759, 0.769] | 0.403 [0.397, 0.405] | 0.345 [0.344, 0.346] | 0.341 [0.339, 0.343] | 0.342 [0.341, 0.344] |
 | ABF-FR | 0.785 [0.775, 0.79] | 0.404 [0.398, 0.407] | 0.343 [0.34, 0.344] | 0.341 [0.339, 0.342] | 0.342 [0.34, 0.344] |
@@ -361,13 +347,12 @@ e$_\xi$ (rad^-1)
 | arm | loose (1.09): first / stays | mid (0.683): first / stays | strict (0.546): first / stays |
 |---|---|---|---|
 | ABF | 14 / 14 | 27 / 27 | 100 / 100 |
-| ABF-w10 | 15 / 15 | 25 / 25 | 84 / 86 |
 | ABF-Diffusion | 14 / 14 | 27 / 27 | 93 / 93 |
 | ABF-Linear | 14 / 14 | 25 / 25 | 80 / 80 |
 | ABF-FR | 14 / 14 | 27 / 27 | never / never |
 | ABF-SMC-FR | 14 / 14 | 26 / 26 | 91 / 91 |
 
-**What the curves show.** e$_F$ is 3.11 kJ/mol at t = 0, the same in every seed (no cell trusted yet, so the estimate is flat), peaks at 6.65-6.95 at 4-5 ps (ABF-w10 6.3 at 7 ps) and converges smoothly in every arm: 0.68-0.70 at 25 ps, then 0.54-0.55 kJ/mol at 100 ps, at or just below the reference's own RMS standard error 0.559 (an expected level, not a bound). The arms are almost indistinguishable. ABF-Linear is slightly lower from about 20 ps on (0.538 against 0.544-0.546 at T); it is the one 'better' verdict, with G = -0.022. e$_\xi$ on the 97 x 97 grid sits at the 0.341 multinomial floor from about 20-25 ps in every arm, so the 2-D marginal is flat to within finite-N noise for most of the run. e$_{F'}$ ends at 0.79-0.80 kJ/mol/rad for ABF and the selection arms and at 0.69 for ABF-w10, far above its 0.208 floor.
+**What the curves show.** e$_F$ is 3.11 kJ/mol at t = 0, the same in every seed (no cell trusted yet, so the estimate is flat), peaks at 6.65-6.95 at 4-5 ps and converges smoothly in every arm: 0.68-0.70 at 25 ps, then 0.54-0.55 kJ/mol at 100 ps, at or just below the reference's own RMS standard error 0.559 (an expected level, not a bound). The arms are almost indistinguishable. ABF-Linear is slightly lower from about 20 ps on (0.538 against 0.544-0.546 at T); it is the one 'better' verdict, with G = -0.022. e$_\xi$ on the 97 x 97 grid sits at the 0.341 multinomial floor from about 20-25 ps in every arm, so the 2-D marginal is flat to within finite-N noise for most of the run. e$_{F'}$ ends at 0.79-0.80 kJ/mol/rad for ABF and the selection arms, far above its 0.208 floor.
 
 ## Experiment II: e$_F$ against wall clock (exploratory curves)
 
@@ -412,17 +397,102 @@ Fixed view (N = 1024, 16 pinned cores): loose level 0.5 kJ/mol at 3.3-4.2 s for 
 | view | arm | N | loose 1 | mid 0.5 | strict 0.35 |
 |---|---|---|---|---|---|
 | fixed | ABF | 2048 | 76.3 s | 231 s | 325 s |
-| fixed | ABF-w10 | 2048 | 88.4 s | 123 s | 203 s |
 | fixed | ABF-Diffusion | 2048 | 76.3 s | 129 s | 187 s |
 | fixed | ABF-Linear | 2048 | 76.3 s | 131 s | 191 s |
 | fixed | ABF-FR | 2048 | 76.3 s | 129 s | 197 s |
 | fixed | ABF-SMC-FR | 2048 | 76.3 s | 131 s | 193 s |
 | chosen | ABF | 16 | 82.3 s | 183 s | 265 s |
-| chosen | ABF-w10 | 128 | 70.3 s | 100 s | 187 s |
 | chosen | ABF-Diffusion | 1024 | 70.3 s | 112 s | 167 s |
 | chosen | ABF-Linear | 1024 | 70.3 s | 116 s | 177 s |
 | chosen | ABF-FR | 1024 | 70.3 s | 123 s | 183 s |
 | chosen | ABF-SMC-FR | 1024 | 72.3 s | 123 s | 181 s |
 
 Final: 16 of 16 seeds per arm in both views. Fixed view (N = 2048, A100): every arm reaches the loose level 1 kJ/mol at 76 s of median wall clock. The four selection arms reach the mid level 0.5 at 129-131 s and the strict level 0.35 at 187-197 s, against 231 s and 325 s for ABF. These are crossings of the median curve; Table 4 gives the medians of the per-seed W$_\varepsilon$ (ABF 229 / 324 s, selection 126-130 / 185-195 s). In the best-allocation view ABF runs at N = 16 and needs 35-39 times fewer force evaluations than the N = 1024 selection arms to reach the strict level (1.3e6 against 4.6e7-5.1e7). It is still slower in wall clock (265 s against 167-183 s), because small-N runs on the A100 are limited by the host (206 against 3.7 µs per walker-step in the bench), not by the force evaluations.
+
+## Supplementary: strong-ABF configuration ABF-w10
+
+**SUPPLEMENTARY: strong-ABF configuration ABF-w10 (secondary, descriptive; an ABF hyperparameter, not a method; every selection method uses the 5 ps ramp, so a comparison with ABF-w10 changes two things at once).** ABF-w10 is ABF with a 10 ps ramp (abf_warmup_steps 10 000 at Δt 1 fs) instead of 5 ps, run on the alanine blocks only. None of the main tables, figures, CSVs or metas above contains it. Files: `data_supplementary/<block>_<metric>_abf_w10.csv`, `per_seed_supplementary/<block>_<metric>_abf_w10.csv`, `meta/supplementary/<block>_abf_w10.json`, `figures/supplementary/<block>_with_abf_w10.png` (the main panels with ABF-w10 added); Experiment II in `wallclock/{data,per_seed,meta}_supplementary/` (meta: `wallclock/meta/supplementary/`) and `wallclock/figures/supplementary/`. The comparisons are table1.json's preregistered secondary rows (blocks `<block>_vs_w10`): descriptive, no test.
+
+### B4 alanine dipeptide, ξ = φ
+
+Figure `figures/supplementary/alanine_phi_with_abf_w10.png`; 32 seeds (the paired production seeds of every other arm).
+
+| row | Ī$_F$ median [IQR] | e$_F$(T) median [IQR] | median G [95 % CI], wins |
+|---|---|---|---|
+| ABF-w10 (G vs ABF) | 0.939 [0.923, 0.953] | 0.233 [0.223, 0.241] | -0.039 [-0.049, -0.017], 27/32 |
+| ABF-Diffusion vs ABF-w10 | – | – | -0.119 [-0.126, -0.105], 31/32 |
+| ABF-Linear vs ABF-w10 | – | – | -0.106 [-0.116, -0.100], 31/32 |
+| ABF-FR vs ABF-w10 | – | – | -0.107 [-0.120, -0.098], 32/32 |
+| ABF-SMC-FR vs ABF-w10 | – | – | -0.111 [-0.127, -0.092], 32/32 |
+
+Checkpoints of ABF-w10 (exploratory): median [q25, q75] across seeds; the five methods' rows are in the main section above.
+
+| metric | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
+|---|---|---|---|---|---|
+| e$_F$ (kJ/mol) | 3.23 [3.13, 3.35] | 3.95 [3.88, 4.09] | 0.658 [0.65, 0.673] | 0.338 [0.328, 0.351] | 0.233 [0.223, 0.241] |
+| e$_{F'}$ (kJ/mol/rad) | 3.49 [3.48, 3.51] | 0.765 [0.716, 0.801] | 0.538 [0.52, 0.561] | 0.384 [0.353, 0.413] | 0.22 [0.2, 0.247] |
+| e$_\xi$ (rad^-1/2) | 0.895 [0.883, 0.907] | 0.155 [0.15, 0.162] | 0.324 [0.32, 0.334] | 0.112 [0.107, 0.119] | 0.0911 [0.0868, 0.0945] |
+
+Crossing times of ABF-w10's median e$_F$ (first / stays; levels as in the main section): loose 1: 21 / 21; mid 0.5: 30 / 30; strict 0.35: 47 / 47.
+
+The longer ramp delays ABF-w10's e$_F$ peak (6.4 kJ/mol at 6 ps) and its descent: 3.95 at 10 ps against 2.43-2.46 for the five methods, and 1.04 at 20 ps. Afterwards it avoids ABF's shoulder and ends at 0.233 (confirmatory e$_F$(T) of the secondary arm), between ABF (0.306) and the selection methods (0.211-0.216); its median crosses the strict level 0.35 at 47 ps, like the selection methods (46-48 ps). Ī$_F$ is 3.9 % below ABF's (G -0.039, 27 of 32 seeds), and every selection method is 10.6-11.9 % below ABF-w10 (31-32 of 32). e$_\xi$ dips at its own ramp end (0.155 at 10 ps); the uniform-weight e$_F^u$ at 100 ps is 0.318 kJ/mol.
+
+### B5 alanine dipeptide, ξ = ψ
+
+Figure `figures/supplementary/alanine_psi_with_abf_w10.png`; 32 seeds (the paired production seeds of every other arm).
+
+| row | Ī$_F$ median [IQR] | e$_F$(T) median [IQR] | median G [95 % CI], wins |
+|---|---|---|---|
+| ABF-w10 (G vs ABF) | 2.22 [2.21, 2.22] | 2.16 [2.15, 2.16] | -0.002 [-0.003, +0.001], 20/32 |
+| ABF-Diffusion vs ABF-w10 | – | – | +0.001 [-0.000, +0.004], 12/32 |
+| ABF-Linear vs ABF-w10 | – | – | +0.002 [+0.000, +0.004], 10/32 |
+| ABF-FR vs ABF-w10 | – | – | +0.001 [-0.000, +0.003], 11/32 |
+| ABF-SMC-FR vs ABF-w10 | – | – | +0.001 [-0.000, +0.003], 11/32 |
+
+Checkpoints of ABF-w10 (exploratory): median [q25, q75] across seeds; the five methods' rows are in the main section above.
+
+| metric | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
+|---|---|---|---|---|---|
+| e$_F$ (kJ/mol) | 1.85 [1.76, 1.89] | 2.34 [2.34, 2.36] | 2.25 [2.24, 2.26] | 2.2 [2.2, 2.21] | 2.16 [2.15, 2.16] |
+| e$_{F'}$ (kJ/mol/rad) | 3.21 [3.03, 3.4] | 3.89 [3.85, 3.92] | 3.68 [3.67, 3.69] | 3.55 [3.55, 3.56] | 3.44 [3.43, 3.45] |
+| e$_\xi$ (rad^-1/2) | 0.495 [0.49, 0.501] | 0.121 [0.116, 0.125] | 0.11 [0.108, 0.113] | 0.0961 [0.0932, 0.0996] | 0.0975 [0.0954, 0.101] |
+
+Crossing times of ABF-w10's median e$_F$ (first / stays; levels as in the main section): loose 4.3: 0 / 0; mid 2.69: 0 / 0; strict 2.15: 0 / never.
+
+ABF-w10 coincides with the five methods: e$_F$(T) 2.16 kJ/mol, e$_{F'}$ 3.44 kJ/mol/rad, and every paired comparison within ±0.2 % (G -0.002 against ABF; +0.001 to +0.002 for the selection methods against ABF-w10). The longer ramp does not help with the hidden φ transition: 8.3 % of its walkers have reached φ > 0 at 100 ps (ABF 8.6 %).
+
+### B6 alanine dipeptide, ξ = (φ, ψ)
+
+Figure `figures/supplementary/alanine_2d_with_abf_w10.png`; 32 seeds (the paired production seeds of every other arm).
+
+| row | Ī$_F$ median [IQR] | e$_F$(T) median [IQR] | median G [95 % CI], wins |
+|---|---|---|---|
+| ABF-w10 (G vs ABF) | 1.03 [1.02, 1.04] | 0.539 [0.537, 0.546] | +0.073 [+0.066, +0.086], 0/32 |
+| ABF-Diffusion vs ABF-w10 | – | – | -0.070 [-0.078, -0.062], 32/32 |
+| ABF-Linear vs ABF-w10 | – | – | -0.087 [-0.095, -0.078], 32/32 |
+| ABF-FR vs ABF-w10 | – | – | -0.069 [-0.081, -0.059], 32/32 |
+| ABF-SMC-FR vs ABF-w10 | – | – | -0.069 [-0.079, -0.060], 32/32 |
+
+Checkpoints of ABF-w10 (exploratory): median [q25, q75] across seeds; the five methods' rows are in the main section above.
+
+| metric | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
+|---|---|---|---|---|---|
+| e$_F$ (kJ/mol) | 2.54 [2.51, 2.58] | 3.93 [3.77, 4.01] | 0.677 [0.667, 0.681] | 0.572 [0.564, 0.577] | 0.539 [0.537, 0.546] |
+| e$_{F'}$ (kJ/mol/rad) | 4.68 [4.64, 4.72] | 1.45 [1.43, 1.53] | 0.996 [0.978, 1.01] | 0.839 [0.822, 0.852] | 0.689 [0.674, 0.705] |
+| e$_\xi$ (rad^-1) | 0.826 [0.82, 0.835] | 0.351 [0.349, 0.353] | 0.342 [0.341, 0.344] | 0.341 [0.339, 0.342] | 0.341 [0.339, 0.342] |
+
+Crossing times of ABF-w10's median e$_F$ (first / stays; levels as in the main section): loose 1.09: 15 / 15; mid 0.683: 25 / 25; strict 0.546: 84 / 86.
+
+ABF-w10's e$_F$ peaks later (6.3 kJ/mol at 7 ps) and is still 3.93 at 10 ps, against 1.82 for ABF. This ramp period makes its Ī$_F$ 7.3 % higher than ABF's (G +0.073, 0 of 32 seeds lower), and every selection method is 6.9-8.7 % below it (32 of 32). From 25 ps on it matches the five methods (0.677 at 25 ps, 0.539 at 100 ps), and its e$_{F'}$ ends lower, at 0.69 against 0.79-0.80 kJ/mol/rad.
+
+### Experiment II, B4 alanine dipeptide, ξ = φ (hardware: NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job))
+
+Figure `wallclock/figures/supplementary/alanine_phi_with_abf_w10.png`. Crossings of the median curve (first wall after which it stays ≤ the threshold), on the same grid as the main curves.
+
+| view | arm | N | loose 1 | mid 0.5 | strict 0.35 |
+|---|---|---|---|---|---|
+| fixed | ABF-w10 | 2048 | 88.4 s | 123 s | 203 s |
+| chosen | ABF-w10 | 128 | 70.3 s | 100 s | 187 s |
+
+Fixed view (N = 2048): the 10 ps ramp makes ABF-w10 the last to reach the loose level (88.4 s against 76.3 s for the five methods); it then reaches mid at 123 s and strict at 203 s (ABF 231 / 325 s, selection 129-131 / 187-197 s). Best allocation (ABF-w10 at N = 128): 70.3 / 100 / 187 s, the earliest mid crossing of any arm (selection 112-123 s, ABF at N = 16 183 s). The per-seed statistics and the speed-ups against ABF-w10 are in the supplementary Table S2 (results/paper_campaign/tables/supplementary/).
 

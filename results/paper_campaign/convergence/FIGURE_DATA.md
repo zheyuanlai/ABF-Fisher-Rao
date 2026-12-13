@@ -6,7 +6,8 @@
 t,abf_median,abf_q25,abf_q75,diffusion_median,diffusion_q25,diffusion_q75,linear_median,...,smc_fr_q75
 ```
 
-Alanine files also have `abf_w10_*` columns, right after `abf_*`.
+The five methods only, in every benchmark. The strong-ABF configuration ABF-w10 (alanine) is supplementary: its
+columns are in `data_supplementary/alanine_*_<metric>_abf_w10.csv` (section "Supplementary" below).
 
 * `t` is a checkpoint the runs actually saved, strictly increasing. Nothing is interpolated, smoothed or thinned:
   every saved checkpoint is kept, and the grid equals the raw `save_t` (CPU) / `times` (alanine) of the records
@@ -142,36 +143,32 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
     seed: 1.73–2.11 kJ/mol, median 1.96. e_F′ is 10.2–11.1 kJ/mol/rad, close to the size of the reference force.
     In ψ and 2-D no bin is trusted at t = 0, so every seed has the same value there (ψ 1.915, 2-D 3.113): the flat
     estimate.
-  * e_F′ plateau at 3.5 kJ/mol/rad from 1 to 3 ps (ABF-w10: to 5 ps), then a drop at 4–5 ps (ABF-w10: 6–8 ps). This
-    matches the trusted region, stuck at 47–55 bins and then jumping to 86–97. The drop tracks the end of the bias
-    ramp in both ABF variants.
-  * **e_F rises during the ramp** to 6.6–6.7 kJ/mol at 4 ps (ABF-w10: 6.4 at 6 ps), then falls in all arms alike.
+  * e_F′ plateau at 3.5 kJ/mol/rad from 1 to 3 ps, then a drop at 4–5 ps. This matches the trusted region, stuck at
+    47–55 bins and then jumping to 86–97. The drop tracks the end of the bias ramp.
+  * **e_F rises during the ramp** to 6.6–6.7 kJ/mol at 4 ps, then falls in all arms alike.
     Over this time the PMF integrates a force that is zero on the untrusted bins (interpretation, consistent with the
     counts above). This is the UROPS "alanine ramp rise".
-  * e_ξ starts at 0.93 (every walker in C7eq). It dips at the ramp end (0.20–0.22 at 5 ps; ABF-w10 0.155 at 10 ps),
-    rebounds to 0.57–0.60 at 9 ps (ABF-w10 0.47 at 14 ps), then decays to 0.09–0.10. Every arm shows this.
+  * e_ξ starts at 0.93 (every walker in C7eq). It dips at the ramp end (0.20–0.22 at 5 ps), rebounds to 0.57–0.60
+    at 9 ps, then decays to 0.09–0.10. Every arm shows this.
   * ABF shoulder: e_F stays at 0.71–0.76 kJ/mol between 25 and 35 ps while the selection arms keep falling. Between 40
     and 50 ps ABF's e_ξ is below the selection arms' (0.099–0.108 against 0.109–0.132).
-  * Weighting reversal (supplementary `alanine_eF_uniform_weight`): with uniform weight, ABF (0.329) and ABF-w10
-    (0.318) end below the selection arms (0.396–0.408 kJ/mol). With the preregistered equilibrium weight it is the
-    other way round.
+  * Weighting reversal (supplementary `alanine_eF_uniform_weight`): with uniform weight, ABF (0.329) ends below the
+    selection arms (0.396–0.408 kJ/mol). With the preregistered equilibrium weight it is the other way round.
 * **alanine_psi (B5)**
   * e_F rises from 1.92 to 2.48 kJ/mol during the ramp and then decays only to 2.15 in every arm. e_F′ falls from 6.06
     to 3.4 at 1 ps, climbs back to 4.1–4.3 at 3–5 ps and stalls at 3.43–3.44.
   * Hidden coordinate: ψ does not drive the slow φ transition. Only 8.3–8.6 % of walkers have reached φ > 0 by
     100 ps, in every arm (`data_supplementary/alanine_psi_phi_pos.csv`).
-  * e_ξ dips to 0.118 at 7 ps, bumps to 0.14 at 13–16 ps (ABF-w10: dip 0.097 at 14 ps) and settles at 0.09–0.10,
-    near the 0.086 floor.
+  * e_ξ dips to 0.118 at 7 ps, bumps to 0.14 at 13–16 ps and settles at 0.09–0.10, near the 0.086 floor.
 * **alanine_2d (B6)**
   * e_F: 3.11 at t = 0 in every seed (flat estimate: no cell is trusted yet), peak 6.65–6.95 at
-    4–5 ps (ABF-w10: 6.3 at 7 ps), then a smooth fall to 0.54–0.55 kJ/mol, at or just below the 0.559 reference
+    4–5 ps, then a smooth fall to 0.54–0.55 kJ/mol, at or just below the 0.559 reference
     noise.
-  * e_F′: plateau at 4.1–4.7 kJ/mol/rad between 1 and 4 ps (ABF-w10: to 6 ps) and a drop at the ramp end, as in B4.
+  * e_F′: plateau at 4.1–4.7 kJ/mol/rad between 1 and 4 ps and a drop at the ramp end, as in B4.
     In the ABF record of seed 9932000 (batch file `prod_2d_b0_abf`, seeds 9932000–07), the trusted fraction of the
     97 × 97 cells (1 − `hist_untrusted_frac[:, 0]`) is 0, 0.23, 0.34, 0.48, 0.80 and 1.0 at 0, 1, 3, 4, 5 and 6 ps.
     The batch-mean `trust_frac` is 0 at t = 0 as well.
-  * e_ξ: 0.86 → dip 0.36 at 5 ps (ABF-w10: 0.35 at 10 ps) → bump 0.42–0.43 at 7–8 ps (ABF-w10: 0.40 at 12 ps) →
-    the 0.341 floor from about 20 ps.
+  * e_ξ: 0.86 → dip 0.36 at 5 ps → bump 0.42–0.43 at 7–8 ps → the 0.341 floor from about 20 ps.
 
 ## Supplementary data (`data_supplementary/`, same column format; not part of the 18 figure CSVs)
 
@@ -183,6 +180,7 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
 | `gateway_eFp_stat.csv` | e_F′ with the hard within-bin floor removed, (e_F′^stat)² = e_F′² − 0.0323² per seed (validated) | figure `figures/supplementary/gateway_eFp_floor_removed` |
 | `b2_leftwell_{eF,eFp,exi}.csv` | B2 sensitivity block, left-well start, 16 seeds | figure `figures/supplementary/b2_leftwell` |
 | `lta_r2_{eF,eFp,exi}.csv` | B3 with the R2 online stop of selection (32 seeds; the ABF columns are the primary-block ABF on the same seeds) | figure `figures/supplementary/lta_r2` |
+| `alanine_{phi,psi,2d}_<metric>_abf_w10.csv` (metric eF, eFp, exi, eF_u, tv, phi_pos) | SUPPLEMENTARY: the strong-ABF configuration ABF-w10, one arm in the same format (`t,abf_w10_median,abf_w10_q25,abf_w10_q75`), the same 32 paired seeds and grid | figures `figures/supplementary/alanine_*_with_abf_w10` |
 
 ## Experiment II (`wallclock/`)
 
@@ -190,18 +188,21 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
 |---|---|---|---|---|---|
 | gateway | fixed N = 2048 (16 pinned cores); best allocation ABF 64, Diffusion 64, Linear 128, FR 128, SMC-FR 64 (8 pinned cores) | AMD EPYC 7713 | Figure 5 grid: 240 log-spaced points from 0.001 s; fixed-view CSV to the last run end (31.5 s), best allocation to 60 s | 0.02 / 0.0055 / 0.002 (reduced energy) | final, 32 seeds per arm and view (9941300–31) |
 | lta | fixed N = 1024; best allocation ABF 32, Diffusion 256, Linear 256, FR 128, SMC-FR 128 (16 pinned cores in both views) | AMD EPYC 7713 | as gateway; fixed view to 52.3 s, best allocation to 60 s | 0.5 / 0.13 / 0.03 kJ/mol | final, 32 seeds (9942300–31) |
-| alanine_phi | fixed N = 2048; best allocation ABF 16, ABF-w10 128, Diffusion / Linear / FR / SMC-FR 1024 | NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) | 240 linear points from 0 s; fixed view to 421.8 s, best allocation to 480 s | 1.0 / 0.5 / 0.35 kJ/mol | final: 16 of 16 seeds per arm in both views, 192 of 192 records (export 2026-12-13 21:45 SGT, commit 3cac5084) |
+| alanine_phi | fixed N = 2048; best allocation ABF 16, Diffusion / Linear / FR / SMC-FR 1024 | NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) | 240 linear points from 0 s (computed over every confirmation arm, ABF-w10 included, as for Figure 5); fixed view to 421.8 s, best allocation to 480 s | 1.0 / 0.5 / 0.35 kJ/mol | final: 16 of 16 seeds per method in both views; 192 of 192 confirmation records, 32 of them ABF-w10's (export 2026-12-13 22:09 SGT, commit 7ea03138) |
 
 * Panels:
   * (a) fixed view, e_F against timed wall clock. Each seed's final value is held after its run ends (dotted); the
-    run ends are listed in `wallclock/meta/<system>.json → w_end_min / w_end_max`. W* (gateway 29 s, LTA 43 s) is
-    the fixed-view cap of the preregistered Ī_F^wall. Alanine's W* is not determined until the confirmation is
-    complete.
+    run ends are listed in `wallclock/meta/<system>.json → w_end_min / w_end_max`. W* (gateway 29 s, LTA 43 s,
+    alanine 400 s) is the fixed-view cap of the preregistered Ī_F^wall.
   * (b) best allocation, to W_cap (60 s CPU, 480 s A100).
   * (c) e_F against force evaluations, fixed view solid, best allocation dashed. CPU uses the records'
     `n_force_evals_at_save`; alanine uses N × save step.
 * The alanine t = 0 save (0 force evaluations) is in the CSVs, but a log axis cannot show it, so (c) omits it.
 * Thresholds come from `configs/paper_campaign/wallclock_*.json`. The medians on the Figure 5 grid equal
-  `results/paper_campaign/summaries/wallclock.json` (Figure 5) to its 6 printed digits for gateway and LTA
-  (validated).
+  `results/paper_campaign/summaries/wallclock.json` (Figure 5) to its 6 printed digits for all three systems, ABF-w10
+  included (validated).
+* **Supplementary ABF-w10** (alanine; secondary, descriptive): fixed view N = 2048, best allocation N = 128.
+  `wallclock/data_supplementary/alanine_phi_<view>_eF_vs_{wall,force}_abf_w10.csv` (same wall grid as the main CSV),
+  per-seed and raw files in `wallclock/per_seed_supplementary/`, meta `wallclock/meta/supplementary/alanine_phi_abf_w10.json`,
+  figure `wallclock/figures/supplementary/alanine_phi_with_abf_w10`.
 * Wall-clock values hold only for the hardware named in each figure title.

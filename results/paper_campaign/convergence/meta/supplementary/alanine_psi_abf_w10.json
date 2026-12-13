@@ -1,0 +1,677 @@
+{
+ "benchmark": "B5",
+ "block": "alanine_psi",
+ "title": "B5 alanine dipeptide, \u03be = \u03c8",
+ "status": "SUPPLEMENTARY: strong-ABF configuration ABF-w10 (secondary, descriptive; an ABF hyperparameter, not a method; every selection method uses the 5 ps ramp, so a comparison with ABF-w10 changes two things at once); final (Experiment I production, all seeds)",
+ "arms": {
+  "abf_w10": {
+   "campaign_key": "abf_w10",
+   "label": "ABF-w10",
+   "colour": "#ABABAB",
+   "linestyle": "dashed (4, 2)",
+   "n_seeds": 32
+  }
+ },
+ "seeds": {
+  "abf_w10": [
+   9931000,
+   9931001,
+   9931002,
+   9931003,
+   9931004,
+   9931005,
+   9931006,
+   9931007,
+   9931008,
+   9931009,
+   9931010,
+   9931011,
+   9931012,
+   9931013,
+   9931014,
+   9931015,
+   9931016,
+   9931017,
+   9931018,
+   9931019,
+   9931020,
+   9931021,
+   9931022,
+   9931023,
+   9931024,
+   9931025,
+   9931026,
+   9931027,
+   9931028,
+   9931029,
+   9931030,
+   9931031
+  ]
+ },
+ "config": {
+  "N": 2048,
+  "engine": "alanine.core1d_ala",
+  "base": {
+   "dt": 0.001,
+   "gamma": 1.0,
+   "temperature": 300.0,
+   "save_every": 1000,
+   "n_grid": 97,
+   "abf_estimator": "histogram",
+   "abf_hist_levels": 4,
+   "abf_hist_fixed": false,
+   "abf_min_count": 800.0,
+   "abf_bandwidth": 0.08,
+   "abf_force_clip": 200.0,
+   "abf_warmup_steps": 5000,
+   "abf_project_periodic": true,
+   "kde_bandwidth": 0.15,
+   "fr_rate": 0.05,
+   "score_clip": 2.0,
+   "fr_start_steps": 0,
+   "fr_every": 500,
+   "max_event_fraction": 0.05,
+   "lineage_reset_steps": 6000,
+   "store_accumulators": true,
+   "n_steps": 100000,
+   "n_replicas": 2048,
+   "smc_bins": 24,
+   "kde_kernel": "images"
+  },
+  "init": {
+   "kind": "c7eq",
+   "init_equil_ps": 20.0
+  },
+  "horizon_ps": 100.0,
+  "primary_window": {
+   "t0": 1.0,
+   "T": 100.0,
+   "first_save_in_window": 1.0,
+   "last_save_in_window": 100.0,
+   "n_saves_in_window": 100,
+   "rule": "I_F = trapezoid of e_F over the saves with t0 <= t <= T, divided by (last - first save in that set) (metrics.integrated / calibrate_alanine._integ)"
+  },
+  "reference": "results/alanine/reference/reference.npz (2-D MBAR); mean-force references rebuilt on NSCC from exact (frozen, xi-only) bias runs",
+  "benchmarks_json": "configs/paper_campaign/benchmarks.json",
+  "strong_abf": {
+   "abf_warmup_steps": 10000
+  }
+ },
+ "schedule": {
+  "selection_on_t": 0.0,
+  "selection_every_t": 0.5,
+  "selection_off_t": null,
+  "rate_ramp": null,
+  "abf_ramp": {
+   "t0": 0.0,
+   "t1": 5.0,
+   "abf_w10_t1": 10.0
+  },
+  "estimator_switch_t": null,
+  "markers": [
+   {
+    "t": 5.0,
+    "label": "ABF ramp ends (5 ps)",
+    "ls": "--"
+   },
+   {
+    "t": 10.0,
+    "label": "ABF-w10 ramp ends (10 ps)",
+    "ls": [
+     0,
+     [
+      4,
+      2
+     ]
+    ]
+   }
+  ],
+  "text": "selection from t = 0, every 500 steps = 0.5 ps, never stopped (fr_stop_steps = 0 means never, core1d_ala); ABF bias ramp 0-5 ps (abf_warmup_steps 5000) for every method. Supplementary ABF-w10: ramp 0-10 ps (abf_warmup_steps 10000)."
+ },
+ "frozen_knobs_per_arm": {
+  "abf_w10": [
+   {
+    "method": "abf",
+    "fr_rate": 0.05,
+    "kde_bandwidth": 0.15,
+    "laplacian_scale": 1.0,
+    "smc_bins": 24,
+    "fr_every": 500,
+    "fr_start_steps": 0,
+    "fr_stop_steps": 0,
+    "max_event_fraction": 0.05,
+    "score_clip": 2.0,
+    "abf_warmup_steps": 10000,
+    "abf_estimator": "histogram",
+    "abf_min_count": 800.0,
+    "abf_hist_levels": 4,
+    "abf_force_clip": 200.0,
+    "abf_bandwidth": 0.08,
+    "lineage_reset_steps": 6000,
+    "kde_kernel": "images",
+    "n_replicas": 2048,
+    "dt": 0.001,
+    "save_every": 1000,
+    "n_steps": 100000,
+    "temperature": 300.0,
+    "gamma": 1.0,
+    "init": "c7eq",
+    "frozen_label": ""
+   }
+  ]
+ },
+ "frozen_selection": {
+  "source": "results/paper_campaign/calibration/frozen.json",
+  "sha256": "f4d659f252d37436f8818708da03745892218b8a5517c7b930c9f55007b8c447",
+  "arms": {
+   "abf_w10": {
+    "frozen_json": null,
+    "effective_knobs": {
+     "dt": 0.001,
+     "gamma": 1.0,
+     "temperature": 300.0,
+     "save_every": 1000,
+     "n_grid": 97,
+     "abf_estimator": "histogram",
+     "abf_hist_levels": 4,
+     "abf_hist_fixed": false,
+     "abf_min_count": 800.0,
+     "abf_bandwidth": 0.08,
+     "abf_force_clip": 200.0,
+     "abf_warmup_steps": 10000,
+     "abf_project_periodic": true,
+     "kde_bandwidth": 0.15,
+     "fr_rate": 0.05,
+     "score_clip": 2.0,
+     "fr_start_steps": 0,
+     "fr_every": 500,
+     "max_event_fraction": 0.05,
+     "lineage_reset_steps": 6000,
+     "store_accumulators": true,
+     "n_steps": 100000,
+     "n_replicas": 2048,
+     "smc_bins": 24,
+     "kde_kernel": "images",
+     "method": "abf"
+    }
+   }
+  }
+ },
+ "provenance": {
+  "runs": {
+   "abf_w10": {
+    "git": [
+     {
+      "commit": "2f624382aa129d1b8ebc0b39180e91bf34c3de95",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     }
+    ],
+    "knobs": [
+     {
+      "method": "abf",
+      "fr_rate": 0.05,
+      "kde_bandwidth": 0.15,
+      "laplacian_scale": 1.0,
+      "smc_bins": 24,
+      "fr_every": 500,
+      "fr_start_steps": 0,
+      "fr_stop_steps": 0,
+      "max_event_fraction": 0.05,
+      "score_clip": 2.0,
+      "abf_warmup_steps": 10000,
+      "abf_estimator": "histogram",
+      "abf_min_count": 800.0,
+      "abf_hist_levels": 4,
+      "abf_force_clip": 200.0,
+      "abf_bandwidth": 0.08,
+      "lineage_reset_steps": 6000,
+      "kde_kernel": "images",
+      "n_replicas": 2048,
+      "dt": 0.001,
+      "save_every": 1000,
+      "n_steps": 100000,
+      "temperature": 300.0,
+      "gamma": 1.0,
+      "init": "c7eq",
+      "frozen_label": ""
+     }
+    ],
+    "config_hash": [
+     "df2f5cb2e988",
+     "065b4fb3d43c"
+    ],
+    "param_hash": [
+     "6ffd00dc241f"
+    ],
+    "device": [
+     "cuda"
+    ],
+    "dtype": [
+     "float64"
+    ],
+    "files": [
+     {
+      "run_id": "prod_psi_b0_abf_w10__abf__c7eq__N2048__T100000__ns16__34717fdf42cb",
+      "npz": "results/paper_campaign/alanine/prod_psi_b0_abf_w10/raw/prod_psi_b0_abf_w10__abf__c7eq__N2048__T100000__ns16__34717fdf42cb.npz",
+      "sha256": "8a8fe2718f193a4fc4eab07fd64ec8dfc3547c6ab315af4a0f5b7fe58ccd157c",
+      "seeds": [
+       9931000,
+       9931001,
+       9931002,
+       9931003,
+       9931004,
+       9931005,
+       9931006,
+       9931007,
+       9931008,
+       9931009,
+       9931010,
+       9931011,
+       9931012,
+       9931013,
+       9931014,
+       9931015
+      ]
+     },
+     {
+      "run_id": "prod_psi_b1_abf_w10__abf__c7eq__N2048__T100000__ns16__fc6accbfcf77",
+      "npz": "results/paper_campaign/alanine/prod_psi_b1_abf_w10/raw/prod_psi_b1_abf_w10__abf__c7eq__N2048__T100000__ns16__fc6accbfcf77.npz",
+      "sha256": "b203626465a833ddbd15610ac0356ef152498af14a6e8998d40d6bb79d75a361",
+      "seeds": [
+       9931016,
+       9931017,
+       9931018,
+       9931019,
+       9931020,
+       9931021,
+       9931022,
+       9931023,
+       9931024,
+       9931025,
+       9931026,
+       9931027,
+       9931028,
+       9931029,
+       9931030,
+       9931031
+      ]
+     }
+    ]
+   }
+  },
+  "reference": {
+   "path": "results/alanine/reference/reference.npz",
+   "sha256": "1615eb28a49bf60351a1cb7b92114ea27c149b00acc77c9dde780b6f6ff7298d",
+   "mean_force_path": "results/paper_campaign/alanine/reference/mean_force_ref.npz",
+   "mean_force_sha256": "b5fb911ae27a78941d91edff9387b8ff193c7d03aca81c4ca334a3bc341b528b",
+   "kind": "2-D umbrella / MBAR free energy (1-D: its marginal); mean force: campaign frozen-bias reference (mean_force_ref.npz)"
+  },
+  "exporter": {
+   "script": "scripts/paper_campaign/convergence.py export",
+   "commit": "92c56f04",
+   "data_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao",
+   "host": "x1001c0s0b0n0",
+   "cpu": "AMD EPYC 7713 64-Core Processor",
+   "procs": 16,
+   "pbs_job": "26484933.pbs101",
+   "python": "3.12.15",
+   "numpy": "2.5.4",
+   "mini": false,
+   "pool_wall_s": 53.73616147041321,
+   "started_utc": "2026-12-13T09:26:24Z"
+  },
+  "build": {
+   "script": "scripts/paper_campaign/convergence.py build",
+   "commit": "9cb15126951902a480b9c925df6f26a6ce79846e",
+   "utc": "2026-12-13T14:19:35Z"
+  },
+  "table1": "results/paper_campaign/analysis/prod/table1.json",
+  "table1_sha256": "db44f7628e92a2cf20fea4793c6473b9525425582a76a059dcd324c3a774727a"
+ },
+ "definitions": {
+  "e_F": "free-energy error per save: gateway / LTA / B2 the accepted scorers of metrics.errors (gateway RMS on the 151 eval nodes of [-1.5, 1.5] after centring; LTA RMS over 180 bins after removing the mean difference; B2 centred domain-RMS on [-2.5, 2.5]); alanine aligned L2 against the MBAR reference (calibrate_alanine._refs / summarise), equilibrium weight (8 kT mask) and, as e_F_u, uniform weight",
+  "e_Fp": "mean-force error per save: gateway / LTA / B2 the scorers' e_F' (gateway function-space RMS with the hard within-bin floor 0.0323; LTA RMS of Gamma - gamma_ref over 180 bins; B2 domain-RMS of Gamma - F'_ref including the piecewise-constant floor); alanine 1-D: the engine's bin mean force (= cumulative acc_fs / acc_cs), centred, against the centred campaign reference mean force (mean_force_ref.npz, frozen-bias runs, window [10, 100] ps), RMS with the normalised equilibrium weight; alanine 2-D: the spectral gradient of the PMF estimate (the applied, projected field) against the campaign 2-D reference bin mean force, vector RMS with the normalised equilibrium weight on the 8 kT mask (analyze_alanine_burnin.errors, with the campaign references)",
+  "e_xi": "e_xi(t) = ||p_t - u||_{L2(domain)} = sqrt(sum_k (c_k / (N w) - 1/|D|)^2 w), from the walkers' INSTANTANEOUS histogram c_k at the save (counts of the N current replicas on the K equal cells of width [area] w covering the domain D of measure |D|), against the UNIFORM density u = 1/|D| (the selection target of every method); the UROPS 2026 definition (deliverables/UROPS_2026/scripts/common.l2_to_uniform). Raw counts, no smoothing; ABF arms included (they do not select).",
+  "I_F": "(T - t0)^-1 int_t0^T e_F dt, trapezoid over the saves in the primary window (metrics.integrated / calibrate_alanine._integ): exactly the Table 1 statistic",
+  "statistics": "median and 25th / 75th percentiles ACROSS SEEDS of the per-seed error at every saved checkpoint (numpy percentile, linear interpolation); not confidence bounds",
+  "tv": "marginal diagnostic: total variation 0.5 sum_k |p_k - q_k| of the instantaneous walker histogram of xi on coarse cells against the uniform target (the selection target of every method): gateway, LTA 18 cells of 10 ABF bins, B2 12 cells of 10 bins (eqb_metrics.coarse_bins / tv_to_uniform; floor = exact E[TV] of N iid uniform draws, eqb_metrics.tv_floor); alanine 24 cells of ~15 deg (1-D) and 12 x 12 cells (2-D) (analyze_alanine_burnin.tv_uniform, floor by its normal approximation)",
+  "e_F_u": "alanine e_F with UNIFORM weight: 1-D on the reference's finite support, 2-D on the 8 kT mask (calibrate_alanine._refs: weights 'uniform8'); same alignment",
+  "phi_pos": "alanine: walker fraction with phi > 0 (phi run: marg_hist; psi run: joint_hist summed over psi; 2-D: marg_hist summed over psi); C7ax = the engine's basin_frac[..., 2]"
+ },
+ "units": {
+  "t": "ps",
+  "eF": "kJ/mol",
+  "eFp": "kJ/mol/rad",
+  "exi": "rad^-1/2"
+ },
+ "marginal": {
+  "type": "instantaneous replica histogram (raw counts of the N current walkers at the save; no smoothing, not interval-averaged)",
+  "cells": 97,
+  "cell_width": 0.06477510625958337,
+  "domain": "psi on the circle [-pi, pi), 97 equal bins",
+  "domain_measure": 6.283185307179586,
+  "u": 0.15915494309189535,
+  "N": 2048,
+  "source": "marg_hist (engine: counts / N stored as float32; reconstructed counts rint(p N) are integers to 0.0e+00 and sum to N)"
+ },
+ "floors": {
+  "exi": [
+   {
+    "value": 0.08637353736783387,
+    "label": "finite-N floor",
+    "kind": "finite-N multinomial floor: sqrt((1 - 1/K) / (N w)) = RMS of ||p_hat - u|| for N independent exactly-uniform walkers on the K equal cells (not a hard bound: a selection method that equalises occupancy can sit slightly below it)",
+    "N": 2048,
+    "K": 97,
+    "w": 0.06477510625958337,
+    "drawn": true
+   }
+  ],
+  "eF": [
+   {
+    "value": 0.26694894499848115,
+    "label": "reference noise",
+    "drawn": true,
+    "kind": "median over 200 bootstrap replicates of the reference of the aligned, equilibrium-weighted L2 between replicate and point estimate (the 1-D marginal of the 2-D MBAR reference, propagated replicate by replicate)",
+    "source": "deliverables/UROPS_2026_Alanine_CV/data/reference/reference_1d.json profiles.psi.eF_reference_noise_floor_median",
+    "same_reference_and_weight_as_campaign": true
+   }
+  ],
+  "eFp": [
+   {
+    "value": 0.028194031452579465,
+    "label": "reference noise",
+    "drawn": true,
+    "kind": "sqrt(sum_k w_k se_k^2): the campaign mean-force reference's standard error (mean_force_ref.npz, frozen-bias runs) with the normalised equilibrium weight of the e_F' read-out"
+   }
+  ]
+ },
+ "checks": {
+  "marg_hist_count_max_dev": 0.0,
+  "reference_1d_psi_F_max_dev_after_shift": 8.698654625929061e-16,
+  "reference_1d_psi_eq_weight_max_dev": 6.938893903907228e-18,
+  "reference_1d_psi_mask_equal": true
+ },
+ "time_grid": {
+  "n": 101,
+  "first": 0.0,
+  "last": 100.0,
+  "window": {
+   "t0": 1.0,
+   "T": 100.0,
+   "first_save_in_window": 1.0,
+   "last_save_in_window": 100.0,
+   "n_saves_in_window": 100,
+   "rule": "I_F = trapezoid of e_F over the saves with t0 <= t <= T, divided by (last - first save in that set) (metrics.integrated / calibrate_alanine._integ)"
+  },
+  "note": "every row is a checkpoint the engine saved (no interpolation, smoothing or thinning); the three panels and all arms share this grid"
+ },
+ "files": {
+  "eF": "results/paper_campaign/convergence/data_supplementary/alanine_psi_eF_abf_w10.csv",
+  "eFp": "results/paper_campaign/convergence/data_supplementary/alanine_psi_eFp_abf_w10.csv",
+  "exi": "results/paper_campaign/convergence/data_supplementary/alanine_psi_exi_abf_w10.csv",
+  "eF_u": "results/paper_campaign/convergence/data_supplementary/alanine_psi_eF_u_abf_w10.csv",
+  "tv": "results/paper_campaign/convergence/data_supplementary/alanine_psi_tv_abf_w10.csv",
+  "phi_pos": "results/paper_campaign/convergence/data_supplementary/alanine_psi_phi_pos_abf_w10.csv"
+ },
+ "figures": [
+  "results/paper_campaign/convergence/figures/supplementary/alanine_psi_with_abf_w10.pdf",
+  "results/paper_campaign/convergence/figures/supplementary/alanine_psi_with_abf_w10.png"
+ ],
+ "reproduced_statistics": {
+  "arms": {
+   "abf_w10": {
+    "n": 32,
+    "I_F_quartiles_from_csv": [
+     2.210770968219697,
+     2.2151848824722227,
+     2.2211781410467175
+    ],
+    "e_F_T_quartiles_from_csv": [
+     2.1536125035,
+     2.1590393050000003,
+     2.1624507765
+    ],
+    "table1_I_F_quartiles": [
+     2.2107709682005847,
+     2.21518488248938,
+     2.2211781410382234
+    ],
+    "table1_e_F_T_quartiles": [
+     2.1536125036944798,
+     2.1590393053564707,
+     2.1624507765042633
+    ],
+    "max_rel_dev_I_F": 8.645068891904806e-12,
+    "max_rel_dev_e_F_T": 1.6510603019697679e-10
+   }
+  },
+  "secondary": [
+   {
+    "method": "fr",
+    "ref": "abf_w10",
+    "table1_block": "alanine_psi_vs_w10",
+    "median_G_from_csv": 0.0012735037044124579,
+    "wins_from_csv": 11,
+    "table1_median_G": 0.001273503720704042,
+    "table1_ci": [
+     -0.00016168566554932676,
+     0.0033029863522573313
+    ],
+    "wins": 11,
+    "n": 32,
+    "abs_dev": 1.6291584184133234e-11
+   },
+   {
+    "method": "linear",
+    "ref": "abf_w10",
+    "table1_block": "alanine_psi_vs_w10",
+    "median_G_from_csv": 0.0017415603038919065,
+    "wins_from_csv": 10,
+    "table1_median_G": 0.001741560299949244,
+    "table1_ci": [
+     0.00037747418316318957,
+     0.003629562656059737
+    ],
+    "wins": 10,
+    "n": 32,
+    "abs_dev": 3.942662602646196e-12
+   },
+   {
+    "method": "diffusion",
+    "ref": "abf_w10",
+    "table1_block": "alanine_psi_vs_w10",
+    "median_G_from_csv": 0.0013480960043920581,
+    "wins_from_csv": 12,
+    "table1_median_G": 0.0013480960177204094,
+    "table1_ci": [
+     -0.00026406797582204317,
+     0.004006230829138282
+    ],
+    "wins": 12,
+    "n": 32,
+    "abs_dev": 1.3328351226513102e-11
+   },
+   {
+    "method": "smc_fr",
+    "ref": "abf_w10",
+    "table1_block": "alanine_psi_vs_w10",
+    "median_G_from_csv": 0.0011295887844813956,
+    "wins_from_csv": 11,
+    "table1_median_G": 0.0011295887666941393,
+    "table1_ci": [
+     -8.704542336303569e-05,
+     0.0031406013871243584
+    ],
+    "wins": 11,
+    "n": 32,
+    "abs_dev": 1.7787256259907402e-11
+   },
+   {
+    "method": "abf_w10",
+    "ref": "abf",
+    "table1_block": "alanine_psi_vs_w10",
+    "median_G_from_csv": -0.001717838795772661,
+    "wins_from_csv": 20,
+    "table1_median_G": -0.0017178387974915326,
+    "table1_ci": [
+     -0.003280920231503371,
+     0.0009988912120661403
+    ],
+    "wins": 20,
+    "n": 32,
+    "abs_dev": 1.718871572853331e-12
+   }
+  ]
+ },
+ "crossing_levels": {
+  "levels": [
+   [
+    "loose",
+    4.3029772368797765
+   ],
+   [
+    "mid",
+    2.6893607730498603
+   ],
+   [
+    "strict",
+    2.1514886184398883
+   ]
+  ],
+  "rule": "multiples 2, 1.25, 1 of ABF's Table 1 median e_F(T) = 2.151 (rule fixed before reading the curves)",
+  "crossings": {
+   "abf_w10": {
+    "loose": {
+     "level": 4.3029772368797765,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "mid": {
+     "level": 2.6893607730498603,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "strict": {
+     "level": 2.1514886184398883,
+     "first_t": 0.0,
+     "persistent_t": "inf"
+    }
+   }
+  }
+ },
+ "checkpoints": {
+  "indices": [
+   1,
+   10,
+   25,
+   50,
+   100
+  ],
+  "values": {
+   "eF": {
+    "abf_w10": [
+     {
+      "t": 1.0,
+      "median": 1.848965881,
+      "q25": 1.764870851,
+      "q75": 1.888419838
+     },
+     {
+      "t": 10.0,
+      "median": 2.344958786,
+      "q25": 2.339559395,
+      "q75": 2.355476184
+     },
+     {
+      "t": 25.0,
+      "median": 2.250930035,
+      "q25": 2.242657463,
+      "q75": 2.255616394
+     },
+     {
+      "t": 50.0,
+      "median": 2.202907521,
+      "q25": 2.199075848,
+      "q75": 2.206574613
+     },
+     {
+      "t": 100.0,
+      "median": 2.159039305,
+      "q25": 2.153612504,
+      "q75": 2.162450777
+     }
+    ]
+   },
+   "eFp": {
+    "abf_w10": [
+     {
+      "t": 1.0,
+      "median": 3.20917404,
+      "q25": 3.031604727,
+      "q75": 3.404025017
+     },
+     {
+      "t": 10.0,
+      "median": 3.893181572,
+      "q25": 3.854649804,
+      "q75": 3.920368321
+     },
+     {
+      "t": 25.0,
+      "median": 3.677626658,
+      "q25": 3.667304043,
+      "q75": 3.686519573
+     },
+     {
+      "t": 50.0,
+      "median": 3.552262259,
+      "q25": 3.545034463,
+      "q75": 3.562488324
+     },
+     {
+      "t": 100.0,
+      "median": 3.442652253,
+      "q25": 3.434069464,
+      "q75": 3.453079364
+     }
+    ]
+   },
+   "exi": {
+    "abf_w10": [
+     {
+      "t": 1.0,
+      "median": 0.4954264992,
+      "q25": 0.4898528278,
+      "q75": 0.5008811953
+     },
+     {
+      "t": 10.0,
+      "median": 0.1211511125,
+      "q25": 0.1160861243,
+      "q75": 0.1250238702
+     },
+     {
+      "t": 25.0,
+      "median": 0.1100726678,
+      "q25": 0.1076552219,
+      "q75": 0.1127392104
+     },
+     {
+      "t": 50.0,
+      "median": 0.0960553828,
+      "q25": 0.09319631625,
+      "q75": 0.0996181912
+     },
+     {
+      "t": 100.0,
+      "median": 0.09751931205,
+      "q25": 0.09541952552,
+      "q75": 0.1012688997
+     }
+    ]
+   }
+  }
+ }
+}
