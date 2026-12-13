@@ -1,0 +1,25 @@
+#!/bin/bash
+# CPU task of the paper campaign (docs/paper_campaign/).  numba engines in the uv env `ltafl`
+# (scripts/laplacian_baselines/nscc/env.sh); a task may source scripts/nscc_a100_alanine/env.sh in a subshell for the
+# torch / OpenMM alanine engines (CPU).
+#   qsub -P personal-e1297740 -l select=1:ncpus=128:mem=200gb -l walltime=04:00:00 \
+#        -v TASK=scripts/paper_campaign/nscc/tasks/<task>.sh scripts/paper_campaign/nscc/cpu_task.pbs
+# Never edit a TASK script while a job runs it (bash reads it incrementally): pass variations with -v.
+#PBS -N pc_cpu
+#PBS -q normal
+#PBS -l select=1:ncpus=128:mem=200gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -o /scratch/users/nus/e1297740/logs/
+set -uo pipefail
+: "${TASK:?pass TASK via qsub -v}"
+source /scratch/users/nus/e1297740/ABF-Fisher-Rao/scripts/laplacian_baselines/nscc/env.sh
+export NPROCS=${NCPUS:-$(nproc)}
+JOB=${PBS_JOBID%%.*}
+export PC_JOB=$JOB
+LOG=$LB_LOGS/pc_$(basename "$TASK" .sh)_${JOB}.log
+echo "job $PBS_JOBID task $TASK host $(hostname) ncpus $NPROCS cpu '$(lscpu | sed -n 's/^Model name: *//p')' start $(date -u +%FT%TZ) commit $(cut -c1-8 "$LB_ROOT/.git/$(sed s/ref:\ // "$LB_ROOT/.git/HEAD")" 2>/dev/null)" | tee "$LOG"
+bash "$TASK" 2>&1 | tee -a "$LOG"
+rc=${PIPESTATUS[0]}
+echo "TASK_EXIT $rc $(date -u +%FT%TZ)" | tee -a "$LOG"
+exit $rc

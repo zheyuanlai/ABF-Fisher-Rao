@@ -1,0 +1,128 @@
+{
+ "generator": "scripts/paper_campaign/analyze.py",
+ "commit": "b643cf63",
+ "data_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao",
+ "host": "x1001c3s2b0n0",
+ "cpu": "AMD EPYC 7713 64-Core Processor",
+ "procs": 16,
+ "pbs_job": "26481989.pbs101",
+ "python": "3.12.15",
+ "numpy": "2.5.4",
+ "mini": false,
+ "started_utc": "2026-12-13T07:28:33Z",
+ "pool_wall_s": 54.849071979522705,
+ "profile_times": {
+  "gateway": [
+   0.5,
+   1.0,
+   2.0,
+   4.0,
+   10.0,
+   40.0
+  ],
+  "lta": [
+   6.0,
+   12.0,
+   30.0,
+   60.0
+  ],
+  "b2": [
+   10.0,
+   25.0,
+   50.0,
+   100.0,
+   200.0
+  ],
+  "alanine": [
+   5.0,
+   10.0,
+   25.0,
+   50.0,
+   100.0
+  ]
+ },
+ "tv_cells": {
+  "gateway": 18,
+  "lta": 18,
+  "b2": 12
+ },
+ "alanine_reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/alanine/reference/reference.npz",
+ "verify": {
+  "max_rel_dev_quartiles": 0.0,
+  "max_abs_dev_median_G": 1.1102230246251565e-16,
+  "passed": true
+ },
+ "n_runs": {
+  "alanine_phi": {
+   "abf": 32,
+   "abf_w10": 32,
+   "fr": 32,
+   "laplacian": 32,
+   "linear": 32,
+   "smc": 32
+  },
+  "alanine_psi": {
+   "abf": 32,
+   "abf_w10": 32,
+   "fr": 32,
+   "laplacian": 32,
+   "linear": 32,
+   "smc": 32
+  },
+  "alanine_2d": {
+   "abf": 32,
+   "abf_w10": 32,
+   "fr": 32,
+   "laplacian": 32,
+   "linear": 32,
+   "smc": 32
+  },
+  "gateway": {
+   "abf": 32,
+   "fr": 32,
+   "laplacian": 32,
+   "linear": 32,
+   "smc": 32
+  },
+  "b2": {
+   "abf": 32,
+   "fr": 32,
+   "laplacian": 32,
+   "linear": 32,
+   "smc": 32
+  },
+  "lta": {
+   "abf": 32,
+   "fr": 32,
+   "laplacian": 32,
+   "linear": 32,
+   "smc": 32
+  },
+  "b2_leftwell": {
+   "abf": 16,
+   "fr": 16,
+   "laplacian": 16,
+   "linear": 16,
+   "smc": 16
+  },
+  "lta_r2": {
+   "fr": 32,
+   "laplacian": 32,
+   "linear": 32,
+   "smc": 32
+  }
+ },
+ "definitions": {
+  "e_F": "free-energy error per save: gateway / LTA / B2 the accepted scorers of metrics.errors (gateway RMS on the 151 eval nodes of [-1.5, 1.5] after centring; LTA RMS over 180 bins after removing the mean difference; B2 centred domain-RMS on [-2.5, 2.5]); alanine aligned L2 against the MBAR reference (calibrate_alanine._refs / summarise), equilibrium weight (8 kT mask) and, as e_F_u, uniform weight",
+  "I_F": "(T - t0)^-1 int_t0^T e_F dt, trapezoid over the saves in the primary window (metrics.integrated / calibrate_alanine._integ): exactly the Table 1 statistic",
+  "e_Fp": "mean-force error per save: gateway / LTA / B2 the scorers' e_F' (gateway function-space RMS with the hard within-bin floor 0.0323; LTA RMS of Gamma - gamma_ref over 180 bins; B2 domain-RMS of Gamma - F'_ref including the piecewise-constant floor); alanine 1-D: the engine's bin mean force (= cumulative acc_fs / acc_cs), centred, against the centred campaign reference mean force (mean_force_ref.npz, frozen-bias runs, window [10, 100] ps), RMS with the normalised equilibrium weight; alanine 2-D: the spectral gradient of the PMF estimate (the applied, projected field) against the campaign 2-D reference bin mean force, vector RMS with the normalised equilibrium weight on the 8 kT mask (analyze_alanine_burnin.errors, with the campaign references)",
+  "e_Fp_stat": "gateway only: e_F' without its within-bin floor (eqb_metrics.GatewayScorer.stat_error), so e_Fp^2 = e_Fp_stat^2 + 0.0323^2",
+  "tv": "marginal diagnostic: total variation 0.5 sum_k |p_k - q_k| of the instantaneous walker histogram of xi on coarse cells against the uniform target (the selection target of every method): gateway, LTA 18 cells of 10 ABF bins, B2 12 cells of 10 bins (eqb_metrics.coarse_bins / tv_to_uniform; floor = exact E[TV] of N iid uniform draws, eqb_metrics.tv_floor); alanine 24 cells of ~15 deg (1-D) and 12 x 12 cells (2-D) (analyze_alanine_burnin.tv_uniform, floor by its normal approximation)",
+  "representative seed": "per (block, arm) the seed whose I_F is the lower median (rank (n - 1) // 2 of n)",
+  "aligned error profile D": "estimate minus reference after removing the scorer's own offset: gateway mean over the eval nodes, LTA mean over bins, B2 domain mean, alanine equilibrium-weighted mean over the 8 kT mask (NaN outside the mask)",
+  "far fraction": "gateway: instantaneous fraction of walkers in the right well x > 0.5 (target 0.361 under the uniform marginal); LTA: fraction in the window |z| < 1.5 A (target 0.252); establishment = first save after which the fraction stays >= half the target (eqb_metrics' rule)",
+  "barrier": "LTA: max - min of the free-energy estimate (eqb_metrics.lta_estimator) per save",
+  "b2 channels": "B2: fractions of all walkers in the gate |x| <= 0.5 with y > 0.9 (upper channel) or y < 0.519 (lower); share = upper / (upper + lower)",
+  "hidden phi": "alanine: walker fraction with phi > 0 (phi run: marg_hist; psi run: joint_hist summed over psi; 2-D: marg_hist summed over psi); C7ax = the engine's basin_frac[..., 2]"
+ }
+}

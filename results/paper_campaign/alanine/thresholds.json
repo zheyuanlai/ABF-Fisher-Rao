@@ -1,0 +1,121 @@
+{
+ "rule": "Alanine phi W_eps thresholds of Experiment II, by the predeclared rule (plan section 6.5, PREREGISTRATION section 6):\na candidate eps is admissible iff eps >= 1.5 x the reference noise floor of the equilibrium-weighted e_F (0.20 kJ/mol,\nAUDIT.md section 4) and at least half of the historical NSCC ABF phi runs (results/alanine_marginal/L_abf, 16 seeds,\nN 2048, 100 ps) reach it persistently (e_F <= eps at every save from some save on).  Candidates 1.0 / 0.5 / 0.25; if\n0.25 fails, 0.35 (the A100 study's strict threshold) replaces it.  Login node (reads one npz).",
+ "source": "results/alanine_marginal/L_abf/raw/L_abf__abf__c7eq__N2048__T100000__ns16__5c763658f4c0.npz",
+ "weight": "equilibrium",
+ "e_F_T": {
+  "median": 0.28779351510165513,
+  "min": 0.2468196182308133,
+  "max": 0.33565938398559936
+ },
+ "candidates": [
+  {
+   "eps": 1.0,
+   "floor_ok": true,
+   "persistent": 16,
+   "seeds": 16,
+   "reach_ok": true,
+   "W_ps": [
+    19.0,
+    19.0,
+    18.0,
+    18.0,
+    17.0,
+    18.0,
+    18.0,
+    19.0,
+    19.0,
+    18.0,
+    18.0,
+    18.0,
+    19.0,
+    19.0,
+    18.0,
+    18.0
+   ],
+   "admissible": true
+  },
+  {
+   "eps": 0.5,
+   "floor_ok": true,
+   "persistent": 16,
+   "seeds": 16,
+   "reach_ok": true,
+   "W_ps": [
+    65.0,
+    63.0,
+    56.0,
+    55.0,
+    45.0,
+    49.0,
+    52.0,
+    57.0,
+    64.0,
+    56.0,
+    54.0,
+    54.0,
+    61.0,
+    53.0,
+    55.0,
+    53.0
+   ],
+   "admissible": true
+  },
+  {
+   "eps": 0.35,
+   "floor_ok": true,
+   "persistent": 16,
+   "seeds": 16,
+   "reach_ok": true,
+   "W_ps": [
+    92.0,
+    94.0,
+    81.0,
+    83.0,
+    67.0,
+    74.0,
+    72.0,
+    80.0,
+    90.0,
+    80.0,
+    78.0,
+    85.0,
+    84.0,
+    73.0,
+    82.0,
+    72.0
+   ],
+   "admissible": true
+  },
+  {
+   "eps": 0.25,
+   "floor_ok": false,
+   "persistent": 1,
+   "seeds": 16,
+   "reach_ok": false,
+   "W_ps": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    99.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "admissible": false
+  }
+ ],
+ "frozen": [
+  1.0,
+  0.5,
+  0.35
+ ]
+}

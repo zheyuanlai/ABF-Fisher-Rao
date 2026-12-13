@@ -41,6 +41,33 @@ def wrapped_gaussian_kernel_matrix(grid, bandwidth):
     return torch.exp(-0.5 * (d / max(float(bandwidth), EPS)) ** 2)
 
 
+def wrapped_gaussian_kernel_matrix_images(grid, bandwidth, n_sigma=12.0):
+    """Paper campaign (2026-12-13), opt-in: the wrapped Gaussian SUMMED over every 2 pi image within n_sigma
+    bandwidths, i.e. the exact periodic heat kernel (unnormalised, the same convention as
+    wrapped_gaussian_kernel_matrix, which keeps only the nearest image and is wrong at bandwidths ~ 1 rad)."""
+    bw = max(float(bandwidth), EPS)
+    d = circular_distance(grid[:, None], grid[None, :])
+    M = int(math.ceil(n_sigma * bw / TWO_PI)) + 1
+    K = torch.zeros_like(d)
+    for m in range(-M, M + 1):
+        K = K + torch.exp(-0.5 * ((d + TWO_PI * m) / bw) ** 2)
+    return K
+
+
+def kernel_matrix(grid, bandwidth, kind="historical"):
+    """'historical' -> wrapped_gaussian_kernel_matrix; 'images' -> wrapped_gaussian_kernel_matrix_images."""
+    if kind == "historical":
+        return wrapped_gaussian_kernel_matrix(grid, bandwidth)
+    if kind == "images":
+        return wrapped_gaussian_kernel_matrix_images(grid, bandwidth)
+    raise ValueError(f"kde kernel must be 'historical' or 'images', not {kind!r}")
+
+
+def periodic_laplacian(p, dphi):
+    """Three-point periodic second difference along the last axis."""
+    return (torch.roll(p, 1, -1) - 2.0 * p + torch.roll(p, -1, -1)) / (dphi * dphi)
+
+
 def bin_counts(phi, n_grid):
     """Histogram counts of ``phi`` (``(..., M)``) into ``n_grid`` circular bins -> ``(..., n_grid)``."""
     dphi = TWO_PI / n_grid

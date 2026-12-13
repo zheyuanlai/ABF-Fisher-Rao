@@ -14,13 +14,15 @@ import traceback
 for _k in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ.setdefault(_k, "1")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "paper_campaign"))
 
 
 def main():
     launch = float(os.environ.get("ALA_LAUNCH_EPOCH", time.time()))
     job = json.loads(sys.argv[1])
     out_root = sys.argv[sys.argv.index("--out-root") + 1] if "--out-root" in sys.argv else None
-    import ala_common as AC
+    import importlib
+    AC = importlib.import_module(os.environ.get("ALA_COMMON") or "ala_common")
     try:
         if job["kind"] == "init":
             t = time.time()

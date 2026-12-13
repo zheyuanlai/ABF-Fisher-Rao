@@ -1,0 +1,181 @@
+{
+ "check": "bitwise regression (numba) vs base 1b98401a",
+ "passed": true,
+ "rows": [
+  {
+   "engine": "gateway",
+   "method": "abf",
+   "bitwise": true,
+   "differing": [],
+   "events": 0
+  },
+  {
+   "engine": "gateway",
+   "method": "fr",
+   "bitwise": true,
+   "differing": [],
+   "events": 20
+  },
+  {
+   "engine": "gateway",
+   "method": "laplacian",
+   "bitwise": true,
+   "differing": [],
+   "events": 33
+  },
+  {
+   "engine": "gateway",
+   "method": "linear",
+   "cfg": {},
+   "new_arm": true,
+   "events": 75,
+   "finite": true
+  },
+  {
+   "engine": "gateway",
+   "method": "smc",
+   "cfg": {},
+   "new_arm": true,
+   "events": 10,
+   "finite": true
+  },
+  {
+   "engine": "gateway",
+   "method": "fr",
+   "cfg": {
+    "kde_kernel": "images",
+    "eta": 0.5
+   },
+   "new_arm": true,
+   "events": 21,
+   "finite": true
+  },
+  {
+   "engine": "gateway",
+   "method": "laplacian",
+   "cfg": {
+    "kde_kernel": "images",
+    "eta": 0.5,
+    "laplacian_scale": 0.5
+   },
+   "new_arm": true,
+   "events": 7,
+   "finite": true
+  },
+  {
+   "engine": "lta",
+   "method": "abf",
+   "bitwise": true,
+   "differing": [],
+   "events": 0
+  },
+  {
+   "engine": "lta",
+   "method": "fr",
+   "bitwise": true,
+   "differing": [],
+   "events": 46
+  },
+  {
+   "engine": "lta",
+   "method": "laplacian",
+   "bitwise": true,
+   "differing": [],
+   "events": 292
+  },
+  {
+   "engine": "lta",
+   "method": "linear",
+   "cfg": {},
+   "new_arm": true,
+   "events": 82,
+   "finite": true
+  },
+  {
+   "engine": "lta",
+   "method": "smc",
+   "cfg": {},
+   "new_arm": true,
+   "events": 66,
+   "finite": true
+  },
+  {
+   "engine": "lta",
+   "method": "fr",
+   "cfg": {
+    "kde_kernel": "images",
+    "kde_bandwidth": 1.2
+   },
+   "new_arm": true,
+   "events": 2,
+   "finite": true
+  },
+  {
+   "engine": "lta",
+   "method": "laplacian",
+   "cfg": {
+    "kde_kernel": "images",
+    "kde_bandwidth": 1.2,
+    "laplacian_scale": 1.0
+   },
+   "new_arm": true,
+   "events": 5,
+   "finite": true
+  },
+  {
+   "engine": "b2",
+   "method": "abf",
+   "bitwise": true,
+   "differing": [],
+   "events": 0
+  },
+  {
+   "engine": "b2",
+   "method": "fr",
+   "bitwise": true,
+   "differing": [],
+   "events": 501
+  },
+  {
+   "engine": "b2",
+   "method": "linear",
+   "cfg": {},
+   "new_arm": true,
+   "events": 536,
+   "finite": true
+  },
+  {
+   "engine": "b2",
+   "method": "laplacian",
+   "cfg": {
+    "laplacian_scale": 0.5
+   },
+   "new_arm": true,
+   "events": 3180,
+   "finite": true
+  },
+  {
+   "engine": "b2",
+   "method": "smc",
+   "cfg": {},
+   "new_arm": true,
+   "events": 606,
+   "finite": true
+  },
+  {
+   "engine": "b2",
+   "method": "fr",
+   "cfg": {
+    "kde_kernel": "images",
+    "eta": 1.0
+   },
+   "new_arm": true,
+   "events": 130,
+   "finite": true
+  }
+ ],
+ "host": "x1003c0s4b1n0",
+ "python": "3.12.15",
+ "wall_s": 28.510544538497925,
+ "finished_utc": "2026-12-12T17:45:52Z"
+}

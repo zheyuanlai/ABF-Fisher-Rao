@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from run_alanine_study import (A_ATOMS, enforce_gpu_policy, git_provenance, init_c7eq,   # noqa: E402
-                               run_id, run_is_valid, save_atomic)
+                               init_reference_equilibrium, run_id, run_is_valid, save_atomic)
 from alanine.basins import from_reference                                                # noqa: E402
 from alanine.core1d_ala import (Ala1DSimConfig, BackboneCV1D, FourierBias,                # noqa: E402
                                 TiltedBias, marginal_reference_1d, run_sampler_ala1d)
@@ -148,11 +148,27 @@ def main():
         init = torch.as_tensor(cached["init"], device=device, dtype=dtype)
         print(f"  init[{init_mode}] loaded from {a.init_cache}", flush=True)
     if init is None:
-        if init_mode != "c7eq":
-            raise SystemExit("only the c7eq init is supported here (use the cache for anything else)")
         t_init = time.perf_counter()
-        init = init_c7eq(X0, tff, R, N, base.get("init_equil_ps", 20.0), sim.dt, sim.gamma, sim.temperature,
-                         device, dtype, seed=st.get("init_seed", 4242))
+        if init_mode == "c7eq":
+            init = init_c7eq(X0, tff, R, N, base.get("init_equil_ps", 20.0), sim.dt, sim.gamma, sim.temperature,
+                             device, dtype, seed=st.get("init_seed", 4242))
+        elif init_mode in ("reference_equilibrium", "reference_tilted"):
+            # walkers from the 2-D reference law (run_alanine_study.py); 'reference_tilted' = the stationary law of the
+            # frozen-bias run, exp(-(F2 - F_bias(xi)) / kT), F_bias the frozen bias potential on the CV axis
+            refd = np.load(ref_path, allow_pickle=True)
+            F2 = np.asarray(refd["F"], float)
+            if init_mode == "reference_tilted":
+                if frozen_bias is None or not hasattr(frozen_bias, "value"):
+                    raise SystemExit("init reference_tilted needs bias_mode frozen with a plain ref1d_fourier bias")
+                n2 = F2.shape[0]
+                g = torch.as_tensor(-np.pi + (np.arange(n2) + 0.5) * 2 * np.pi / n2, dtype=dtype)
+                Fb = frozen_bias.value(g).cpu().numpy().astype(float)
+                F2 = F2 - (Fb[:, None] if sim.cv == "phi" else Fb[None, :])
+            init = init_reference_equilibrium(X0, tff, F2, float(ref_meta["kT_kJ"]), R, N,
+                                              base.get("init_equil_ps", 20.0), sim.dt, sim.gamma, sim.temperature,
+                                              device, dtype, seed=st.get("init_seed", 4242))
+        else:
+            raise SystemExit("only the c7eq, reference_equilibrium and reference_tilted inits are built here")
         print(f"  init[{init_mode}] built in {time.perf_counter() - t_init:.0f}s", flush=True)
         if a.init_cache and not os.path.exists(a.init_cache):          # as scripts/run_alanine_study.py
             os.makedirs(os.path.dirname(os.path.abspath(a.init_cache)), exist_ok=True)

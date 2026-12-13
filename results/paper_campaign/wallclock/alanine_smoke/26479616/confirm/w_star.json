@@ -1,0 +1,87 @@
+{
+ "rule": "W* = floor(min over the six arms of the median over the 16 confirmation seeds of the completion wall time (timed wall at the last save) of the arm's fixed-role run (fixed or shared; a fixed-role failure counts +inf)), in whole seconds; an analysis output (wc_alanine.py w-star -> <out>/confirm/w_star.json with its inputs and Ibar_F^wall(W*) of every confirmation run), never an input to a run; completeness guard: every arm must hold all 16 seeds, scored with the config's thresholds. Expectation, not an input: ~400 s, below W_cap (480 s), so every chosen run covers [0, W*]",
+ "stage": "smoke",
+ "N_fixed": 2048,
+ "n_fixed": 500,
+ "expected_seeds": 1,
+ "arms": {
+  "fr": {
+   "seeds": [
+    9940901
+   ],
+   "walls": [
+    2.1673976400634274
+   ],
+   "roles": [
+    "fixed"
+   ],
+   "flagged": [],
+   "n": 1,
+   "median_completion_wall_s": 2.1673976400634274
+  },
+  "abf": {
+   "seeds": [
+    9940901
+   ],
+   "walls": [
+    2.1894808310316876
+   ],
+   "roles": [
+    "fixed"
+   ],
+   "flagged": [],
+   "n": 1,
+   "median_completion_wall_s": 2.1894808310316876
+  }
+ },
+ "W_star_s": 2.0,
+ "argmin_arm": "fr",
+ "missing": [],
+ "flagged_seeds": 0,
+ "hardware": [
+  "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4]"
+ ],
+ "min_median_completion_wall_s": 2.1673976400634274,
+ "runs": [
+  {
+   "key": "confirm/fr_N2048_fixed/s9940901",
+   "arm": "fr",
+   "role": "fixed",
+   "N": 2048,
+   "seed": 9940901,
+   "Ibar_F_wall": 2.233525597476934,
+   "W_star_covered": true,
+   "flagged": false
+  },
+  {
+   "key": "confirm/abf_N2048_fixed/s9940901",
+   "arm": "abf",
+   "role": "fixed",
+   "N": 2048,
+   "seed": 9940901,
+   "Ibar_F_wall": 2.2230402767318016,
+   "W_star_covered": true,
+   "flagged": false
+  },
+  {
+   "key": "confirm/fr_N16_chosen/s9940901",
+   "arm": "fr",
+   "role": "chosen",
+   "N": 16,
+   "seed": 9940901,
+   "Ibar_F_wall": 1.5654282159178923,
+   "W_star_covered": true,
+   "flagged": false
+  },
+  {
+   "key": "confirm/abf_N16_chosen/s9940901",
+   "arm": "abf",
+   "role": "chosen",
+   "N": 16,
+   "seed": 9940901,
+   "Ibar_F_wall": 1.569354232451258,
+   "W_star_covered": true,
+   "flagged": false
+  }
+ ]
+}

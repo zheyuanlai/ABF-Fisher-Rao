@@ -1,0 +1,546 @@
+{
+ "stage": "smoke",
+ "thresholds": {
+  "loose": 1.0,
+  "mid": 0.5,
+  "strict": 0.35
+ },
+ "missing": [],
+ "hardware": [
+  "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4]"
+ ],
+ "arms": {
+  "abf": {
+   "chosen": {
+    "N": [
+     16
+    ],
+    "seeds": [
+     9940901
+    ],
+    "events_median": 0.0,
+    "hosts": [
+     "x1000c0s3b0n0"
+    ],
+    "flagged_seeds": [],
+    "W_loose": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_loose": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_mid": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_strict": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "Ibar_F_wall": {
+     "n": 1,
+     "reached": 1,
+     "median": 1.569354232451258,
+     "q25": 1.569354232451258,
+     "q75": 1.569354232451258
+    }
+   },
+   "fixed": {
+    "N": [
+     2048
+    ],
+    "seeds": [
+     9940901
+    ],
+    "events_median": 0.0,
+    "hosts": [
+     "x1000c0s3b0n0"
+    ],
+    "flagged_seeds": [],
+    "W_loose": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_loose": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_mid": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_strict": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "Ibar_F_wall": {
+     "n": 1,
+     "reached": 1,
+     "median": 2.2230402767318016,
+     "q25": 2.2230402767318016,
+     "q75": 2.2230402767318016
+    },
+    "Ibar_F_exp1": {
+     "n": 1,
+     "reached": 0,
+     "median": NaN,
+     "q25": NaN,
+     "q75": NaN
+    },
+    "Ibar_F_u_exp1": {
+     "n": 1,
+     "reached": 0,
+     "median": NaN,
+     "q25": NaN,
+     "q75": NaN
+    }
+   }
+  },
+  "fr": {
+   "chosen": {
+    "N": [
+     16
+    ],
+    "seeds": [
+     9940901
+    ],
+    "events_median": 0.0,
+    "hosts": [
+     "x1000c0s3b0n0"
+    ],
+    "flagged_seeds": [],
+    "W_loose": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_loose": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_mid": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_strict": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "Ibar_F_wall": {
+     "n": 1,
+     "reached": 1,
+     "median": 1.5654282159178923,
+     "q25": 1.5654282159178923,
+     "q75": 1.5654282159178923
+    }
+   },
+   "fixed": {
+    "N": [
+     2048
+    ],
+    "seeds": [
+     9940901
+    ],
+    "events_median": 15.0,
+    "hosts": [
+     "x1000c0s3b0n0"
+    ],
+    "flagged_seeds": [],
+    "W_loose": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_loose_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_loose": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_mid_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_mid": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_interp": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_e2e": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "W_strict_full": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "force_evals_strict": {
+     "n": 1,
+     "reached": 0,
+     "median": Infinity,
+     "q25": Infinity,
+     "q75": Infinity
+    },
+    "Ibar_F_wall": {
+     "n": 1,
+     "reached": 1,
+     "median": 2.233525597476934,
+     "q25": 2.233525597476934,
+     "q75": 2.233525597476934
+    },
+    "Ibar_F_exp1": {
+     "n": 1,
+     "reached": 0,
+     "median": NaN,
+     "q25": NaN,
+     "q75": NaN
+    },
+    "Ibar_F_u_exp1": {
+     "n": 1,
+     "reached": 0,
+     "median": NaN,
+     "q25": NaN,
+     "q75": NaN
+    }
+   }
+  }
+ }
+}

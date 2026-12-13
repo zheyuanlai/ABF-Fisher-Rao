@@ -24,6 +24,14 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.append(os.path.join(HERE, "..", "paper_campaign"))
+
+
+def common():
+    """The study's common layer: ala_common (this study, the default) or the module named by ALA_COMMON (the paper
+    campaign's wc_alanine); child.py makes the same choice from the inherited environment."""
+    import importlib
+    return importlib.import_module(os.environ.get("ALA_COMMON") or "ala_common")
 
 
 def _status(AC, j, out_root):
@@ -122,7 +130,7 @@ def main(argv=None):
     ap.add_argument("--deadline", type=float, default=None,
                     help="epoch seconds; default ALA_DEADLINE_EPOCH (the PBS walltime end), none if unset")
     a = ap.parse_args(argv)
-    import ala_common as AC
+    AC = common()
     out_root = a.out_root or AC.OUT_ROOT
     timeout = a.timeout or float(AC.load_config()["guards"]["run_timeout_s"])
     with open(a.jobs) as f:

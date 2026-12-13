@@ -1,0 +1,116 @@
+{
+ "benchmarks": {
+  "gateway": {
+   "activity_floor_R": 0.2599853515625,
+   "arms": {
+    "fr": {
+     "R_median": 2.062744140625,
+     "ess_min_median": 0.2706766917293233,
+     "knobs": {
+      "eta": 1.35,
+      "gamma": 5.981800823415798
+     },
+     "maxfam_max_median": 0.013671875,
+     "mult": 2.0,
+     "ratio_median": 0.6021369008713959,
+     "sigma": 1.35,
+     "wins": 8
+    },
+    "laplacian": {
+     "R_median": 1.95751953125,
+     "ess_min_median": 0.19348445880961496,
+     "knobs": {
+      "eta": 0.97,
+      "gamma": 1.5,
+      "laplacian_scale": 7.4872355411182205
+     },
+     "maxfam_max_median": 0.017822265625,
+     "mult": 4.0,
+     "ratio_median": 0.6053269175029661,
+     "sigma": 0.97,
+     "wins": 8
+    },
+    "linear": {
+     "R_median": 4.2138671875,
+     "ess_min_median": 0.2554887997108015,
+     "knobs": {
+      "eta": 0.1,
+      "gamma": 3.0
+     },
+     "maxfam_max_median": 0.01953125,
+     "mult": 2.0,
+     "ratio_median": 0.5699053717150071,
+     "sigma": 0.1,
+     "wins": 7
+    },
+    "smc": {
+     "inherits": "fr",
+     "knobs": {
+      "gamma": 5.981800823415798
+     },
+     "mult": 3.987867215610532,
+     "sigma": null
+    }
+   },
+   "decision": "results/paper_campaign/calibration/gateway/decision.json",
+   "decision_sha256": "a441cdb3952f2edca233b92c9de672c14d1f2b012dc71b09be6ea4d1f2f6ae34"
+  },
+  "lta": {
+   "activity_floor_R": 0.07822265625000001,
+   "arms": {
+    "fr": {
+     "R_median": 0.91064453125,
+     "ess_min_median": 0.2518506582040262,
+     "knobs": {
+      "fr_rate": 3.1937750846920325,
+      "kde_bandwidth": 1.18
+     },
+     "maxfam_max_median": 0.02001953125,
+     "mult": 8.0,
+     "ratio_median": 0.1945650955842106,
+     "sigma": 1.18,
+     "wins": 8
+    },
+    "laplacian": {
+     "R_median": 0.86083984375,
+     "ess_min_median": 0.3762526781394706,
+     "knobs": {
+      "fr_rate": 0.2,
+      "kde_bandwidth": 1.18,
+      "laplacian_scale": 7.984437711730081
+     },
+     "maxfam_max_median": 0.01171875,
+     "mult": 4.0,
+     "ratio_median": 0.2959413032115267,
+     "sigma": 1.18,
+     "wins": 8
+    },
+    "linear": {
+     "R_median": 0.94189453125,
+     "ess_min_median": 0.25229764549003,
+     "knobs": {
+      "fr_rate": 3.1937750846920325,
+      "kde_bandwidth": 1.18
+     },
+     "maxfam_max_median": 0.0185546875,
+     "mult": 8.0,
+     "ratio_median": 0.20821683838964922,
+     "sigma": 1.18,
+     "wins": 8
+    },
+    "smc": {
+     "inherits": "fr",
+     "knobs": {
+      "fr_rate": 3.1937750846920325
+     },
+     "mult": 15.968875423460162,
+     "sigma": null
+    }
+   },
+   "decision": "results/paper_campaign/calibration/lta/decision.json",
+   "decision_sha256": "eb057faae1aff5469a17e3daed7186e4183771785c76cc2459c31756e1e38d70"
+  }
+ },
+ "generator": "scripts/paper_campaign/wc_cpu.py provisional-frozen (freeze.frozen_table, gateway + LTA only)",
+ "provisional": true
+}

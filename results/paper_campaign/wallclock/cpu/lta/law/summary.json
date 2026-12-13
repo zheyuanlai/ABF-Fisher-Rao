@@ -1,0 +1,56 @@
+{
+ "flagged_doc": "law runs are packed and untimed: no contention verdict",
+ "flagged_seeds": 0,
+ "methods": {
+  "abf": {
+   "Ibar_F_exp1": {
+    "consistent": true,
+    "hi": 1.0726366043745825,
+    "ks": 0.21875,
+    "lo": 0.9922353855970405,
+    "ratio": 1.0345368315331906
+   },
+   "final_e_F": {
+    "consistent": false,
+    "hi": 1.1015375056064574,
+    "ks": 0.109375,
+    "lo": 0.9352209588433595,
+    "ratio": 1.0141271201616866
+   },
+   "n": {
+    "counter": 64,
+    "production": 64
+   },
+   "reached_mid": {
+    "counter": 28,
+    "production": 32
+   }
+  },
+  "fr": {
+   "Ibar_F_exp1": {
+    "consistent": false,
+    "hi": 0.9821549493698938,
+    "ks": 0.296875,
+    "lo": 0.8390532361967143,
+    "ratio": 0.8978857013276196
+   },
+   "final_e_F": {
+    "consistent": false,
+    "hi": 0.9033913219735998,
+    "ks": 0.328125,
+    "lo": 0.6688358723570672,
+    "ratio": 0.7702337601509527
+   },
+   "n": {
+    "counter": 64,
+    "production": 64
+   },
+   "reached_mid": {
+    "counter": 64,
+    "production": 64
+   }
+  }
+ },
+ "rule": "descriptive, never a gate: per method the ratio of medians counter / production of Ibar_F_exp1 and of e_F(T) with a 95 % bootstrap CI (10 000 resamples of each sample, numpy default_rng(20261213)); 'consistent' if the CI lies inside [0.90, 1.10], else 'not shown'; plus the two-sample Kolmogorov-Smirnov statistic and the fraction reaching mid",
+ "system": "lta"
+}

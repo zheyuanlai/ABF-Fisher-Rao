@@ -72,9 +72,31 @@ def git_provenance():
             return subprocess.check_output(a, text=True).strip()
         except Exception:                                     # noqa: BLE001
             return ""
-    return dict(commit=sh("git", "rev-parse", "HEAD"),
-                branch=sh("git", "rev-parse", "--abbrev-ref", "HEAD"),
-                dirty=bool(sh("git", "status", "--porcelain")))
+    out = dict(commit=sh("git", "rev-parse", "HEAD"),
+               branch=sh("git", "rev-parse", "--abbrev-ref", "HEAD"),
+               dirty=bool(sh("git", "status", "--porcelain")))
+    if not out["commit"]:
+        # compute nodes have no git binary (NSCC): read HEAD from .git; dirtiness is then unknown (None)
+        root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+        try:
+            head = open(os.path.join(root, ".git", "HEAD")).read().strip()
+            if head.startswith("ref: "):
+                ref = head[5:]
+                p = os.path.join(root, ".git", ref)
+                if os.path.exists(p):
+                    out["commit"] = open(p).read().strip()
+                else:
+                    for line in open(os.path.join(root, ".git", "packed-refs")):
+                        if line.strip().endswith(ref):
+                            out["commit"] = line.split()[0]
+                out["branch"] = ref.rsplit("/", 1)[-1] if ref.startswith("refs/heads/") else ref
+            else:
+                out["commit"] = head
+            out["dirty"] = None
+            out["source"] = ".git files (no git binary)"
+        except OSError:
+            pass
+    return out
 
 
 def run_id(spec):
@@ -118,6 +140,42 @@ def init_c7eq(X0, tff, R, N, equil_ps, dt, gamma, T, device, dtype, seed):
     for _ in range(int(equil_ps / dt)):
         x, v, f = integ.step(x, v, f, g)
     return x.reshape(R, N, x.shape[-2], 3)
+
+
+def build_frozen_potential(label, F_ref, kT, force_clip):
+    """Periodic potential of the 2-D frozen-bias mode (paper campaign, docs/paper_campaign/EXPERIMENT_PLAN.md section 2;
+    only used when a stage sets bias_mode: frozen).  Labels:
+      "zero"                     the zero field (sign-check control);
+      "ref2d_cap<c>kT_sm<s>"     the reference free energy above its minimum, capped at c kT (unvisited cells = cap),
+                                 smoothed by the torus heat kernel of width s rad (Fourier multiplier
+                                 exp(-s^2 |k|^2 / 2), integer k): periodic, smooth and band-limited, so the engine's
+                                 spectral gradient is exact and the field conservative.
+    Returns (B (n, n) kJ/mol, meta).  Refuses a potential whose largest gradient magnitude reaches the ABF force clip
+    (the reference build requires clip fraction 0)."""
+    import re
+    n = F_ref.shape[0]
+    if label == "zero":
+        return np.zeros((n, n)), dict(label=label)
+    mt = re.fullmatch(r"ref2d_cap([0-9.]+)kT_sm([0-9.]+)", label)
+    if mt is None:
+        raise SystemExit(f"unsupported 2-D frozen_label {label!r} (zero | ref2d_cap<c>kT_sm<s>)")
+    cap, sm = float(mt.group(1)), float(mt.group(2))
+    finite = np.isfinite(F_ref)
+    F = np.where(finite, F_ref - np.nanmin(F_ref[finite]), np.inf)
+    Fc = np.minimum(F, cap * kT)
+    k = np.fft.fftfreq(n, d=1.0 / n)
+    K1, K2 = np.meshgrid(k, k, indexing="ij")
+    B = np.real(np.fft.ifft2(np.fft.fft2(Fc) * np.exp(-0.5 * sm * sm * (K1 ** 2 + K2 ** 2))))
+    Bh = np.fft.fft2(B)
+    g1 = np.real(np.fft.ifft2(1j * K1 * Bh))
+    g2 = np.real(np.fft.ifft2(1j * K2 * Bh))
+    gmax = float(np.sqrt(g1 ** 2 + g2 ** 2).max())
+    if not gmax < force_clip:
+        raise SystemExit(f"frozen potential {label}: max |grad| {gmax:.1f} reaches the force clip {force_clip}")
+    meta = dict(label=label, cap_kT=cap, cap_kJ=cap * kT, smooth_rad=sm, kT=kT, max_grad=gmax,
+                capped_cell_frac=float(np.mean(F >= cap * kT)), unvisited_cells=int((~finite).sum()),
+                B_range=[float(B.min()), float(B.max())])
+    return B, meta
 
 
 def init_reference_equilibrium(X0, tff, F_ref, kT, R, N, equil_ps, dt, gamma, T,
@@ -172,6 +230,8 @@ def main():
                          "SEPARATE processes start from the bitwise-identical ensemble one "
                          "process built (the in-process force path is not deterministic across "
                          "processes), and skips the 20 ps equilibration for every arm but the first.")
+    ap.add_argument("--init-only", action="store_true",
+                    help="build (or load) the initial ensemble, save it to --init-cache and stop")
     ap.add_argument("--cuda-graph", action="store_true",
                     help="replay the physical force and the CV local mean force through CUDA graphs "
                          "(alanine.graphed): the same eager kernels in the same order, bitwise-"
@@ -235,6 +295,13 @@ def main():
             print(f"  would run -> {run_id(spec)}.npz")
         return
 
+    # 2-D frozen-bias mode (paper campaign): the potential is built before the init, which may need it
+    frozen_kw, frozen_meta = {}, {}
+    if getattr(sim, "bias_mode", "adaptive") == "frozen":
+        Bf, frozen_meta = build_frozen_potential(sim.frozen_label, F_ref, kT, sim.abf_force_clip)
+        frozen_kw = dict(frozen_potential=Bf)
+        print(f"  frozen potential {frozen_meta}", flush=True)
+
     # identical initial ensemble for every arm within a stage
     t_init = time.perf_counter()
     init = None
@@ -255,6 +322,14 @@ def main():
     elif init_mode == "c7eq":
         init = init_c7eq(X0, tff, R, N, base.get("init_equil_ps", 20.0), sim.dt, sim.gamma,
                          sim.temperature, device, dtype, seed=st.get("init_seed", 4242))
+    elif init_mode == "reference_tilted":
+        # the stationary law of the frozen-bias run: exp(-(F_ref - B) / kT) (paper campaign reference build)
+        if not frozen_kw:
+            raise SystemExit("init reference_tilted needs bias_mode frozen")
+        init = init_reference_equilibrium(X0, tff, F_ref - frozen_kw["frozen_potential"], kT, R, N,
+                                          base.get("init_equil_ps", 20.0), sim.dt, sim.gamma,
+                                          sim.temperature, device, dtype,
+                                          seed=st.get("init_seed", 4242))
     elif init_mode == "reference_equilibrium":
         init = init_reference_equilibrium(X0, tff, F_ref, kT, R, N,
                                           base.get("init_equil_ps", 20.0), sim.dt, sim.gamma,
@@ -271,6 +346,9 @@ def main():
             dt=sim.dt, gamma=sim.gamma, temperature=sim.temperature, param_hash=phash,
             built=time.strftime("%Y-%m-%dT%H:%M:%S"), git=prov, cuda_visible_devices=vis)))
         print(f"  init[{init_mode}] saved -> {a.init_cache}", flush=True)
+    if a.init_only:
+        print(f"  init-only: done ({'cache ' + a.init_cache if a.init_cache else 'not saved'})", flush=True)
+        return
 
     # Optional CUDA-graph replay of the two launch-bound kernels of the hot loop.  Same
     # kernels, same order, bitwise-identical outputs (tests/test_alanine_graphed.py); the
@@ -300,7 +378,7 @@ def main():
             out = run_sampler_ala(m, tff, cv_run, sim, seeds, init, labels, device, dtype=dtype,
                                   reference_F=(F_ref if m == "fr_oracle" else None),
                                   dump_dir=os.path.join(out_root, "raw", "_failures"),
-                                  force_fn=force_fn)
+                                  force_fn=force_fn, **frozen_kw)
             payload = {k: v for k, v in out.items() if isinstance(v, (np.ndarray, np.generic))}
             payload["meta"] = json.dumps(dict(
                 spec, run_id=rid, param_hash=phash, config_hash=sim.config_hash(),
@@ -318,7 +396,7 @@ def main():
                 abf_hist_levels=sim.abf_hist_levels, abf_hist_fixed=sim.abf_hist_fixed,
                 abf_min_count=sim.abf_min_count, abf_warmup_steps=sim.abf_warmup_steps,
                 abf_bandwidth=sim.abf_bandwidth, gamma=sim.gamma, temperature=sim.temperature,
-                dt=sim.dt), default=float)
+                dt=sim.dt, **({"frozen": frozen_meta} if frozen_meta else {})), default=float)
             save_atomic(path, **payload)
             manifest.append(dict(spec, run_id=rid, status="ok", path=path,
                                  wall_seconds=time.perf_counter() - t0,

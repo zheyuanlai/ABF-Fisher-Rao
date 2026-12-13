@@ -1,0 +1,33 @@
+{
+ "N": 1000,
+ "benchmarks_sha256": "62336c30ae92b650febbf02f1dc04cd35ec6b45eeb04d25e3afe548a29398717",
+ "cpu": "AMD EPYC 7713 64-Core Processor",
+ "engine_method": "laplacian",
+ "engine_sha256": "ff7c16aad366e89eb43228d82302d0052e1c9b7d16bd4ca767ac19df99a18d2e",
+ "finished_utc": "2026-12-12T19:37:42Z",
+ "git_commit": "d526257e39de47044b5519d6b29b778631086546",
+ "host": "x1001c2s5b1n1",
+ "job": {
+  "bench": "b2",
+  "method": "laplacian",
+  "mult": 4.0,
+  "out": "results/paper_campaign/pilot/b2/laplacian_m4_s1.61/s9810006.npz",
+  "seed": 9810006,
+  "sigma": 1.61,
+  "stage": "pilot"
+ },
+ "kappa": 0.7989041112937256,
+ "knobs": {
+  "eta": 1.61,
+  "gamma": 0.2,
+  "laplacian_scale": 20.78625665400577
+ },
+ "n_steps": 100000,
+ "numba_threads": "1",
+ "pbs_job": "26477558.pbs101",
+ "python": "3.12.15",
+ "status": "done",
+ "us_per_walker_step": 0.28063523630960846,
+ "walker_steps": 100000000,
+ "wall_s": 28.063523630960844
+}

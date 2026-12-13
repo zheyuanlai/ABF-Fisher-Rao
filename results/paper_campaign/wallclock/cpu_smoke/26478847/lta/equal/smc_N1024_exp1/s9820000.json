@@ -1,0 +1,105 @@
+{
+ "N": 1024,
+ "cells_job": {
+  "N": 1024,
+  "bench": "lta",
+  "cfg_overrides": {
+   "n_steps": 300000
+  },
+  "method": "smc",
+  "mult": 15.968875423460162,
+  "out": "results/paper_campaign/wallclock/cpu_smoke/26478847/lta/equal/smc_N1024_exp1/s9820000.npz",
+  "seed": 9820000,
+  "sigma": 0.1,
+  "stage": "wc_equal_ref"
+ },
+ "cells_record": {
+  "N": 1024,
+  "benchmarks_sha256": "62336c30ae92b650febbf02f1dc04cd35ec6b45eeb04d25e3afe548a29398717",
+  "cpu": "AMD EPYC 7713 64-Core Processor",
+  "engine_method": "smc",
+  "engine_sha256": "3e0a37e3378226dd7705fb3e51116bac22837351ed58ffcd1b9b1ea083fa9c63",
+  "finished_utc": "2026-12-13T02:13:39Z",
+  "git_commit": "",
+  "host": "x1001c1s3b1n1",
+  "job": {
+   "N": 1024,
+   "bench": "lta",
+   "cfg_overrides": {
+    "n_steps": 300000
+   },
+   "method": "smc",
+   "mult": 15.968875423460162,
+   "out": "results/paper_campaign/wallclock/cpu_smoke/26478847/lta/equal/smc_N1024_exp1/s9820000.npz",
+   "seed": 9820000,
+   "sigma": 0.1,
+   "stage": "wc_equal_ref"
+  },
+  "kappa": null,
+  "knobs": {
+   "fr_rate": 3.1937750846920325
+  },
+  "n_steps": 300000,
+  "numba_threads": "1",
+  "pbs_job": "26478847.pbs101",
+  "python": "3.12.15",
+  "status": "done",
+  "us_per_walker_step": 1.622085198766096,
+  "walker_steps": 307200000,
+  "wall_s": 498.3045730609447
+ },
+ "finished_utc": "2026-12-13T02:13:39Z",
+ "git_commit": "b471f520",
+ "hardware": {
+  "cpu_model": "AMD EPYC 7713 64-Core Processor",
+  "hostname": "x1001c1s3b1n1",
+  "n_cpus_online": 256,
+  "n_pinned": 1,
+  "numpy": "2.5.4",
+  "pbs_jobid": "26478847.pbs101",
+  "pinned_cpus": "113",
+  "platform": "Linux-4.18.0-553.189.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "python": "3.12.15"
+ },
+ "impl": "exp1",
+ "job": {
+  "N": 1024,
+  "config": "smc_N1024_exp1",
+  "grid": "exp1",
+  "impl": "exp1",
+  "kind": "equal",
+  "method": "smc",
+  "mode": "packed",
+  "n_pre": 0,
+  "n_steps": 300000,
+  "noise": "replay",
+  "replicate": 0,
+  "seed": 9820000,
+  "stage": "check",
+  "system": "lta",
+  "threads": 1,
+  "timeout_s": 1800.0
+ },
+ "key": "check|lta|equal|smc_N1024_exp1|s9820000|r0",
+ "knobs": {
+  "fr_rate": 3.1937750846920325
+ },
+ "method": "smc",
+ "n_steps": 300000,
+ "proc_wall_s": 499.1068112850189,
+ "seed": 9820000,
+ "signature": "59c040a1cbe5ace534a7",
+ "sources_sha256": {
+  "configs/paper_campaign/benchmarks.json": "62336c30ae92b650febbf02f1dc04cd35ec6b45eeb04d25e3afe548a29398717",
+  "configs/paper_campaign/wallclock_cpu.json": "6a3b5cf49bd98547e39bdad31a38e4912542b25956cfc90f998858bc62f23aaa",
+  "scripts/final_campaign/expB_alloc.py": "cecaaff7e49543f5d5aac3f8c0ad44ef13f7970d45d9989b68d9949a57460d7f",
+  "scripts/final_campaign/expB_common.py": "2dcd3e78652e6cd869549fd992d228cc6b127a65a6cc4b6dc004c49b1f8bb439",
+  "scripts/paper_campaign/cells.py": "f3002567a4f3985ac1c7e07e34ce8fd9123c1dc252181734aa3fb184c6ca1177",
+  "scripts/paper_campaign/wc_cpu.py": "1eac9319f8f1998bbca25b2e95885188c5dffe2e113df4989486f0c65f6ab8e9",
+  "src/lta_ladder_numba.py": "3e0a37e3378226dd7705fb3e51116bac22837351ed58ffcd1b9b1ea083fa9c63"
+ },
+ "status": "complete",
+ "system": "lta",
+ "version": "paper_campaign_wc_cpu/1",
+ "wall_s": 498.31838965415955
+}
