@@ -1687,6 +1687,60 @@
    "safe": true,
    "active": true,
    "eligible": true
+  },
+  {
+   "method": "laplacian",
+   "mult": 0.0078125,
+   "sigma": 0.15,
+   "ratio_median": 1.0013181597865823,
+   "ratios": [
+    0.9988682695195366,
+    1.0006757720938255,
+    1.0041627766132672,
+    0.9996813049268704,
+    1.003693412497166,
+    1.0003231048666201,
+    1.003627422496819,
+    1.0019605474793392
+   ],
+   "wins": 2,
+   "ratio_u_median": 1.0027967113169485,
+   "R_median": 0.041015625,
+   "ess_min_median": 0.9922480620155039,
+   "maxfam_max_median": 0.0009765625,
+   "e_F_T_ratio_median": 1.0018132395748327,
+   "nearclip_median": 0.0,
+   "kappa": 0.00038625509555126293,
+   "safe": true,
+   "active": true,
+   "eligible": true
+  },
+  {
+   "method": "laplacian",
+   "mult": 0.03125,
+   "sigma": 0.15,
+   "ratio_median": 0.9997980066235395,
+   "ratios": [
+    0.997956507246128,
+    0.9997238869052536,
+    1.0066473619446012,
+    0.9994794093516747,
+    1.0032961997470258,
+    0.9998721263418253,
+    0.998168714022389,
+    1.0023924149416452
+   ],
+   "wins": 5,
+   "ratio_u_median": 1.0021610794937288,
+   "R_median": 0.177734375,
+   "ess_min_median": 0.9724596391263058,
+   "maxfam_max_median": 0.00146484375,
+   "e_F_T_ratio_median": 1.0019900029665327,
+   "nearclip_median": 2.44140625e-06,
+   "kappa": 0.0015450203822050517,
+   "safe": true,
+   "active": true,
+   "eligible": true
   }
  ],
  "incomplete": [],
@@ -1781,19 +1835,8 @@
     "active": true,
     "eligible": true
    },
-   "pending": [
-    [
-     "laplacian",
-     0.0078125,
-     0.15
-    ],
-    [
-     "laplacian",
-     0.03125,
-     0.15
-    ]
-   ],
-   "final": false
+   "pending": [],
+   "final": true
   }
  }
 }
