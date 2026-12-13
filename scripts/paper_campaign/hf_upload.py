@@ -19,7 +19,6 @@ import fnmatch
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import time
 
@@ -56,6 +55,23 @@ def sha256(path, bs=1 << 22):
             h.update(b)
 
 
+def git_head():
+    """HEAD commit read from .git (compute nodes have no git binary)."""
+    try:
+        h = open(os.path.join(ROOT, ".git", "HEAD")).read().strip()
+        if h.startswith("ref: "):
+            ref = h[5:]
+            p = os.path.join(ROOT, ".git", ref)
+            if os.path.exists(p):
+                return open(p).read().strip()
+            for line in open(os.path.join(ROOT, ".git", "packed-refs")):
+                if line.rstrip().endswith(" " + ref):
+                    return line.split()[0]
+        return h
+    except OSError:
+        return None
+
+
 def manifest_path(label):
     return os.path.join(MANIFEST_DIR, f"{label}.jsonl")
 
@@ -72,7 +88,7 @@ def cmd_manifest(a):
             n += 1
             tot += st.st_size
     os.replace(out + ".tmp", out)
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    head = git_head()
     with open(manifest_path(a.label)[:-6] + ".meta.json", "w") as f:
         json.dump(dict(label=a.label, sets=a.sets, exclude=list(EXCLUDE) + list(a.exclude), files=n, bytes=tot,
                        git_commit=head, utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())), f, indent=1)
