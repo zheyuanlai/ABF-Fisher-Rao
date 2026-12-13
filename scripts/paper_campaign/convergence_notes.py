@@ -91,9 +91,10 @@ WC_NOTES = {
     "alanine_phi": (
         "PROVISIONAL at this build ({counts}; {records}); re-run `convergence.py wallclock`, then `build`, when "
         "the confirmation is complete, and update the numbers in this paragraph. Fixed view "
-        "(N = 2048, A100): the selection arms and ABF-w10 reach the mid level 0.5 kJ/mol at 123-135 s and the strict "
-        "level 0.35 at 189-221 s, against 231 s and 323 s for ABF. In the best-allocation view ABF runs at N = 16 and "
-        "needs 40 times fewer force evaluations than the N = 1024 selection arms to reach the strict level (1.3e6 "
-        "against 4.6e7-5.5e7). It is still slower in wall clock (279 s against 165-199 s) because small-N runs on "
-        "the A100 are limited by the host, not by the force evaluations."),
+        "(N = 2048, A100; numbers at the 18:00 SGT export): the selection arms and ABF-w10 reach the mid level "
+        "0.5 kJ/mol at 123-131 s and the strict level 0.35 at 189-221 s, against 231 s and 323 s for ABF. In the "
+        "best-allocation view ABF runs at N = 16 and needs about 40 times fewer force evaluations than the N = 1024 "
+        "selection arms to reach the strict level (1.2e6 against 4.5e7-5.1e7). It is still slower in wall clock "
+        "(255 s against 163-189 s), because small-N runs on the A100 are limited by the host, not by the force "
+        "evaluations."),
 }
