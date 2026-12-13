@@ -366,6 +366,20 @@ exceeded in production) are reported next to the result they qualify.
    * Reported instead: the steady-state ms/step, graph-capture time, process start and initial-ensemble cost per
      run, peak GPU memory, and the job's `nvidia-smi` state at start (PBS log).
    * The contention record is a covariate (§6.3), not the CPU repeat rule.
+3. **Reporting: ABF-w10 moved to the supplementary material** (user decision, 2026-12-13 21:45 SGT, after every run
+   and every analysis was complete).
+   * **Change.**
+     * Every main figure, main table and the main text compare the selection methods with ABF only, at the matched
+       5 ps ramp.
+     * ABF-w10 (the 10 ps-ramp strong-ABF configuration, alanine only) and its comparisons go to supplementary
+       Tables S1–S2, Figure S1, the supplementary convergence figures and RESULTS §S.
+   * **Unchanged.** Every analysis, run and summary:
+     * The confirmatory families (§5) never contained ABF-w10.
+     * The secondary comparisons with ABF-w10 (§5, §6.1) are still computed and reported in full, only in a
+       different place.
+     * ABF-w10 still enters the alanine wall-clock allocation as before.
+   * **Reason.** ABF is the baseline the campaign's questions name. ABF-w10 changes the ramp as well as the method,
+     so its contrasts with the selection methods are not matched.
 
 ## 9. Freeze record
 

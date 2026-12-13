@@ -10,8 +10,10 @@ Every finding carries one label:
 * **negative:** selection made things worse.
 
 Methods: ABF; ABF-Diffusion (the LRS Laplacian score); ABF-Linear; ABF-FR (score log r̂); ABF-SMC-FR. Every selection
-method pulls the reaction-coordinate marginal toward the **uniform** distribution. Alanine also has ABF-w10 (a
-10 ps ramp), a strong-ABF arm that is compared descriptively.
+method pulls the reaction-coordinate marginal toward the **uniform** distribution. **ABF is the only baseline in
+§1 and §2.** On alanine, a strong-ABF configuration (ABF-w10: ABF with a 10 ps bias ramp instead of 5 ps) was also run,
+as the brief asked. It is a hyperparameter of ABF, not a method, and is reported only in the supplementary §S
+(secondary, descriptive; PREREGISTRATION §8 item 3).
 
 ## 1. Experiment I: main comparison (Phase 4)
 
@@ -130,10 +132,6 @@ discovered. It does not pay off when the bottleneck is a slow coordinate orthogo
 
 ### 1.7 Secondary blocks (exploratory; `table1.md`, secondary)
 
-* **ABF-w10 (strong ABF):**
-  * B4: ABF-w10 is 3.9 % better than ABF, and every selection method beats ABF-w10 by 10.6–11.9 %.
-  * B6: ABF-w10 is 7.3 % worse than ABF, and every selection method beats it by 6.9–8.7 %.
-  * B5: no differences.
 * **LTA R2 (online selection stop):** every method under R2 beats the fixed-schedule ABF by 71–81 %. Against the same
   method on the fixed schedule, R2 helps SMC-FR (−22.5 % [−28.0, −17.7]) and Linear (−11.8 % [−20.0, −0.3]). FR
   (−10.0 % [−19.4, +2.5]) and Diffusion (+1.7 %) are unresolved.
@@ -231,10 +229,9 @@ is "not shown". Numbers are ratio [95 % CI], KS statistic.
   spread over 10 distinct GPUs.
 * The confirmation used 16 seeds (9940300–315), 12 arms each, 192/192 complete, 0 seeds flagged.
 * Fixed replica: N 2048 over 100 ps, W\* = 400 s.
-* Best allocation (pilot, 4 seeds): ABF N 16, ABF-w10 N 128, FR / Linear / Diffusion / SMC-FR N 1024, cap 480 s.
+* Best allocation (pilot, 4 seeds): ABF N 16, FR / Linear / Diffusion / SMC-FR N 1024, cap 480 s.
 * Thresholds on the preregistered equilibrium-weighted e_F: loose 1.0, mid 0.5, strict 0.35 kJ/mol.
-* Speed-ups use the same statistic as the CPU systems, against both ABF and the strong-ABF arm ABF-w10 (a 10 ps
-  ramp, compared descriptively).
+* Speed-ups use the same statistic as the CPU systems, against ABF.
 * Source: `wallclock/alanine/confirm/summary.json` (jobs 26483116–31; commit 88ad41cd).
 
 **Median W_ε in seconds [IQR], with seeds reaching ε when not all.**
@@ -242,10 +239,8 @@ is "not shown". Numbers are ratio [95 % CI], KS statistic.
 | view | arm | N | W_loose | W_mid | W_strict | Ī_F^wall(400 s) |
 |---|---|---|---|---|---|---|
 | fixed | ABF | 2048 | 76 [75, 76] | 229 [218, 241] | 324 [314, 361] (15/16) | 0.985 |
-| fixed | ABF-w10 | 2048 | 86 [84, 87] | 121 [119, 124] | 203 [166, 233] | 0.980 |
 | fixed | Diffusion / Linear / FR / SMC-FR | 2048 | 76 | 126–130 | 185–195 | 0.858–0.870 |
 | best | ABF | 16 | 82 [66, 117] | 188 [153, 358] (15/16) | 281 [234, ∞] (12/16) | 0.826 |
-| best | ABF-w10 | 128 | 69 [65, 74] | 99 [88, 108] | 186 [167, 255] | 0.796 |
 | best | Diffusion / Linear / FR / SMC-FR | 1024 | 69–71 | 113–122 | 167–182 | 0.795–0.825 |
 
 **Speed-up S against ABF** (median W ratio, paired 95 % CI; S < 1 means faster).
@@ -253,34 +248,20 @@ is "not shown". Numbers are ratio [95 % CI], KS statistic.
   * Loose: no difference, 1.003–1.008 for the selection methods, every CI within [0.987, 1.050].
   * Mid: every selection method is faster, 0.551–0.567, with CIs inside [0.528, 0.602].
   * Strict: every selection method is faster, 0.573–0.602, with upper bounds 0.597–0.623.
-  * ABF-w10 is slower at loose (1.136 [1.105, 1.162]) and faster at mid (0.527 [0.504, 0.560]) and strict
-    (0.628 [0.492, 0.727]).
 * **Best allocation.**
   * Loose: unresolved, 0.84–0.87, with upper bounds 1.03–1.05.
   * Mid: faster, FR 0.637 [0.335, 0.797], Linear 0.625 [0.333, 0.776], Diffusion 0.599 [0.322, 0.732] and SMC-FR
     0.646 [0.342, 0.796].
   * Strict: faster, 0.597–0.649, with upper bounds 0.720–0.789. The lower bounds are not identifiable, because ABF
     at N 16 reaches strict on only 12/16 seeds.
-  * ABF-w10: mid 0.525 [0.279, 0.653], strict 0.662 [n.i., 0.913].
-
-**Speed-up against the strong ABF arm (ABF-w10).**
-* **Fixed replica.**
-  * Selection is faster at loose (0.883–0.888, CIs below 1).
-  * Selection is slower at mid (1.046–1.075, CIs above 1).
-  * Strict is unresolved (0.911–0.958, CIs crossing 1).
-* **Best allocation.**
-  * Loose is unresolved (0.99–1.02).
-  * Selection is slower at mid: FR 1.215 [1.108, 1.360], Linear 1.190 [1.061, 1.328], Diffusion 1.142
-    [1.028, 1.277], SMC-FR 1.231 [1.128, 1.367].
-  * At strict, only Diffusion is faster (0.902 [0.640, 0.998]); FR, Linear and SMC-FR cross 1 (0.947–0.981).
-  * Ī_F^wall is the same for all of them (0.795–0.825 against ABF-w10's 0.796).
 
 **Reading.**
 * On one A100, every selection method reaches mid and strict accuracy about 40 % sooner than plain ABF, whether ABF
   runs at the fixed N or at its own best N.
-* A longer ABF ramp does as well: ABF-w10 matches selection at strict and beats it at mid in both views.
+* The advantage is over ABF with the matched 5 ps ramp. It does not hold against ABF with a 10 ps ramp, which
+  reaches mid as fast as or faster than the selection methods (supplementary §S).
 * The convergence curves (`convergence/figures/alanine_phi.png`) show where the gain comes from. Plain ABF keeps an
-  e_F shoulder at 0.71–0.76 kJ/mol between 25 and 35 ps. Both selection and the longer ramp remove it. This is an
+  e_F shoulder at 0.71–0.76 kJ/mol between 25 and 35 ps, which selection removes. This is an
   interpretation, not a test.
 * **Overhead:** none measurable. Bench throughput per walker-step is within ±3.1 % of ABF for every arm and N.
 * **Force evaluations versus wall clock.**
@@ -294,3 +275,47 @@ is "not shown". Numbers are ratio [95 % CI], KS statistic.
 * **Weighting:** every threshold uses the equilibrium-weighted e_F. With uniform weighting, Experiment I's ordering
   on B4 reverses (§1.6), and these speed-ups inherit that dependence.
 
+## S. Supplementary: strong-ABF configuration ABF-w10 (secondary, descriptive)
+
+**What it is.** ABF-w10 is ABF with a 10 ps bias ramp instead of 5 ps (`abf_warmup_steps` 10 000 at 1 fs). It runs on
+alanine only, as the brief asked ("a strong ABF configuration for practical efficiency comparisons … a hyperparameter
+configuration of ABF, not an additional method").
+* Every selection method uses the 5 ps ramp. A comparison with ABF-w10 therefore changes two things at once
+  (selection and ramp), and selection with a 10 ps ramp was not run.
+* Every number here is secondary: median ratios with bootstrap CIs, no tests, outside both families
+  (PREREGISTRATION §5, §6.1).
+* It was moved out of the main text on 2026-12-13 at the user's request (PREREGISTRATION §8 item 3). Tables S1, S2
+  and Figure S1 are in `results/paper_campaign/{tables,figures}/supplementary/`; the convergence curves are in
+  `results/paper_campaign/convergence/figures/supplementary/`.
+
+**Experiment I** (`analysis/prod/table1.md`, secondary block; G = relative change of Ī_F):
+* B4: ABF-w10 is 3.9 % better than ABF, and every selection method beats ABF-w10 by 10.6–11.9 %.
+* B6: ABF-w10 is 7.3 % worse than ABF, and every selection method beats it by 6.9–8.7 %.
+* B5: no differences.
+
+**Experiment II, alanine φ** (same jobs, seeds and statistic as §2.2; one A100 + 2 host cores per run).
+* Allocation: ABF-w10 chose N 128.
+
+| view | N | W_loose | W_mid | W_strict | Ī_F^wall(400 s) |
+|---|---|---|---|---|---|
+| fixed | 2048 | 86 [84, 87] | 121 [119, 124] | 203 [166, 233] | 0.980 |
+| best | 128 | 69 [65, 74] | 99 [88, 108] | 186 [167, 255] | 0.796 |
+
+* ABF-w10 vs ABF:
+  * fixed replica: slower at loose (1.136 [1.105, 1.162]), faster at mid (0.527 [0.504, 0.560]) and strict
+    (0.628 [0.492, 0.727]);
+  * best allocation: mid 0.525 [0.279, 0.653], strict 0.662 [n.i., 0.913].
+* Selection methods vs ABF-w10:
+  * **Fixed replica.**
+    * Selection is faster at loose (0.883–0.888, CIs below 1).
+    * Selection is slower at mid (1.046–1.075, CIs above 1).
+    * Strict is unresolved (0.911–0.958, CIs crossing 1).
+  * **Best allocation.**
+    * Loose is unresolved (0.99–1.02).
+    * Selection is slower at mid: FR 1.215 [1.108, 1.360], Linear 1.190 [1.061, 1.328], Diffusion 1.142
+      [1.028, 1.277], SMC-FR 1.231 [1.128, 1.367].
+    * At strict, only Diffusion is faster (0.902 [0.640, 0.998]); FR, Linear and SMC-FR cross 1 (0.947–0.981).
+    * Ī_F^wall is the same for all of them (0.795–0.825 against ABF-w10's 0.796).
+* Reading: on alanine φ, a longer ABF ramp removes the same e_F shoulder (25–35 ps) that selection removes
+  (`convergence/figures/supplementary/alanine_phi_with_abf_w10.png`). It matches selection at strict accuracy and
+  beats it at mid.

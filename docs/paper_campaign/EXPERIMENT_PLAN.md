@@ -151,7 +151,7 @@ configurations) starts every walker in the left deep well, x ~ U[−1.3, −0.8]
 
 **Alanine strong-ABF configuration.** ABF with the 10 ps ramp (`w10`) runs on all three CVs as a sixth production arm.
 It is a hyperparameter of ABF, not a method, and it enters only the practical-efficiency contrasts and the wall-clock
-allocation.
+allocation. Since 2026-12-13 it is reported in the supplementary material only (PREREGISTRATION §8 item 3).
 
 **Alanine mean-force references (rebuilt on NSCC, method-neutral).**
 
