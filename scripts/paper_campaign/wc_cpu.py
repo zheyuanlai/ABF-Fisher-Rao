@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Paper campaign Experiment II on CPU (gateway, LTA 150 K): the wall-clock layer (docs/paper_campaign/EXPERIMENT_PLAN.md
-section 6; config configs/paper_campaign/wallclock_cpu.json, status DRAFT).
+section 6; config configs/paper_campaign/wallclock_cpu.json, frozen at the Phase 5 freeze).
 
 A new layer over the walker-parallel CPU backends (src/parallel/{gateway,lta}_parallel.py run_arm_parallel, validated
 in job 26477834) and the validated serial engines, modelled on scripts/paper_campaign/wc_alanine.py.  From the

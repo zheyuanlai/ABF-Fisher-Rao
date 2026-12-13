@@ -1,7 +1,7 @@
 #!/bin/bash
 # Paper campaign Phase 5, CPU wall-clock layer (scripts/paper_campaign/wc_cpu.py, configs/paper_campaign/wallclock_cpu.json):
-# one production kind of one system on one exclusive EPYC 7713 node.  NOT to be submitted before the freeze
-# (results/paper_campaign/calibration/frozen.json) and the user's decision on the DRAFT config values.
+# one production kind of one system on one exclusive EPYC 7713 node.  Submitted only after the Phase 5 freeze
+# commit (PREREGISTRATION section 9), in the order of section 6.4.
 #   WC_KIND   fixed | bench | pilot | confirm | law      WC_SYSTEM gateway | lta
 #   pilot needs <out>/<system>/bench/summary.json (summarize-bench of a finished bench); confirm needs
 #   <out>/<system>/pilot/allocation.json (decide-allocation of a finished pilot).  The job list is planned once

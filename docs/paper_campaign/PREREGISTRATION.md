@@ -1,8 +1,8 @@
 # Paper campaign: preregistration
 
-**Status: DRAFT, not frozen.** Everything below except §3 (the frozen configurations) is fixed as of 2026-12-13.
-The file is frozen by the commit that fills §3 and adds `results/paper_campaign/calibration/frozen.json` (the
-freeze commit); the next commit records its hash in §9. No production seed is run before the freeze commit. Later changes go to §8 (deviations), never
+**Status: frozen** (§9): §1–§7 except §6.1–§6.5 by the freeze commit 2cbc77e7 (2026-12-13 11:15 SGT); §6.1–§6.5 and §8 items 1–2
+by the Phase 5 freeze commit (2026-12-13). The freeze commit filled §3 and added
+`results/paper_campaign/calibration/frozen.json`; the commit after each freeze records its hash in §9. No production seed is run before the freeze commit. Later changes go to §8 (deviations), never
 into the text above it.
 
 Design and reasons: `EXPERIMENT_PLAN.md`. Validation evidence: `VALIDATION.md`. Costs: `COMPUTE_LEDGER.md`.
@@ -135,11 +135,11 @@ W_ε = wall time of the first save after which e_F ≤ ε at every later save; c
   persistent), so 0.35 replaces it (16/16). The rule needs only the MBAR free-energy reference, not the rebuilt
   mean-force references.
 
-> **§6.1–6.5 are a DRAFT** (added 2026-12-13 after the freeze commit, as §9 provides for Experiment II). They become
-> binding with the Phase 5 freeze commit, which sets both configurations to `frozen` and is recorded in §9. No Phase 5
-> timed run other than a smoke happens before that commit.
+> **§6.1–6.5 are binding from the Phase 5 freeze commit** (§9). They were added on 2026-12-13 after the freeze commit,
+> as §9 provides for Experiment II. The Phase 5 freeze commit sets both configurations to `frozen`. No Phase 5 timed
+> run other than a smoke happened before it.
 
-### 6.1 Experiment II: rules common to both systems (DRAFT)
+### 6.1 Experiment II: rules common to both systems
 
 * **Configurations and code.** `configs/paper_campaign/wallclock_cpu.json` (gateway, LTA 150 K; generator
   `scripts/paper_campaign/wc_cpu.py`) and `configs/paper_campaign/wallclock_alanine.json` (alanine φ; generator
@@ -206,7 +206,7 @@ W_ε = wall time of the first save after which e_F ≤ ε at every later save; c
   * Alanine also reports each selection arm against ABF-w10 (secondary).
   * Descriptive: no test, outside both §5 families.
 
-### 6.2 CPU: gateway and LTA 150 K (DRAFT; `wallclock_cpu.json`)
+### 6.2 CPU: gateway and LTA 150 K (`wallclock_cpu.json`)
 
 * **Hardware.** One exclusive ASPIRE 2A CPU node, 2 × AMD EPYC 7713. The CCD layout is verified from sysfs at
   every start. A run with t ≤ 8 threads gets one CCD to itself; 8 < t ≤ 16 gets a CCD pair (one NPS4 node). Runs
@@ -268,7 +268,7 @@ W_ε = wall time of the first save after which e_F ≤ ε at every later save; c
     "not shown";
   * also reported: the two-sample KS statistic and the fraction reaching mid.
 
-### 6.3 Alanine φ on one A100 (DRAFT; `wallclock_alanine.json`; option (b), §8)
+### 6.3 Alanine φ on one A100 (`wallclock_alanine.json`; option (b), §8)
 
 * **Hardware and software.** One NVIDIA A100-SXM4-40GB per run (ASPIRE 2A gdev). One seed per process, pinned to
   two cores of the job's cpuset. Env deca26, torch 2.6.0+cu124. Every record stores the GPU UUID.
@@ -343,7 +343,7 @@ exceeded in production) are reported next to the result they qualify.
 
 ## 8. Deviations
 
-1. **Experiment II, alanine φ: reduced allocation design (option (b)).** DRAFT, binding with the Phase 5 freeze.
+1. **Experiment II, alanine φ: reduced allocation design (option (b)).** Binding from the Phase 5 freeze (§9).
    * **Reason.** The user's scope decision of 2026-12-13. The plan's design would cost about 106 GPU-h under the
      §6.3 cost model; option (b) costs at most 38 GPU-h, within a 45 GPU-h cap.
    * **Plan §6.4.** 8 pilot seeds over the GPU grid N ∈ {16, 64, 128, 256, 512, 1024, 2048}; a 32-seed
@@ -376,8 +376,9 @@ exceeded in production) are reported next to the result they qualify.
   `configs/paper_campaign/jobs_prod.json` (688 CPU runs, `make_jobs.py prod`) and
   `configs/paper_campaign/alanine_prod_{1d,2d}.yaml` (48 stages, `make_alanine.py prod`); every alanine stage was
   checked against frozen.json (knobs, ABF-w10 warm-up, RNG bases of §4, shared seed list per batch).
-* Experiment II (Phase 5) configurations, `configs/paper_campaign/wallclock_{cpu,alanine}.json`, are still DRAFT;
-  they are frozen in their own commit, recorded here, before any Phase 5 timed run.
+* Experiment II (Phase 5) configurations, `configs/paper_campaign/wallclock_{cpu,alanine}.json`: frozen by the Phase 5
+  freeze commit (2026-12-13 13:48 SGT), which also makes §6.1–§6.5 and §8 items 1–2 binding. Only smokes ran before
+  it (CPU 26478847, alanine 26479616). Its hash and the configurations' sha256 are recorded in the commit after it.
 * analysis code: `scripts/paper_campaign/` at the freeze commit; the §5 statistics are `scripts/paper_campaign/stats.py`
   (tests `tests/test_paper_campaign_stats.py`)
 * calibration decisions: `results/paper_campaign/calibration/*/decision.json` (sha256 recorded at freeze)

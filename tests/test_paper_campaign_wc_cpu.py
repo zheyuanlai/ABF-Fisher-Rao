@@ -45,8 +45,8 @@ def frozen(tmp_path_factory):
     return p
 
 
-def test_w1_config_is_draft():
-    assert X["status"] == "DRAFT"
+def test_w1_config_is_frozen():
+    assert X["status"] == "frozen"
     assert M == ("abf", "laplacian", "linear", "fr", "smc")
 
 
