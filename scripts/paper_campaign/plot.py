@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
-"""Phase 6, Experiment I: figures and tables from the reduced summaries (analyze.py) and the frozen campaign files.
+"""Phase 6: figures and tables from the reduced summaries (analyze.py) and the frozen campaign files.
 
-    python scripts/paper_campaign/plot.py [--summaries DIR] [--out DIR] [--only fig2,table3,...]
+    python scripts/paper_campaign/plot.py [--summaries DIR] [--out DIR] [--only fig2,table3,fig5,table4,...]
 
 Inputs (all small, all in git):
   results/paper_campaign/summaries/{curves,per_seed,calibration,mechanism,meta,verify}.json, {profiles,geometry}.npz
+  results/paper_campaign/summaries/wallclock.json      Experiment II (analyze.py --wallclock): Figure 5, Table 4
   results/paper_campaign/analysis/prod/table1.json     the preregistered statistics (never recomputed here)
   configs/paper_campaign/benchmarks.json, results/paper_campaign/calibration/frozen.json
 Outputs: results/paper_campaign/figures/fig*.{pdf,png} (vector PDF + 200 dpi PNG) and
-results/paper_campaign/tables/table{1,2,3,3b}_*.{md,tex}.  Figure 5 / Table 4 (Experiment II) are not made here:
-fig5_stub only lists the wall-clock summaries it finds.  Login node, about a minute.  Per-panel sources and caveats:
-results/paper_campaign/figures/NOTES.md.
+results/paper_campaign/tables/table{1,2,3,3b,4a,4b,4c}_*.{md,tex}.  Login node, about a minute.  Per-panel sources and
+caveats: results/paper_campaign/figures/NOTES.md.
 """
 from __future__ import annotations
 
 import argparse
-import glob
 import json
 import math
 import os
@@ -907,27 +906,234 @@ def _cal_axes(ax, j, ylabel):
         ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
 
 
-# ---------------------------------------------------------------------------- Figure 5 (Experiment II, stub)
-def fig5_stub(d, out, data_root=None):
-    """Experiment II (wall clock) is not part of this deliverable.  This stub reads the wall-clock summaries that exist
-    (results/paper_campaign/wallclock/<system>/<stage>/summary.json, smoke runs excluded; the data root wins over this
-    tree's tracked copy of the same relative path) and returns them as {relative path: dict}, so that the Experiment II
-    figure can be added here; it draws nothing."""
-    found = {}
-    for r in [ROOT] + ([data_root] if data_root else []):
-        base = os.path.join(r, "results", "paper_campaign", "wallclock")
-        for f in sorted(glob.glob(os.path.join(base, "**", "summary.json"), recursive=True)):
-            rel = os.path.relpath(f, os.path.join(r, "results", "paper_campaign"))
-            if "smoke" in rel:
+# --------------------------------------------------------------------- Figure 5 (Experiment II, wall clock)
+WC_ROWS = ("gateway", "lta", "alanine_phi")
+WC_NAME = {"gateway": ("B1", "entropic gateway"), "lta": ("B3", "ethane / LTA 150 K"),
+           "alanine_phi": ("B4", r"alanine dipeptide, $\xi=\phi$")}
+WC_UNIT = {"gateway": "", "lta": " (kJ/mol)", "alanine_phi": " (kJ/mol)"}
+WC_XLIM = {"gateway": (0.02, 70.0), "lta": (0.1, 70.0), "alanine_phi": (0.0, 500.0)}
+
+
+def _wv(x):
+    return math.nan if x is None else _f(x)
+
+
+def _wc_load(d):
+    p = os.path.join(d.sdir, "wallclock.json")
+    if not os.path.exists(p):
+        print(f"fig5 / table4: {os.path.relpath(p, ROOT)} missing (run analyze.py --wallclock)")
+        return None
+    return json.load(open(p))
+
+
+def _wc_hw(S, short=False):
+    """Hardware of a system's runs, from the records (user rule: every wall-clock result names its hardware)."""
+    if S["layer"] == "alanine":
+        h = S["hardware"]["text"].replace(" (16-core PBS job)", "")
+        return h.replace("NVIDIA ", "").replace(" host cores of ", " host cores, ") if short else h
+    th = {v: sorted({t for a in S["views"][v].values() for t in a.get("threads", [])}) for v in ("fixed", "chosen")}
+    cpu = S["hardware"]["text"]
+    f = "/".join(str(t) for t in th["fixed"]) or "?"
+    c = "/".join(str(t) for t in th["chosen"]) or "?"
+    return f"{cpu}, {f} cores per run (fixed), {c} (best allocation)"
+
+
+def _wc_status(S):
+    parts = []
+    for v, lab in (("fixed", "fixed"), ("chosen", "best")):
+        k = [len(a["seeds"]) for a in S["views"][v].values()]
+        n = int(next(iter(S["views"][v].values()))["n_expected"])
+        if min(k) < n:
+            parts.append(f"{lab} {min(k)}" + (f"–{max(k)}" if max(k) != min(k) else "") + f"/{n}")
+    return ("provisional: " + ", ".join(parts) + " seeds") if parts else ""
+
+
+def _wc_curves(ax, S, view, arms):
+    g = np.array([_wv(v) for v in S["grid"]])
+    drawn = 0
+    for m in arms:
+        a = S["views"][view].get(m) or {}
+        c = a.get("curve")
+        if not c:
+            continue
+        lo, md, hi = (np.array([_wv(v) for v in c[k]]) for k in ("q25", "q50", "q75"))
+        ok = np.isfinite(md) & (g > 0 if S["grid_scale"] == "log" else np.isfinite(g))
+        lab = (f"{SHORT[m]}, N {a['N'][0]}" if view == "chosen" else LABEL[m])
+        if len(a["seeds"]) < a["n_expected"]:
+            lab += f" ({len(a['seeds'])})"
+        ax.fill_between(g[ok], lo[ok], hi[ok], color=PALETTE[m], alpha=0.12, lw=0)
+        ax.plot(g[ok], md[ok], label=lab, **_style(m))
+        drawn += 1
+    return drawn
+
+
+def _wc_thr(ax, S, show_text=True):
+    right = S["grid_scale"] != "log"          # alanine: the curves fill the lower left, labels go right
+    for n in S["names"]:
+        eps = S["thresholds"][n]
+        ax.axhline(eps, color=INK2, lw=0.6 if n == "mid" else 0.45, ls=(0, (1, 1.5)), zorder=1)
+        if show_text:
+            ax.text(0.985 if right else 0.015, eps * 1.06, f"{n} {eps:g}", transform=ax.get_yaxis_transform(),
+                    ha="right" if right else "left", va="bottom", fontsize=5.3, color=INK2)
+
+
+def _wc_tta(ax, S, arms):
+    """Time to accuracy: W_mid median and IQR per method, fixed (open) and best allocation (filled); loose / strict
+    medians as light ticks; a censored (+inf) median or quartile is drawn at the top band with reached/n."""
+    fin = []
+    for v in ("fixed", "chosen"):
+        for m in arms:
+            st = (S["views"][v].get(m) or {}).get("stats")
+            if not st or not st["W_mid"]["n"]:
                 continue
-            try:
-                found[rel] = json.load(open(f))
-            except (OSError, ValueError) as e:
-                print(f"    {rel}: unreadable ({e})")
-    print(f"fig5 (Experiment II): not drawn here; {len(found)} wall-clock summary.json read")
-    for rel in sorted(found):
-        print("   ", rel)
-    return found
+            for k in ("W_loose", "W_mid", "W_strict"):
+                for f in ("median", "q25", "q75"):
+                    x = _wv(st[k][f])
+                    if math.isfinite(x) and (k == "W_mid" or f == "median"):
+                        fin.append(x)
+    if not fin:
+        ax.text(0.5, 0.5, "pending", transform=ax.transAxes, ha="center", va="center", color=INK2)
+        return
+    lo, top = min(fin) / 1.8, max(fin) * 2.6
+    ax.set_yscale("log")
+    ax.set_ylim(lo, top * 1.35)
+    ax.axhspan(top / 1.25, top * 1.35, color="#F2F2F2", lw=0, zorder=0)
+    ax.text(0.01, top * 1.12, "+∞", transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=5,
+            color=INK2)
+    for i, m in enumerate(arms):
+        c = PALETTE[m]
+        for v, dx, filled in (("fixed", -0.19, False), ("chosen", 0.19, True)):
+            st = (S["views"][v].get(m) or {}).get("stats")
+            if not st or not st["W_mid"]["n"]:
+                continue
+            x = i + dx
+            md, q1, q3 = (_wv(st["W_mid"][f]) for f in ("median", "q25", "q75"))
+            n, r = st["W_mid"]["n"], st["W_mid"]["reached"]
+            y1 = q1 if math.isfinite(q1) else top
+            y3 = q3 if math.isfinite(q3) else top
+            ax.plot([x, x], [y1, y3], color=c, lw=1.0, solid_capstyle="butt", zorder=3)
+            if not math.isfinite(q3):
+                ax.annotate("", xy=(x, top * 1.25), xytext=(x, top / 1.1),
+                            arrowprops=dict(arrowstyle="-|>", color=c, lw=0.8, mutation_scale=5), zorder=3)
+            y = md if math.isfinite(md) else top
+            ax.plot(x, y, "o" if math.isfinite(md) else "^", ms=3.6, mfc=c if filled else "white", mec=c, mew=0.9,
+                    zorder=4)
+            if r < n:                                   # seeds reaching mid, written along the bottom edge
+                ax.text(x, 0.02, f"{r}/{n}", transform=ax.get_xaxis_transform(), rotation=90, ha="center",
+                        va="bottom", fontsize=4.5, color=c, zorder=5)
+            for k in ("W_loose", "W_strict"):
+                w = _wv(st[k]["median"])
+                ax.plot(x, w if math.isfinite(w) else top, "_" if math.isfinite(w) else "^", ms=5 if math.isfinite(w) else 2.6,
+                        mew=1.0, color=c, mfc=c if filled else "white", alpha=0.5, zorder=3)
+    ax.set_xticks(range(len(arms)), [SHORT[m] for m in arms])
+    ax.tick_params(axis="x", labelsize=5.6 if len(arms) < 6 else 5.0, pad=1.5)
+    ax.set_xlim(-0.95, len(arms) - 0.45)
+    ax.grid(axis="x", visible=False)
+    _logy(ax)
+
+
+def _wc_overhead(ax, S, arms):
+    B = S["bench"].get("arms") or {}
+    if not B:
+        ax.text(0.5, 0.5, "pending", transform=ax.transAxes, ha="center", va="center", color=INK2)
+        return
+    ax.axhline(1.0, color=PALETTE["abf"], lw=1.2)
+    for m in arms:
+        if m == "abf" or m not in B:
+            continue
+        Ns = sorted(int(n) for n in B[m])
+        r = [_wv(B[m][str(n)]["ratio_matched"]) for n in Ns]
+        ax.plot(Ns, r, marker="o", ms=2.0, **_style(m))
+        Nc = (S["allocation"].get(m) or {}).get("N")
+        if Nc is not None and str(Nc) in B[m]:
+            ax.plot([Nc], [_wv(B[m][str(Nc)]["ratio_matched"])], "o", ms=4.6, mfc=PALETTE[m], mec="white", mew=0.6,
+                    zorder=5)
+    ax.axvline(S["N_fixed"], color=INK2, lw=0.6, ls=(0, (1, 1.5)))
+    ax.set_xscale("log", base=2)
+    Ns = sorted({int(n) for m in B for n in B[m]})
+    tk = [n for n in Ns if n in (16, 64, 256, 1024)] or Ns
+    ax.set_xticks(tk)
+    ax.set_xticklabels([str(n) for n in tk])
+    ax.text(S["N_fixed"], 0.98, "N$_{fixed}$ ", transform=ax.get_xaxis_transform(), ha="right", va="top", fontsize=5,
+            color=INK2)
+    from matplotlib.ticker import NullFormatter
+    ax.xaxis.set_minor_formatter(NullFormatter())
+    ax.set_xlabel("walkers N")
+    lo, hi = ax.get_ylim()
+    ax.set_ylim(min(lo, 0.97), max(hi, 1.06))
+
+
+def fig5(d, out):
+    """Figure 5. Experiment II: free-energy error against measured wall-clock time, time to accuracy and computational
+    overhead, per system row (gateway, LTA 150 K, alanine phi); fixed-replica and best-allocation views separately."""
+    W = _wc_load(d)
+    if W is None:
+        return
+    fig, axes = plt.subplots(3, 4, figsize=(7.6, 6.9),
+                             gridspec_kw=dict(hspace=0.78, wspace=0.5, width_ratios=[1, 1, 0.95, 0.8]))
+    for i, s in enumerate(WC_ROWS):
+        S = W["systems"][s]
+        arms = [m for m in ORDER if m in S["methods"]]
+        A = axes[i]
+        ymax = 0.0
+        ymin = min(S["thresholds"].values()) / 2.2
+        for j, view in enumerate(("fixed", "chosen")):
+            ax = A[j]
+            n = _wc_curves(ax, S, view, arms)
+            if S["grid_scale"] == "log":
+                ax.set_xscale("log")
+            ax.set_yscale("log")
+            ax.set_xlim(*WC_XLIM[s])
+            if not n:
+                ax.text(0.5, 0.5, "pending", transform=ax.transAxes, ha="center", va="center", color=INK2)
+            for ln in ax.get_lines():
+                yd = np.asarray(ln.get_ydata(), float)
+                if yd.size:
+                    ymax = max(ymax, float(np.nanmax(yd)))
+            ax.set_xlabel("wall-clock time (s)")
+        for j in (0, 1):
+            A[j].set_ylim(ymin, max(ymax, 1e-12) * 1.6)
+            _wc_thr(A[j], S, show_text=(j == 0))
+            _logy(A[j])
+            if S["grid_scale"] == "log":
+                _logy(A[j], "x")
+        A[0].set_ylabel(f"$e_F${WC_UNIT[s]}")
+        Ws = _wv(S["W_star"]["W_star_s"])
+        if math.isfinite(Ws):
+            A[0].axvline(Ws, color=INK, lw=0.7, ls=(0, (4, 2)))
+            A[0].text(Ws, 0.97, f"W* {Ws:g} s ", transform=A[0].get_xaxis_transform(), ha="right", va="top",
+                      fontsize=5.5, color=INK)
+        else:
+            A[0].text(0.98, 0.97, "W* pending", transform=A[0].transAxes, ha="right", va="top", fontsize=5.5,
+                      color=INK2)
+        A[1].axvline(S["W_cap_s"], color=INK, lw=0.7, ls=(0, (4, 2)))
+        A[1].text(S["W_cap_s"], 0.97, f"cap {S['W_cap_s']:g} s ", transform=A[1].get_xaxis_transform(), ha="right",
+                  va="top", fontsize=5.5, color=INK)
+        A[1].legend(loc="upper right", bbox_to_anchor=(0.93, 0.9), fontsize=4.9, handlelength=1.6,
+                    borderaxespad=0.2, labelspacing=0.25)
+        L = lambda j: f"({chr(97 + 4 * i + j)})  "  # noqa: E731
+        A[0].set_title(L(0) + f"fixed replica, N {S['N_fixed']}", fontsize=7, loc="left")
+        A[1].set_title(L(1) + "best allocation (chosen N)", fontsize=7, loc="left")
+        _wc_tta(A[2], S, arms)
+        A[2].set_ylabel(r"$W_\epsilon$ (s)")
+        A[2].set_title(L(2) + r"time to accuracy, $W_{\rm mid}$", fontsize=7, loc="left")
+        _wc_overhead(A[3], S, arms)
+        A[3].set_ylabel("wall per walker-step / ABF", fontsize=6.3, labelpad=1.5)
+        A[3].set_title(L(3) + "overhead (bench)", fontsize=7, loc="left")
+        code, name = WC_NAME[s]
+        st = _wc_status(S)
+        bb = A[0].get_position()
+        fig.text(bb.x0 - 0.045, bb.y1 + 0.032,
+                 f"{code}  {name}   ·   {_wc_hw(S)}" + (f"   ·   {st}" if st else ""),
+                 fontsize=6.6, fontweight="bold", ha="left", va="bottom", color=INK)
+    handles = _legend_handles([m for m in ORDER if any(m in W["systems"][s]["methods"] for s in WC_ROWS)])
+    handles += [Line2D([], [], marker="o", ls="", mfc="white", mec=INK, ms=3.6, label="fixed replica"),
+                Line2D([], [], marker="o", ls="", mfc=INK, mec=INK, ms=3.6, label="best allocation"),
+                Line2D([], [], marker="_", ls="", color=INK, alpha=0.5, ms=5, mew=1.0, label="loose / strict median"),
+                Line2D([], [], marker="^", ls="", mfc="white", mec=INK, ms=3.4, label="median censored")]
+    fig.legend(handles=handles, loc="upper center", ncol=5, bbox_to_anchor=(0.5, 0.995), fontsize=6.3,
+               handlelength=1.8, columnspacing=1.2)
+    _save(fig, out, "fig5_wallclock")
 
 
 # --------------------------------------------------------------------------------------------------------- tables
@@ -968,7 +1174,8 @@ def _tex(s):
            "₀": "$_0$", "λ": "$\\lambda$", "τ": "$\\tau$", "→": "$\\to$", "∞": "$\\infty$", "‖": "$\\|$",
            "ε": "$\\epsilon$", "Δ": "$\\Delta$", "·": "$\\cdot$", "′": "$'$", "≈": "$\\approx$", "~": "$\\sim$",
            "°": "$^\\circ$", "µ": "$\\mu$", "§": "\\S{}", "⁻": "$^{-}$", "¹": "$^{1}$", "²": "$^{2}$", "∈": "$\\in$",
-           "∪": "$\\cup$", "π": "$\\pi$", "₁": "$_1$", "{": "\\{", "}": "\\}",
+           "∪": "$\\cup$", "π": "$\\pi$", "₁": "$_1$", "{": "\\{", "}": "\\}", "‡": "$^{\\ddagger}$",
+           "÷": "$\\div$", "∫": "$\\int$",
            "^": "\\^{}", "<": "$<$", ">": "$>$"}
     out = []
     for i, p in enumerate(parts):
@@ -1186,9 +1393,202 @@ def table3(d, out):
                  header, rows, notes, tex_cols="p{2.4cm}llrrlp{3.4cm}p{3.4cm}")
 
 
+def _wq(st):
+    """median [q25, q75] (reached/n when some seeds are censored) of a quantile_inf stats dict."""
+    if not st or not st.get("n"):
+        return "–"
+    t = f"{_g(_wv(st['median']))} [{_g(_wv(st['q25']))}, {_g(_wv(st['q75']))}]"
+    return t + (f" ({st['reached']}/{st['n']})" if "reached" in st and st["reached"] < st["n"] else "")
+
+
+def _wsp(x):
+    """A speed-up dict of the layer's summary (speedup_paired), as given: ratio [lo, hi]; None = n.i."""
+    if not x:
+        return "–"
+    if "status" in x:
+        return x["status"]
+    r = x.get("ratio")
+    if r is None:
+        return "n.i. [n.i., n.i.]"
+    r = _wv(r)
+    rs = "0‡" if r == 0 else ("∞" if math.isinf(r) else f"{r:.3f}")
+    lo = "n.i." if x.get("lo") is None else f"{_wv(x['lo']):.3f}"
+    hi = "n.i." if x.get("hi") is None else f"{_wv(x['hi']):.3f}"
+    return f"{rs} [{lo}, {hi}]"
+
+
+def _we(x):
+    x = _wv(x)
+    if not math.isfinite(x):
+        return "∞" if x > 0 else "–"
+    e = int(math.floor(math.log10(x))) if x > 0 else 0
+    return f"{x / 10 ** e:.2g}e{e}"
+
+
+def _wsys(S, s):
+    code, name = WC_NAME[s]
+    return f"{code} {name}"
+
+
+def _whw_row(S, a):
+    """Hardware of one row's runs (user rule: every wall-clock number names its hardware)."""
+    if S["layer"] == "alanine":
+        return "A100-SXM4-40GB + 2 EPYC 7713 cores"
+    t = "/".join(str(x) for x in a.get("threads", [])) or "?"
+    return f"EPYC 7713, {t} cores"
+
+
+def _wblank(rows, k=2):
+    """Show the first k columns only where they change (the LaTeX group rules key on column 0)."""
+    out, prev = [], [None] * k
+    for r in rows:
+        cur = list(r[:k])
+        out.append([("" if all(cur[i] == prev[i] for i in range(j + 1)) else cur[j]) for j in range(k)] + list(r[k:]))
+        prev = cur
+    return out
+
+
+def table4(d, out):
+    """Table 4. Experiment II: measured timing, force evaluations, overhead, time to accuracy and speed-up, from
+    summaries/wallclock.json (analyze.py --wallclock); speed-ups copied as the layers' confirm summaries give them."""
+    W = _wc_load(d)
+    if W is None:
+        return
+    # 4a: timing, force evaluations, overhead
+    header = ["system", "view", "method", "N", "hardware per run", "seeds", "completion wall (s) median [IQR]",
+              "÷ ABF", "bench µs / walker-step", "overhead vs ABF (bench)", "selection share (bench)",
+              "force evals to mid", "$\\bar I_F^{wall}(W^*)$ median [IQR]"]
+    rows = []
+    for s in WC_ROWS:
+        S = W["systems"][s]
+        sysc = _wsys(S, s)
+        for view, vlab in (("fixed", "fixed replica"), ("chosen", "best allocation")):
+            ref = S["views"][view].get("abf", {}).get("stats", {}).get("completion_wall_s", {})
+            for m in [x for x in ORDER if x in S["methods"]]:
+                a = S["views"][view].get(m) or {}
+                st = a.get("stats", {})
+                N = a.get("N") or ([S["N_fixed"]] if view == "fixed" else [S["allocation"].get(m, {}).get("N")])
+                cores = _whw_row(S, a)
+                b = a.get("bench_at_config") or {}
+                rel = "–"
+                if view == "fixed" and st.get("completion_wall_s", {}).get("n") and ref.get("n"):
+                    rel = f"{_wv(st['completion_wall_s']['median']) / _wv(ref['median']):.3f}"
+                ov = _wv(b.get("ratio"))
+                sh = _wv(b.get("selection_share"))
+                ib = st.get("Ibar_F_wall", {})
+                cov = [c for c in a.get("per_seed", {}).get("W_star_covered", []) if c is False]
+                ibt = (_wq(ib) if ib.get("n") else ("pending ($W^*$)" if not math.isfinite(_wv(S["W_star"]["W_star_s"]))
+                                                     else "–"))
+                if cov:
+                    ibt += f" ({len(cov)} run{'s' if len(cov) > 1 else ''} ended before $W^*$)"
+                rows.append([sysc, vlab, LABEL[m], str(N[0]) if N and N[0] is not None else "–", cores,
+                             f"{len(a.get('seeds', []))}/{a.get('n_expected', '?')}",
+                             _wq({k: v for k, v in st.get("completion_wall_s", {}).items() if k != "reached"}),
+                             rel, _g(b["us"], 3) if b.get("us") is not None and math.isfinite(_wv(b["us"])) else "–",
+                             f"{100 * (ov - 1):+.1f} %" if math.isfinite(ov) else "–",
+                             f"{100 * sh:.1f} %" if math.isfinite(sh) else "–",
+                             _we(st.get("force_evals_mid", {}).get("median")), ibt])
+    hw = {s: W["systems"][s]["hardware"] for s in WC_ROWS}
+    notes = [
+        "Hardware (from the run records): B1, B3: one NSCC ASPIRE 2A CPU node, 2 × " + ", ".join(hw["gateway"]["cpu_model"])
+        + ", each run pinned to whole 8-core CCDs, parallel (OpenMP, counter-noise) engine on every confirmation run "
+          "(cores per run as listed; best allocation: the bench's fastest implementation and thread count at the "
+          "chosen N); B4: " + hw["alanine_phi"]["text"] + " per run"
+        + (" (" + "; ".join(hw["alanine_phi"].get("details", [])) + ")" if hw["alanine_phi"].get("details") else "")
+        + ".",
+        "Fixed replica: $N_{fixed}$ walkers over the Experiment I horizon (B1 N 2048 × 1.6e6 steps, B3 N 1024 × 3e5 steps, "
+        "B4 N 2048 × 100 ps); best allocation: each method at its pilot-chosen N (smallest pilot median $W_{mid}$) for "
+        "B / N walker-steps or about 1.15 × $W_{cap}$, whichever is shorter, $W_\\epsilon$ above $W_{cap}$ censored ($W_{cap}$ 60 s "
+        "CPU, 480 s A100).  Completion wall: timed wall at the run's last save; ÷ ABF: ratio of median completion walls "
+        "in the fixed view (same N and horizon).",
+        "Bench: median wall per walker-step of the method at the run's (N, cores) over 3 bench repeats (CPU) or 3 bench "
+        "seeds (A100); overhead vs ABF: that ÷ ABF's at the same N and cores, minus 1; selection share: KDE scoring + "
+        "selection time over the bench window's total (CPU timer split).  On the A100 the arms differ by at most "
+        f"{max(abs(_wv(x['ratio_matched']) - 1) for a in W['systems']['alanine_phi']['bench']['arms'].values() for x in a.values()) * 100:.1f} % "
+        "at any bench N (3 seeds): no measurable overhead.",
+        "Force evals to mid: N × steps at the $W_{mid}$ save, median over seeds (∞: the median is censored).",
+        "$\\bar I_F^{wall}(W^*)$ = $(1/W^*)\\int_0^{W^*} e_F(w)\\,dw$ ($e_{flat}$ before the first save), $W^*$ = floor(min over "
+        "methods of the median fixed-replica completion wall): B1 "
+        + "; B3 ".join(f"{_g(_wv(W['systems'][s]['W_star']['W_star_s']))} s (argmin {W['systems'][s]['W_star']['argmin_arm']})"
+                       if math.isfinite(_wv(W["systems"][s]["W_star"]["W_star_s"])) else "pending"
+                       for s in ("gateway", "lta"))
+        + "; B4 " + (f"{_g(_wv(W['systems']['alanine_phi']['W_star']['W_star_s']))} s"
+                     if math.isfinite(_wv(W["systems"]["alanine_phi"]["W_star"]["W_star_s"])) else
+                     "pending (all 16 confirmation seeds needed)") + ".",
+    ]
+    for s in WC_ROWS:
+        st = _wc_status(W["systems"][s])
+        if st:
+            notes.append(f"{WC_NAME[s][0]} {st}: the confirmation was still running when this table was made "
+                         f"(summary source: {W['systems'][s]['speedup_source']}).")
+    notes.append("A run that ended before $W^*$ holds its final error up to $W^*$ (expB_common.ibar_wall).")
+    _write_table(out, "table4a_wallclock_cost", "Table 4a. Experiment II: measured timing, force evaluations and "
+                 "computational overhead (AMD EPYC 7713 CPU runs for B1 and B3; NVIDIA A100-SXM4-40GB + 2 host cores "
+                 "for B4)", header, _wblank(rows), notes,
+                 tex_cols="p{2.0cm}p{1.3cm}lrp{2.0cm}lp{2.0cm}rrrrrp{2.6cm}")
+    # 4b: time to accuracy and speed-up vs ABF
+    header = ["system (ε loose / mid / strict)", "view", "method", "N", "hardware per run", "seeds", "$W_{loose}$ (s)",
+              "$W_{mid}$ (s)", "$W_{strict}$ (s)",
+              "S loose [95 % CI]", "S mid [95 % CI]", "S strict [95 % CI]"]
+    rows, rows_c = [], []
+    for s in WC_ROWS:
+        S = W["systems"][s]
+        sysc = _wsys(S, s)
+        thr = " / ".join(f"{S['thresholds'][n]:g}" for n in S["names"])
+        for view, vlab in (("fixed", "fixed replica"), ("chosen", "best allocation")):
+            sp = S["speedup"].get(view, {})
+            for m in [x for x in ORDER if x in S["methods"]]:
+                a = S["views"][view].get(m) or {}
+                st = a.get("stats", {})
+                if m == "abf":
+                    S3 = ["1 (reference)"] * 3
+                else:
+                    x = sp.get(m) if S["layer"] == "cpu" else sp.get(f"{m}_vs_abf")
+                    S3 = [_wsp((x or {}).get(n)) for n in S["names"]]
+                N = a.get("N") or ([S["N_fixed"]] if view == "fixed" else [S["allocation"].get(m, {}).get("N")])
+                rows.append([f"{sysc} (ε {thr}{WC_UNIT[s].replace('(', '').replace(')', '')})", vlab, LABEL[m],
+                             str(N[0]) if N and N[0] is not None else "–", _whw_row(S, a),
+                             f"{len(a.get('seeds', []))}/{a.get('n_expected', '?')}"]
+                            + [_wq(st.get(f"W_{n}")) for n in S["names"]] + S3)
+                if S["layer"] == "alanine" and m in SEL:
+                    x = sp.get(f"{m}_vs_abf_w10") or {}
+                    rows_c.append([sysc, vlab, f"{LABEL[m]} vs ABF-w10", str(N[0]) if N and N[0] is not None else "–",
+                                   _whw_row(S, a), f"{len(a.get('seeds', []))}/{a.get('n_expected', '?')}"]
+                                  + [_wsp(x.get(n)) for n in S["names"]])
+    notes = ["$W_\\epsilon$: timed wall-clock seconds at the first save after which $e_F$ ≤ ε at every later save "
+             "(process start-up and the initial ensemble excluded); median [IQR] over seeds by quantile_inf (censored "
+             "seeds = +∞; (reached/n) when some are censored).  Fixed replica: censored at the end of the horizon; "
+             "best allocation: censored at $W_{cap}$.",
+             "S = median $W_\\epsilon$(method) / median $W_\\epsilon$(ABF) over the paired confirmation seeds (< 1: "
+             "the method reaches ε sooner), 95 % percentile CI from a paired bootstrap (10 000 resamples, numpy "
+             "default_rng(20261213)); PREREGISTRATION §6.1.  Copied as written by wc_cpu.speedup_paired / "
+             "wc_alanine.speedups in the layers' confirm/summary.json; n.i. = not identifiable (a censored median in "
+             "the ratio or in the bootstrap); ‡ ratio 0: the method's median is finite and ABF's is +∞; 'incomplete': "
+             "seeds still missing (the layer computes no speed-up then).",
+             "Hardware as in Table 4a: AMD EPYC 7713 (B1, B3; cores per run in Table 4a), NVIDIA A100-SXM4-40GB + 2 "
+             "host cores of AMD EPYC 7713 per run (B4)."]
+    for s in WC_ROWS:
+        st = _wc_status(W["systems"][s])
+        if st:
+            notes.append(f"{WC_NAME[s][0]} {st}: still running; speed-ups not yet computed by the layer.")
+    _write_table(out, "table4b_wallclock_speedup", "Table 4b. Experiment II: time to accuracy and speed-up against ABF (AMD EPYC 7713 CPU runs for "
+                 "B1 and B3; NVIDIA A100-SXM4-40GB + 2 host cores for B4)",
+                 header, _wblank(rows), notes,
+                 tex_cols="p{2.2cm}p{1.3cm}lrp{2.0cm}lp{2.0cm}p{2.0cm}p{2.0cm}p{1.9cm}p{1.9cm}p{1.9cm}")
+    if rows_c:
+        header = ["system", "view", "contrast", "N", "hardware per run", "seeds", "S loose [95 % CI]", "S mid [95 % CI]",
+                  "S strict [95 % CI]"]
+        _write_table(out, "table4c_wallclock_vs_w10", "Table 4c. Experiment II, alanine φ: speed-up against the "
+                     "strong-ABF arm ABF-w10 (secondary; NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713)", header, _wblank(rows_c),
+                     ["S as in Table 4b with ABF-w10 as the reference (wc_alanine.SPEEDUP_REFS, secondary, descriptive); "
+                      "hardware: NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 per run."],
+                     tex_cols="p{2.2cm}p{1.3cm}lrp{2.0cm}lp{2.2cm}p{2.2cm}p{2.2cm}")
+
+
 # ----------------------------------------------------------------------------------------------------------- main
-FIGS = {"fig1": fig1, "fig2": fig2, "fig3a": fig3a, "fig3b": fig3b, "fig3c": fig3c, "fig4": fig4, "fig6": fig6}
-TABLES = {"table1": table1, "table2": table2, "table3": table3}
+FIGS = {"fig1": fig1, "fig2": fig2, "fig3a": fig3a, "fig3b": fig3b, "fig3c": fig3c, "fig4": fig4, "fig5": fig5,
+        "fig6": fig6}
+TABLES = {"table1": table1, "table2": table2, "table3": table3, "table4": table4}
 
 
 def main():
@@ -1196,7 +1596,6 @@ def main():
     ap.add_argument("--summaries", default=os.path.join(ROOT, "results", "paper_campaign", "summaries"))
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "paper_campaign"))
     ap.add_argument("--only", default="")
-    ap.add_argument("--data", default="/scratch/users/nus/e1297740/ABF-Fisher-Rao", help="for the fig5 stub only")
     a = ap.parse_args()
     d = Data(a.summaries)
     if d.verify.get("passed") is False:
@@ -1208,8 +1607,6 @@ def main():
     for n, fn in TABLES.items():
         if not only or n in only:
             fn(d, os.path.join(a.out, "tables"))
-    if not only or "fig5" in only:
-        fig5_stub(d, os.path.join(a.out, "figures"), a.data)
 
 
 if __name__ == "__main__":
