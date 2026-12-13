@@ -36,3 +36,26 @@ Recorded as they are found, before the results they qualify. Each entry names it
   κ/κ₀ of Diffusion is ≈ 600 at σ 0.1 and ≈ 1.4 at σ 2.25 (≈ 400×). Its frozen B2 dose (κ₀/2048, σ 0.1) is
   therefore far down the ladder in κ but not in activity. The activity floor, not κ, is the quantity matched
   across methods. Evidence: `results/paper_campaign/calibration/b2/decision.json`.
+
+## Experiment I (production)
+
+* **SMC-FR is not safety-calibrated.** SMC-FR inherits FR's frozen rate (plan §4.2), so the calibration safety rule
+  was never applied to it. In production on B1 its median minimum windowed ESS/N is 0.052, and 32/32 seeds fall
+  below 0.15 (3 with family share > 0.10). On B3, 15/32 seeds fall below 0.15. Its B1 gain (−45.8 %, and better
+  than FR in family 2) comes with strong genealogical collapse. B1 Diffusion (8/32 seeds below 0.15) and B1 FR
+  (1/32) are milder. RESULTS §1.3; `results/paper_campaign/figures/NOTES.md`.
+* **The alanine B4 gain depends on the error weight.** With the preregistered equilibrium weight, every selection
+  method beats ABF by 14–15 %. With the uniform weight, every one is 8–10 % worse, the excess sitting at
+  φ ≈ 40–90°. A claim of better free energy on B4 holds for the equilibrium-weighted error only. RESULTS §1.6.
+* **B5 is a hidden-coordinate case, not a test of the selection step.** With ξ = ψ, the ψ marginal is nearly uniform
+  under ABF, so selection is almost idle (R 0.03–0.06). The hidden φ > 0 population is the bottleneck: it reaches
+  ≈ 0.085 by 100 ps against 0.321. The null result says that a marginal method cannot fix a slow orthogonal
+  coordinate. It says nothing about selection strength.
+* **One horizon, one replica count per benchmark.** Every Experiment I result is at the benchmark's fixed N and
+  horizon (Table 1 of the paper). Gains may differ at other N; Experiment II varies N only for wall-clock.
+* **The B1 mean-force error has a within-bin floor.** Raw e_F′ flattens at 0.0326–0.0345 for every arm, a
+  discretisation floor of 0.0323. Figure 2b draws e_F′ with the floor removed. The primary metric (e_F) has no such
+  floor.
+* **A faster marginal is not a better estimate.** On B3, SMC-FR reaches the lowest marginal TV (0.036) but a worse
+  e_F(T) than FR (0.047 vs 0.033). Claim (a) (faster marginal) and claim (c) (better free energy) are reported
+  separately and do not imply each other.
