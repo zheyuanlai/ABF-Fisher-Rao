@@ -251,7 +251,24 @@
   "domain": "circle",
   "reference": "results/equal_budget_v2/references/lta_T150_reference.npz (exact MC; eqb_metrics.LTAScorer)",
   "source_config": "configs/equal_budget_v2/lta_150K_production.json engine_cfg (frozen 2026-10-10)",
-  "benchmarks_json": "configs/paper_campaign/benchmarks.json"
+  "benchmarks_json": "configs/paper_campaign/benchmarks.json",
+  "fr_controller": {
+   "name": "R2",
+   "trigger": "occupancy",
+   "check_every": 0.25,
+   "W": 1.0,
+   "R": 18,
+   "level": 0.75,
+   "persist": 1,
+   "stop_factor": 2.0,
+   "support_count": 200.0,
+   "stability_tol": 0.05,
+   "stability_gate": false,
+   "essw_min": 0.15,
+   "maxlin_min": 0.1,
+   "maxlin_k": 6.0
+  },
+  "block_override": "selection stopped per seed by the accepted reference-free R2 occupancy controller (cells.R2_SPEC, configs/adaptive_fr/jobs_R2C3.json); ABF is the primary-block ABF (same seeds, no selection to stop)"
  },
  "schedule": {
   "selection_on_t": 4.0,
@@ -1322,8 +1339,8 @@
   },
   "build": {
    "script": "scripts/paper_campaign/convergence.py build",
-   "commit": "92c56f04610b22005d8b177827b4e6c94f94e0fa",
-   "utc": "2026-12-13T09:35:19Z"
+   "commit": "a334404ee2d7393d51a81c154c43c83154bf4dbc",
+   "utc": "2026-12-13T09:44:53Z"
   },
   "table1": "results/paper_campaign/analysis/prod/table1.json",
   "table1_sha256": "db44f7628e92a2cf20fea4793c6473b9525425582a76a059dcd324c3a774727a"

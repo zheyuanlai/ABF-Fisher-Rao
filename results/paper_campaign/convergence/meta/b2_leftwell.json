@@ -152,7 +152,7 @@
    "genealogy_window_t": 10.0,
    "kde_kernel": "images",
    "smc_bins": 30,
-   "init": "mixed"
+   "init": "left_well"
   },
   "horizon": 200.0,
   "n_steps": null,
@@ -168,7 +168,8 @@
   "domain": "[-3, 3] Neumann",
   "reference": "src/threewell_numba.reference (y-quadrature, abffr.reference.compute_reference); Scorer: centred RMS on [-2.5, 2.5]",
   "source_config": "deliverables/UROPS_2026/metastability/FROZEN.json + stage4_run_config.json (preregistered 2026-10-20)",
-  "benchmarks_json": "configs/paper_campaign/benchmarks.json"
+  "benchmarks_json": "configs/paper_campaign/benchmarks.json",
+  "block_override": "init = 'left_well' (scripts/paper_campaign/make_jobs.py, benchmarks.json b2.sensitivity_init); every other knob as B2"
  },
  "schedule": {
   "selection_on_t": 0.0,
@@ -840,8 +841,8 @@
   },
   "build": {
    "script": "scripts/paper_campaign/convergence.py build",
-   "commit": "92c56f04610b22005d8b177827b4e6c94f94e0fa",
-   "utc": "2026-12-13T09:35:18Z"
+   "commit": "a334404ee2d7393d51a81c154c43c83154bf4dbc",
+   "utc": "2026-12-13T09:44:52Z"
   },
   "table1": "results/paper_campaign/analysis/prod/table1.json",
   "table1_sha256": "db44f7628e92a2cf20fea4793c6473b9525425582a76a059dcd324c3a774727a"

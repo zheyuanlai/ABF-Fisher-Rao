@@ -32,7 +32,7 @@ TITLE = {"gateway": "B1 entropic gateway", "b2": "B2 three-well bi-channel (nega
          "b2_leftwell": "B2 left-well start (sensitivity block)", "lta_r2": "B3 LTA, R2 online-stop schedule (secondary block)"}
 TLAB = {"cpu_red": "t (reduced time)", "lta": "t (engine time units; h = 2e-4 per step)", "ala": "t (ps)"}
 YLAB = {"eF": "e$_F$", "eFp": "e$_{F^{\\prime}}$", "exi": "e$_\\xi$ = ‖p$_t$ − u‖$_{L^2}$", "eF_u": "e$_F^{\\,u}$ (uniform weight)",
-        "tv": "TV(p$_t$, u)", "phi_pos": "fraction of walkers with φ > 0", "eFp_stat": "e$_{F^{\\prime}}^{stat}$ (floor removed)"}
+        "tv": "TV(p$_t$, u)", "phi_pos": "fraction of walkers with φ > 0", "eFp_stat": "e$_{F^{\\prime}}^{stat}$"}
 PTITLE = {"eF": "(a) free-energy error", "eFp": "(b) mean-force error", "exi": "(c) RC-marginal error vs uniform"}
 LOGX = {"gateway": True, "lta": True, "lta_r2": True}
 # crossing levels for the benchmarks without Experiment II thresholds: multiples of ABF's Table 1 median e_F(T),
@@ -258,15 +258,16 @@ def draw_panel(ax, block, ex, m, arms, path, sched, show_markers=True, floors=Tr
     return t, q
 
 
-def legend(fig, arms, block, ex, sched, y=-0.02):
+def legend(fig, arms, block, ex, sched, y=-0.02, floors=True, ncol=5):
     h = [Line2D([], [], **P._style(a), label=P.LABEL[a]) for a in arms]
     h.append(Patch(color="#999999", alpha=0.3, lw=0, label="IQR across seeds"))
     if ex["window"]["t0"] > ex["t"][0] + 1e-12:
         h.append(Patch(color="#EEEEEE", lw=0, label=f"before t₀ = {ex['window']['t0']:g} (outside the Ī$_F$ window)"))
     for mk in sched["markers"]:
         h.append(Line2D([], [], color="#888888", lw=0.7, ls=mk["ls"], label=mk["label"]))
-    h.append(Line2D([], [], color=P.INK2, lw=0.7, ls=":", label="floor (value printed)"))
-    fig.legend(handles=h, loc="upper center", bbox_to_anchor=(0.5, y), ncol=min(len(h), 5), frameon=False,
+    if floors:
+        h.append(Line2D([], [], color=P.INK2, lw=0.7, ls=":", label="floor (value printed)"))
+    fig.legend(handles=h, loc="upper center", bbox_to_anchor=(0.5, y), ncol=min(len(h), ncol), frameon=False,
                fontsize=6.5, handlelength=2.2, columnspacing=1.2)
 
 
@@ -280,7 +281,7 @@ def figure(block, ex, arms, paths, out_dir, name, title, metrics=C.PANEL, ptitle
                      loc="left", fontsize=7.5)
     fig.suptitle(title, fontsize=8, x=0.01, ha="left", y=1.04)
     fig.tight_layout(w_pad=1.2)
-    legend(fig, arms, block, ex, sched)
+    legend(fig, arms, block, ex, sched, ncol=5 if len(metrics) >= 3 else 3)
     os.makedirs(out_dir, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(out_dir, f"{name}.{ext}"), bbox_inches="tight", pad_inches=0.03,
@@ -363,6 +364,16 @@ def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck):
                    horizon=bb.get("T", ex["t"][-1]), n_steps=bb.get("n_steps"), save=bb.get("save"),
                    primary_window=ex["window"], domain=bb.get("domain"), reference=bb.get("reference"),
                    source_config=bb.get("source"), benchmarks_json="configs/paper_campaign/benchmarks.json")
+        if block == "b2_leftwell":
+            # make_jobs.py: the sensitivity block overrides the engine's init (benchmarks.json sensitivity_init)
+            cfg["engine_cfg"] = dict(cfg["engine_cfg"], init="left_well")
+            cfg["block_override"] = ("init = 'left_well' (scripts/paper_campaign/make_jobs.py, benchmarks.json "
+                                     "b2.sensitivity_init); every other knob as B2")
+        if block == "lta_r2":
+            cfg["fr_controller"] = cells.R2_SPEC
+            cfg["block_override"] = ("selection stopped per seed by the accepted reference-free R2 occupancy "
+                                     "controller (cells.R2_SPEC, configs/adaptive_fr/jobs_R2C3.json); ABF is the "
+                                     "primary-block ABF (same seeds, no selection to stop)")
     else:
         bb = B["alanine"]
         cfg = dict(N=ex["N"], engine=bb["engines"]["phipsi" if e == "2d" else e],
@@ -500,8 +511,8 @@ def supp_figures(summary):
         p1 = os.path.join(C.D_DATA, "gateway_eFp.csv")
         p2 = os.path.join(C.D_SUPP, "gateway_eFp_stat.csv")
         figs = figure("gateway", ex, arms, [p1, p2], out, "gateway_eFp_floor_removed",
-                      "B1 entropic gateway, SUPPLEMENTARY: e$_{F'}$ with its within-bin floor (left, as in the main "
-                      "figure) and with the floor removed (right: e$_{F'}^{stat}$, e$_{F'}^2$ = (e$_{F'}^{stat}$)$^2$ + 0.0323$^2$)",
+                      "B1 entropic gateway, SUPPLEMENTARY: e$_{F'}$ with its within-bin floor (left, as in the\n"
+                      "main figure) and with the floor removed (right: (e$_{F'}^{stat}$)$^2$ = e$_{F'}^2$ − 0.0323$^2$ per seed)",
                       metrics=("eFp", "eFp_stat"), ptitles=["(b) e$_{F'}$ (as in the main figure)",
                                                              "(b′) floor removed: e$_{F'}^{stat}$"])
         summary["gateway"]["figures_supplementary"] = figs
@@ -518,7 +529,7 @@ def supp_figures(summary):
                      "equilibrium weight); 32 seeds, median and IQR", fontsize=8, x=0.01, ha="left", y=1.04)
         fig.tight_layout(w_pad=1.2)
         ex, arms = load_block(have[0])
-        legend(fig, arms, have[0], ex, schedule(have[0], ex))
+        legend(fig, arms, have[0], ex, schedule(have[0], ex), floors=False)
         for ext in ("pdf", "png"):
             fig.savefig(os.path.join(out, f"alanine_eF_uniform_weight.{ext}"), bbox_inches="tight", pad_inches=0.03,
                         **({"metadata": {"CreationDate": None}} if ext == "pdf" else {}))
@@ -577,9 +588,12 @@ def wallclock_figures():
             if M["scale"] == "log":
                 ax.set_xscale("log")
             ax.set_xlim(w[0] if M["scale"] == "log" else 0.0, w[-1])
+            # threshold labels where the curves are not: left on the log-wall axes (CPU, curves start high),
+            # right on the linear-wall axes (alanine, curves end low)
+            lx, ha = (0.02, "left") if M["scale"] == "log" else (0.98, "right")
             for name, eps in info["thresholds"].items():
                 ax.axhline(eps, color=P.INK2, lw=0.6, ls=(0, (1, 2)))
-                ax.text(0.02, eps * 1.04, f"{name} {eps:g}", transform=ax.get_yaxis_transform(), ha="left",
+                ax.text(lx, eps * 1.04, f"{name} {eps:g}", transform=ax.get_yaxis_transform(), ha=ha,
                         va="bottom", fontsize=5.6, color=P.INK2)
             ws = info.get("w_star", {}).get("W_star_s")
             if view == "fixed" and ws not in (None, "inf") and isinstance(ws, (int, float)) and math.isfinite(ws):
@@ -602,6 +616,8 @@ def wallclock_figures():
                 m = a["method"]
                 p = os.path.join(C.D_WC, "data", f"{system}_{view}_eF_vs_force_{aid}.csv")
                 f, q = csv_quartiles(p)
+                pos = f > 0  # the alanine t = 0 save (0 force evaluations) stays in the CSV; a log axis cannot show it
+                f, q = f[pos], {aid: {k: v[pos] for k, v in q[aid].items()}}
                 st = dict(P._style(m))
                 st["ls"] = ls if m != "abf_w10" else (0, (4, 2))
                 st["lw"] = 1.0 if view == "chosen" else st["lw"]
@@ -711,7 +727,7 @@ def write_summary(summary, wc, t1):
           "statistics (per-seed W$_\\varepsilon$, speed-ups) are in Table 4.", ""]
     for system, M in wc.items():
         cr = wc_crossings(M)
-        hw = "; ".join(sorted({h for v in M["views"].values() for a in v["arms"].values() for h in a["hardware"]}))
+        hw = wc_hw(M)
         L += [f"### {WC_TITLE[system]} ({hw}){'' if M['complete'] else ' — PROVISIONAL (confirmation still running)'}", ""]
         th = M["info"]["thresholds"]
         L += ["| view | arm | N | " + " | ".join(f"{k} {v:g}" for k, v in th.items()) + " |", "|---|---|---|" + "---|" * len(th)]
