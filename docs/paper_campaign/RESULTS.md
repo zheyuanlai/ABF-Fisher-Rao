@@ -226,5 +226,71 @@ is "not shown". Numbers are ratio [95 % CI], KS statistic.
 
 ### 2.2 Alanine φ on one A100 (16 seeds; option (b), §8 of the preregistration)
 
-Allocation (pilot, 4 seeds): ABF N 16, ABF-w10 N 128, FR / Linear / Diffusion / SMC-FR N 1024; all identifiable,
-selection active. The confirmation (16 parts) is running; results follow.
+**Hardware and design.**
+* Each run used one NVIDIA A100-SXM4-40GB and 2 host cores of an AMD EPYC 7713 (ASPIRE 2A gdev). The 192 runs were
+  spread over 10 distinct GPUs.
+* The confirmation used 16 seeds (9940300–315), 12 arms each, 192/192 complete, 0 seeds flagged.
+* Fixed replica: N 2048 over 100 ps, W\* = 400 s.
+* Best allocation (pilot, 4 seeds): ABF N 16, ABF-w10 N 128, FR / Linear / Diffusion / SMC-FR N 1024, cap 480 s.
+* Thresholds on the preregistered equilibrium-weighted e_F: loose 1.0, mid 0.5, strict 0.35 kJ/mol.
+* Speed-ups use the same statistic as the CPU systems, against both ABF and the strong-ABF arm ABF-w10 (a 10 ps
+  ramp, compared descriptively).
+* Source: `wallclock/alanine/confirm/summary.json` (jobs 26483116–31; commit 88ad41cd).
+
+**Median W_ε in seconds [IQR], with seeds reaching ε when not all.**
+
+| view | arm | N | W_loose | W_mid | W_strict | Ī_F^wall(400 s) |
+|---|---|---|---|---|---|---|
+| fixed | ABF | 2048 | 76 [75, 76] | 229 [218, 241] | 324 [314, 361] (15/16) | 0.985 |
+| fixed | ABF-w10 | 2048 | 86 [84, 87] | 121 [119, 124] | 203 [166, 233] | 0.980 |
+| fixed | Diffusion / Linear / FR / SMC-FR | 2048 | 76 | 126–130 | 185–195 | 0.858–0.870 |
+| best | ABF | 16 | 82 [66, 117] | 188 [153, 358] (15/16) | 281 [234, ∞] (12/16) | 0.826 |
+| best | ABF-w10 | 128 | 69 [65, 74] | 99 [88, 108] | 186 [167, 255] | 0.796 |
+| best | Diffusion / Linear / FR / SMC-FR | 1024 | 69–71 | 113–122 | 167–182 | 0.795–0.825 |
+
+**Speed-up S against ABF** (median W ratio, paired 95 % CI; S < 1 means faster).
+* **Fixed replica.**
+  * Loose: no difference, 1.003–1.008 for the selection methods, every CI within [0.987, 1.050].
+  * Mid: every selection method is faster, 0.551–0.567, with CIs inside [0.528, 0.602].
+  * Strict: every selection method is faster, 0.573–0.602, with upper bounds 0.597–0.623.
+  * ABF-w10 is slower at loose (1.136 [1.105, 1.162]) and faster at mid (0.527 [0.504, 0.560]) and strict
+    (0.628 [0.492, 0.727]).
+* **Best allocation.**
+  * Loose: unresolved, 0.84–0.87, with upper bounds 1.03–1.05.
+  * Mid: faster, FR 0.637 [0.335, 0.797], Linear 0.625 [0.333, 0.776], Diffusion 0.599 [0.322, 0.732] and SMC-FR
+    0.646 [0.342, 0.796].
+  * Strict: faster, 0.597–0.649, with upper bounds 0.720–0.789. The lower bounds are not identifiable, because ABF
+    at N 16 reaches strict on only 12/16 seeds.
+  * ABF-w10: mid 0.525 [0.279, 0.653], strict 0.662 [n.i., 0.913].
+
+**Speed-up against the strong ABF arm (ABF-w10).**
+* **Fixed replica.**
+  * Selection is faster at loose (0.883–0.888, CIs below 1).
+  * Selection is slower at mid (1.046–1.075, CIs above 1).
+  * Strict is unresolved (0.911–0.958, CIs crossing 1).
+* **Best allocation.**
+  * Loose is unresolved (0.99–1.02).
+  * Selection is slower at mid: FR 1.215 [1.108, 1.360], Linear 1.190 [1.061, 1.328], Diffusion 1.142
+    [1.028, 1.277], SMC-FR 1.231 [1.128, 1.367].
+  * At strict, only Diffusion is faster (0.902 [0.640, 0.998]); FR, Linear and SMC-FR cross 1 (0.947–0.981).
+  * Ī_F^wall is the same for all of them (0.795–0.825 against ABF-w10's 0.796).
+
+**Reading.**
+* On one A100, every selection method reaches mid and strict accuracy about 40 % sooner than plain ABF, whether ABF
+  runs at the fixed N or at its own best N.
+* A longer ABF ramp does as well: ABF-w10 matches selection at strict and beats it at mid in both views.
+* The convergence curves (`convergence/figures/alanine_phi.png`) show where the gain comes from. Plain ABF keeps an
+  e_F shoulder at 0.71–0.76 kJ/mol between 25 and 35 ps. Both selection and the longer ramp remove it. This is an
+  interpretation, not a test.
+* **Overhead:** none measurable. Bench throughput per walker-step is within ±3.1 % of ABF for every arm and N.
+* **Force evaluations versus wall clock.**
+  * Fixed replica: ABF needs about 1.8× the force evaluations of the selection methods to reach mid (1.18 × 10⁸
+    against 6.3–6.6 × 10⁷).
+  * Best allocation: ABF at N 16 needs about 35× fewer (9.5 × 10⁵ against 3.1–3.3 × 10⁷) and is still slower in
+    wall clock.
+  * The A100 step time hardly depends on N: ABF takes 3.30 ms per step at N 16 and 4.18 ms at N 2048 (bench
+    medians, `wallclock/alanine/bench/summary.json`). A fixed per-step host and launch cost dominates, so a small N
+    buys almost no wall time.
+* **Weighting:** every threshold uses the equilibrium-weighted e_F. With uniform weighting, Experiment I's ordering
+  on B4 reverses (§1.6), and these speed-ups inherit that dependence.
+

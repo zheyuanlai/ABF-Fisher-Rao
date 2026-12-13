@@ -78,4 +78,10 @@ Recorded as they are found, before the results they qualify. Each entry names it
 * **Wall-clock depends on hardware and implementation.** Every time is on one AMD EPYC 7713 node (CPU) or one A100
   with 2 host cores (alanine), with the implementation the bench chose per arm. The overhead of selection (0–6 % on
   B1, 2–18 % on B3, within ±3 % on the A100) belongs to these implementations.
+* **Alanine wall-clock: 16 seeds, one weighting, a strong baseline that keeps up.**
+  * The alanine confirmation has 16 seeds (option (b)), so its intervals are wider than the CPU systems'.
+  * Every threshold uses the equilibrium-weighted e_F, so the B4 weighting reversal (§1.6) applies here too.
+  * The selection methods reach mid and strict accuracy about 40 % sooner than plain ABF. They do not beat ABF with a
+    10 ps ramp (ABF-w10): selection is 5–23 % slower at mid and tied at strict, except Diffusion in the
+    best-allocation view (0.902 [0.640, 0.998]). RESULTS §2.2.
 
