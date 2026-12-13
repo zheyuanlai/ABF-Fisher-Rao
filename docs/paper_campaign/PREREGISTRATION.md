@@ -135,6 +135,181 @@ W_ε = wall time of the first save after which e_F ≤ ε at every later save; c
   persistent), so 0.35 replaces it (16/16). The rule needs only the MBAR free-energy reference, not the rebuilt
   mean-force references.
 
+> **§6.1–6.5 are a DRAFT** (added 2026-12-13 after the freeze commit, as §9 provides for Experiment II). They become
+> binding with the Phase 5 freeze commit, which sets both configurations to `frozen` and is recorded in §9. No Phase 5
+> timed run other than a smoke happens before that commit.
+
+### 6.1 Experiment II: rules common to both systems (DRAFT)
+
+* **Configurations and code.** `configs/paper_campaign/wallclock_cpu.json` (gateway, LTA 150 K; generator
+  `scripts/paper_campaign/wc_cpu.py`) and `configs/paper_campaign/wallclock_alanine.json` (alanine φ; generator
+  `scripts/paper_campaign/wc_alanine.py`). Every number below is read from them.
+* **Arms.** The §3 frozen knobs, carried unchanged to every N (no retuning per N). CPU: ABF, ABF-Diffusion,
+  ABF-Linear, ABF-FR, ABF-SMC-FR. Alanine: the same five plus ABF-w10; every selection arm targets the uniform
+  reaction-coordinate marginal (engine methods `*_uniform`).
+* **Clock.** The engine's timed clock: seconds from the timed start, with device synchronisation at each save.
+  Compilation, warm-up, process start and initialisation are reported separately and excluded.
+* **W_ε** (thresholds above) is the timed wall at the first save after which e_F ≤ ε at every later save. A run
+  that never gets there is censored (+∞) and stays censored. Medians use `eqb_metrics.quantile_inf`, so a median
+  hidden by censoring is +∞ and is reported as not identifiable. Also reported per run:
+  * W_ε^interp (log-linear between the last failing save and the first persistent save);
+  * force evaluations to accuracy (N × steps at the W_ε save);
+  * final e_F.
+* **Allocation horizon.** Each pilot run, and each method's chosen run in the confirmation, runs for
+  n_steps = B / N walker-steps or the common wall cap W_cap, whichever ends first. B is the force-evaluation budget
+  of the system's fixed-replica arm. A W_ε above W_cap is censored, for every (method, N) alike.
+* **Allocation rule** (each method separately, `wc_cpu.choose_N` for both systems):
+  * the method takes the N in its pilot grid that minimises the median, over the pilot seeds, of W_mid;
+  * Ns whose medians lie within 3 % of the smallest are tied. A tie goes to the most seeds reaching mid, then the
+    smaller median force evaluations to mid, then the smaller N;
+  * an N whose median W_mid is +∞ is not identifiable and is never chosen;
+  * if no N of a method is identifiable, the allocation is reported as **"not identifiable at mid"**. Its
+    confirmation arm is then the N with the most seeds reaching mid, then the smaller median W_loose, then the
+    smaller N. With no seed reaching mid or loose anywhere, this is the smallest N. The case is flagged.
+* **Confirmation.** Fresh seeds. Per seed: each method's chosen arm plus the fixed-replica arms, in the order
+  `default_rng(20261213 + seed).permutation`. An arm that appears twice (chosen = fixed) runs once.
+* **W\*** is an analysis output, never a run input:
+  * W\* = floor(min over the arms of the median over seeds of the fixed-replica runs' completion wall time), in
+    whole seconds;
+  * completeness guard: every arm must have every fixed-replica seed, scored with the config's thresholds;
+    otherwise W\* is undefined;
+  * Ī_F^wall(W\*) = (1/W\*) ∫₀^{W\*} e_F(w) dw for every confirmation run. Here e_F(w) is the error at the latest
+    save at or before w; before the first save it is the error of the flat estimate.
+* **Experiment I's Ī_F** (§5 windows) is reported for every fixed-replica run.
+* **Scoring.** Endpoints are computed after the run from the stored error and wall arrays and carry the thresholds
+  they used; the analyses refuse other thresholds. A threshold change is re-scored, never re-run.
+* **Signatures.** A run's signature covers only its run inputs: job fields, engine and frozen knobs, engine sources
+  and the run-path source. Editing analysis values never invalidates a finished run.
+* **Hardware.** Every record names its hardware: CPU model, cores and pinning, or the A100 with its UUID.
+* **Failed runs.** As in §4: rerun once; a second failure enters as +∞ against its arm and is never dropped.
+* **Reported, per system, arm and threshold** (confirmation; for both the chosen and the fixed-replica view):
+  * fraction reaching ε and censoring counts;
+  * median W_ε with quartiles, W_ε^interp, and force evaluations;
+  * Ī_F^wall(W\*) and Experiment I's Ī_F;
+  * hosts and flagged seeds.
+* **Speed-up (proposed; to be implemented in the layers before any confirmation data are read).** For method M
+  against ABF at threshold ε: the ratio of the median W_ε over the confirmation seeds.
+  * Two views: fixed replica, M vs ABF (claim d1); each method's chosen arm, M vs ABF (claims d2, d3).
+  * Each ratio comes with a 95 % paired bootstrap CI: 10 000 resamples of seeds, numpy `default_rng(20261213)`.
+  * A bound whose resampled medians are +∞ is reported as not identifiable.
+  * Descriptive: no test, outside both §5 families.
+
+### 6.2 CPU: gateway and LTA 150 K (DRAFT; `wallclock_cpu.json`)
+
+* **Hardware.** One exclusive ASPIRE 2A CPU node, 2 × AMD EPYC 7713. The CCD layout is verified from sysfs at
+  every start. A run with t ≤ 8 threads gets one CCD to itself; 8 < t ≤ 16 gets a CCD pair (one NPS4 node). Runs
+  are pinned to their cores; SMT siblings stay idle. CCD 15 is reserved for the driver and the monitor.
+* **Implementations.** The walker-parallel engines (`src/parallel/`) in counter noise (Philox, bitwise invariant in
+  the thread count), and the validated serial engine. Experiment I's own code path is used only for the equality
+  check.
+* **Fixed replica** (16 threads, 16 seeds):
+
+  | | gateway | LTA 150 K |
+  |---|---|---|
+  | N | 2048 | 1024 |
+  | horizon | 1.6 × 10⁶ steps | 3 × 10⁵ steps |
+  | seeds | 9941000–9941015 | 9942000–9942015 |
+  | expected W\* (not an input) | ≈ 29 s | ≈ 44 s |
+
+* **Throughput benchmark** (descriptive; it also fixes each (method, N)'s implementation):
+  * N ∈ {16, 32, …, 2048}, t ∈ {1, 2, 4, 8, 16} ≤ N, plus the serial engine;
+  * 3 repeats in rotated order (seeds +100–102);
+  * windows of 10 % of B, after step 20 000 for LTA;
+  * the fastest implementation of (method, N) is the smallest median wall per walker-step. Within 3 % counts as
+    tied, and a tie goes to fewer cores (serial = 1 core, winning a tie with parallel t = 1).
+* **Pilot.** Every (method, N), each at its fastest implementation, 8 seeds (+200–207).
+  * W_cap = 60 s.
+  * B: gateway 3.2768 × 10⁹, LTA 3.072 × 10⁸ walker-steps.
+  * n_steps = max(n_min, min(⌈B / N⌉, ⌈1.15 W_cap / (N c\*)⌉)), with c\* the bench's median wall per
+    walker-step. n_min is 1000 for gateway and 25 000 for LTA.
+* **Confirmation.** 32 seeds (+300–331): each method's chosen arm plus the five fixed-replica arms.
+* **Contention** (the net rule):
+  * Telemetry: per-cpu /proc/stat at 1 Hz.
+  * Window verdict:
+    * a run's window of ≥ 8 s is contended if, on any of its cpus, the net foreign busy fraction exceeds 0.10. The
+      fraction is max(Σ (busy − own), 0) / Σ total over the window's 1 s intervals;
+    * it is also contended above 5 involuntary context switches per thread-second;
+    * missing telemetry counts as contended.
+  * Windows below 8 s:
+    * an endpoint window shorter than 8 s inherits the whole run's verdict;
+    * a whole run shorter than 8 s is "short", never contended.
+  * Repeats:
+    * a timed run is repeated, up to 2 times, if any window assessed on its own is contended or unknown;
+    * the analysis takes, per seed and endpoint, the first acceptable replicate. If there is none, it takes the last
+      replicate, flags it and keeps it;
+    * every summary reports flagged_seeds;
+    * counter-noise repeats must reproduce the science bitwise.
+* **Law check** (descriptive, never a gate):
+  * ABF and FR at the fixed-replica N and horizon;
+  * counter noise (parallel engine, 1 thread, seeds +400–463) against the validated serial engine (seeds
+    +500–563): 64 vs 64;
+  * per method: the ratio of medians of Experiment I's Ī_F and of e_F(T), with a 95 % bootstrap CI (10 000
+    resamples of each sample, `default_rng(20261213)`). "Consistent" if the CI lies within [0.90, 1.10], otherwise
+    "not shown";
+  * also reported: the two-sample KS statistic and the fraction reaching mid.
+
+### 6.3 Alanine φ on one A100 (DRAFT; `wallclock_alanine.json`; option (b), §8)
+
+* **Hardware and software.** One NVIDIA A100-SXM4-40GB per run (ASPIRE 2A gdev). One seed per process, pinned to
+  two cores of the job's cpuset. Env deca26, torch 2.6.0+cu124. Every record stores the GPU UUID.
+* **Throughput benchmark** (descriptive): every arm × N ∈ {16, 64, 128, 256, 512, 1024, 2048}, 2000-step windows,
+  3 seeds (9940100–9940102).
+* **Pilot.**
+  * Grid: every arm × N ∈ {16, 128, 1024, 2048}, 4 seeds (9940200–9940203).
+  * Horizon: B = 2048 × 100 000 walker-steps; W_cap = 480 s; saves every 1000 steps (1 ps) at every N.
+  * W_cap is 1.15 × the ≈ 400 s fixed run at N 2048, rounded up. The largest historical per-seed W_mid at these N
+    is 329 s (`results/nscc_a100_alanine/prod`).
+  * The engine stops a run after the first save past W_cap.
+* **Confirmation, which is also the fixed-replica block of plan §6.3.** 16 seeds (9940300–9940315). Per seed:
+  * the six fixed-replica arms: N 2048, 100 ps, with a 600 s guard cap that is not a horizon;
+  * each arm's chosen (N, horizon);
+  * an arm whose chosen N is 2048 has the same horizon as its fixed arm and runs once. Its fixed view is the whole
+    run. Its chosen view is the prefix up to the first save past W_cap, censored at W_cap; the engine's cap is run
+    control only, so that prefix is exactly the capped run.
+* **W\*.** From the fixed-replica runs as in §6.1. Expected ≈ 400 s, below W_cap, so every chosen run covers
+  [0, W\*].
+* **Endpoints.**
+  * W_ε at 1.0 / 0.5 / 0.35 kJ/mol on the timed clock, plus "e2e" (from process launch) and "full" (also the
+    measured cost of the run's initial ensemble);
+  * W_ε^interp, force evaluations, Ī_F^wall(W\*);
+  * on the fixed-replica runs, Experiment I's Ī_F over [1, 100] ps: equilibrium weight (primary) and uniform weight.
+* **Failed runs.** A fixed-replica run stopped by the guard cap keeps its outputs as attempt 1 and is rerun once.
+  A second stop counts as a failure: completion and Ī_F are +∞.
+* **Contention.** Covariates only, no repeats: each run has its own A100 and an exclusive cpuset, and GPU runs are
+  not bitwise reproducible, so a repeat would be a new draw. Recorded per run:
+  * the net foreign busy fraction of its two pinned cpus over the engine call;
+  * the other compute processes on its GPU;
+  * its steady-state ms/step against the bench.
+
+  A run is flagged if another process shares its GPU or the foreign busy fraction exceeds 0.10. Flagged runs are
+  kept and counted.
+* **Selection inactivity.** A chosen N at which a selection arm made no event (median over its pilot seeds) is
+  flagged "selection inactive": there the arm is ABF.
+* **Jobs and cost.**
+  * One 2 h gdev job per pilot part (one seed × N {16, 2048} or {128, 1024}) and per confirmation seed. The runner
+    starts a run only if its cap + 300 s fits before the walltime.
+  * Cost model: A100 ms/step per N from the historical bench, 4.0 ms/step at N 2048. Estimate: bench 0.6, pilot
+    12.6, confirmation 11.0–24.4 (depending on the allocation), smoke 0.5, so at most 38 GPU-h. The cap is 45.
+
+### 6.4 Order of operations (both systems)
+
+1. smoke;
+2. Phase 5 freeze commit (§9);
+3. bench, plus the fixed-replica runs on CPU (alanine's are part of its confirmation);
+4. pilot;
+5. `decide` once, on the complete pilot (it refuses an incomplete one);
+6. confirmation;
+7. `w-star` and the summaries;
+8. the law check (CPU).
+
+The decision file is committed before the first confirmation run.
+
+### 6.5 What Experiment II does not claim
+
+Wall-clock results hold for the named hardware only. On the A100 the step is host-bound below N ≈ 1500, and the
+historical host spread between nodes is ±10–15 % at N ≤ 128 and ±3 % at N ≥ 1024. That spread is part of every W
+and is not corrected.
+
 ## 7. Exclusions
 
 No seed, run or benchmark is excluded after the freeze. Diagnostics that fail (for example a safety threshold
@@ -142,7 +317,29 @@ exceeded in production) are reported next to the result they qualify.
 
 ## 8. Deviations
 
-None yet.
+1. **Experiment II, alanine φ: reduced allocation design (option (b)).** DRAFT, binding with the Phase 5 freeze.
+   * **Reason.** The user's scope decision of 2026-12-13. The plan's design would cost about 106 GPU-h under the
+     §6.3 cost model; option (b) costs at most 38 GPU-h, within a 45 GPU-h cap.
+   * **Plan §6.4.** 8 pilot seeds over the GPU grid N ∈ {16, 64, 128, 256, 512, 1024, 2048}; a 32-seed
+     confirmation; a separate 16-seed fixed-replica block (§6.3).
+   * **Option (b).**
+     * Pilot: 4 seeds × N ∈ {16, 128, 1024, 2048}.
+     * Confirmation: 16 seeds. These are also the fixed-replica block, so there is no separate fixed block.
+     * Unchanged: the throughput benchmark (full grid, descriptive), the allocation rule, W\* and the endpoints.
+   * **Consequences, reported with the results.**
+     * No method can be allocated N 64, 256 or 512. The grid keeps the two regimes the historical A100 study found:
+       ABF's best rung at N = 16, and the selection methods' flat W_mid over N 64–2048. It also keeps a point in
+       between and the fixed N.
+     * With 4 seeds, a median W_mid is the mean of the 2nd and 3rd values. It is not identifiable as soon as 2
+       seeds are censored.
+     * The confirmation has 16 seeds instead of 32, so its intervals are wider than the CPU systems'.
+     * Chosen and fixed-replica arms share seeds, so their comparison is paired.
+2. **Experiment II, alanine φ: no per-phase timers or per-run device utilisation** (plan §6.5).
+   * The alanine engine (`src/alanine/core1d_ala.py`, frozen) replays CUDA graphs and stamps the wall clock only at
+     saves.
+   * Reported instead: the steady-state ms/step, graph-capture time, process start and initial-ensemble cost per
+     run, peak GPU memory, and the job's `nvidia-smi` state at start (PBS log).
+   * The contention record is a covariate (§6.3), not the CPU repeat rule.
 
 ## 9. Freeze record
 
