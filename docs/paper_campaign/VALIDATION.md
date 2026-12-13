@@ -506,3 +506,58 @@ Decided 2026-12-13, recorded in the config's doc fields:
 
 Not run (config still DRAFT until the freeze): bench, pilot, fixed, confirm and law. The pilot → allocation → confirmation → law-summary chain was exercised only at toy sizes, on the login node
 (plumbing, no timing).
+
+## 12. Alanine wall-clock layer, option (b) (Phase 5) — DRAFT
+
+`scripts/paper_campaign/wc_alanine.py` v2 with `configs/paper_campaign/wallclock_alanine.json` (status DRAFT), run by
+the historical runner with `ALA_COMMON=wc_alanine`. Blocks: bench, pilot, decide, confirm, w-star. The design is
+PREREGISTRATION §6.3 and §8.1.
+
+**Runner path checks** (code reading, then the smoke below):
+
+* **`wall_cap_s` stops the run.** The runner passes the job to `child.py`, which calls `wc_alanine.run_child`. That
+  puts `wall_cap_s` into `Ala1DSimConfig`, and `core1d_ala` (line 605) stops after the first save whose
+  timed-clock stamp exceeds the cap. `steps_done < n_steps` and `truncated = 1`.
+  * The cap is run control only: no RNG draw and no state change, and it is not in the config hash. So a capped run
+    is a prefix of the uncapped one. The 'shared' role relies on this.
+  * The overshoot is at most one save interval: ≈ 3.3–4.2 s at 1000 steps per save.
+* **Runner reservation.** The runner starts a job only if (`wall_cap_s` + 300 s) fits before the walltime minus
+  120 s. Initial ensembles reserve 600 s and bench windows 340 s.
+  * In a 2 h gdev job that leaves 7080 s. A pilot or chosen run reserves 780 s at W_cap 480; a fixed run reserves
+    900 s at the 600 s guard (1800 s at the earlier 1500 s cap).
+  * The runner makes one pass over its list and **exits 0 when it skips jobs** that do not fit or whose initial
+    ensemble is missing. This is why smoke 26478028 ran only its initial ensembles. So every task now ends with
+    `wc_alanine.py check-list`, which exits nonzero on a gap.
+  * Jobs are sized so that one job finishes one part:
+    * pilot parts: one seed × N {16, 2048} (≈ 5400 s) or one seed × N {128, 1024} (≈ 5900 s);
+    * confirmation parts: one seed (6–12 runs, ≤ 5500 s);
+    * the parts' (N, seed) initial ensembles are disjoint, so no two jobs build the same one. GPU builds are not
+      bitwise reproducible, so a second build could differ.
+* **A worktree smoke must re-point the tree.** `gpu_task.pbs` sources the main tree's `env.sh`, which sets
+  `ABFFR_ROOT` and `PYTHONPATH` to the main tree. `wc_alanine_smoke.sh` re-points both to `WC_ROOT`. The commit is
+  passed as `ABFFR_GIT_COMMIT`, because a worktree's `.git` is a file that `ala_common.git_commit` cannot read.
+
+**Login-node checks** (`tests/test_paper_campaign_wc_alanine.py`, 14 tests, ltafl env with CPU torch):
+
+* The pilot plan: 96 runs and 16 initial ensembles in 8 parts. n_steps = B / N, W_cap 480 s, saves every 1000 steps,
+  and the order rotated per seed.
+* The confirmation plan with shared runs. Seed blocks are disjoint from each other, from the retired blocks and from
+  the CPU blocks.
+* Endpoints on the prefix at W_cap: the prefix scores bitwise like the truncated arrays, and a failure after the
+  capped horizon does not count there.
+* The allocation rule through `wc_cpu.choose_N`, case by case:
+  * a clear winner;
+  * a 3 % tie resolved by force evaluations;
+  * a median made +∞ by 2 censored seeds out of 4;
+  * all censored with loose reached at one N;
+  * all censored everywhere, falling to N 16 and flagged selection-inactive;
+  * an incomplete pilot, which is refused.
+* W\* = floor(min median) with its coverage and the guard.
+* The signature covers run inputs only.
+* The timed child imports neither `wc_cpu` nor `expB_*`.
+* Cost and job sizing fit the 2 h jobs and the 45 GPU-h cap.
+* The scorer: `e_F` and the new uniform-weight `e_F_u` equal `calibrate_alanine._refs` + `_aligned_l2_batch`
+  **bitwise** (7 random PMFs).
+* `ala_common.persistent_index` equals `expB_common.persistent_index` on 200 random series with NaNs.
+* `rescore` is idempotent, and the runner's reserve is cap + 300 s.
+* The analysis imports (`wc_cpu.choose_N`, `expB_common`) also load in the GPU env deca26.
