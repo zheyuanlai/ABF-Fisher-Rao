@@ -1,0 +1,1496 @@
+{
+ "system": "alanine_phi",
+ "layer": "alanine",
+ "scale": "linear",
+ "info": {
+  "layer": "alanine",
+  "W_cap_s": 480.0,
+  "N_fixed": 2048,
+  "n_steps_fixed": 100000,
+  "thresholds": {
+   "loose": 1.0,
+   "mid": 0.5,
+   "strict": 0.35
+  },
+  "seeds": [
+   9940300,
+   9940301,
+   9940302,
+   9940303,
+   9940304,
+   9940305,
+   9940306,
+   9940307,
+   9940308,
+   9940309,
+   9940310,
+   9940311,
+   9940312,
+   9940313,
+   9940314,
+   9940315
+  ],
+  "n_records": 123,
+  "n_planned": 192,
+  "n_missing_runs": 69,
+  "w_star": {
+   "rule": "W* = floor(min over the six arms of the median over the 16 confirmation seeds of the completion wall time (timed wall at the last save) of the arm's fixed-role run (fixed or shared; a fixed-role failure counts +inf)), in whole seconds; an analysis output (wc_alanine.py w-star -> <out>/confirm/w_star.json with its inputs and Ibar_F^wall(W*) of every confirmation run), never an input to a run; completeness guard: every arm must hold all 16 seeds, scored with the config's thresholds. Expectation, not an input: ~400 s, below W_cap (480 s), so every chosen run covers [0, W*]",
+   "stage": "main",
+   "N_fixed": 2048,
+   "n_fixed": 100000,
+   "expected_seeds": 16,
+   "arms": {
+    "linear": {
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "walls": [
+      402.67022378300317,
+      416.12695215200074,
+      404.2790813460015,
+      397.1727612010436,
+      394.8053159029223,
+      419.9674313280266,
+      417.7510596390348,
+      413.9674674900016,
+      418.82292970700655,
+      402.0864630069118
+     ],
+     "roles": [
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed"
+     ],
+     "flagged": [],
+     "n": 10,
+     "median_completion_wall_s": 409.12327441800153
+    },
+    "fr": {
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "walls": [
+      417.9426021890249,
+      414.9487496059737,
+      398.80835973098874,
+      399.28737174591515,
+      395.32853693992365,
+      423.5672298569698,
+      415.0283260809956,
+      401.4441769430414,
+      416.9860664169537,
+      398.4240543380147
+     ],
+     "roles": [
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed"
+     ],
+     "flagged": [],
+     "n": 10,
+     "median_completion_wall_s": 408.19646327450755
+    },
+    "smc": {
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "walls": [
+      418.7393216480268,
+      408.5839660950005,
+      402.10831211099867,
+      398.9089162320597,
+      395.2408279440133,
+      420.3648439840181,
+      420.6278668229934,
+      396.5896939410595,
+      416.2230860280106,
+      400.5923636489315
+     ],
+     "roles": [
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed"
+     ],
+     "flagged": [],
+     "n": 10,
+     "median_completion_wall_s": 405.3461391029996
+    },
+    "laplacian": {
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "walls": [
+      418.78488653502427,
+      418.61807164299535,
+      398.54663708701264,
+      400.3855385290226,
+      399.5814903290011,
+      420.65373971895315,
+      416.6988455300452,
+      398.8181299070129,
+      416.412733159028,
+      398.2426285990514
+     ],
+     "roles": [
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed"
+     ],
+     "flagged": [],
+     "n": 10,
+     "median_completion_wall_s": 408.3991358440253
+    },
+    "abf": {
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309,
+      9940310,
+      9940311,
+      9940312
+     ],
+     "walls": [
+      418.93087886599824,
+      411.11999400204513,
+      395.9233465100406,
+      395.7152683699969,
+      398.7160600530915,
+      417.10758471500594,
+      417.4113949649036,
+      397.5520105930045,
+      415.8348760959925,
+      398.8693485360127,
+      415.86721172498073,
+      416.21248810191173,
+      398.06451642897446
+     ],
+     "roles": [
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed"
+     ],
+     "flagged": [],
+     "n": 13,
+     "median_completion_wall_s": 411.11999400204513
+    },
+    "abf_w10": {
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "walls": [
+      420.5076709340792,
+      415.3605676260195,
+      396.9007219050545,
+      398.4307106320048,
+      398.3855449859984,
+      421.58774999389425,
+      414.9478791829897,
+      416.7117299940437,
+      415.3392627259018,
+      394.67049912398215
+     ],
+     "roles": [
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed",
+      "fixed"
+     ],
+     "flagged": [],
+     "n": 10,
+     "median_completion_wall_s": 415.14357095444575
+    }
+   },
+   "W_star_s": "nan",
+   "argmin_arm": null,
+   "missing": [
+    "confirm/laplacian_N1024_chosen/s9940310: missing",
+    "confirm/linear_N2048_fixed/s9940310: missing",
+    "confirm/abf_w10_N128_chosen/s9940310: missing",
+    "confirm/smc_N2048_fixed/s9940310: missing",
+    "confirm/linear_N1024_chosen/s9940310: missing",
+    "confirm/laplacian_N2048_fixed/s9940310: missing",
+    "confirm/fr_N1024_chosen/s9940310: missing",
+    "confirm/abf_N16_chosen/s9940310: missing",
+    "confirm/abf_w10_N2048_fixed/s9940310: missing",
+    "confirm/fr_N2048_fixed/s9940310: missing",
+    "confirm/smc_N1024_chosen/s9940310: missing",
+    "confirm/smc_N2048_fixed/s9940311: missing",
+    "confirm/abf_N16_chosen/s9940311: missing",
+    "confirm/abf_w10_N2048_fixed/s9940311: missing",
+    "confirm/fr_N1024_chosen/s9940311: missing",
+    "confirm/linear_N1024_chosen/s9940311: missing",
+    "confirm/laplacian_N1024_chosen/s9940311: missing",
+    "confirm/laplacian_N2048_fixed/s9940311: missing",
+    "confirm/fr_N2048_fixed/s9940311: missing",
+    "confirm/abf_w10_N128_chosen/s9940311: missing",
+    "confirm/smc_N1024_chosen/s9940311: missing",
+    "confirm/linear_N2048_fixed/s9940311: missing",
+    "confirm/fr_N1024_chosen/s9940312: missing",
+    "confirm/fr_N2048_fixed/s9940312: missing",
+    "confirm/laplacian_N2048_fixed/s9940312: missing",
+    "confirm/linear_N1024_chosen/s9940312: missing",
+    "confirm/smc_N1024_chosen/s9940312: missing",
+    "confirm/smc_N2048_fixed/s9940312: missing",
+    "confirm/laplacian_N1024_chosen/s9940312: missing",
+    "confirm/abf_N16_chosen/s9940312: missing",
+    "confirm/abf_w10_N128_chosen/s9940312: missing",
+    "confirm/linear_N2048_fixed/s9940312: missing",
+    "confirm/abf_w10_N2048_fixed/s9940312: missing",
+    "confirm/abf_N2048_fixed/s9940313: missing",
+    "confirm/fr_N1024_chosen/s9940313: missing",
+    "confirm/smc_N1024_chosen/s9940313: missing",
+    "confirm/fr_N2048_fixed/s9940313: missing",
+    "confirm/abf_w10_N128_chosen/s9940313: missing",
+    "confirm/abf_w10_N2048_fixed/s9940313: missing",
+    "confirm/linear_N2048_fixed/s9940313: missing",
+    "confirm/smc_N2048_fixed/s9940313: missing",
+    "confirm/laplacian_N2048_fixed/s9940313: missing",
+    "confirm/abf_N16_chosen/s9940313: missing",
+    "confirm/linear_N1024_chosen/s9940313: missing",
+    "confirm/laplacian_N1024_chosen/s9940313: missing",
+    "confirm/abf_N2048_fixed/s9940314: missing",
+    "confirm/laplacian_N1024_chosen/s9940314: missing",
+    "confirm/laplacian_N2048_fixed/s9940314: missing",
+    "confirm/abf_N16_chosen/s9940314: missing",
+    "confirm/linear_N2048_fixed/s9940314: missing",
+    "confirm/abf_w10_N128_chosen/s9940314: missing",
+    "confirm/linear_N1024_chosen/s9940314: missing",
+    "confirm/fr_N2048_fixed/s9940314: missing",
+    "confirm/fr_N1024_chosen/s9940314: missing",
+    "confirm/smc_N1024_chosen/s9940314: missing",
+    "confirm/smc_N2048_fixed/s9940314: missing",
+    "confirm/abf_w10_N2048_fixed/s9940314: missing",
+    "confirm/abf_N16_chosen/s9940315: missing",
+    "confirm/laplacian_N1024_chosen/s9940315: missing",
+    "confirm/smc_N1024_chosen/s9940315: missing",
+    "confirm/abf_w10_N128_chosen/s9940315: missing",
+    "confirm/linear_N2048_fixed/s9940315: missing",
+    "confirm/abf_N2048_fixed/s9940315: missing",
+    "confirm/linear_N1024_chosen/s9940315: missing",
+    "confirm/fr_N2048_fixed/s9940315: missing",
+    "confirm/laplacian_N2048_fixed/s9940315: missing",
+    "confirm/smc_N2048_fixed/s9940315: missing",
+    "confirm/fr_N1024_chosen/s9940315: missing",
+    "confirm/abf_w10_N2048_fixed/s9940315: missing"
+   ],
+   "flagged_seeds": 0,
+   "hardware": [
+    "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-0afa2077-3eb7-92fe-ff9f-e080ee0b7f43]",
+    "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-23d4a189-d744-43bb-ab6c-ce2729f8f663]",
+    "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-574b45de-0d44-7c09-76a1-891f5600a139]",
+    "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-625e6467-111b-2889-184d-b934010b17d8]",
+    "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-64f8315b-c6e9-8584-4240-8bcab94bffb5]",
+    "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-653d4012-0545-e8c9-3400-281ea914910e]",
+    "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-8a09a131-775d-ac60-8c03-2d553490a709]",
+    "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-b01cf4bd-8ba1-07b3-1d98-fd3167364494]",
+    "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-cc6ac8c3-0611-3bbd-99ca-bf5128d092c3]",
+    "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) [GPU-f5ce9f39-d185-5c03-bf29-3d4fad3a1249]"
+   ],
+   "problem": "linear: 10 of 16 seeds; fr: 10 of 16 seeds; smc: 10 of 16 seeds; laplacian: 10 of 16 seeds; abf: 13 of 16 seeds; abf_w10: 10 of 16 seeds; confirm/linear_N2048_fixed/s9940310: missing; confirm/smc_N2048_fixed/s9940310: missing; confirm/laplacian_N2048_fixed/s9940310: missing; confirm/abf_w10_N2048_fixed/s9940310: missing; confirm/fr_N2048_fixed/s9940310: missing"
+  },
+  "summary": true,
+  "hardware": [
+   "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+  ]
+ },
+ "views": {
+  "fixed": {
+   "arms": {
+    "abf": {
+     "method": "abf",
+     "N": [
+      2048
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309,
+      9940310,
+      9940311,
+      9940312
+     ],
+     "n": 13,
+     "n_saves": 101,
+     "n_saves_per_seed": {
+      "9940300": 101,
+      "9940301": 101,
+      "9940302": 101,
+      "9940303": 101,
+      "9940304": 101,
+      "9940305": 101,
+      "9940306": 101,
+      "9940307": 101,
+      "9940308": 101,
+      "9940309": 101,
+      "9940310": 101,
+      "9940311": 101,
+      "9940312": 101
+     },
+     "raw_format": "wide",
+     "raw_files": [
+      "alanine_phi_fixed_eF_abf.csv",
+      "alanine_phi_fixed_wall_abf.csv"
+     ],
+     "n_saves_force_view": 101,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018,
+      "9940310": 2.5269792480272018,
+      "9940311": 2.5269792480272018,
+      "9940312": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 418.93087886599824,
+      "9940301": 411.11999400204513,
+      "9940302": 395.9233465100406,
+      "9940303": 395.7152683699969,
+      "9940304": 398.7160600530915,
+      "9940305": 417.10758471500594,
+      "9940306": 417.4113949649036,
+      "9940307": 397.5520105930045,
+      "9940308": 415.8348760959925,
+      "9940309": 398.8693485360127,
+      "9940310": 415.86721172498073,
+      "9940311": 416.21248810191173,
+      "9940312": 398.06451642897446
+     },
+     "w_end_min": 395.7152683699969,
+     "w_end_max": 418.93087886599824,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "fixed"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/abf_N2048_fixed/s9940300",
+      "confirm/abf_N2048_fixed/s9940301",
+      "confirm/abf_N2048_fixed/s9940302",
+      "confirm/abf_N2048_fixed/s9940303",
+      "confirm/abf_N2048_fixed/s9940304",
+      "confirm/abf_N2048_fixed/s9940305",
+      "confirm/abf_N2048_fixed/s9940306",
+      "confirm/abf_N2048_fixed/s9940307",
+      "confirm/abf_N2048_fixed/s9940308",
+      "confirm/abf_N2048_fixed/s9940309",
+      "confirm/abf_N2048_fixed/s9940310",
+      "confirm/abf_N2048_fixed/s9940311",
+      "confirm/abf_N2048_fixed/s9940312"
+     ]
+    },
+    "abf_w10": {
+     "method": "abf_w10",
+     "N": [
+      2048
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 101,
+     "n_saves_per_seed": {
+      "9940300": 101,
+      "9940301": 101,
+      "9940302": 101,
+      "9940303": 101,
+      "9940304": 101,
+      "9940305": 101,
+      "9940306": 101,
+      "9940307": 101,
+      "9940308": 101,
+      "9940309": 101
+     },
+     "raw_format": "wide",
+     "raw_files": [
+      "alanine_phi_fixed_eF_abf_w10.csv",
+      "alanine_phi_fixed_wall_abf_w10.csv"
+     ],
+     "n_saves_force_view": 101,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 420.5076709340792,
+      "9940301": 415.3605676260195,
+      "9940302": 396.9007219050545,
+      "9940303": 398.4307106320048,
+      "9940304": 398.3855449859984,
+      "9940305": 421.58774999389425,
+      "9940306": 414.9478791829897,
+      "9940307": 416.7117299940437,
+      "9940308": 415.3392627259018,
+      "9940309": 394.67049912398215
+     },
+     "w_end_min": 394.67049912398215,
+     "w_end_max": 421.58774999389425,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "fixed"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/abf_w10_N2048_fixed/s9940300",
+      "confirm/abf_w10_N2048_fixed/s9940301",
+      "confirm/abf_w10_N2048_fixed/s9940302",
+      "confirm/abf_w10_N2048_fixed/s9940303",
+      "confirm/abf_w10_N2048_fixed/s9940304",
+      "confirm/abf_w10_N2048_fixed/s9940305",
+      "confirm/abf_w10_N2048_fixed/s9940306",
+      "confirm/abf_w10_N2048_fixed/s9940307",
+      "confirm/abf_w10_N2048_fixed/s9940308",
+      "confirm/abf_w10_N2048_fixed/s9940309"
+     ]
+    },
+    "diffusion": {
+     "method": "laplacian",
+     "N": [
+      2048
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 101,
+     "n_saves_per_seed": {
+      "9940300": 101,
+      "9940301": 101,
+      "9940302": 101,
+      "9940303": 101,
+      "9940304": 101,
+      "9940305": 101,
+      "9940306": 101,
+      "9940307": 101,
+      "9940308": 101,
+      "9940309": 101
+     },
+     "raw_format": "wide",
+     "raw_files": [
+      "alanine_phi_fixed_eF_diffusion.csv",
+      "alanine_phi_fixed_wall_diffusion.csv"
+     ],
+     "n_saves_force_view": 101,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 418.78488653502427,
+      "9940301": 418.61807164299535,
+      "9940302": 398.54663708701264,
+      "9940303": 400.3855385290226,
+      "9940304": 399.5814903290011,
+      "9940305": 420.65373971895315,
+      "9940306": 416.6988455300452,
+      "9940307": 398.8181299070129,
+      "9940308": 416.412733159028,
+      "9940309": 398.2426285990514
+     },
+     "w_end_min": 398.2426285990514,
+     "w_end_max": 420.65373971895315,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "fixed"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/laplacian_N2048_fixed/s9940300",
+      "confirm/laplacian_N2048_fixed/s9940301",
+      "confirm/laplacian_N2048_fixed/s9940302",
+      "confirm/laplacian_N2048_fixed/s9940303",
+      "confirm/laplacian_N2048_fixed/s9940304",
+      "confirm/laplacian_N2048_fixed/s9940305",
+      "confirm/laplacian_N2048_fixed/s9940306",
+      "confirm/laplacian_N2048_fixed/s9940307",
+      "confirm/laplacian_N2048_fixed/s9940308",
+      "confirm/laplacian_N2048_fixed/s9940309"
+     ]
+    },
+    "linear": {
+     "method": "linear",
+     "N": [
+      2048
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 101,
+     "n_saves_per_seed": {
+      "9940300": 101,
+      "9940301": 101,
+      "9940302": 101,
+      "9940303": 101,
+      "9940304": 101,
+      "9940305": 101,
+      "9940306": 101,
+      "9940307": 101,
+      "9940308": 101,
+      "9940309": 101
+     },
+     "raw_format": "wide",
+     "raw_files": [
+      "alanine_phi_fixed_eF_linear.csv",
+      "alanine_phi_fixed_wall_linear.csv"
+     ],
+     "n_saves_force_view": 101,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 402.67022378300317,
+      "9940301": 416.12695215200074,
+      "9940302": 404.2790813460015,
+      "9940303": 397.1727612010436,
+      "9940304": 394.8053159029223,
+      "9940305": 419.9674313280266,
+      "9940306": 417.7510596390348,
+      "9940307": 413.9674674900016,
+      "9940308": 418.82292970700655,
+      "9940309": 402.0864630069118
+     },
+     "w_end_min": 394.8053159029223,
+     "w_end_max": 419.9674313280266,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "fixed"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/linear_N2048_fixed/s9940300",
+      "confirm/linear_N2048_fixed/s9940301",
+      "confirm/linear_N2048_fixed/s9940302",
+      "confirm/linear_N2048_fixed/s9940303",
+      "confirm/linear_N2048_fixed/s9940304",
+      "confirm/linear_N2048_fixed/s9940305",
+      "confirm/linear_N2048_fixed/s9940306",
+      "confirm/linear_N2048_fixed/s9940307",
+      "confirm/linear_N2048_fixed/s9940308",
+      "confirm/linear_N2048_fixed/s9940309"
+     ]
+    },
+    "fr": {
+     "method": "fr",
+     "N": [
+      2048
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 101,
+     "n_saves_per_seed": {
+      "9940300": 101,
+      "9940301": 101,
+      "9940302": 101,
+      "9940303": 101,
+      "9940304": 101,
+      "9940305": 101,
+      "9940306": 101,
+      "9940307": 101,
+      "9940308": 101,
+      "9940309": 101
+     },
+     "raw_format": "wide",
+     "raw_files": [
+      "alanine_phi_fixed_eF_fr.csv",
+      "alanine_phi_fixed_wall_fr.csv"
+     ],
+     "n_saves_force_view": 101,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 417.9426021890249,
+      "9940301": 414.9487496059737,
+      "9940302": 398.80835973098874,
+      "9940303": 399.28737174591515,
+      "9940304": 395.32853693992365,
+      "9940305": 423.5672298569698,
+      "9940306": 415.0283260809956,
+      "9940307": 401.4441769430414,
+      "9940308": 416.9860664169537,
+      "9940309": 398.4240543380147
+     },
+     "w_end_min": 395.32853693992365,
+     "w_end_max": 423.5672298569698,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "fixed"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/fr_N2048_fixed/s9940300",
+      "confirm/fr_N2048_fixed/s9940301",
+      "confirm/fr_N2048_fixed/s9940302",
+      "confirm/fr_N2048_fixed/s9940303",
+      "confirm/fr_N2048_fixed/s9940304",
+      "confirm/fr_N2048_fixed/s9940305",
+      "confirm/fr_N2048_fixed/s9940306",
+      "confirm/fr_N2048_fixed/s9940307",
+      "confirm/fr_N2048_fixed/s9940308",
+      "confirm/fr_N2048_fixed/s9940309"
+     ]
+    },
+    "smc_fr": {
+     "method": "smc",
+     "N": [
+      2048
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 101,
+     "n_saves_per_seed": {
+      "9940300": 101,
+      "9940301": 101,
+      "9940302": 101,
+      "9940303": 101,
+      "9940304": 101,
+      "9940305": 101,
+      "9940306": 101,
+      "9940307": 101,
+      "9940308": 101,
+      "9940309": 101
+     },
+     "raw_format": "wide",
+     "raw_files": [
+      "alanine_phi_fixed_eF_smc_fr.csv",
+      "alanine_phi_fixed_wall_smc_fr.csv"
+     ],
+     "n_saves_force_view": 101,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 418.7393216480268,
+      "9940301": 408.5839660950005,
+      "9940302": 402.10831211099867,
+      "9940303": 398.9089162320597,
+      "9940304": 395.2408279440133,
+      "9940305": 420.3648439840181,
+      "9940306": 420.6278668229934,
+      "9940307": 396.5896939410595,
+      "9940308": 416.2230860280106,
+      "9940309": 400.5923636489315
+     },
+     "w_end_min": 395.2408279440133,
+     "w_end_max": 420.6278668229934,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "fixed"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/smc_N2048_fixed/s9940300",
+      "confirm/smc_N2048_fixed/s9940301",
+      "confirm/smc_N2048_fixed/s9940302",
+      "confirm/smc_N2048_fixed/s9940303",
+      "confirm/smc_N2048_fixed/s9940304",
+      "confirm/smc_N2048_fixed/s9940305",
+      "confirm/smc_N2048_fixed/s9940306",
+      "confirm/smc_N2048_fixed/s9940307",
+      "confirm/smc_N2048_fixed/s9940308",
+      "confirm/smc_N2048_fixed/s9940309"
+     ]
+    }
+   },
+   "grid_n": 211,
+   "grid_first": 0.0,
+   "grid_last": 421.7573221757322,
+   "grid_rule": "Figure 5 grid (analyze._wgrid over both views: 240 linear points from 0 to the last end), cut at the last fixed-view save"
+  },
+  "chosen": {
+   "arms": {
+    "abf": {
+     "method": "abf",
+     "N": [
+      16
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 142,
+     "n_saves_per_seed": {
+      "9940300": 146,
+      "9940301": 148,
+      "9940302": 158,
+      "9940303": 161,
+      "9940304": 160,
+      "9940305": 144,
+      "9940306": 142,
+      "9940307": 156,
+      "9940308": 145,
+      "9940309": 161
+     },
+     "raw_format": "long",
+     "raw_files": [
+      "alanine_phi_chosen_raw_abf.csv"
+     ],
+     "n_saves_force_view": 141,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 480.0,
+      "9940301": 480.0,
+      "9940302": 480.0,
+      "9940303": 480.0,
+      "9940304": 480.0,
+      "9940305": 480.0,
+      "9940306": 480.0,
+      "9940307": 480.0,
+      "9940308": 480.0,
+      "9940309": 480.0
+     },
+     "w_end_min": 480.0,
+     "w_end_max": 480.0,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "chosen"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/abf_N16_chosen/s9940300",
+      "confirm/abf_N16_chosen/s9940301",
+      "confirm/abf_N16_chosen/s9940302",
+      "confirm/abf_N16_chosen/s9940303",
+      "confirm/abf_N16_chosen/s9940304",
+      "confirm/abf_N16_chosen/s9940305",
+      "confirm/abf_N16_chosen/s9940306",
+      "confirm/abf_N16_chosen/s9940307",
+      "confirm/abf_N16_chosen/s9940308",
+      "confirm/abf_N16_chosen/s9940309"
+     ]
+    },
+    "abf_w10": {
+     "method": "abf_w10",
+     "N": [
+      128
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 129,
+     "n_saves_per_seed": {
+      "9940300": 129,
+      "9940301": 143,
+      "9940302": 155,
+      "9940303": 154,
+      "9940304": 154,
+      "9940305": 144,
+      "9940306": 143,
+      "9940307": 155,
+      "9940308": 153,
+      "9940309": 154
+     },
+     "raw_format": "long",
+     "raw_files": [
+      "alanine_phi_chosen_raw_abf_w10.csv"
+     ],
+     "n_saves_force_view": 128,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 480.0,
+      "9940301": 480.0,
+      "9940302": 480.0,
+      "9940303": 480.0,
+      "9940304": 480.0,
+      "9940305": 480.0,
+      "9940306": 480.0,
+      "9940307": 480.0,
+      "9940308": 480.0,
+      "9940309": 480.0
+     },
+     "w_end_min": 480.0,
+     "w_end_max": 480.0,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "chosen"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/abf_w10_N128_chosen/s9940300",
+      "confirm/abf_w10_N128_chosen/s9940301",
+      "confirm/abf_w10_N128_chosen/s9940302",
+      "confirm/abf_w10_N128_chosen/s9940303",
+      "confirm/abf_w10_N128_chosen/s9940304",
+      "confirm/abf_w10_N128_chosen/s9940305",
+      "confirm/abf_w10_N128_chosen/s9940306",
+      "confirm/abf_w10_N128_chosen/s9940307",
+      "confirm/abf_w10_N128_chosen/s9940308",
+      "confirm/abf_w10_N128_chosen/s9940309"
+     ]
+    },
+    "diffusion": {
+     "method": "laplacian",
+     "N": [
+      1024
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 127,
+     "n_saves_per_seed": {
+      "9940300": 129,
+      "9940301": 132,
+      "9940302": 135,
+      "9940303": 134,
+      "9940304": 135,
+      "9940305": 127,
+      "9940306": 128,
+      "9940307": 134,
+      "9940308": 128,
+      "9940309": 134
+     },
+     "raw_format": "long",
+     "raw_files": [
+      "alanine_phi_chosen_raw_diffusion.csv"
+     ],
+     "n_saves_force_view": 126,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 480.0,
+      "9940301": 480.0,
+      "9940302": 480.0,
+      "9940303": 480.0,
+      "9940304": 480.0,
+      "9940305": 480.0,
+      "9940306": 480.0,
+      "9940307": 480.0,
+      "9940308": 480.0,
+      "9940309": 480.0
+     },
+     "w_end_min": 480.0,
+     "w_end_max": 480.0,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "chosen"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/laplacian_N1024_chosen/s9940300",
+      "confirm/laplacian_N1024_chosen/s9940301",
+      "confirm/laplacian_N1024_chosen/s9940302",
+      "confirm/laplacian_N1024_chosen/s9940303",
+      "confirm/laplacian_N1024_chosen/s9940304",
+      "confirm/laplacian_N1024_chosen/s9940305",
+      "confirm/laplacian_N1024_chosen/s9940306",
+      "confirm/laplacian_N1024_chosen/s9940307",
+      "confirm/laplacian_N1024_chosen/s9940308",
+      "confirm/laplacian_N1024_chosen/s9940309"
+     ]
+    },
+    "linear": {
+     "method": "linear",
+     "N": [
+      1024
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 128,
+     "n_saves_per_seed": {
+      "9940300": 128,
+      "9940301": 130,
+      "9940302": 134,
+      "9940303": 133,
+      "9940304": 134,
+      "9940305": 128,
+      "9940306": 128,
+      "9940307": 134,
+      "9940308": 128,
+      "9940309": 135
+     },
+     "raw_format": "long",
+     "raw_files": [
+      "alanine_phi_chosen_raw_linear.csv"
+     ],
+     "n_saves_force_view": 127,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 480.0,
+      "9940301": 480.0,
+      "9940302": 480.0,
+      "9940303": 480.0,
+      "9940304": 480.0,
+      "9940305": 480.0,
+      "9940306": 480.0,
+      "9940307": 480.0,
+      "9940308": 480.0,
+      "9940309": 480.0
+     },
+     "w_end_min": 480.0,
+     "w_end_max": 480.0,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "chosen"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/linear_N1024_chosen/s9940300",
+      "confirm/linear_N1024_chosen/s9940301",
+      "confirm/linear_N1024_chosen/s9940302",
+      "confirm/linear_N1024_chosen/s9940303",
+      "confirm/linear_N1024_chosen/s9940304",
+      "confirm/linear_N1024_chosen/s9940305",
+      "confirm/linear_N1024_chosen/s9940306",
+      "confirm/linear_N1024_chosen/s9940307",
+      "confirm/linear_N1024_chosen/s9940308",
+      "confirm/linear_N1024_chosen/s9940309"
+     ]
+    },
+    "fr": {
+     "method": "fr",
+     "N": [
+      1024
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 127,
+     "n_saves_per_seed": {
+      "9940300": 128,
+      "9940301": 129,
+      "9940302": 135,
+      "9940303": 134,
+      "9940304": 136,
+      "9940305": 127,
+      "9940306": 128,
+      "9940307": 136,
+      "9940308": 128,
+      "9940309": 134
+     },
+     "raw_format": "long",
+     "raw_files": [
+      "alanine_phi_chosen_raw_fr.csv"
+     ],
+     "n_saves_force_view": 126,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 480.0,
+      "9940301": 480.0,
+      "9940302": 480.0,
+      "9940303": 480.0,
+      "9940304": 480.0,
+      "9940305": 480.0,
+      "9940306": 480.0,
+      "9940307": 480.0,
+      "9940308": 480.0,
+      "9940309": 480.0
+     },
+     "w_end_min": 480.0,
+     "w_end_max": 480.0,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "chosen"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/fr_N1024_chosen/s9940300",
+      "confirm/fr_N1024_chosen/s9940301",
+      "confirm/fr_N1024_chosen/s9940302",
+      "confirm/fr_N1024_chosen/s9940303",
+      "confirm/fr_N1024_chosen/s9940304",
+      "confirm/fr_N1024_chosen/s9940305",
+      "confirm/fr_N1024_chosen/s9940306",
+      "confirm/fr_N1024_chosen/s9940307",
+      "confirm/fr_N1024_chosen/s9940308",
+      "confirm/fr_N1024_chosen/s9940309"
+     ]
+    },
+    "smc_fr": {
+     "method": "smc",
+     "N": [
+      1024
+     ],
+     "seeds": [
+      9940300,
+      9940301,
+      9940302,
+      9940303,
+      9940304,
+      9940305,
+      9940306,
+      9940307,
+      9940308,
+      9940309
+     ],
+     "n": 10,
+     "n_saves": 127,
+     "n_saves_per_seed": {
+      "9940300": 127,
+      "9940301": 129,
+      "9940302": 134,
+      "9940303": 133,
+      "9940304": 134,
+      "9940305": 128,
+      "9940306": 127,
+      "9940307": 135,
+      "9940308": 127,
+      "9940309": 132
+     },
+     "raw_format": "long",
+     "raw_files": [
+      "alanine_phi_chosen_raw_smc_fr.csv"
+     ],
+     "n_saves_force_view": 126,
+     "e_flat": {
+      "9940300": 2.5269792480272018,
+      "9940301": 2.5269792480272018,
+      "9940302": 2.5269792480272018,
+      "9940303": 2.5269792480272018,
+      "9940304": 2.5269792480272018,
+      "9940305": 2.5269792480272018,
+      "9940306": 2.5269792480272018,
+      "9940307": 2.5269792480272018,
+      "9940308": 2.5269792480272018,
+      "9940309": 2.5269792480272018
+     },
+     "end_wall_s": {
+      "9940300": 480.0,
+      "9940301": 480.0,
+      "9940302": 480.0,
+      "9940303": 480.0,
+      "9940304": 480.0,
+      "9940305": 480.0,
+      "9940306": 480.0,
+      "9940307": 480.0,
+      "9940308": 480.0,
+      "9940309": 480.0
+     },
+     "w_end_min": 480.0,
+     "w_end_max": 480.0,
+     "flagged": [],
+     "threads": [],
+     "impl": [],
+     "roles": [
+      "chosen"
+     ],
+     "hardware": [
+      "NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)"
+     ],
+     "hardware_details": [
+      "NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26"
+     ],
+     "force_evals_source": "N x save_step (derived: one force evaluation per walker per step)",
+     "records": [
+      "confirm/smc_N1024_chosen/s9940300",
+      "confirm/smc_N1024_chosen/s9940301",
+      "confirm/smc_N1024_chosen/s9940302",
+      "confirm/smc_N1024_chosen/s9940303",
+      "confirm/smc_N1024_chosen/s9940304",
+      "confirm/smc_N1024_chosen/s9940305",
+      "confirm/smc_N1024_chosen/s9940306",
+      "confirm/smc_N1024_chosen/s9940307",
+      "confirm/smc_N1024_chosen/s9940308",
+      "confirm/smc_N1024_chosen/s9940309"
+     ]
+    }
+   },
+   "grid_n": 240,
+   "grid_first": 0.0,
+   "grid_last": 480.0,
+   "grid_rule": "Figure 5 grid (analyze._wgrid over both views: 240 linear points from 0 to the last end), cut at W_cap"
+  }
+ },
+ "generator": {
+  "script": "scripts/paper_campaign/convergence.py wallclock",
+  "commit": "46988d21",
+  "data_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao",
+  "host": "asp2a-login-nus02",
+  "started_utc": "2026-12-13T10:00:29Z"
+ },
+ "complete": false,
+ "provisional": true
+}
