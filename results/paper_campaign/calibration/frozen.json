@@ -1,0 +1,335 @@
+{
+ "generator": "scripts/paper_campaign/freeze.py",
+ "benchmarks": {
+  "gateway": {
+   "decision": "results/paper_campaign/calibration/gateway/decision.json",
+   "decision_sha256": "a441cdb3952f2edca233b92c9de672c14d1f2b012dc71b09be6ea4d1f2f6ae34",
+   "activity_floor_R": 0.2599853515625,
+   "arms": {
+    "fr": {
+     "mult": 2.0,
+     "sigma": 1.35,
+     "knobs": {
+      "gamma": 5.981800823415798,
+      "eta": 1.35
+     },
+     "ratio_median": 0.6021369008713959,
+     "R_median": 2.062744140625,
+     "ess_min_median": 0.2706766917293233,
+     "maxfam_max_median": 0.013671875,
+     "wins": 8
+    },
+    "linear": {
+     "mult": 2.0,
+     "sigma": 0.1,
+     "knobs": {
+      "gamma": 3.0,
+      "eta": 0.1
+     },
+     "ratio_median": 0.5699053717150071,
+     "R_median": 4.2138671875,
+     "ess_min_median": 0.2554887997108015,
+     "maxfam_max_median": 0.01953125,
+     "wins": 7
+    },
+    "laplacian": {
+     "mult": 4.0,
+     "sigma": 0.97,
+     "knobs": {
+      "gamma": 1.5,
+      "eta": 0.97,
+      "laplacian_scale": 7.4872355411182205
+     },
+     "ratio_median": 0.6053269175029661,
+     "R_median": 1.95751953125,
+     "ess_min_median": 0.19348445880961496,
+     "maxfam_max_median": 0.017822265625,
+     "wins": 8
+    },
+    "smc": {
+     "mult": 3.987867215610532,
+     "sigma": null,
+     "knobs": {
+      "gamma": 5.981800823415798
+     },
+     "inherits": "fr"
+    }
+   }
+  },
+  "b2": {
+   "decision": "results/paper_campaign/calibration/b2/decision.json",
+   "decision_sha256": "63f57d64731949b965b95d1068879eb7b4f45273bff32a6f9c8383adf97c9279",
+   "activity_floor_R": 0.2228,
+   "arms": {
+    "fr": {
+     "mult": 0.125,
+     "sigma": 0.88,
+     "knobs": {
+      "gamma": 0.027761766736751667,
+      "eta": 0.88
+     },
+     "ratio_median": 1.0278724416349156,
+     "R_median": 0.224,
+     "ess_min_median": 0.9398629072150376,
+     "maxfam_max_median": 0.003,
+     "wins": 2
+    },
+    "linear": {
+     "mult": 0.25,
+     "sigma": 2.25,
+     "knobs": {
+      "gamma": 0.09994496709266802,
+      "eta": 2.25
+     },
+     "ratio_median": 1.0366578608881303,
+     "R_median": 0.281,
+     "ess_min_median": 0.8952558652483633,
+     "maxfam_max_median": 0.004,
+     "wins": 2
+    },
+    "laplacian": {
+     "mult": 0.00048828125,
+     "sigma": 0.1,
+     "knobs": {
+      "gamma": 0.2,
+      "eta": 0.1,
+      "laplacian_scale": 0.001781008352786694
+     },
+     "ratio_median": 1.0044519025471672,
+     "R_median": 0.292,
+     "ess_min_median": 0.9569386753404685,
+     "maxfam_max_median": 0.003,
+     "wins": 2
+    },
+    "smc": {
+     "mult": 0.13880883368375832,
+     "sigma": null,
+     "knobs": {
+      "gamma": 0.027761766736751667
+     },
+     "inherits": "fr"
+    }
+   }
+  },
+  "lta": {
+   "decision": "results/paper_campaign/calibration/lta/decision.json",
+   "decision_sha256": "eb057faae1aff5469a17e3daed7186e4183771785c76cc2459c31756e1e38d70",
+   "activity_floor_R": 0.07822265625000001,
+   "arms": {
+    "fr": {
+     "mult": 8.0,
+     "sigma": 1.18,
+     "knobs": {
+      "fr_rate": 3.1937750846920325,
+      "kde_bandwidth": 1.18
+     },
+     "ratio_median": 0.1945650955842106,
+     "R_median": 0.91064453125,
+     "ess_min_median": 0.2518506582040262,
+     "maxfam_max_median": 0.02001953125,
+     "wins": 8
+    },
+    "linear": {
+     "mult": 8.0,
+     "sigma": 1.18,
+     "knobs": {
+      "fr_rate": 3.1937750846920325,
+      "kde_bandwidth": 1.18
+     },
+     "ratio_median": 0.20821683838964922,
+     "R_median": 0.94189453125,
+     "ess_min_median": 0.25229764549003,
+     "maxfam_max_median": 0.0185546875,
+     "wins": 8
+    },
+    "laplacian": {
+     "mult": 4.0,
+     "sigma": 1.18,
+     "knobs": {
+      "fr_rate": 0.2,
+      "kde_bandwidth": 1.18,
+      "laplacian_scale": 7.984437711730081
+     },
+     "ratio_median": 0.2959413032115267,
+     "R_median": 0.86083984375,
+     "ess_min_median": 0.3762526781394706,
+     "maxfam_max_median": 0.01171875,
+     "wins": 8
+    },
+    "smc": {
+     "mult": 15.968875423460162,
+     "sigma": null,
+     "knobs": {
+      "fr_rate": 3.1937750846920325
+     },
+     "inherits": "fr"
+    }
+   }
+  },
+  "alanine_phi": {
+   "decision": "results/paper_campaign/calibration/alanine_phi/decision.json",
+   "decision_sha256": "26ab2cfdb5aaad81ead07210e4d276a3b6a634ba026990074744f2cfbf0903c9",
+   "activity_floor_R": 0.0696533203125,
+   "arms": {
+    "fr": {
+     "mult": 1.0,
+     "sigma": 0.15,
+     "knobs": {
+      "fr_rate": 0.05,
+      "kde_bandwidth": 0.15
+     },
+     "ratio_median": 0.8582570195179133,
+     "R_median": 0.696533203125,
+     "ess_min_median": 0.8110994136343503,
+     "maxfam_max_median": 0.002685546875,
+     "wins": 8
+    },
+    "linear": {
+     "mult": 1.0,
+     "sigma": 0.67,
+     "knobs": {
+      "fr_rate": 0.06188160764615963,
+      "kde_bandwidth": 0.67
+     },
+     "ratio_median": 0.8548908125567942,
+     "R_median": 0.68212890625,
+     "ess_min_median": 0.8056668257567458,
+     "maxfam_max_median": 0.0029296875,
+     "wins": 8
+    },
+    "laplacian": {
+     "mult": 1.0,
+     "sigma": 0.67,
+     "knobs": {
+      "fr_rate": 0.05,
+      "kde_bandwidth": 0.67,
+      "laplacian_scale": 1.2376321529231926
+     },
+     "ratio_median": 0.8647871144523092,
+     "R_median": 0.860595703125,
+     "ess_min_median": 0.781679844810818,
+     "maxfam_max_median": 0.003173828125,
+     "wins": 8
+    },
+    "smc": {
+     "mult": 1.0,
+     "sigma": null,
+     "knobs": {
+      "fr_rate": 0.05
+     },
+     "inherits": "fr"
+    }
+   }
+  },
+  "alanine_psi": {
+   "decision": "results/paper_campaign/calibration/alanine_psi/decision.json",
+   "decision_sha256": "c3179ce0551f8d5608c3a554a7d3804dc51f9e32edfb4a7c7751a57bc8aee200",
+   "activity_floor_R": 0.029614257812500003,
+   "arms": {
+    "fr": {
+     "mult": 0.125,
+     "sigma": 0.67,
+     "knobs": {
+      "fr_rate": 0.007735200955769954,
+      "kde_bandwidth": 0.67
+     },
+     "ratio_median": 1.0026719216697826,
+     "R_median": 0.03173828125,
+     "ess_min_median": 0.9908081661083659,
+     "maxfam_max_median": 0.0009765625,
+     "wins": 1
+    },
+    "linear": {
+     "mult": 0.125,
+     "sigma": 0.15,
+     "knobs": {
+      "fr_rate": 0.00625,
+      "kde_bandwidth": 0.15
+     },
+     "ratio_median": 1.0027434149634613,
+     "R_median": 0.045654296875,
+     "ess_min_median": 0.9813149170255948,
+     "maxfam_max_median": 0.0009765625,
+     "wins": 2
+    },
+    "laplacian": {
+     "mult": 0.125,
+     "sigma": 1.18,
+     "knobs": {
+      "fr_rate": 0.05,
+      "kde_bandwidth": 1.18,
+      "laplacian_scale": 0.2479590811781321
+     },
+     "ratio_median": 1.0012537274538036,
+     "R_median": 0.033447265625,
+     "ess_min_median": 0.9908081661083659,
+     "maxfam_max_median": 0.0009765625,
+     "wins": 2
+    },
+    "smc": {
+     "mult": 0.15470401911539908,
+     "sigma": null,
+     "knobs": {
+      "fr_rate": 0.007735200955769954
+     },
+     "inherits": "fr"
+    }
+   }
+  },
+  "alanine_2d": {
+   "decision": "results/paper_campaign/calibration/alanine_2d/decision.json",
+   "decision_sha256": "c98764fb3c295f1ecd0421b439b419d57b399103df616caff12ff47b8a3dbedc",
+   "activity_floor_R": 0.06513671875,
+   "arms": {
+    "fr": {
+     "mult": 0.25,
+     "sigma": 1.18,
+     "knobs": {
+      "fr_rate": 0.02479590811781321,
+      "kde_bandwidth": 1.18
+     },
+     "ratio_median": 1.0035220658433521,
+     "R_median": 0.08544921875,
+     "ess_min_median": 0.9710765578208045,
+     "maxfam_max_median": 0.00146484375,
+     "wins": 3
+    },
+    "linear": {
+     "mult": 2.0,
+     "sigma": 1.18,
+     "knobs": {
+      "fr_rate": 0.19836726494250567,
+      "kde_bandwidth": 1.18
+     },
+     "ratio_median": 0.9781988114519053,
+     "R_median": 0.90234375,
+     "ess_min_median": 0.7133445401640649,
+     "maxfam_max_median": 0.00341796875,
+     "wins": 5
+    },
+    "laplacian": {
+     "mult": 0.25,
+     "sigma": 1.18,
+     "knobs": {
+      "fr_rate": 0.05,
+      "kde_bandwidth": 1.18,
+      "laplacian_scale": 0.4959181623562642
+     },
+     "ratio_median": 1.0006735597763239,
+     "R_median": 0.102783203125,
+     "ess_min_median": 0.9651280957964681,
+     "maxfam_max_median": 0.00146484375,
+     "wins": 4
+    },
+    "smc": {
+     "mult": 0.4959181623562642,
+     "sigma": null,
+     "knobs": {
+      "fr_rate": 0.02479590811781321
+     },
+     "inherits": "fr"
+    }
+   }
+  }
+ }
+}

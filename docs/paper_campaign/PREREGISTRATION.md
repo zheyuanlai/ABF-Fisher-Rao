@@ -40,7 +40,30 @@ To be filled from `results/paper_campaign/calibration/<benchmark>/decision.json`
 <!-- FROZEN TABLE BEGIN -->
 | benchmark | method | κ / κ₀ | σ | knobs | pilot median ratio | R | ESS min | max family |
 |---|---|---|---|---|---|---|---|---|
-| (pending) | | | | | | | | |
+| gateway | fr | 2 | 1.35 | gamma 5.9818, eta 1.35 | 0.602 | 2.06 | 0.271 | 0.014 |
+| gateway | linear | 2 | 0.1 | gamma 3, eta 0.1 | 0.570 | 4.21 | 0.255 | 0.020 |
+| gateway | laplacian | 4 | 0.97 | gamma 1.5, eta 0.97, laplacian_scale 7.48724 | 0.605 | 1.96 | 0.193 | 0.018 |
+| gateway | smc | (γ_FR) | – | gamma 5.9818 | – | – | – | – |
+| b2 | fr | 0.125 | 0.88 | gamma 0.0277618, eta 0.88 | 1.028 | 0.224 | 0.940 | 0.003 |
+| b2 | linear | 0.25 | 2.25 | gamma 0.099945, eta 2.25 | 1.037 | 0.281 | 0.895 | 0.004 |
+| b2 | laplacian | 0.000488281 | 0.1 | gamma 0.2, eta 0.1, laplacian_scale 0.00178101 | 1.004 | 0.292 | 0.957 | 0.003 |
+| b2 | smc | (γ_FR) | – | gamma 0.0277618 | – | – | – | – |
+| lta | fr | 8 | 1.18 | fr_rate 3.19378, kde_bandwidth 1.18 | 0.195 | 0.911 | 0.252 | 0.020 |
+| lta | linear | 8 | 1.18 | fr_rate 3.19378, kde_bandwidth 1.18 | 0.208 | 0.942 | 0.252 | 0.019 |
+| lta | laplacian | 4 | 1.18 | fr_rate 0.2, kde_bandwidth 1.18, laplacian_scale 7.98444 | 0.296 | 0.861 | 0.376 | 0.012 |
+| lta | smc | (γ_FR) | – | fr_rate 3.19378 | – | – | – | – |
+| alanine_phi | fr | 1 | 0.15 | fr_rate 0.05, kde_bandwidth 0.15 | 0.858 | 0.697 | 0.811 | 0.003 |
+| alanine_phi | linear | 1 | 0.67 | fr_rate 0.0618816, kde_bandwidth 0.67 | 0.855 | 0.682 | 0.806 | 0.003 |
+| alanine_phi | laplacian | 1 | 0.67 | fr_rate 0.05, kde_bandwidth 0.67, laplacian_scale 1.23763 | 0.865 | 0.861 | 0.782 | 0.003 |
+| alanine_phi | smc | (γ_FR) | – | fr_rate 0.05 | – | – | – | – |
+| alanine_psi | fr | 0.125 | 0.67 | fr_rate 0.0077352, kde_bandwidth 0.67 | 1.003 | 0.0317 | 0.991 | 0.001 |
+| alanine_psi | linear | 0.125 | 0.15 | fr_rate 0.00625, kde_bandwidth 0.15 | 1.003 | 0.0457 | 0.981 | 0.001 |
+| alanine_psi | laplacian | 0.125 | 1.18 | fr_rate 0.05, kde_bandwidth 1.18, laplacian_scale 0.247959 | 1.001 | 0.0334 | 0.991 | 0.001 |
+| alanine_psi | smc | (γ_FR) | – | fr_rate 0.0077352 | – | – | – | – |
+| alanine_2d | fr | 0.25 | 1.18 | fr_rate 0.0247959, kde_bandwidth 1.18 | 1.004 | 0.0854 | 0.971 | 0.001 |
+| alanine_2d | linear | 2 | 1.18 | fr_rate 0.198367, kde_bandwidth 1.18 | 0.978 | 0.902 | 0.713 | 0.003 |
+| alanine_2d | laplacian | 0.25 | 1.18 | fr_rate 0.05, kde_bandwidth 1.18, laplacian_scale 0.495918 | 1.001 | 0.103 | 0.965 | 0.001 |
+| alanine_2d | smc | (γ_FR) | – | fr_rate 0.0247959 | – | – | – | – |
 <!-- FROZEN TABLE END -->
 
 Filled by `scripts/paper_campaign/freeze.py`, which also writes `results/paper_campaign/calibration/frozen.json`
