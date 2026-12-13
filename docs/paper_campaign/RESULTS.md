@@ -141,5 +141,63 @@ discovered. It does not pay off when the bottleneck is a slow coordinate orthogo
 
 ## 2. Experiment II: wall-clock (Phase 5)
 
-In progress: gateway confirmation done; LTA confirmation and the alanine φ pilot running. Filled in from
-`results/paper_campaign/wallclock/*/confirm/summary.json` when Phase 5 ends.
+**Design** (PREREGISTRATION §6, frozen e641434b).
+* **Two views.**
+  * Fixed replica: every method at the benchmark's N, horizon and core count (claim d1).
+  * Best allocation: every method at the N its own pilot chose, on the same hardware with a common wall cap
+    (claims d2, d3).
+* **Time to accuracy** W_ε: the timed wall-clock seconds at the first save after which e_F ≤ ε at every later save.
+  A run that never gets there is censored (+∞) and kept.
+* **Speed-up** S = median W_ε(M) / median W_ε(ABF) over the paired confirmation seeds, with a 95 % paired-bootstrap
+  CI. S < 1 means M is faster.
+  * "n.i." means not identifiable.
+  * S = 0‡ means ABF's median is censored while M's is finite. This is not an infinite speed-up.
+* **Sources:** Table 4 (`results/paper_campaign/tables/table4{a,b,c}_*`), Figure 5,
+  `results/paper_campaign/wallclock/*/confirm/summary.json`.
+
+### 2.1 CPU: gateway (B1) and LTA 150 K (B3), AMD EPYC 7713 (confirmatory, 32 seeds)
+
+Hardware: one exclusive node of 2 × AMD EPYC 7713, each run pinned to its own CCD(s). Fixed replica: 16 cores per
+run. Best allocation: 8 cores (B1) or 16 cores (B3) per run, the cores each method's fastest implementation used.
+W\* (from the 16-seed fixed block) is 29 s on B1 and 43 s on B3.
+
+**Fixed replica (claim d1).** Selection turns its simulation-time gain into a wall-clock gain on both systems.
+* **B1, N 2048.**
+  * ABF reaches mid on 20/32 seeds (median 28.9 s); the selection methods take 7.0–8.6 s.
+  * S_mid is 0.24–0.30, with upper bounds 0.26–0.34; the lower bounds are n.i.
+  * S_loose is 0.42–0.60, every CI below 1.
+  * ABF never reaches strict within the horizon (0/32 seeds).
+  * Ī_F over the first 29 s: ABF 0.0239 against 0.0136–0.0170.
+* **B3, N 1024.**
+  * ABF reaches mid on only 12/32 seeds within the horizon, so S_mid = 0‡ (upper bounds 0.13–0.22). The selection
+    methods reach it on 32/32 (median 5.4–9.5 s).
+  * S_loose is 0.45–0.56, every CI below 1.
+  * Ī_F over the first 43 s: ABF 0.482 against 0.268–0.289 kJ/mol.
+
+**Best allocation (claims d2, d3).** Choosing the replica count matters more than choosing the method.
+* **B1.**
+  * At its best N (64), ABF reaches mid in 2.8 s, 10× sooner than at N 2048. The selection methods at their best N
+    take 1.4–2.0 s.
+  * S_mid is 0.49–0.74, with every CI reaching 1. Unresolved.
+  * At strict, FR (0.333 [0.219, 0.523]), Linear (0.592 [0.457, 0.929]) and Diffusion (0.656 [0.387, 0.990]) are
+    faster. SMC-FR is not (0.662 [0.464, 1.172]).
+* **B3.**
+  * No method is reliably faster at mid: S_mid 0.83–1.08, every CI crossing 1.
+  * At loose, Diffusion is slower (1.478 [1.057, 2.086]) and SMC-FR faster (0.646 [0.462, 0.945]).
+  * Ī_F^wall(W\*) is no better than ABF's (0.110–0.138 vs 0.112 kJ/mol).
+  * Against a well-allocated ABF (N 32), the selection advantage on LTA does not survive in wall-clock time.
+
+**Overhead** (bench, same N and cores, Fig 5d, h).
+* B1: selection costs 0.2–6.2 % more wall per walker-step. Measured completion at N 2048 is 1.01–1.05 × ABF.
+* B3: Diffusion, Linear and FR cost 8–18 % more and SMC-FR 2–4 %. Completion is 1.04–1.11 × ABF.
+
+**Law check** (descriptive): the timed parallel engine reproduces the validated serial engine.
+* B1, ABF and FR: Ī_F ratio of medians 0.974 and 1.015, CIs inside [0.90, 1.10].
+* B1, e_F(T): consistent for ABF; for FR the point ratio is 1.035 but the CI [0.91, 1.25] is too wide to show
+  consistency.
+* B3: see `wallclock/cpu/lta/law/summary.json`.
+
+### 2.2 Alanine φ on one A100 (16 seeds; option (b), §8 of the preregistration)
+
+Allocation (pilot, 4 seeds): ABF N 16, ABF-w10 N 128, FR / Linear / Diffusion / SMC-FR N 1024; all identifiable,
+selection active. The confirmation (16 parts) is running; results follow.
