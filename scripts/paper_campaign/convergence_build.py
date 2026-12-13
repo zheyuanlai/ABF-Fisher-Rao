@@ -70,8 +70,9 @@ def _unit(block, m, ex):
         "eF", "eFp", "exi", "eF_u", "eFp_stat") else ("1" if m in ("tv", "phi_pos") else "")
 
 
-def schedule(block, ex):
-    """Selection on / off, ABF ramp and estimator markers per block (from the configs and run metadata)."""
+def schedule(block, ex, w10=False):
+    """Selection on / off, ABF ramp and estimator markers per block (from the configs and run metadata).  w10: the
+    supplementary ABF-w10 curves are drawn (adds their 10 ps ramp end); the main figures and metas never pass it."""
     e = engine(block)
     if e == "gateway":
         return dict(selection_on_t=0.0, selection_first_opportunity_t=0.004, selection_every_t=0.004,
@@ -103,26 +104,28 @@ def schedule(block, ex):
                          "from the all-steps to the production accumulators (burn-in 20 000 steps) and selection starts "
                          "(every 5 steps = 0.001); " + ("stopped per seed by the R2 occupancy controller." if r2 else
                                                         "never stopped."))
-    w10 = any(a == "abf_w10" for a in ex["arms"])
     mk = [dict(t=5.0, label="ABF ramp ends (5 ps)", ls="--")]
+    ramp = dict(t0=0.0, t1=5.0)
+    txt = ("selection from t = 0, every 500 steps = 0.5 ps, never stopped (fr_stop_steps = 0 means never, "
+           "core1d_ala); ABF bias ramp 0-5 ps (abf_warmup_steps 5000) for every method.")
     if w10:
         mk.append(dict(t=10.0, label="ABF-w10 ramp ends (10 ps)", ls=(0, (4, 2))))
+        ramp["abf_w10_t1"] = 10.0
+        txt += " Supplementary ABF-w10: ramp 0-10 ps (abf_warmup_steps 10000)."
     return dict(selection_on_t=0.0, selection_every_t=0.5, selection_off_t=None, rate_ramp=None,
-                abf_ramp=dict(t0=0.0, t1=5.0, abf_w10_t1=10.0), estimator_switch_t=None, markers=mk,
-                text="selection from t = 0, every 500 steps = 0.5 ps, never stopped (fr_stop_steps = 0 means never, "
-                     "core1d_ala); ABF bias ramp 0-5 ps (abf_warmup_steps 5000; ABF-w10: 10 ps).")
+                abf_ramp=ramp, estimator_switch_t=None, markers=mk, text=txt)
 
 
 # -------------------------------------------------------------------------------------------------- CSV assembly
 def load_block(block):
+    """The export and the MAIN arms (the five methods; ABF-w10 is built separately, see build_w10)."""
     ex = C.jload(os.path.join(C.D_EXPORT, f"{block}.json"))
-    arms = [a for a in C.ORDER if a in ex["arms"]]
+    arms = [a for a in C.MAIN_ORDER if a in ex["arms"]]
     return ex, arms
 
 
 def seed_path(block, m, arm):
-    d = C.D_SEED if (block in C.MAIN and m in C.PANEL) else C.D_SEED_SUPP
-    return os.path.join(d, f"{block}_{m}_{C.ARM_ID[arm]}.csv")
+    return os.path.join(C.seed_dir(block, m, arm), f"{block}_{m}_{C.ARM_ID[arm]}.csv")
 
 
 def per_seed(block, m, arm):
@@ -146,6 +149,15 @@ def quartile_csv(block, m, arms, out, extra=None):
 
 
 def csv_quartiles(path):
+    """t and {arm_id: {median, q25, q75}}; path may be a list of CSVs on the same grid (main + supplementary)."""
+    if isinstance(path, (list, tuple)):
+        t, q = csv_quartiles(path[0])
+        for p_ in path[1:]:
+            t2, q2 = csv_quartiles(p_)
+            if not np.array_equal(t, t2):
+                raise SystemExit(f"{p_}: time grid differs from {path[0]}")
+            q.update(q2)
+        return t, q
     head, a = C.read_csv(path)
     out = {}
     for i, h in enumerate(head[1:], 1):
@@ -284,17 +296,17 @@ def legend(fig, arms, block, ex, sched, y=-0.02, floors=True, ncol=5):
                fontsize=6.5, handlelength=2.2, columnspacing=1.2)
 
 
-def figure(block, ex, arms, paths, out_dir, name, title, metrics=C.PANEL, ptitles=None, logx=None):
-    sched = schedule(block, ex)
+def figure(block, ex, arms, paths, out_dir, name, title, metrics=C.PANEL, ptitles=None, logx=None, w10=False):
+    sched = schedule(block, ex, w10)
     fig, axes = plt.subplots(1, len(metrics), figsize=(2.55 * len(metrics), 2.35))
     axes = np.atleast_1d(axes)
     for ax, m, pth, k in zip(axes, metrics, paths, range(len(metrics))):
         draw_panel(ax, block, ex, m, arms, pth, sched, logx=logx)
         ax.set_title((ptitles or PTITLE)[m] if isinstance((ptitles or PTITLE), dict) else (ptitles or PTITLE)[k],
                      loc="left", fontsize=7.5)
-    fig.suptitle(title, fontsize=8, x=0.01, ha="left", y=1.04)
+    fig.suptitle(title, fontsize=8, x=0.01, ha="left", y=1.04 + (0.05 if w10 else 0.0))
     fig.tight_layout(w_pad=1.2)
-    legend(fig, arms, block, ex, sched, ncol=5 if len(metrics) >= 3 else 3)
+    legend(fig, arms, block, ex, sched, ncol=(6 if w10 else 5) if len(metrics) >= 3 else 3)
     os.makedirs(out_dir, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(out_dir, f"{name}.{ext}"), bbox_inches="tight", pad_inches=0.03,
@@ -396,7 +408,7 @@ def nrange(M, view):
     return f"{min(n)}" if min(n) == max(n) else f"{min(n)}-{max(n)}"
 
 
-def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck):
+def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck, supp=False):
     import cells
     B = cells.benchmarks()
     e = engine(block)
@@ -420,13 +432,16 @@ def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck):
     else:
         bb = B["alanine"]
         cfg = dict(N=ex["N"], engine=bb["engines"]["phipsi" if e == "2d" else e],
-                   base=bb["base_2d" if e == "2d" else "base_1d"], init=bb["init"], strong_abf=bb["strong_abf"],
+                   base=bb["base_2d" if e == "2d" else "base_1d"], init=bb["init"],
                    horizon_ps=100.0, primary_window=ex["window"], reference=bb.get("reference"),
                    benchmarks_json="configs/paper_campaign/benchmarks.json")
+        if supp:
+            cfg["strong_abf"] = bb["strong_abf"]
     t = np.asarray(ex["t"])
     meta = dict(
         benchmark=C.BID.get(block, block), block=block, title=TITLE[block],
-        status="final (Experiment I production, all seeds)",
+        status=(SUPP_LABEL + "; final (Experiment I production, all seeds)") if supp else
+        "final (Experiment I production, all seeds)",
         arms={C.ARM_ID[a]: dict(campaign_key=a, label=P.LABEL[a], colour=P.PALETTE[a],
                                 linestyle="dashed (4, 2)" if a == "abf_w10" else "solid",
                                 n_seeds=len(ex["arms"][a]["seeds"])) for a in arms},
@@ -452,8 +467,71 @@ def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck):
                        note="every row is a checkpoint the engine saved (no interpolation, smoothing or thinning); "
                             "the three panels and all arms share this grid"),
         files=files, figures=figs, reproduced_statistics=rep, crossing_levels=lv, checkpoints=ck)
-    C.jdump(meta, os.path.join(C.D_META, f"{block}.json"))
+    C.jdump(meta, os.path.join(C.D_META_SUPP, f"{block}_{C.W10}.json") if supp else os.path.join(C.D_META, f"{block}.json"))
     return meta
+
+
+SUPP_LABEL = ('SUPPLEMENTARY: strong-ABF configuration ABF-w10 (secondary, descriptive; an ABF hyperparameter, not a method; every selection method uses the 5 ps ramp, so a comparison with ABF-w10 changes two things at once)')
+
+
+def reproduce_w10(block, ex, t1):
+    """ABF-w10's own quartiles (as reproduce) plus the preregistered secondary comparisons of table1.json (blocks
+    <block>_vs_w10: ABF-w10 vs ABF and each selection method vs ABF-w10), recomputed from the per-seed CSVs."""
+    import stats as S
+    out = reproduce(block, ex, [C.W10], t1)
+    out.pop("family1", None)
+    t0, T = ex["window"]["t0"], ex["window"]["T"]
+    I = {}
+    for a in C.ORDER:
+        if a in ex["arms"]:
+            t, x, seeds = per_seed(block, "eF", a)
+            I[a] = dict(zip(seeds, integrated(t, x, t0, T)))
+    out["secondary"] = []
+    for r in t1.get("secondary", []):
+        if r.get("block") != f"{block}_vs_w10" or r.get("metric", "I_F") != "I_F":
+            continue
+        seeds = sorted(I[r["ref"]])
+        G = S.paired_G(np.array([I[r["method"]][s] for s in seeds]), np.array([I[r["ref"]][s] for s in seeds]))
+        out["secondary"].append(dict(method=C.ARM_ID[r["method"]], ref=C.ARM_ID[r["ref"]], table1_block=r["block"],
+                                     median_G_from_csv=float(np.median(G)), wins_from_csv=int(np.sum(G < 0)),
+                                     table1_median_G=r["median_G"], table1_ci=r["ci"], wins=r["wins"], n=r["n"],
+                                     abs_dev=abs(float(np.median(G)) - r["median_G"])))
+    return out
+
+
+def build_w10(block, ex, arms, files, t1, lv, lv_rule, ck):
+    """SUPPLEMENTARY: the strong-ABF configuration ABF-w10 of one alanine block.  Its quartile CSVs
+    (data_supplementary/<block>_<metric>_abf_w10.csv, same 4-column format), a figure with the five methods plus
+    ABF-w10 (figures/supplementary/<block>_with_abf_w10) and its own meta (meta/supplementary/<block>_abf_w10.json)."""
+    w = [C.W10]
+    sfiles = {}
+    for m in C.PANEL + tuple(C.SUPP_METRICS.get(block, ())):
+        sfiles[m] = os.path.relpath(quartile_csv(block, m, w, os.path.join(C.D_SUPP, f"{block}_{m}_{C.W10}.csv")), ROOT)
+    allarms = [a for a in C.ORDER if a in arms or a == C.W10]
+    sched = schedule(block, ex, w10=True)
+    nseed = len(ex["arms"][C.W10]["seeds"])
+    ttl = (f"SUPPLEMENTARY — strong-ABF configuration ABF-w10 (grey dashed: ABF with a 10 ps ramp; secondary, "
+           f"descriptive; every method uses the 5 ps ramp)\n{TITLE[block]}: {nseed} paired seeds, median and IQR "
+           f"across seeds; {panel_c_text(block, ex)}")
+    figs = figure(block, ex, allarms, [[os.path.join(ROOT, files[m]), os.path.join(ROOT, sfiles[m])] for m in C.PANEL],
+                  os.path.join(C.D_FIG, "supplementary"), f"{block}_with_{C.W10}", ttl, w10=True)
+    rep = reproduce_w10(block, ex, t1)
+    tt = np.asarray(ex["t"])
+    cps = {}
+    for m in C.PANEL:
+        _t, q = csv_quartiles(os.path.join(ROOT, sfiles[m]))
+        a = q[C.W10]
+        cps[m] = {C.W10: [dict(t=float(tt[i]), median=float(a["median"][i]), q25=float(a["q25"][i]),
+                               q75=float(a["q75"][i])) for i in ck]}
+    cross = {}
+    if lv:
+        _t, q = csv_quartiles(os.path.join(ROOT, sfiles["eF"]))
+        cross[C.W10] = {}
+        for k, v in lv:
+            f1, f2 = crossing(_t, q[C.W10]["median"], v)
+            cross[C.W10][k] = dict(level=v, first_t=f1, persistent_t=f2)
+    return write_meta(block, ex, [C.W10], sfiles, rep, sched, figs, dict(levels=lv, rule=lv_rule, crossings=cross),
+                      dict(indices=ck, values=cps), supp=True)
 
 
 # ------------------------------------------------------------------------------------------------------- summary
@@ -484,7 +562,7 @@ def ft(x):
 def build():
     t_start = time.time()
     t1 = C.jload(TABLE1)
-    summary = {}
+    summary, w10s = {}, {}
     for block in C.MAIN + C.SUPP_BLOCKS:
         if not os.path.exists(os.path.join(C.D_EXPORT, f"{block}.json")):
             print(f"build: {block} not exported, skipped")
@@ -541,9 +619,12 @@ def build():
                           dict(indices=ck, values=cps))
         summary[block] = meta
         print(f"build {block}: {len(arms)} arms, figures {figs[0]}", flush=True)
+        if block in C.MAIN and C.W10 in ex["arms"]:
+            w10s[block] = build_w10(block, ex, arms, files, t1, lv, lv_rule, ck)
+            print(f"build {block}: supplementary ABF-w10, figures {w10s[block]['figures'][0]}", flush=True)
     supp_figures(summary)
-    wc = wallclock_figures()
-    write_summary(summary, wc, t1)
+    wc, wcs = wallclock_figures()
+    write_summary(summary, wc, t1, w10s, wcs)
     print(f"CONVERGENCE_BUILD_DONE {time.time() - t_start:.1f} s")
 
 
@@ -598,118 +679,151 @@ def wc_hw(M):
     return "hardware: " + "; ".join(parts)
 
 
+def wc_entries(system, view, M, MS=None):
+    """[(arm_id, view-meta of the arm, e_F-vs-wall CSV, e_F-vs-force CSV)] in campaign order: the five methods from the
+    main files, plus ABF-w10 from the supplementary files when MS (its supplementary meta) is given."""
+    out = []
+    for src in (M, MS):
+        if not src or view not in src.get("views", {}):
+            continue
+        sup = src is MS
+        for aid, a in src["views"][view]["arms"].items():
+            wall = (os.path.join(C.D_WC_DATA_SUPP, f"{system}_{view}_eF_vs_wall_{aid}.csv") if sup
+                    else os.path.join(C.D_WC_DATA, f"{system}_{view}_eF_vs_wall.csv"))
+            force = os.path.join(C.D_WC_DATA_SUPP if sup else C.D_WC_DATA, f"{system}_{view}_eF_vs_force_{aid}.csv")
+            out.append((aid, a, wall, force))
+    rank = {C.ARM_ID[m]: i for i, m in enumerate(C.ORDER)}
+    return sorted(out, key=lambda e: rank[e[0]])
+
+
 def wallclock_figures():
-    out = {}
+    """Main figures (five methods) and, where the strong-ABF configuration ran, a supplementary figure with it."""
+    out, outs = {}, {}
     for system in C.WC_SYSTEMS:
-        mp = os.path.join(C.D_WC, "meta", f"{system}.json")
+        mp = os.path.join(C.D_WC_META, f"{system}.json")
         if not os.path.exists(mp):
             continue
         M = C.jload(mp)
-        info = M["info"]
-        hw = wc_hw(M)
-        prov = "" if M["complete"] else ("; PROVISIONAL: " + ", ".join(
-            f"{v} {nrange(M, v)}/{len(info['seeds'])} seeds" for v in ("fixed", "chosen") if M["views"][v]["arms"]))
-        fig, axes = plt.subplots(1, 3, figsize=(7.65, 2.45))
-        lab = {}
-        for k, view in enumerate(("fixed", "chosen")):
-            ax = axes[k]
-            p = os.path.join(C.D_WC, "data", f"{system}_{view}_eF_vs_wall.csv")
-            w, q = csv_quartiles(p)
-            for aid, a in M["views"][view]["arms"].items():
-                m = a["method"]
-                ax.fill_between(w, q[aid]["q25"], q[aid]["q75"], color=P.PALETTE[m], alpha=0.13, lw=0)
-                if view == "fixed":
-                    live = w <= a["w_end_min"]
-                    st = dict(P._style(m))
-                    st["ls"] = ":"
-                    ax.plot(w, q[aid]["median"], **st)
-                    ax.plot(w[live], q[aid]["median"][live], **P._style(m))
-                else:
-                    ax.plot(w, q[aid]["median"], **P._style(m))
-                lab[m] = a["N"]
-            ax.set_yscale("log")
-            if M["scale"] == "log":
-                ax.set_xscale("log")
-            ax.set_xlim(w[0] if M["scale"] == "log" else 0.0, w[-1])
-            # threshold labels where the curves are not: left on the log-wall axes (CPU, curves start high),
-            # right on the linear-wall axes (alanine, curves end low)
-            lx, ha = (0.02, "left") if M["scale"] == "log" else (0.98, "right")
-            for name, eps in info["thresholds"].items():
-                ax.axhline(eps, color=P.INK2, lw=0.6, ls=(0, (1, 2)))
-                ax.text(lx, eps * 1.04, f"{name} {eps:g}", transform=ax.get_yaxis_transform(), ha=ha,
-                        va="bottom", fontsize=5.6, color=P.INK2)
-            ws = info.get("w_star", {}).get("W_star_s")
-            if view == "fixed" and ws not in (None, "inf") and isinstance(ws, (int, float)) and math.isfinite(ws):
-                ax.axvline(ws, color="#888888", lw=0.7, ls="--")
-                ax.text(ws, 0.98, f" W* = {ws:g} s", transform=ax.get_xaxis_transform(), fontsize=5.8, color=P.INK2,
-                        va="top")
-            if view == "chosen":
-                ax.axvline(info["W_cap_s"], color="#888888", lw=0.7, ls="--")
-            P._logy(ax)
-            if M["scale"] == "log":
-                P._logy(ax, "x")
-            ax.set_xlabel("timed wall clock w (s)")
-            ax.set_ylabel(f"e$_F$ ({WC_UNIT[system]})")
-            Ns = sorted({n for a in M["views"][view]["arms"].values() for n in a["N"]})
-            ax.set_title(("(a) fixed replica count N = " + "/".join(map(str, Ns))) if view == "fixed"
-                         else "(b) best allocation (pilot N per method)", loc="left")
-        ax = axes[2]
-        for view, ls in (("fixed", "-"), ("chosen", "--")):
-            for aid, a in M["views"][view]["arms"].items():
-                m = a["method"]
-                p = os.path.join(C.D_WC, "data", f"{system}_{view}_eF_vs_force_{aid}.csv")
-                f, q = csv_quartiles(p)
-                pos = f > 0  # the alanine t = 0 save (0 force evaluations) stays in the CSV; a log axis cannot show it
-                f, q = f[pos], {aid: {k: v[pos] for k, v in q[aid].items()}}
+        sp = os.path.join(C.D_WC_META_SUPP, f"{system}_{C.W10}.json")
+        MS = C.jload(sp) if os.path.exists(sp) else None
+        wc_figure(system, M, None, os.path.join(C.D_WC, "figures"), system)
+        if MS:
+            wc_figure(system, M, MS, os.path.join(C.D_WC, "figures", "supplementary"), f"{system}_with_{C.W10}")
+            outs[system] = MS
+        out[system] = M
+        print(f"build wallclock {system}: complete {M['complete']}" + (", supplementary ABF-w10 figure" if MS else ""),
+              flush=True)
+    return out, outs
+
+
+def wc_figure(system, M, MS, out_dir, name):
+    """One Experiment II figure: (a) fixed view, (b) best allocation, (c) both views against force evaluations."""
+    info = M["info"]
+    hw = wc_hw(M)
+    prov = "" if M["complete"] else ("; PROVISIONAL: " + ", ".join(
+        f"{v} {nrange(M, v)}/{len(info['seeds'])} seeds" for v in ("fixed", "chosen") if M["views"][v]["arms"]))
+    fig, axes = plt.subplots(1, 3, figsize=(7.65, 2.45))
+    lab = {}
+    chosenN = {aid: a["N"] for aid, a, _w, _f in wc_entries(system, "chosen", M, MS)}
+    for k, view in enumerate(("fixed", "chosen")):
+        ax = axes[k]
+        E_ = wc_entries(system, view, M, MS)
+        w, q = csv_quartiles(unique([e[2] for e in E_]))
+        for aid, a, _w, _f in E_:
+            m = a["method"]
+            ax.fill_between(w, q[aid]["q25"], q[aid]["q75"], color=P.PALETTE[m], alpha=0.13, lw=0)
+            if view == "fixed":
+                live = w <= a["w_end_min"]
                 st = dict(P._style(m))
-                st["ls"] = ls if m != "abf_w10" else (0, (4, 2))
-                st["lw"] = 1.0 if view == "chosen" else st["lw"]
-                ax.plot(f, q[aid]["median"], **st)
-        ax.set_xscale("log")
+                st["ls"] = ":"
+                ax.plot(w, q[aid]["median"], **st)
+                ax.plot(w[live], q[aid]["median"][live], **P._style(m))
+            else:
+                ax.plot(w, q[aid]["median"], **P._style(m))
+            lab[m] = a["N"]
         ax.set_yscale("log")
+        if M["scale"] == "log":
+            ax.set_xscale("log")
+        ax.set_xlim(w[0] if M["scale"] == "log" else 0.0, w[-1])
+        # threshold labels where the curves are not: left on the log-wall axes (CPU, curves start high),
+        # right on the linear-wall axes (alanine, curves end low)
+        lx, ha = (0.02, "left") if M["scale"] == "log" else (0.98, "right")
         for name, eps in info["thresholds"].items():
             ax.axhline(eps, color=P.INK2, lw=0.6, ls=(0, (1, 2)))
+            ax.text(lx, eps * 1.04, f"{name} {eps:g}", transform=ax.get_yaxis_transform(), ha=ha,
+                    va="bottom", fontsize=5.6, color=P.INK2)
+        ws = info.get("w_star", {}).get("W_star_s")
+        if view == "fixed" and ws not in (None, "inf") and isinstance(ws, (int, float)) and math.isfinite(ws):
+            ax.axvline(ws, color="#888888", lw=0.7, ls="--")
+            ax.text(ws, 0.98, f" W* = {ws:g} s", transform=ax.get_xaxis_transform(), fontsize=5.8, color=P.INK2,
+                    va="top")
+        if view == "chosen":
+            ax.axvline(info["W_cap_s"], color="#888888", lw=0.7, ls="--")
         P._logy(ax)
-        P._logy(ax, "x")
-        ax.set_xlabel("force evaluations (walker-steps)")
+        if M["scale"] == "log":
+            P._logy(ax, "x")
+        ax.set_xlabel("timed wall clock w (s)")
         ax.set_ylabel(f"e$_F$ ({WC_UNIT[system]})")
-        ax.set_title("(c) both views vs force evaluations", loc="left")
-        fig.suptitle(f"{WC_TITLE[system]}, Experiment II: e$_F$ against timed wall clock and work; median across seeds "
-                     f"(IQR band in (a), (b))\n{hw}{prov}", fontsize=7.5, x=0.01, ha="left", y=1.08)
-        fig.tight_layout(w_pad=1.0)
-        hs = [Line2D([], [], **P._style(m), label=f"{P.LABEL[m]} (best N {'/'.join(map(str, M['views']['chosen']['arms'][C.ARM_ID[m]]['N']))})"
-                     if C.ARM_ID[m] in M["views"]["chosen"]["arms"] else P.LABEL[m])
-              for m in C.ORDER if m in lab]
-        hs += [Line2D([], [], color="#555555", ls="-", label="(c) fixed view"),
-               Line2D([], [], color="#555555", ls="--", lw=1.0, label="(c) best-allocation view (to W$_{cap}$)"),
-               Line2D([], [], color="#555555", ls=":", label="(a) final e$_F$ held after the run ends"),
-               Line2D([], [], color=P.INK2, ls=(0, (1, 2)), lw=0.6, label="Experiment II thresholds")]
-        fig.legend(handles=hs, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=4, frameon=False, fontsize=6.3)
-        os.makedirs(os.path.join(C.D_WC, "figures"), exist_ok=True)
-        for ext in ("pdf", "png"):
-            fig.savefig(os.path.join(C.D_WC, "figures", f"{system}.{ext}"), bbox_inches="tight", pad_inches=0.03,
-                        **({"metadata": {"CreationDate": None}} if ext == "pdf" else {}))
-        plt.close(fig)
-        out[system] = M
-        print(f"build wallclock {system}: complete {M['complete']}", flush=True)
-    return out
+        Ns = sorted({n for _aid, a, _w, _f in E_ for n in a["N"]})
+        ax.set_title(("(a) fixed replica count N = " + "/".join(map(str, Ns))) if view == "fixed"
+                     else "(b) best allocation (pilot N per method)", loc="left")
+    ax = axes[2]
+    for view, ls in (("fixed", "-"), ("chosen", "--")):
+        for aid, a, _w, p in wc_entries(system, view, M, MS):
+            m = a["method"]
+            f, q = csv_quartiles(p)
+            pos = f > 0  # the alanine t = 0 save (0 force evaluations) stays in the CSV; a log axis cannot show it
+            f, q = f[pos], {aid: {k: v[pos] for k, v in q[aid].items()}}
+            st = dict(P._style(m))
+            st["ls"] = ls if m != "abf_w10" else (0, (4, 2))
+            st["lw"] = 1.0 if view == "chosen" else st["lw"]
+            ax.plot(f, q[aid]["median"], **st)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    for name, eps in info["thresholds"].items():
+        ax.axhline(eps, color=P.INK2, lw=0.6, ls=(0, (1, 2)))
+    P._logy(ax)
+    P._logy(ax, "x")
+    ax.set_xlabel("force evaluations (walker-steps)")
+    ax.set_ylabel(f"e$_F$ ({WC_UNIT[system]})")
+    ax.set_title("(c) both views vs force evaluations", loc="left")
+    sup = ("SUPPLEMENTARY — strong-ABF configuration ABF-w10 (grey dashed: ABF with a 10 ps ramp; secondary, "
+           "descriptive; every method uses the 5 ps ramp)\n") if MS else ""
+    fig.suptitle(f"{sup}{WC_TITLE[system]}, Experiment II: e$_F$ against timed wall clock and work; median across seeds "
+                 f"(IQR band in (a), (b))\n{hw}{prov}", fontsize=7.5, x=0.01, ha="left", y=1.13 if MS else 1.08)
+    fig.tight_layout(w_pad=1.0)
+    hs = [Line2D([], [], **P._style(m), label=f"{P.LABEL[m]} (best N {'/'.join(map(str, chosenN[C.ARM_ID[m]]))})"
+                 if C.ARM_ID[m] in chosenN else P.LABEL[m])
+          for m in C.ORDER if m in lab]
+    hs += [Line2D([], [], color="#555555", ls="-", label="(c) fixed view"),
+           Line2D([], [], color="#555555", ls="--", lw=1.0, label="(c) best-allocation view (to W$_{cap}$)"),
+           Line2D([], [], color="#555555", ls=":", label="(a) final e$_F$ held after the run ends"),
+           Line2D([], [], color=P.INK2, ls=(0, (1, 2)), lw=0.6, label="Experiment II thresholds")]
+    fig.legend(handles=hs, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=4, frameon=False, fontsize=6.3)
+    os.makedirs(out_dir, exist_ok=True)
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(out_dir, f"{name}.{ext}"), bbox_inches="tight", pad_inches=0.03,
+                    **({"metadata": {"CreationDate": None}} if ext == "pdf" else {}))
+    plt.close(fig)
 
 
-def wc_crossings(M):
-    """Per view and arm: the wall at which the median curve first stays <= each threshold."""
+def wc_crossings(M, supp=False):
+    """Per view and arm: the wall at which the median curve first stays <= each threshold (supp: M is the
+    supplementary ABF-w10 meta, read from wallclock/data_supplementary)."""
     res = {}
-    for view in ("fixed", "chosen"):
-        p = os.path.join(C.D_WC, "data", f"{M['system']}_{view}_eF_vs_wall.csv")
-        if not os.path.exists(p):
-            continue
-        w, q = csv_quartiles(p)
+    for view in M["views"]:
         for aid, a in M["views"][view]["arms"].items():
+            p = (os.path.join(C.D_WC_DATA_SUPP, f"{M['system']}_{view}_eF_vs_wall_{aid}.csv") if supp
+                 else os.path.join(C.D_WC_DATA, f"{M['system']}_{view}_eF_vs_wall.csv"))
+            if not os.path.exists(p):
+                continue
+            w, q = csv_quartiles(p)
             res.setdefault(view, {})[aid] = {k: crossing(w, q[aid]["median"], v)[1]
                                              for k, v in M["info"]["thresholds"].items()}
     return res
 
 
-def write_summary(summary, wc, t1):
+def write_summary(summary, wc, t1, w10s=None, wcs=None):
     import convergence_notes as N
     L = ["# Convergence summary (paper campaign, Experiment I and II)", "",
          "Generated by `scripts/paper_campaign/convergence.py build` from the CSVs of this package; the prose "
@@ -788,4 +902,73 @@ def write_summary(summary, wc, t1):
                    "When the confirmation is complete, re-run `convergence.py wallclock`, `build` and "
                    "`validate_convergence.py`, and update the numbers below by hand. ")
         L += ["", pre + N.WC_NOTES.get(system, ""), ""]
+    L += w10_section(summary, w10s or {}, wcs or {}, wc)
     open(os.path.join(C.OUTC, "CONVERGENCE_SUMMARY.md"), "w").write("\n".join(L) + "\n")
+
+
+def w10_section(summary, w10s, wcs, wc):
+    """The final section of CONVERGENCE_SUMMARY.md: the strong-ABF configuration ABF-w10 (secondary)."""
+    import convergence_notes as N
+    if not w10s and not wcs:
+        return []
+    L = ["## Supplementary: strong-ABF configuration ABF-w10", "",
+         "**" + SUPP_LABEL[0].upper() + SUPP_LABEL[1:] + ".** ABF-w10 is ABF with a 10 ps ramp (abf_warmup_steps "
+         "10 000 at Δt 1 fs) instead of 5 ps, run on the alanine blocks only. None of the main tables, figures, "
+         "CSVs or metas above contains it. Files: `data_supplementary/<block>_<metric>_abf_w10.csv`, "
+         "`per_seed_supplementary/<block>_<metric>_abf_w10.csv`, `meta/supplementary/<block>_abf_w10.json`, "
+         "`figures/supplementary/<block>_with_abf_w10.png` (the main panels with ABF-w10 added); Experiment II in "
+         "`wallclock/{data,per_seed,meta}_supplementary/` (meta: `wallclock/meta/supplementary/`) and "
+         "`wallclock/figures/supplementary/`. The comparisons are table1.json's preregistered secondary rows "
+         "(blocks `<block>_vs_w10`): descriptive, no test.", ""]
+    for block, S in w10s.items():
+        M = summary[block]
+        L += [f"### {M['benchmark']} {TITLE[block].split(' ', 1)[1]}", "",
+              f"Figure `figures/supplementary/{block}_with_abf_w10.png`; {len(S['seeds'][C.W10])} seeds (the paired "
+              "production seeds of every other arm).", "",
+              "| row | Ī$_F$ median [IQR] | e$_F$(T) median [IQR] | median G [95 % CI], wins |", "|---|---|---|---|"]
+        r = S["reproduced_statistics"]["arms"][C.W10]
+        iq, eq = r["table1_I_F_quartiles"], r["table1_e_F_T_quartiles"]
+        sec = S["reproduced_statistics"]["secondary"]
+        g0 = next((g for g in sec if g["method"] == C.W10), None)
+        gtxt = (lambda g: f"{g['table1_median_G']:+.3f} [{g['table1_ci'][0]:+.3f}, {g['table1_ci'][1]:+.3f}], "  # noqa: E731
+                          f"{g['wins']}/{g['n']}")
+        L.append(f"| ABF-w10 (G vs ABF) | {fmt_q(iq[1], iq[0], iq[2])} | {fmt_q(eq[1], eq[0], eq[2])} | "
+                 f"{gtxt(g0) if g0 else '–'} |")
+        for aid in M["arms"]:
+            g = next((x for x in sec if x["method"] == aid and x["ref"] == C.W10), None)
+            if g:
+                L.append(f"| {M['arms'][aid]['label']} vs ABF-w10 | – | – | {gtxt(g)} |")
+        L.append("")
+        ckv = S["checkpoints"]["values"]
+        ts = [v["t"] for v in ckv["eF"][C.W10]]
+        names = dict(eF=f"e$_F$ ({M['units']['eF']})", eFp=f"e$_{{F'}}$ ({M['units']['eFp']})",
+                     exi=f"e$_\\xi$ ({M['units']['exi']})")
+        L += ["Checkpoints of ABF-w10 (exploratory): median [q25, q75] across seeds; the five methods' rows are in "
+              "the main section above.", "", "| metric | " + " | ".join(f"t = {x:g}" for x in ts) + " |",
+              "|---|" + "---|" * len(ts)]
+        for m in C.PANEL:
+            L.append(f"| {names[m]} | " + " | ".join(fmt_q(v["median"], v["q25"], v["q75"]) for v in ckv[m][C.W10]) + " |")
+        L.append("")
+        lv = S["crossing_levels"]
+        if lv["levels"]:
+            c = lv["crossings"][C.W10]
+            L += ["Crossing times of ABF-w10's median e$_F$ (first / stays; levels as in the main section): "
+                  + "; ".join(f"{k} {v:.3g}: {ft(c[k]['first_t'])} / {ft(c[k]['persistent_t'])}" for k, v in lv["levels"])
+                  + ".", ""]
+        if N.W10_NOTES.get(block):
+            L += [N.W10_NOTES[block], ""]
+    for system, MS in wcs.items():
+        cr = wc_crossings(MS, supp=True)
+        th = MS["info"]["thresholds"]
+        L += [f"### Experiment II, {WC_TITLE[system]} ({wc_hw(wc.get(system, MS))})", "",
+              f"Figure `wallclock/figures/supplementary/{system}_with_abf_w10.png`. Crossings of the median curve "
+              "(first wall after which it stays ≤ the threshold), on the same grid as the main curves.", "",
+              "| view | arm | N | " + " | ".join(f"{k} {v:g}" for k, v in th.items()) + " |",
+              "|---|---|---|" + "---|" * len(th)]
+        for view in ("fixed", "chosen"):
+            for aid, a in MS["views"].get(view, {}).get("arms", {}).items():
+                c = cr.get(view, {}).get(aid, {})
+                L.append(f"| {view} | {P.LABEL[a['method']]} | {'/'.join(map(str, a['N']))} | "
+                         + " | ".join(f"{c[k]:.3g} s" if math.isfinite(c[k]) else "not within the grid" for k in th) + " |")
+        L += ["", N.W10_WC_NOTES.get(system, ""), ""]
+    return L
