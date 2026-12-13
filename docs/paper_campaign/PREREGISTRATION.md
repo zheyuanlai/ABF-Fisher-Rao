@@ -146,7 +146,7 @@ None yet.
 
 ## 9. Freeze record
 
-* freeze commit: **2cbc77e7e6d08c2d9f8082bc4dff6e2eade01d61** (2026-12-13 11:20 SGT), adding
+* freeze commit: **2cbc77e7e6d08c2d9f8082bc4dff6e2eade01d61** (2026-12-13 11:15 SGT), adding
   `results/paper_campaign/calibration/frozen.json` (sha256 f4d659f252d37436f8818708da03745892218b8a5517c7b930c9f55007b8c447)
   and the §3 table. Every tuned method of all six benchmarks was final with a frozen rung (safe, active).
 * production job files, generated from frozen.json after the freeze commit and before any production run:
