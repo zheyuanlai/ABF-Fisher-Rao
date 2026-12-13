@@ -2,7 +2,7 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Experiment II: measured timing, force evaluations and computational overhead}
+\caption{Experiment II: measured timing, force evaluations and computational overhead (AMD EPYC 7713 CPU runs for B1 and B3; NVIDIA A100-SXM4-40GB + 2 host cores for B4)}
 \label{tab:table4a_wallclock_cost}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{p{2.0cm}p{1.3cm}lrp{2.0cm}lp{2.0cm}rrrrrp{2.6cm}}
@@ -32,25 +32,25 @@ B3 ethane / LTA 150 K & fixed replica & ABF & 1024 & EPYC 7713, 16 cores & 32/32
  &  & ABF-SMC-FR & 128 & EPYC 7713, 16 cores & 32/32 & 61.9 [60.2, 63.8] & -- & 0.195 & +2.6 \% & 3.3 \% & 2.2e7 & 0.117 [0.107, 0.138] \\
 \midrule
 B4 alanine dipeptide, $\xi=\phi$ & fixed replica & ABF & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 398 [397, 404] & 1.000 & 2.04 & +0.0 \% & -- & 1.2e8 & pending ($W^*$) \\
- &  & ABF-w10 & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 398 [398, 410] & 1.002 & 2.06 & +1.0 \% & -- & 5.9e7 & pending ($W^*$) \\
- &  & ABF-Diffusion & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 2/16 & 399 [399, 399] & 1.004 & 2.04 & -0.1 \% & -- & 6.2e7 & pending ($W^*$) \\
- &  & ABF-Linear & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 403 [399, 403] & 1.013 & 2.05 & +0.6 \% & -- & 6.3e7 & pending ($W^*$) \\
- &  & ABF-FR & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 399 [399, 407] & 1.004 & 2.03 & -0.4 \% & -- & 6.6e7 & pending ($W^*$) \\
+ &  & ABF-w10 & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 4/16 & 398 [398, 404] & 1.002 & 2.06 & +1.0 \% & -- & 6e7 & pending ($W^*$) \\
+ &  & ABF-Diffusion & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 4/16 & 399 [398, 400] & 1.004 & 2.04 & -0.1 \% & -- & 6.5e7 & pending ($W^*$) \\
+ &  & ABF-Linear & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 4/16 & 403 [401, 408] & 1.015 & 2.05 & +0.6 \% & -- & 6.5e7 & pending ($W^*$) \\
+ &  & ABF-FR & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 4/16 & 399 [398, 403] & 1.004 & 2.03 & -0.4 \% & -- & 6.7e7 & pending ($W^*$) \\
  &  & ABF-SMC-FR & 2048 & A100-SXM4-40GB + 2 EPYC 7713 cores & 4/16 & 404 [398, 412] & 1.016 & 2.05 & +0.3 \% & -- & 6.6e7 & pending ($W^*$) \\
  & best allocation & ABF & 16 & A100-SXM4-40GB + 2 EPYC 7713 cores & 5/16 & 482 [482, 483] & -- & 206 & +0.0 \% & -- & 6.4e5 & pending ($W^*$) \\
  &  & ABF-w10 & 128 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 481 [481, 482] & -- & 26 & -1.9 \% & -- & 3.5e6 & pending ($W^*$) \\
- &  & ABF-Diffusion & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 483 [483, 483] & -- & 3.72 & +0.7 \% & -- & 3.1e7 & pending ($W^*$) \\
+ &  & ABF-Diffusion & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 4/16 & 483 [483, 483] & -- & 3.72 & +0.7 \% & -- & 3.1e7 & pending ($W^*$) \\
  &  & ABF-Linear & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 1/16 & 481 [481, 481] & -- & 3.71 & +0.3 \% & -- & 3.3e7 & pending ($W^*$) \\
- &  & ABF-FR & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 1/16 & 482 [482, 482] & -- & 3.71 & +0.3 \% & -- & 3.3e7 & pending ($W^*$) \\
+ &  & ABF-FR & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 3/16 & 483 [482, 483] & -- & 3.71 & +0.3 \% & -- & 3.3e7 & pending ($W^*$) \\
  &  & ABF-SMC-FR & 1024 & A100-SXM4-40GB + 2 EPYC 7713 cores & 1/16 & 481 [481, 481] & -- & 3.73 & +0.9 \% & -- & 3.3e7 & pending ($W^*$) \\
 \bottomrule
 \end{tabular}}
 \par\smallskip\raggedright\scriptsize
-Hardware (from the run records): B1, B3: one NSCC ASPIRE 2A CPU node, 2 $\times$ AMD EPYC 7713 64-Core Processor, each run pinned to whole 8-core CCDs (cores per run as listed; best allocation: the bench's fastest configuration at the chosen N); B4: NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) per run (NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26).\\
+Hardware (from the run records): B1, B3: one NSCC ASPIRE 2A CPU node, 2 $\times$ AMD EPYC 7713 64-Core Processor, each run pinned to whole 8-core CCDs, parallel (OpenMP, counter-noise) engine on every confirmation run (cores per run as listed; best allocation: the bench's fastest implementation and thread count at the chosen N); B4: NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) per run (NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26).\\
 Fixed replica: $N_{fixed}$ walkers over the Experiment I horizon (B1 N 2048 $\times$ 1.6e6 steps, B3 N 1024 $\times$ 3e5 steps, B4 N 2048 $\times$ 100 ps); best allocation: each method at its pilot-chosen N (smallest pilot median $W_{mid}$) for B / N walker-steps or about 1.15 $\times$ $W_{cap}$, whichever is shorter, $W_\epsilon$ above $W_{cap}$ censored ($W_{cap}$ 60 s CPU, 480 s A100).  Completion wall: timed wall at the run's last save; $\div$ ABF: ratio of median completion walls in the fixed view (same N and horizon).\\
 Bench: median wall per walker-step of the method at the run's (N, cores) over 3 bench repeats (CPU) or 3 bench seeds (A100); overhead vs ABF: that $\div$ ABF's at the same N and cores, minus 1; selection share: KDE scoring + selection time over the bench window's total (CPU timer split).  On the A100 the arms differ by at most 3.1 \% at any bench N (3 seeds): no measurable overhead.\\
 Force evals to mid: N $\times$ steps at the $W_{mid}$ save, median over seeds ($\infty$: the median is censored).\\
 $\bar I_F^{wall}(W^*)$ = $(1/W^*)\int_0^{W^*} e_F(w)\,dw$ ($e_{flat}$ before the first save), $W^*$ = floor(min over methods of the median fixed-replica completion wall): B1 29 s (argmin abf); B3 43 s (argmin abf); B4 pending (all 16 confirmation seeds needed).\\
-B4 provisional: fixed 2--4/16, best 1--5/16 seeds: the confirmation was still running when this table was made (summary source: wc\_alanine.summarize\_confirm(write=False): confirm/summary.json not written yet).\\
+B4 provisional: fixed 3--4/16, best 1--5/16 seeds: the confirmation was still running when this table was made (summary source: wc\_alanine.summarize\_confirm(write=False): confirm/summary.json not written yet).\\
 A run that ended before $W^*$ holds its final error up to $W^*$ (expB\_common.ibar\_wall).\\
 \end{table*}

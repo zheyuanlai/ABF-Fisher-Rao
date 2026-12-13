@@ -2,6 +2,8 @@
 """Phase 6, Experiment I: reduce the production and calibration records to small summaries for plot.py.
 
     python scripts/paper_campaign/analyze.py [--data DIR] [--procs 16] [--commit SHA] [--mini]
+    python scripts/paper_campaign/analyze.py --wallclock [--data DIR]   # Experiment II only -> summaries/wallclock.json
+                                                                        # (Figure 5, Table 4; login node, < 1 min)
 
 Reads (read-only) under --data (default: the main working tree, which holds the gitignored raw npz):
   CPU      results/paper_campaign/prod/<block>/<cell>/s<seed>.{json,npz}, blocks gateway, b2, lta, b2_leftwell, lta_r2;

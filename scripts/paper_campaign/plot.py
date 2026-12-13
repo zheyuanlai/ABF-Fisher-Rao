@@ -926,12 +926,6 @@ def _wc_load(d):
     return json.load(open(p))
 
 
-def _wc_seeds(S, view):
-    """(fewest seeds over the arms that have any, expected) of one view."""
-    k = [len(a["seeds"]) for a in S["views"][view].values()]
-    return (min(k) if k else 0), int(next(iter(S["views"][view].values()))["n_expected"])
-
-
 def _wc_hw(S, short=False):
     """Hardware of a system's runs, from the records (user rule: every wall-clock result names its hardware)."""
     if S["layer"] == "alanine":
@@ -1115,9 +1109,8 @@ def fig5(d, out):
         A[1].axvline(S["W_cap_s"], color=INK, lw=0.7, ls=(0, (4, 2)))
         A[1].text(S["W_cap_s"], 0.97, f"cap {S['W_cap_s']:g} s ", transform=A[1].get_xaxis_transform(), ha="right",
                   va="top", fontsize=5.5, color=INK)
-        A[1].legend(loc="upper right" if S["layer"] == "alanine" else "lower left", bbox_to_anchor=(0.93, 0.9)
-                    if S["layer"] == "alanine" else None, fontsize=4.9, handlelength=1.6, borderaxespad=0.2,
-                    labelspacing=0.25)
+        A[1].legend(loc="upper right", bbox_to_anchor=(0.93, 0.9), fontsize=4.9, handlelength=1.6,
+                    borderaxespad=0.2, labelspacing=0.25)
         L = lambda j: f"({chr(97 + 4 * i + j)})  "  # noqa: E731
         A[0].set_title(L(0) + f"fixed replica, N {S['N_fixed']}", fontsize=7, loc="left")
         A[1].set_title(L(1) + "best allocation (chosen N)", fontsize=7, loc="left")
@@ -1418,9 +1411,9 @@ def _wsp(x):
     if r is None:
         return "n.i. [n.i., n.i.]"
     r = _wv(r)
-    rs = "0‡" if r == 0 else ("∞" if math.isinf(r) else f"{r:.3g}")
-    lo = "n.i." if x.get("lo") is None else f"{_wv(x['lo']):.3g}"
-    hi = "n.i." if x.get("hi") is None else f"{_wv(x['hi']):.3g}"
+    rs = "0‡" if r == 0 else ("∞" if math.isinf(r) else f"{r:.3f}")
+    lo = "n.i." if x.get("lo") is None else f"{_wv(x['lo']):.3f}"
+    hi = "n.i." if x.get("hi") is None else f"{_wv(x['hi']):.3f}"
     return f"{rs} [{lo}, {hi}]"
 
 
@@ -1498,8 +1491,9 @@ def table4(d, out):
     hw = {s: W["systems"][s]["hardware"] for s in WC_ROWS}
     notes = [
         "Hardware (from the run records): B1, B3: one NSCC ASPIRE 2A CPU node, 2 × " + ", ".join(hw["gateway"]["cpu_model"])
-        + ", each run pinned to whole 8-core CCDs (cores per run as listed; best allocation: the bench's fastest "
-          "configuration at the chosen N); B4: " + hw["alanine_phi"]["text"] + " per run"
+        + ", each run pinned to whole 8-core CCDs, parallel (OpenMP, counter-noise) engine on every confirmation run "
+          "(cores per run as listed; best allocation: the bench's fastest implementation and thread count at the "
+          "chosen N); B4: " + hw["alanine_phi"]["text"] + " per run"
         + (" (" + "; ".join(hw["alanine_phi"].get("details", [])) + ")" if hw["alanine_phi"].get("details") else "")
         + ".",
         "Fixed replica: $N_{fixed}$ walkers over the Experiment I horizon (B1 N 2048 × 1.6e6 steps, B3 N 1024 × 3e5 steps, "
@@ -1529,7 +1523,8 @@ def table4(d, out):
                          f"(summary source: {W['systems'][s]['speedup_source']}).")
     notes.append("A run that ended before $W^*$ holds its final error up to $W^*$ (expB_common.ibar_wall).")
     _write_table(out, "table4a_wallclock_cost", "Table 4a. Experiment II: measured timing, force evaluations and "
-                 "computational overhead", header, _wblank(rows), notes,
+                 "computational overhead (AMD EPYC 7713 CPU runs for B1 and B3; NVIDIA A100-SXM4-40GB + 2 host cores "
+                 "for B4)", header, _wblank(rows), notes,
                  tex_cols="p{2.0cm}p{1.3cm}lrp{2.0cm}lp{2.0cm}rrrrrp{2.6cm}")
     # 4b: time to accuracy and speed-up vs ABF
     header = ["system (ε loose / mid / strict)", "view", "method", "N", "hardware per run", "seeds", "$W_{loose}$ (s)",
@@ -1576,14 +1571,15 @@ def table4(d, out):
         st = _wc_status(W["systems"][s])
         if st:
             notes.append(f"{WC_NAME[s][0]} {st}: still running; speed-ups not yet computed by the layer.")
-    _write_table(out, "table4b_wallclock_speedup", "Table 4b. Experiment II: time to accuracy and speed-up against ABF",
+    _write_table(out, "table4b_wallclock_speedup", "Table 4b. Experiment II: time to accuracy and speed-up against ABF (AMD EPYC 7713 CPU runs for "
+                 "B1 and B3; NVIDIA A100-SXM4-40GB + 2 host cores for B4)",
                  header, _wblank(rows), notes,
                  tex_cols="p{2.2cm}p{1.3cm}lrp{2.0cm}lp{2.0cm}p{2.0cm}p{2.0cm}p{1.9cm}p{1.9cm}p{1.9cm}")
     if rows_c:
         header = ["system", "view", "contrast", "N", "hardware per run", "seeds", "S loose [95 % CI]", "S mid [95 % CI]",
                   "S strict [95 % CI]"]
         _write_table(out, "table4c_wallclock_vs_w10", "Table 4c. Experiment II, alanine φ: speed-up against the "
-                     "strong-ABF arm ABF-w10 (secondary)", header, _wblank(rows_c),
+                     "strong-ABF arm ABF-w10 (secondary; NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713)", header, _wblank(rows_c),
                      ["S as in Table 4b with ABF-w10 as the reference (wc_alanine.SPEEDUP_REFS, secondary, descriptive); "
                       "hardware: NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 per run."],
                      tex_cols="p{2.2cm}p{1.3cm}lrp{2.0cm}lp{2.2cm}p{2.2cm}p{2.2cm}")
