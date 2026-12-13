@@ -25,7 +25,7 @@ are the campaign palette (`scripts/paper_campaign/plot.py` `PALETTE`).
 | `supplementary/b2_leftwell` | B2, all walkers started in the left well (16 seeds) | sensitivity block, final |
 | `supplementary/lta_r2` | B3 with the R2 online stop of selection | secondary block, final |
 | `wallclock/gateway`, `wallclock/lta` | Experiment II, e_F against wall clock (AMD EPYC 7713) | final (32 seeds) |
-| `wallclock/alanine_phi` | Experiment II, e_F against wall clock (A100) | **PROVISIONAL** until all 16 seeds are in |
+| `wallclock/alanine_phi` | Experiment II, e_F against wall clock (A100) | final (16 of 16 seeds) |
 
 Only Ī_F and e_F(T) are confirmatory (Table 1, `results/paper_campaign/analysis/prod/table1.md`). Every curve,
 checkpoint table and crossing time in this package is exploratory.
@@ -120,10 +120,10 @@ The raw run files (`*.npz`) are git-ignored and live in the main checkout on NSC
    `build` writes the quartile CSVs, figures, `meta/<bench>.json` and `CONVERGENCE_SUMMARY.md`. The prose of the
    summary comes from `scripts/paper_campaign/convergence_notes.py`.
 
-3. When the alanine Experiment II confirmation is complete (16 seeds per arm and view), re-run the `wallclock`
-   stage (about 30 s; it can run on the login node because it only reads the small records), then `build` and the
-   validator. The alanine figure and meta then lose the PROVISIONAL label automatically
-   (`wallclock/meta/alanine_phi.json → complete`). Also update the alanine paragraph in `convergence_notes.py`.
+3. The `wallclock` stage alone takes about 35 s and can run on the login node, because it only reads the small
+   Experiment II records. The committed `wallclock/` is the 21:45 SGT export of 2026-12-13, made after the alanine
+   confirmation had completed (192 of 192 records). An incomplete export would be labelled PROVISIONAL in its figure,
+   meta (`wallclock/meta/<system>.json → complete`) and summary.
 
 Code: `scripts/paper_campaign/convergence.py` (export and wallclock stages; it imports the campaign's `analyze.py`
 reducers and scorers unchanged), `convergence_build.py` (CSVs, figures, meta, summary), `convergence_notes.py`

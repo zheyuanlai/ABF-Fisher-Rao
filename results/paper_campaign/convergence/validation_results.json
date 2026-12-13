@@ -1,5 +1,5 @@
 {
- "n_pass": 830,
+ "n_pass": 833,
  "n_fail": 0,
  "checks": {
   "gateway": [
@@ -4030,9 +4030,9 @@
     "detail": ""
    },
    {
-    "check": "wallclock alanine_phi: PROVISIONAL",
-    "status": "INFO",
-    "detail": "seeds per view and arm: fixed abf 13/16, abf_w10 10/16, diffusion 10/16, linear 10/16, fr 10/16, smc_fr 10/16; chosen abf 10/16, abf_w10 10/16, diffusion 10/16, linear 10/16, fr 10/16, smc_fr 10/16"
+    "check": "wallclock alanine_phi: every arm and view holds all 16 confirmation seeds",
+    "status": "PASS",
+    "detail": ""
    },
    {
     "check": "wallclock alanine_phi fixed: e_F vs wall CSV present",
@@ -4052,7 +4052,7 @@
    {
     "check": "wallclock alanine_phi fixed abf: seed sets agree (wide raw file)",
     "status": "PASS",
-    "detail": "n 13"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi fixed abf: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
@@ -4062,7 +4062,7 @@
    {
     "check": "wallclock alanine_phi fixed abf_w10: seed sets agree (wide raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi fixed abf_w10: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
@@ -4072,7 +4072,7 @@
    {
     "check": "wallclock alanine_phi fixed diffusion: seed sets agree (wide raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi fixed diffusion: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
@@ -4082,7 +4082,7 @@
    {
     "check": "wallclock alanine_phi fixed linear: seed sets agree (wide raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi fixed linear: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
@@ -4092,7 +4092,7 @@
    {
     "check": "wallclock alanine_phi fixed fr: seed sets agree (wide raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi fixed fr: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
@@ -4102,7 +4102,7 @@
    {
     "check": "wallclock alanine_phi fixed smc_fr: seed sets agree (wide raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi fixed smc_fr: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
@@ -4112,7 +4112,7 @@
    {
     "check": "wallclock alanine_phi fixed: wall CSV = quartiles of the per-seed step curves",
     "status": "PASS",
-    "detail": "max rel dev 6.7e-10"
+    "detail": "max rel dev 7.3e-10"
    },
    {
     "check": "wallclock alanine_phi fixed: per-seed step curves = zero-order hold of the raw (wall, e_F) saves",
@@ -4120,9 +4120,9 @@
     "detail": "max rel dev 1.1e-11"
    },
    {
-    "check": "wallclock alanine_phi fixed: Figure 5 comparison",
-    "status": "INFO",
-    "detail": "skipped: summaries/wallclock.json was written while this confirmation was incomplete (it is re-made with analyze.py --wallclock)"
+    "check": "wallclock alanine_phi fixed: medians = Figure 5 curves (summaries/wallclock.json, 6 significant digits) wherever Figure 5 is defined",
+    "status": "PASS",
+    "detail": "1184 points, max rel dev 4.3e-06"
    },
    {
     "check": "wallclock alanine_phi chosen: e_F vs wall CSV present",
@@ -4142,7 +4142,7 @@
    {
     "check": "wallclock alanine_phi chosen abf: seed sets agree (long raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi chosen abf: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
@@ -4152,7 +4152,7 @@
    {
     "check": "wallclock alanine_phi chosen abf_w10: seed sets agree (long raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi chosen abf_w10: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
@@ -4162,27 +4162,27 @@
    {
     "check": "wallclock alanine_phi chosen diffusion: seed sets agree (long raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi chosen diffusion: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
     "status": "PASS",
-    "detail": "126 saves"
+    "detail": "125 saves"
    },
    {
     "check": "wallclock alanine_phi chosen linear: seed sets agree (long raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi chosen linear: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
     "status": "PASS",
-    "detail": "127 saves"
+    "detail": "126 saves"
    },
    {
     "check": "wallclock alanine_phi chosen fr: seed sets agree (long raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi chosen fr: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
@@ -4192,7 +4192,7 @@
    {
     "check": "wallclock alanine_phi chosen smc_fr: seed sets agree (long raw file)",
     "status": "PASS",
-    "detail": "n 10"
+    "detail": "n 16"
    },
    {
     "check": "wallclock alanine_phi chosen smc_fr: e_F vs force-evaluation CSV = quartiles of the raw per-save matrix",
@@ -4202,7 +4202,7 @@
    {
     "check": "wallclock alanine_phi chosen: wall CSV = quartiles of the per-seed step curves",
     "status": "PASS",
-    "detail": "max rel dev 7.3e-10"
+    "detail": "max rel dev 7.1e-10"
    },
    {
     "check": "wallclock alanine_phi chosen: per-seed step curves = zero-order hold of the raw (wall, e_F) saves",
@@ -4210,9 +4210,9 @@
     "detail": "max rel dev 1.1e-11"
    },
    {
-    "check": "wallclock alanine_phi chosen: Figure 5 comparison",
-    "status": "INFO",
-    "detail": "skipped: summaries/wallclock.json was written while this confirmation was incomplete (it is re-made with analyze.py --wallclock)"
+    "check": "wallclock alanine_phi chosen: medians = Figure 5 curves (summaries/wallclock.json, 6 significant digits) wherever Figure 5 is defined",
+    "status": "PASS",
+    "detail": "1440 points, max rel dev 4.7e-06"
    }
   ]
  }

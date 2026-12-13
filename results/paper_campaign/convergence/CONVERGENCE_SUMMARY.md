@@ -407,22 +407,22 @@ Fixed view (N = 2048, 16 pinned cores): the selection arms reach the mid level 0
 
 Fixed view (N = 1024, 16 pinned cores): loose level 0.5 kJ/mol at 3.3-4.2 s for the selection arms against 6.9 s for ABF, and mid level 0.13 at 5.5-9.5 s, which ABF does not reach before its runs end (42-49 s). No median reaches the strict level 0.03 in the fixed view. In the best-allocation view the mid level falls at 2.5-3.8 s for the selection arms and 4.0 s for ABF (N = 32). The strict level falls at 52-57 s for ABF, Linear and FR, and Diffusion and SMC-FR do not reach it within W$_{cap}$ = 60 s. Exploratory; Table 4 holds the preregistered statistics.
 
-### B4 alanine dipeptide, ξ = φ (hardware: NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job)) — PROVISIONAL (confirmation still running)
+### B4 alanine dipeptide, ξ = φ (hardware: NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job))
 
 | view | arm | N | loose 1 | mid 0.5 | strict 0.35 |
 |---|---|---|---|---|---|
-| fixed | ABF | 2048 | 76.3 s | 231 s | 323 s |
-| fixed | ABF-w10 | 2048 | 88.4 s | 123 s | 221 s |
-| fixed | ABF-Diffusion | 2048 | 76.3 s | 129 s | 189 s |
-| fixed | ABF-Linear | 2048 | 78.3 s | 131 s | 195 s |
-| fixed | ABF-FR | 2048 | 78.3 s | 131 s | 197 s |
-| fixed | ABF-SMC-FR | 2048 | 76.3 s | 131 s | 195 s |
-| chosen | ABF | 16 | 82.3 s | 143 s | 255 s |
-| chosen | ABF-w10 | 128 | 70.3 s | 92.4 s | 185 s |
-| chosen | ABF-Diffusion | 1024 | 70.3 s | 112 s | 163 s |
-| chosen | ABF-Linear | 1024 | 70.3 s | 116 s | 181 s |
-| chosen | ABF-FR | 1024 | 70.3 s | 118 s | 189 s |
-| chosen | ABF-SMC-FR | 1024 | 72.3 s | 127 s | 187 s |
+| fixed | ABF | 2048 | 76.3 s | 231 s | 325 s |
+| fixed | ABF-w10 | 2048 | 88.4 s | 123 s | 203 s |
+| fixed | ABF-Diffusion | 2048 | 76.3 s | 129 s | 187 s |
+| fixed | ABF-Linear | 2048 | 76.3 s | 131 s | 191 s |
+| fixed | ABF-FR | 2048 | 76.3 s | 129 s | 197 s |
+| fixed | ABF-SMC-FR | 2048 | 76.3 s | 131 s | 193 s |
+| chosen | ABF | 16 | 82.3 s | 183 s | 265 s |
+| chosen | ABF-w10 | 128 | 70.3 s | 100 s | 187 s |
+| chosen | ABF-Diffusion | 1024 | 70.3 s | 112 s | 167 s |
+| chosen | ABF-Linear | 1024 | 70.3 s | 116 s | 177 s |
+| chosen | ABF-FR | 1024 | 70.3 s | 123 s | 183 s |
+| chosen | ABF-SMC-FR | 1024 | 72.3 s | 123 s | 181 s |
 
-PROVISIONAL at this build (fixed view 10-13 of 16 seeds per arm; chosen view 10 of 16 seeds per arm; 123 of 192 planned records; export started 2026-12-13T10:00:29Z). When the confirmation is complete, re-run `convergence.py wallclock`, `build` and `validate_convergence.py`, and update the numbers below by hand. Fixed view (N = 2048, A100; numbers at the 18:00 SGT export): the selection arms and ABF-w10 reach the mid level 0.5 kJ/mol at 123-131 s and the strict level 0.35 at 189-221 s, against 231 s and 323 s for ABF. In the best-allocation view ABF runs at N = 16 and needs about 40 times fewer force evaluations than the N = 1024 selection arms to reach the strict level (1.2e6 against 4.5e7-5.1e7). It is still slower in wall clock (255 s against 163-189 s), because small-N runs on the A100 are limited by the host, not by the force evaluations.
+Final: 16 of 16 seeds per arm in both views. Fixed view (N = 2048, A100): every arm reaches the loose level 1 kJ/mol at 76 s of median wall clock. The four selection arms reach the mid level 0.5 at 129-131 s and the strict level 0.35 at 187-197 s, against 231 s and 325 s for ABF. These are crossings of the median curve; Table 4 gives the medians of the per-seed W$_\varepsilon$ (ABF 229 / 324 s, selection 126-130 / 185-195 s). In the best-allocation view ABF runs at N = 16 and needs 35-39 times fewer force evaluations than the N = 1024 selection arms to reach the strict level (1.3e6 against 4.6e7-5.1e7). It is still slower in wall clock (265 s against 167-183 s), because small-N runs on the A100 are limited by the host (206 against 3.7 µs per walker-step in the bench), not by the force evaluations.
 

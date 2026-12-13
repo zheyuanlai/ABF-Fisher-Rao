@@ -1149,7 +1149,11 @@ def _wc_alanine(data_root):
     for view in ("fixed", "chosen"):
         for a in arms:
             ref = SM.get("arms", {}).get(a, {}).get(view, {})
-            _wverify(arms_out[view][a]["stats"], ref, keys, f"alanine/{view}/{a}", probs, checks)
+            # Ibar_F^wall too once both layer files are final (the summary reads w_star.json's per-run values)
+            kk = keys + (["Ibar_F_wall"] if sm_src == "confirm/summary.json" and WS and "Ibar_F_wall" in ref else [])
+            _wverify(arms_out[view][a]["stats"], ref, kk, f"alanine/{view}/{a}", probs, checks)
+            if ref and len(ref.get("seeds", [])) != len(arms_out[view][a]["seeds"]):
+                probs.append(f"alanine/{view}/{a}: n {len(arms_out[view][a]['seeds'])} vs summary {len(ref['seeds'])}")
             for k in ("Ibar_F_exp1", "Ibar_F_wall"):
                 if k in ref:
                     arms_out[view][a][f"summary_{k}"] = ref[k]
