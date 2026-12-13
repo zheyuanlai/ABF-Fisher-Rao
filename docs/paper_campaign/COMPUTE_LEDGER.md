@@ -56,9 +56,11 @@ batch stays at 8 seeds (a larger batch would need the guard changed, for about 2
 | 26477310 | 2 validation | normal, 128 cores | 3 min | 6.4 core-h allocated | regressions PASS, suites (VALIDATION.md §1–2) |
 | 26477325 | 2 validation rerun | normal, 128 cores | 3 min | 6.4 core-h allocated | failures classified pre-existing |
 | 26477393 | 2 CPU smoke | normal, 128 cores | 10 min | 21 core-h allocated, 7.46 in runs | 74/74, check PASSED |
-| 26477408 | 2 alanine smoke φ, ψ | gdev, 1 A100 | | | running |
+| 26477408 | 2 alanine smoke φ, ψ | gdev, 1 A100 | | | finished (docs/experiments.md) |
 | 26477409, 26477429 | duplicates of the GPU smoke | gdev / g1 | 0 | 0 | cancelled before work (dual submission) |
-| 26477434 | 2 alanine smoke 2-D | g1, 1 A100 | | | running |
+| 26477434 | 2 alanine smoke 2-D | g1, 1 A100 | | | finished (docs/experiments.md) |
+
+Rows from Phase 3 onward: section 5 (PBS history) and `docs/experiments.md` (every job id with what it did).
 
 ## 4. Workload inventory (before submission)
 
@@ -107,3 +109,42 @@ plans ≈ 9000–10 500 SU against the 17 728 SU balance, a margin of about 40 %
 item. Its first pass (fixed by the rule) starts as soon as the pilot initial ensembles exist; the rounds after it
 are sized by what the rule asks for. Queue limit: one running job per GPU queue (g1, gdev), so ≈ 60–70 h of wall time at two jobs at once,
 less if a 4-GPU g3 job (four processes) starts.
+
+## 5. Actual use (PBS job history, 2026-12-13)
+
+Charged SU here are computed from PBS's own `resources_used.walltime` (`qstat -xf`, read 2026-12-13 22:25 SGT):
+1 GPU-h = 64 SU for GPU jobs, ncpus × wall for CPU jobs (a CPU job is charged for its whole allocation). The project
+balance below (`myprojects`) is authoritative; these sums explain it. The PBS history on the login node starts at job
+26478750, so the Phase 2–3 jobs (and the CPU wall-clock smoke) are in `docs/experiments.md` only.
+
+| block | jobs | GPU-h | CPU core-h allocated | SU (computed) |
+|---|---|---|---|---|
+| Phase 4, alanine production (2-D, ψ, φ batches + initial ensembles) | 29 (26478750–26480114) | 35.3 | 0 | 2260 |
+| Phase 4, CPU production (688 runs) | 1 (26479307–26479307) | 0.0 | 82 | 82 |
+| Phase 5, CPU wall-clock: gateway + LTA bench / fixed / pilot / confirmation / law | 10 (26480155–26482415) | 0.0 | 608 | 608 |
+| Phase 5, alanine φ wall-clock: smoke, bench, 8 pilot parts, 16 confirmation parts | 26 (26479616–26483131) | 37.8 | 0 | 2421 |
+| Phase 6, analysis (figure reduction, convergence export) | 2 (26481989–26484933) | 0.0 | 1 | 1 |
+| Raw-data uploads to Hugging Face | 5 (26479560–26489740) | 0.0 | 8 | 8 |
+| **total in the history window** | 73 | 73.1 | 699 | **5380** |
+
+**Against the estimates (§4).**
+* Phase 5 alanine: 37.8 GPU-h by the job walltimes. The deviation's cap was 45 GPU-h (PREREGISTRATION §8 item 1); the
+  plan's full design was ≈ 106 GPU-h.
+* Phase 5 CPU: the estimate was ≈ 100 core-h of runs. The jobs were charged as whole 128-core nodes, which is why the
+  allocated core-hours are several times the run time.
+* Every Phase 5 job exited 0.
+
+**Failed or wasted jobs.**
+* 26479061 (pc_ala_psR) never ran: it has no walltime.
+* 26479560 (first upload) exited 3 after 3 min: `git` is missing on compute nodes, fixed in `hf_upload.py`.
+* 26489359 (third upload, 21:37) was sent to node x1001c2s3b0n0 and never started: it stayed in PBS pre-run, with
+  substate 41 and no stime. `qdel` and `qdel -W force` hung. It was replaced by 26489740 (22:20, node
+  x1002c2s2b0n0).
+
+**Project balance** (`myprojects`, personal-e1297740, grant 100 000 SU):
+
+| time | used | balance | in doubt |
+|---|---|---|---|
+| 2026-12-12 23:21 SGT | 82 272 | 17 728 | – |
+| 2026-12-13 08:24 SGT | – | 11 929 | – |
+| 2026-12-13 17:11 SGT | 91 594 | 7 126 | 1 280 |
