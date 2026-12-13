@@ -59,3 +59,23 @@ Recorded as they are found, before the results they qualify. Each entry names it
 * **A faster marginal is not a better estimate.** On B3, SMC-FR reaches the lowest marginal TV (0.036) but a worse
   e_F(T) than FR (0.047 vs 0.033). Claim (a) (faster marginal) and claim (c) (better free energy) are reported
   separately and do not imply each other.
+
+## Experiment II (wall-clock)
+
+* **The LTA law check is not shown for FR.** On B3, FR's counter-noise sample has lower error than the validated
+  serial engine's: Ī_F 0.898 [0.839, 0.982] and e_F(T) 0.770 [0.669, 0.903] (64 vs 64 seeds, disjoint).
+  * Post hoc, the confirmation's counter block agrees with the serial block (0.962, 0.979). Two same-engine blocks
+    differ as much as the flagged pair, so sampling spread is the likelier reading.
+  * It is not settled: pooled counter blocks still sit 7 % (Ī_F) and 15 % (e_F(T)) below serial.
+  * If real, the effect favours FR. It does not bias the speed-ups, which compare methods within one engine.
+  * It would affect any claim that the timed FR engine reproduces Experiment I's FR. A fresh 128 + 128 seed law
+    rerun for FR on LTA (about 60 SU) would settle it; it has not been run. RESULTS §2.1.
+* **Best allocation decides more than the method.** ABF at its pilot-chosen N is 10× faster to mid accuracy on B1
+  than at the fixed N. Against that ABF, no method's mid-accuracy speed-up is resolved on B1 or B3. The fixed-replica
+  speed-ups (0.24–0.30 on B1; ABF censored on B3) describe selection at the Experiment I replica count only.
+* **The pilot chose N on 8 seeds.** The chosen N is a point estimate. LTA's FR pilot was a three-way tie (128, 256,
+  512) broken by the preregistered rule. A different N could change the best-allocation ratios.
+* **Wall-clock depends on hardware and implementation.** Every time is on one AMD EPYC 7713 node (CPU) or one A100
+  with 2 host cores (alanine), with the implementation the bench chose per arm. The overhead of selection (0–6 % on
+  B1, 2–18 % on B3, within ±3 % on the A100) belongs to these implementations.
+

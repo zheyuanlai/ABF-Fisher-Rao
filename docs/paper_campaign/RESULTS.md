@@ -191,11 +191,38 @@ W\* (from the 16-seed fixed block) is 29 s on B1 and 43 s on B3.
 * B1: selection costs 0.2–6.2 % more wall per walker-step. Measured completion at N 2048 is 1.01–1.05 × ABF.
 * B3: Diffusion, Linear and FR cost 8–18 % more and SMC-FR 2–4 %. Completion is 1.04–1.11 × ABF.
 
-**Law check** (descriptive): the timed parallel engine reproduces the validated serial engine.
-* B1, ABF and FR: Ī_F ratio of medians 0.974 and 1.015, CIs inside [0.90, 1.10].
-* B1, e_F(T): consistent for ABF; for FR the point ratio is 1.035 but the CI [0.91, 1.25] is too wide to show
-  consistency.
-* B3: see `wallclock/cpu/lta/law/summary.json`.
+**Law check** (descriptive, never a gate; PREREGISTRATION §6.2). It compares the timed parallel engine with counter
+noise (64 seeds, +400–463) against the validated serial engine (64 different seeds, +500–563), at the fixed-replica
+N and horizon. "Consistent" means the 95 % CI of the ratio of medians lies inside [0.90, 1.10]; otherwise the result
+is "not shown". Numbers are ratio [95 % CI], KS statistic.
+
+| system | method | Ī_F (Exp I) | e_F(T) | verdict |
+|---|---|---|---|---|
+| B1 gateway | ABF | 0.974 [0.949, 1.012] | 1.012 [0.972, 1.087] | consistent on both |
+| B1 gateway | FR | 1.015 [0.972, 1.051] | 1.035 [0.908, 1.247] | Ī_F consistent; e_F(T) not shown (CI too wide) |
+| B3 LTA 150 K | ABF | 1.035 [0.992, 1.073], KS 0.22 | 1.014 [0.935, 1.102], KS 0.11 | Ī_F consistent; e_F(T) not shown (upper bound 1.102) |
+| B3 LTA 150 K | FR | **0.898 [0.839, 0.982]**, KS 0.30 | **0.770 [0.669, 0.903]**, KS 0.33 | **not shown; both CIs exclude 1** |
+
+* **B3 FR is the one case where the counter-noise sample is lower than the serial one.** The two runs share the
+  noise-to-result map bitwise in replay mode (validation V-B1), so a real difference could only come from the
+  Philox normals.
+* **Rule power.** FR's e_F(T) interval spans more than the ±10 % window on both systems, so that endpoint could not
+  have been "consistent" at any point ratio with 64 + 64 seeds. The rule is kept as frozen.
+* **Post hoc, exploratory** (`scripts/paper_campaign/law_pooled_posthoc.py`, `wallclock/cpu/<system>/law/
+  posthoc_pooled.json`; not preregistered, unpaired, not corrected for multiplicity). It uses every counter-noise
+  block already on disk at the same N and horizon: law (64 seeds), fixed (16) and the confirmation's fixed-replica
+  arms (32).
+  * The confirmation's own counter block agrees with the serial block: FR Ī_F 0.962 [0.897, 1.130], e_F(T)
+    0.979 [0.786, 1.201], KS p 0.88 and 0.99.
+  * Two blocks from the same engine differ as much as the flagged pair: law counter vs confirmation counter, FR
+    e_F(T) 0.786 [0.646, 0.981]. These ratios are heavy-tailed, and 64-seed blocks scatter this far on their own.
+  * All counter blocks pooled (112 seeds) against serial (64) still give FR Ī_F 0.932 [0.869, 0.987] and e_F(T)
+    0.853 [0.735, 0.957], driven by the low law-counter block.
+  * Reading: the data do not separate a small engine effect from block-to-block sampling spread. If the effect is
+    real, it is at most about 7 % in Ī_F and it favours FR.
+  * The speed-ups are not affected through the reference: every arm of a speed-up runs in the same engine on the
+    same seeds, and the confirmation block that feeds them sits at the serial engine's level.
+  * The gateway shows no such pattern (pooled FR Ī_F 1.012 [0.970, 1.045]).
 
 ### 2.2 Alanine φ on one A100 (16 seeds; option (b), §8 of the preregistration)
 

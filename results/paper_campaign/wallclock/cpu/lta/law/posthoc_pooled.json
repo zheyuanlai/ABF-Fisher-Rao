@@ -1,0 +1,459 @@
+{
+ "blocks": {
+  "abf": {
+   "confirm_counter": 32,
+   "fixed_counter": 16,
+   "law_counter": 64,
+   "law_serial": 64
+  },
+  "fr": {
+   "confirm_counter": 32,
+   "fixed_counter": 16,
+   "law_counter": 64,
+   "law_serial": 64
+  }
+ },
+ "doc": "POST HOC, EXPLORATORY (not preregistered; added 2026-12-13 after the LTA law check came out \"not shown\" for FR).\n\nThe preregistered law check (PREREGISTRATION section 6.2, wc_cpu.law_summary) compares ONE counter-noise block (parallel\nengine, seeds +400-463) with ONE validated-serial block (seeds +500-563).  This script asks whether a difference there\nis an engine effect or block-to-block sampling spread, using only records already on disk (no new runs):\n\n* every counter-noise block at the fixed-replica N and horizon: law counter (+400-463), the 16-seed fixed block\n  (+000-015) and the fixed-replica arms of the 32-seed confirmation (+300-331), replicate 0 (counter noise makes\n  repeats bitwise identical in science);\n* the serial block: law production (+500-563);\n* per method (ABF, FR) and endpoint (Experiment I Ibar_F, final e_F): ratio of medians with wc_cpu.boot_ratio (the law\n  check's own bootstrap, 10 000 resamples, default_rng(20261213)) and the two-sample KS test, for\n  (i) all counter blocks pooled vs serial and (ii) every pair of blocks, including SAME-engine pairs.\n\nReading rule (set before this comparison was first run, 2026-12-13 ~17:25 SGT; the LTA law summary itself had been\nseen): if same-engine pairs differ as much as the cross-engine pair, the law check's difference is treated as\nsampling spread; if the counter blocks agree with each other and all differ from serial, it is treated as a possible\nengine effect.  Every pair here is unpaired (disjoint seeds), there are 6 pairs x 2 endpoints x 2 methods per system,\nand nothing is corrected for multiplicity: individual intervals excluding 1 are expected by chance.\n\n  python -s scripts/paper_campaign/law_pooled_posthoc.py --system lta      # writes <out>/<system>/law/posthoc_pooled.json\n",
+ "pairs": {
+  "abf": {
+   "Ibar_F_exp1": {
+    "confirm_counter vs law_serial": {
+     "hi": 1.070207136709227,
+     "ks": 0.15625,
+     "ks_p": 0.6607151320236451,
+     "lo": 0.9745931373724321,
+     "median": [
+      0.3000706904517325,
+      0.29324044593482945
+     ],
+     "n": [
+      32,
+      64
+     ],
+     "ratio": 1.0232923002661816
+    },
+    "fixed_counter vs confirm_counter": {
+     "hi": 1.091078522850399,
+     "ks": 0.125,
+     "ks_p": 0.9956957297004424,
+     "lo": 0.9365607648706592,
+     "median": [
+      0.3036601968741359,
+      0.3000706904517325
+     ],
+     "n": [
+      16,
+      32
+     ],
+     "ratio": 1.0119622026963035
+    },
+    "fixed_counter vs law_serial": {
+     "hi": 1.115247736687559,
+     "ks": 0.21875,
+     "ks_p": 0.5354160207644637,
+     "lo": 0.9580181845232362,
+     "median": [
+      0.3036601968741359,
+      0.29324044593482945
+     ],
+     "n": [
+      16,
+      64
+     ],
+     "ratio": 1.0355331301795325
+    },
+    "law_counter vs confirm_counter": {
+     "hi": 1.0544604499663894,
+     "ks": 0.125,
+     "ks_p": 0.8837232127657023,
+     "lo": 0.9665421940846889,
+     "median": [
+      0.3033680418147984,
+      0.3000706904517325
+     ],
+     "n": [
+      64,
+      32
+     ],
+     "ratio": 1.0109885819174873
+    },
+    "law_counter vs fixed_counter": {
+     "hi": 1.0771504862583277,
+     "ks": 0.171875,
+     "ks_p": 0.8137843840435256,
+     "lo": 0.9270010710748495,
+     "median": [
+      0.3033680418147984,
+      0.3036601968741359
+     ],
+     "n": [
+      64,
+      16
+     ],
+     "ratio": 0.9990378881975808
+    },
+    "law_counter vs law_serial": {
+     "hi": 1.0726366043745825,
+     "ks": 0.21875,
+     "ks_p": 0.09348586377866196,
+     "lo": 0.9922353855970405,
+     "median": [
+      0.3033680418147984,
+      0.29324044593482945
+     ],
+     "n": [
+      64,
+      64
+     ],
+     "ratio": 1.0345368315331906
+    }
+   },
+   "final_e_F": {
+    "confirm_counter vs law_serial": {
+     "hi": 1.1983145507210091,
+     "ks": 0.28125,
+     "ks_p": 0.06378122443236564,
+     "lo": 0.9421519322068976,
+     "median": [
+      0.13835520901865692,
+      0.13112622877303637
+     ],
+     "n": [
+      32,
+      64
+     ],
+     "ratio": 1.0551299332960535
+    },
+    "fixed_counter vs confirm_counter": {
+     "hi": 1.1205246191789546,
+     "ks": 0.1875,
+     "ks_p": 0.8359893553068026,
+     "lo": 0.81294632365253,
+     "median": [
+      0.13169418994155227,
+      0.13835520901865692
+     ],
+     "n": [
+      16,
+      32
+     ],
+     "ratio": 0.9518556682878024
+    },
+    "fixed_counter vs law_serial": {
+     "hi": 1.167436424622501,
+     "ks": 0.15625,
+     "ks_p": 0.8906082522428289,
+     "lo": 0.8874935503214674,
+     "median": [
+      0.13169418994155227,
+      0.13112622877303637
+     ],
+     "n": [
+      16,
+      64
+     ],
+     "ratio": 1.0043314077879795
+    },
+    "law_counter vs confirm_counter": {
+     "hi": 1.0642015095417579,
+     "ks": 0.25,
+     "ks_p": 0.1316582011032121,
+     "lo": 0.8507746704992658,
+     "median": [
+      0.13297866476326187,
+      0.13835520901865692
+     ],
+     "n": [
+      64,
+      32
+     ],
+     "ratio": 0.9611395603134102
+    },
+    "law_counter vs fixed_counter": {
+     "hi": 1.131826621243213,
+     "ks": 0.140625,
+     "ks_p": 0.9472220004009934,
+     "lo": 0.8736611856980886,
+     "median": [
+      0.13297866476326187,
+      0.13169418994155227
+     ],
+     "n": [
+      64,
+      16
+     ],
+     "ratio": 1.0097534661345324
+    },
+    "law_counter vs law_serial": {
+     "hi": 1.1015375056064574,
+     "ks": 0.109375,
+     "ks_p": 0.842628651159718,
+     "lo": 0.9352209588433595,
+     "median": [
+      0.13297866476326187,
+      0.13112622877303637
+     ],
+     "n": [
+      64,
+      64
+     ],
+     "ratio": 1.0141271201616866
+    }
+   }
+  },
+  "fr": {
+   "Ibar_F_exp1": {
+    "confirm_counter vs law_serial": {
+     "hi": 1.1303480447447238,
+     "ks": 0.125,
+     "ks_p": 0.8837232127657023,
+     "lo": 0.8968372935576819,
+     "median": [
+      0.06875167680330108,
+      0.07148613845547196
+     ],
+     "n": [
+      32,
+      64
+     ],
+     "ratio": 0.9617483653299562
+    },
+    "fixed_counter vs confirm_counter": {
+     "hi": 1.0578964819546126,
+     "ks": 0.28125,
+     "ks_p": 0.35158772972676006,
+     "lo": 0.7872668529877597,
+     "median": [
+      0.06429273827416541,
+      0.06875167680330108
+     ],
+     "n": [
+      16,
+      32
+     ],
+     "ratio": 0.9351442941254697
+    },
+    "fixed_counter vs law_serial": {
+     "hi": 1.023998430635264,
+     "ks": 0.359375,
+     "ks_p": 0.062128403862788575,
+     "lo": 0.7755032535995007,
+     "median": [
+      0.06429273827416541,
+      0.07148613845547196
+     ],
+     "n": [
+      16,
+      64
+     ],
+     "ratio": 0.8993734962228063
+    },
+    "law_counter vs confirm_counter": {
+     "hi": 1.0076663584336247,
+     "ks": 0.25,
+     "ks_p": 0.1316582011032121,
+     "lo": 0.7985524317383914,
+     "median": [
+      0.06418638156229475,
+      0.06875167680330108
+     ],
+     "n": [
+      64,
+      32
+     ],
+     "ratio": 0.9335973251377176
+    },
+    "law_counter vs fixed_counter": {
+     "hi": 1.1648659661538587,
+     "ks": 0.15625,
+     "ks_p": 0.8906082522428289,
+     "lo": 0.8984209340165724,
+     "median": [
+      0.06418638156229475,
+      0.06429273827416541
+     ],
+     "n": [
+      64,
+      16
+     ],
+     "ratio": 0.9983457430072876
+    },
+    "law_counter vs law_serial": {
+     "hi": 0.9821549493698938,
+     "ks": 0.296875,
+     "ks_p": 0.0068225580221817584,
+     "lo": 0.8390532361967143,
+     "median": [
+      0.06418638156229475,
+      0.07148613845547196
+     ],
+     "n": [
+      64,
+      64
+     ],
+     "ratio": 0.8978857013276196
+    }
+   },
+   "final_e_F": {
+    "confirm_counter vs law_serial": {
+     "hi": 1.201410685201761,
+     "ks": 0.09375,
+     "ks_p": 0.9905059852562884,
+     "lo": 0.7864522863856876,
+     "median": [
+      0.04433199404000821,
+      0.04526472769287833
+     ],
+     "n": [
+      32,
+      64
+     ],
+     "ratio": 0.9793938083710848
+    },
+    "fixed_counter vs confirm_counter": {
+     "hi": 1.2423101835653199,
+     "ks": 0.15625,
+     "ks_p": 0.9513836885799609,
+     "lo": 0.670126424317619,
+     "median": [
+      0.039445114866717146,
+      0.04433199404000821
+     ],
+     "n": [
+      16,
+      32
+     ],
+     "ratio": 0.8897663125894854
+    },
+    "fixed_counter vs law_serial": {
+     "hi": 1.1636865298526364,
+     "ks": 0.21875,
+     "ks_p": 0.5354160207644637,
+     "lo": 0.6681190530349445,
+     "median": [
+      0.039445114866717146,
+      0.04526472769287833
+     ],
+     "n": [
+      16,
+      64
+     ],
+     "ratio": 0.8714316174473131
+    },
+    "law_counter vs confirm_counter": {
+     "hi": 0.9805453007254459,
+     "ks": 0.265625,
+     "ks_p": 0.09266302176543417,
+     "lo": 0.6464260113621,
+     "median": [
+      0.034864421413094634,
+      0.04433199404000821
+     ],
+     "n": [
+      64,
+      32
+     ],
+     "ratio": 0.7864392786309274
+    },
+    "law_counter vs fixed_counter": {
+     "hi": 1.1639865028807024,
+     "ks": 0.265625,
+     "ks_p": 0.29751088322323593,
+     "lo": 0.6728895485585062,
+     "median": [
+      0.034864421413094634,
+      0.039445114866717146
+     ],
+     "n": [
+      64,
+      16
+     ],
+     "ratio": 0.8838717172176981
+    },
+    "law_counter vs law_serial": {
+     "hi": 0.9033913219735998,
+     "ks": 0.328125,
+     "ks_p": 0.0018919698944771476,
+     "lo": 0.6688358723570672,
+     "median": [
+      0.034864421413094634,
+      0.04526472769287833
+     ],
+     "n": [
+      64,
+      64
+     ],
+     "ratio": 0.7702337601509527
+    }
+   }
+  }
+ },
+ "pooled": {
+  "abf": {
+   "Ibar_F_exp1": {
+    "hi": 1.065341760884204,
+    "ks": 0.1830357142857143,
+    "ks_p": 0.11545702197816586,
+    "lo": 0.992105605129099,
+    "median": [
+     0.30171120849431443,
+     0.29324044593482945
+    ],
+    "n": [
+     112,
+     64
+    ],
+    "ratio": 1.0288867469577083
+   },
+   "final_e_F": {
+    "hi": 1.1072614804689975,
+    "ks": 0.1495535714285715,
+    "ks_p": 0.29268111081675874,
+    "lo": 0.9460526677232786,
+    "median": [
+     0.13386202145764606,
+     0.13112622877303637
+    ],
+    "n": [
+     112,
+     64
+    ],
+    "ratio": 1.0208638097061802
+   }
+  },
+  "fr": {
+   "Ibar_F_exp1": {
+    "hi": 0.9870383257929749,
+    "ks": 0.2433035714285714,
+    "ks_p": 0.013380042773978385,
+    "lo": 0.8685646981538488,
+    "median": [
+     0.06660710083328211,
+     0.07148613845547196
+    ],
+    "n": [
+     112,
+     64
+    ],
+    "ratio": 0.9317484798087261
+   },
+   "final_e_F": {
+    "hi": 0.9568925735117486,
+    "ks": 0.2366071428571428,
+    "ks_p": 0.01752884606266605,
+    "lo": 0.7347283719414403,
+    "median": [
+     0.03860562549289594,
+     0.04526472769287833
+    ],
+    "n": [
+     112,
+     64
+    ],
+    "ratio": 0.8528854024006403
+   }
+  }
+ },
+ "status": "POST HOC, EXPLORATORY: not preregistered, not a gate",
+ "system": "lta"
+}
