@@ -294,9 +294,39 @@ Commit b471f520. Node time 10 min 54 s (≈ 23 core-hours). **WC_CPU_SMOKE PASSE
   * Tiny fixed: 20/20 (gateway 160 000 / LTA 40 000 steps, N_fixed, 16 threads on a CCD pair, counter noise).
   * Tiny bench: 60/60 (N 16 and 256; serial, t 1, t 16).
   * Equality: 10/10 replay runs plus 2 Experiment I references.
-* **Contention**: 4 of the 20 gateway fixed windows were contended. Each had foreign busy 0.11-0.17 on the first core
-  of a NUMA node (cpus 48, 64, 80) over 3-s windows (≈ 0.4 s of foreign work). Their automatic repeats were
-  uncontended and bitwise identical in science, which is the counter-mode reproducibility check.
+* **Contention** (expB rule `expB_alloc.contention`, scope own, threshold 0.10, 1 Hz monitor): it flagged 22 of the
+  94 monitored windows.
+
+  | kind | gateway | LTA |
+  |---|---|---|
+  | fixed | 4/10 | 0/10 |
+  | repeats of the 4 flagged fixed runs | 0/4 | — |
+  | bench | 11/30 | 5/30 |
+  | replay (equality) | 2/5 | 0/5 |
+
+  By window length the counts are: under 5 s 18/64; 5-20 s 2/20; 20 s or more 2/10. The repeats reproduced the first
+  runs' science bitwise, which checks counter-mode reproducibility.
+
+  The flags come from the telemetry, not from foreign load on this exclusive node:
+  * The run's own ticks exceed what its cores can supply in one interval and fall short by the same amount in the next.
+    In gateway FR s9941901, the 16 run cores showed own 1982 against busy 1604 jiffies (1600 possible), then own 1220
+    against busy 1598.
+  * The rule sums max(busy - own, 0) per interval, so this phase skew adds up to foreign busy.
+  * The net per-cpu foreign busy over the window, max(Σ(busy - own), 0) / Σ total, is ≤ 0.007 on all four flagged
+    windows of 5 s or more:
+    * the two 353-s gateway replays: 0.007 net (expB 0.115 and 0.149);
+    * the two 11-s LTA serial bench windows: ≤ 0.005 net (expB 0.11-0.14).
+  * Under 5 s the 1 Hz telemetry cannot resolve 0.10 either way. The net statistic still reaches 0.14 on the 3-s fixed
+    windows (skew at t0 on the run's first core, which carries the main thread) and 0.68 on a 0.2-s bench window.
+
+  **Consequence for production**:
+  * Fixed runs (30-49 s) are unaffected.
+  * Bench windows at large N with 16 threads (about 3 s for gateway at N 2048) and short endpoint windows (W_loose)
+    will be flagged at about the smoke's rate.
+  * Bench is not repeated: it takes the median of 3 over all windows and records the uncontended count.
+  * Pilot and confirmation runs are repeated up to twice. Here the repeats cleared 4 of 4.
+
+  A rule for windows under 10 s is an open decision before the bench and pilot.
 
 **Equality check (a)**. Each method at the frozen rung runs through the layer in replay mode (8 threads, one CCD):
 
@@ -327,8 +357,9 @@ pair, counter noise, two seeds each):
 | gateway (2048, 160 000) µs | 0.0090, 0.0091 | 0.0092, 0.0093 | 0.0095, 0.0094 | 0.0097, 0.0096 | 0.0090, 0.0094 |
 | LTA (1024, 40 000) µs | 0.142, 0.146 | 0.156, 0.155 | 0.160, 0.156 | 0.157, 0.153 | 0.145, 0.153 |
 
-So a full Experiment I horizon takes 29.6-31.8 s (gateway) and 44.9-49.1 s (LTA) per run on 16 cores. Selection adds
-at most 7 % (gateway) and 10 % (LTA) to ABF's cost at N_fixed.
+So a full Experiment I horizon takes 29.6-31.8 s (gateway) and 44.9-49.1 s (LTA) per run on 16 cores. This is
+extrapolated from 10 % (gateway) and 13 % (LTA) of the horizon, with two seeds. Selection adds about 7 % (gateway) and
+10 % (LTA) to ABF's cost at N_fixed on the two-seed means; the worst seed pair adds 8 % (FR) and 13 % (Linear).
 
 **Bench smoke** (one repeat, N 16 and 256; median µs per walker-step of the fastest implementation; AMD EPYC 7713):
 
@@ -342,6 +373,15 @@ at most 7 % (gateway) and 10 % (LTA) to ABF's cost at N_fixed.
 * Replay mode is bound by its serial noise generation: 353 s for gateway at 1.6e6 steps (any thread count), 89-96 s
   for LTA at 8 threads.
 * The SMC-FR references took 437 s (gateway) and 499 s (LTA): serial, diagnostics on.
+* The uniform-draw timer of the selection, `t_sel_uniform_draw_s`, was 0.0006-0.0011 s per run on the node (gateway,
+  N 16) and 0.017 s at N 2048. The 0.05 s once seen on the login node was a cold-numba-cache artefact; the tasks warm
+  the cache first.
+
+Provenance:
+* The smoke ran the worktree at commit b471f520, recorded in every run record. The PBS wrapper log's "commit
+  8bd7a7f8" is the main tree's HEAD.
+* No file was written under `results/final_campaign`, `configs/final_campaign` (main tree and worktree) or
+  `~/.cache` (checked with `find -newermt`).
 
 Not run (DRAFT, awaiting the freeze and the user's decision on the provisional values): bench, pilot, fixed, confirm
 and law. The pilot → allocation → confirmation → law-summary chain was exercised only at toy sizes, on the login node
