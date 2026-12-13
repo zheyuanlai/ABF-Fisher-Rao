@@ -11,13 +11,6 @@
    "linestyle": "solid",
    "n_seeds": 32
   },
-  "abf_w10": {
-   "campaign_key": "abf_w10",
-   "label": "ABF-w10",
-   "colour": "#ABABAB",
-   "linestyle": "dashed (4, 2)",
-   "n_seeds": 32
-  },
   "diffusion": {
    "campaign_key": "laplacian",
    "label": "ABF-Diffusion",
@@ -49,40 +42,6 @@
  },
  "seeds": {
   "abf": [
-   9932000,
-   9932001,
-   9932002,
-   9932003,
-   9932004,
-   9932005,
-   9932006,
-   9932007,
-   9932008,
-   9932009,
-   9932010,
-   9932011,
-   9932012,
-   9932013,
-   9932014,
-   9932015,
-   9932016,
-   9932017,
-   9932018,
-   9932019,
-   9932020,
-   9932021,
-   9932022,
-   9932023,
-   9932024,
-   9932025,
-   9932026,
-   9932027,
-   9932028,
-   9932029,
-   9932030,
-   9932031
-  ],
-  "abf_w10": [
    9932000,
    9932001,
    9932002,
@@ -288,9 +247,6 @@
    "kind": "c7eq",
    "init_equil_ps": 20.0
   },
-  "strong_abf": {
-   "abf_warmup_steps": 10000
-  },
   "horizon_ps": 100.0,
   "primary_window": {
    "t0": 1.0,
@@ -310,8 +266,7 @@
   "rate_ramp": null,
   "abf_ramp": {
    "t0": 0.0,
-   "t1": 5.0,
-   "abf_w10_t1": 10.0
+   "t1": 5.0
   },
   "estimator_switch_t": null,
   "markers": [
@@ -319,20 +274,9 @@
     "t": 5.0,
     "label": "ABF ramp ends (5 ps)",
     "ls": "--"
-   },
-   {
-    "t": 10.0,
-    "label": "ABF-w10 ramp ends (10 ps)",
-    "ls": [
-     0,
-     [
-      4,
-      2
-     ]
-    ]
    }
   ],
-  "text": "selection from t = 0, every 500 steps = 0.5 ps, never stopped (fr_stop_steps = 0 means never, core1d_ala); ABF bias ramp 0-5 ps (abf_warmup_steps 5000; ABF-w10: 10 ps)."
+  "text": "selection from t = 0, every 500 steps = 0.5 ps, never stopped (fr_stop_steps = 0 means never, core1d_ala); ABF bias ramp 0-5 ps (abf_warmup_steps 5000) for every method."
  },
  "frozen_knobs_per_arm": {
   "abf": [
@@ -342,25 +286,6 @@
     "fr_every": 500,
     "fr_start_steps": 0,
     "abf_warmup_steps": 5000,
-    "abf_estimator": "histogram",
-    "abf_min_count": 800.0,
-    "abf_hist_levels": 4,
-    "abf_bandwidth": 0.08,
-    "n_replicas": 2048,
-    "dt": 0.001,
-    "n_steps": 100000,
-    "temperature": 300.0,
-    "gamma": 1.0,
-    "init": "c7eq"
-   }
-  ],
-  "abf_w10": [
-   {
-    "method": "abf",
-    "fr_rate": 0.05,
-    "fr_every": 500,
-    "fr_start_steps": 0,
-    "abf_warmup_steps": 10000,
     "abf_estimator": "histogram",
     "abf_min_count": 800.0,
     "abf_hist_levels": 4,
@@ -471,38 +396,6 @@
      "project_every": 50,
      "estimator_stride": 1,
      "abf_warmup_steps": 5000,
-     "kde_bandwidth": 0.15,
-     "fr_rate": 0.05,
-     "score_clip": 2.0,
-     "fr_start_steps": 0,
-     "fr_every": 500,
-     "max_event_fraction": 0.05,
-     "lineage_reset_steps": 6000,
-     "store_accumulators": true,
-     "n_steps": 100000,
-     "n_replicas": 2048,
-     "smc_bins": 12,
-     "kde_kernel": "images",
-     "method": "abf"
-    }
-   },
-   "abf_w10": {
-    "frozen_json": null,
-    "effective_knobs": {
-     "dt": 0.001,
-     "gamma": 1.0,
-     "temperature": 300.0,
-     "save_every": 1000,
-     "n_grid": 97,
-     "abf_estimator": "histogram",
-     "abf_hist_levels": 4,
-     "abf_hist_fixed": false,
-     "abf_min_count": 800.0,
-     "abf_bandwidth": 0.08,
-     "abf_force_clip": 200.0,
-     "project_every": 50,
-     "estimator_stride": 1,
-     "abf_warmup_steps": 10000,
      "kde_bandwidth": 0.15,
      "fr_rate": 0.05,
      "score_clip": 2.0,
@@ -794,118 +687,6 @@
       "run_id": "prod_2d_b3_abf__abf__c7eq__N2048__T100000__ns8__ca8a7951606f",
       "npz": "results/paper_campaign/alanine/prod_2d_b3_abf/raw/prod_2d_b3_abf__abf__c7eq__N2048__T100000__ns8__ca8a7951606f.npz",
       "sha256": "18aeafb86e2c9d70a9458d53f548e18ca5281edb763410055da27a179b46d63d",
-      "seeds": [
-       9932024,
-       9932025,
-       9932026,
-       9932027,
-       9932028,
-       9932029,
-       9932030,
-       9932031
-      ]
-     }
-    ]
-   },
-   "abf_w10": {
-    "git": [
-     {
-      "commit": "cb169dc5da219c92f389085d9dd8788e11c405f3",
-      "branch": "paper-campaign-20261213",
-      "dirty": null,
-      "source": ".git files (no git binary)"
-     },
-     {
-      "commit": "2f624382aa129d1b8ebc0b39180e91bf34c3de95",
-      "branch": "paper-campaign-20261213",
-      "dirty": null,
-      "source": ".git files (no git binary)"
-     }
-    ],
-    "knobs": [
-     {
-      "method": "abf",
-      "fr_rate": 0.05,
-      "fr_every": 500,
-      "fr_start_steps": 0,
-      "abf_warmup_steps": 10000,
-      "abf_estimator": "histogram",
-      "abf_min_count": 800.0,
-      "abf_hist_levels": 4,
-      "abf_bandwidth": 0.08,
-      "n_replicas": 2048,
-      "dt": 0.001,
-      "n_steps": 100000,
-      "temperature": 300.0,
-      "gamma": 1.0,
-      "init": "c7eq"
-     }
-    ],
-    "config_hash": [
-     "f231efb16a6a",
-     "01e889b1eea2",
-     "8aac464dacea",
-     "95bf5cbc6330"
-    ],
-    "param_hash": [
-     "6ffd00dc241f"
-    ],
-    "device": [
-     "cuda"
-    ],
-    "dtype": [
-     "float64"
-    ],
-    "files": [
-     {
-      "run_id": "prod_2d_b0_abf_w10__abf__c7eq__N2048__T100000__ns8__16e05acefc61",
-      "npz": "results/paper_campaign/alanine/prod_2d_b0_abf_w10/raw/prod_2d_b0_abf_w10__abf__c7eq__N2048__T100000__ns8__16e05acefc61.npz",
-      "sha256": "ba971bfc7fb6393e3ba71056edaa1b6063b8ef9bd3199ce093e5b3e535a1cd10",
-      "seeds": [
-       9932000,
-       9932001,
-       9932002,
-       9932003,
-       9932004,
-       9932005,
-       9932006,
-       9932007
-      ]
-     },
-     {
-      "run_id": "prod_2d_b1_abf_w10__abf__c7eq__N2048__T100000__ns8__634d82caca97",
-      "npz": "results/paper_campaign/alanine/prod_2d_b1_abf_w10/raw/prod_2d_b1_abf_w10__abf__c7eq__N2048__T100000__ns8__634d82caca97.npz",
-      "sha256": "2278dd95cfaaa6ed1c41a7ac8d152d9515e32063795be2e53cf3b2b186a5e475",
-      "seeds": [
-       9932008,
-       9932009,
-       9932010,
-       9932011,
-       9932012,
-       9932013,
-       9932014,
-       9932015
-      ]
-     },
-     {
-      "run_id": "prod_2d_b2_abf_w10__abf__c7eq__N2048__T100000__ns8__3235553f718d",
-      "npz": "results/paper_campaign/alanine/prod_2d_b2_abf_w10/raw/prod_2d_b2_abf_w10__abf__c7eq__N2048__T100000__ns8__3235553f718d.npz",
-      "sha256": "e084c11c5d6d37a4d388e77a82bf01ed32c3fbda859353455eb85affc0d99e8c",
-      "seeds": [
-       9932016,
-       9932017,
-       9932018,
-       9932019,
-       9932020,
-       9932021,
-       9932022,
-       9932023
-      ]
-     },
-     {
-      "run_id": "prod_2d_b3_abf_w10__abf__c7eq__N2048__T100000__ns8__0d26666988b0",
-      "npz": "results/paper_campaign/alanine/prod_2d_b3_abf_w10/raw/prod_2d_b3_abf_w10__abf__c7eq__N2048__T100000__ns8__0d26666988b0.npz",
-      "sha256": "660e4f919a030f0080f12e185022f1b9ec4060f5e08e0dafcd94009246110cd7",
       "seeds": [
        9932024,
        9932025,
@@ -1415,8 +1196,8 @@
   },
   "build": {
    "script": "scripts/paper_campaign/convergence.py build",
-   "commit": "3cac5084af59a7c42591e53c69c2630fc9af91f7",
-   "utc": "2026-12-13T13:50:06Z"
+   "commit": "9cb15126951902a480b9c925df6f26a6ce79846e",
+   "utc": "2026-12-13T14:19:37Z"
   },
   "table1": "results/paper_campaign/analysis/prod/table1.json",
   "table1_sha256": "db44f7628e92a2cf20fea4793c6473b9525425582a76a059dcd324c3a774727a"
@@ -1535,31 +1316,6 @@
     ],
     "max_rel_dev_I_F": 1.2590169991572957e-11,
     "max_rel_dev_e_F_T": 5.218827076504835e-11
-   },
-   "abf_w10": {
-    "n": 32,
-    "I_F_quartiles_from_csv": [
-     1.0240319920001262,
-     1.0291459083967172,
-     1.038967925396717
-    ],
-    "e_F_T_quartiles_from_csv": [
-     0.536668136325,
-     0.5389570794,
-     0.5455161949999999
-    ],
-    "table1_I_F_quartiles": [
-     1.0240319919992893,
-     1.029145908390087,
-     1.0389679253825905
-    ],
-    "table1_e_F_T_quartiles": [
-     0.5366681363487629,
-     0.5389570793936096,
-     0.5455161950087771
-    ],
-    "max_rel_dev_I_F": 1.3596644728111837e-11,
-    "max_rel_dev_e_F_T": 4.4278538155518056e-11
    },
    "diffusion": {
     "n": 32,
@@ -1751,23 +1507,6 @@
      "persistent_t": 100.0
     }
    },
-   "abf_w10": {
-    "loose": {
-     "level": 1.092330572642993,
-     "first_t": 15.0,
-     "persistent_t": 15.0
-    },
-    "mid": {
-     "level": 0.6827066079018707,
-     "first_t": 25.0,
-     "persistent_t": 25.0
-    },
-    "strict": {
-     "level": 0.5461652863214965,
-     "first_t": 84.0,
-     "persistent_t": 86.0
-    }
-   },
    "diffusion": {
     "loose": {
      "level": 1.092330572642993,
@@ -1878,38 +1617,6 @@
       "median": 0.5461652863,
       "q25": 0.5416383607,
       "q75": 0.5483168332
-     }
-    ],
-    "abf_w10": [
-     {
-      "t": 1.0,
-      "median": 2.541596593,
-      "q25": 2.513238315,
-      "q75": 2.576985594
-     },
-     {
-      "t": 10.0,
-      "median": 3.928261131,
-      "q25": 3.766899909,
-      "q75": 4.009349553
-     },
-     {
-      "t": 25.0,
-      "median": 0.6767198745,
-      "q25": 0.666697116,
-      "q75": 0.6812230096
-     },
-     {
-      "t": 50.0,
-      "median": 0.5722008138,
-      "q25": 0.5641560069,
-      "q75": 0.5773168439
-     },
-     {
-      "t": 100.0,
-      "median": 0.5389570794,
-      "q25": 0.5366681363,
-      "q75": 0.545516195
      }
     ],
     "diffusion": [
@@ -2074,38 +1781,6 @@
       "q75": 0.8258893356
      }
     ],
-    "abf_w10": [
-     {
-      "t": 1.0,
-      "median": 4.679314456,
-      "q25": 4.638844507,
-      "q75": 4.724869619
-     },
-     {
-      "t": 10.0,
-      "median": 1.451266773,
-      "q25": 1.42558927,
-      "q75": 1.525468663
-     },
-     {
-      "t": 25.0,
-      "median": 0.9963624371,
-      "q25": 0.9775397295,
-      "q75": 1.012981311
-     },
-     {
-      "t": 50.0,
-      "median": 0.8390879625,
-      "q25": 0.8220546974,
-      "q75": 0.8518716087
-     },
-     {
-      "t": 100.0,
-      "median": 0.6890769848,
-      "q25": 0.6742508353,
-      "q75": 0.7045980039
-     }
-    ],
     "diffusion": [
      {
       "t": 1.0,
@@ -2266,38 +1941,6 @@
       "median": 0.3405706831,
       "q25": 0.3389400305,
       "q75": 0.3418611175
-     }
-    ],
-    "abf_w10": [
-     {
-      "t": 1.0,
-      "median": 0.8258340411,
-      "q25": 0.8204652165,
-      "q75": 0.8351221393
-     },
-     {
-      "t": 10.0,
-      "median": 0.3514099723,
-      "q25": 0.3487318022,
-      "q75": 0.3529025481
-     },
-     {
-      "t": 25.0,
-      "median": 0.3424010738,
-      "q25": 0.3410291433,
-      "q75": 0.3441804624
-     },
-     {
-      "t": 50.0,
-      "median": 0.3409875132,
-      "q25": 0.3391076381,
-      "q75": 0.3421104725
-     },
-     {
-      "t": 100.0,
-      "median": 0.3414038954,
-      "q25": 0.3389819479,
-      "q75": 0.3421935705
      }
     ],
     "diffusion": [

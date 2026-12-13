@@ -50,10 +50,19 @@ D_DATA, D_SUPP = os.path.join(OUTC, "data"), os.path.join(OUTC, "data_supplement
 D_SEED, D_SEED_SUPP = os.path.join(OUTC, "per_seed"), os.path.join(OUTC, "per_seed_supplementary")
 D_META, D_EXPORT, D_FIG = os.path.join(OUTC, "meta"), os.path.join(OUTC, "meta", "_export"), os.path.join(OUTC, "figures")
 D_WC = os.path.join(OUTC, "wallclock")
+D_META_SUPP = os.path.join(D_META, "supplementary")
+D_WC_SEED, D_WC_SEED_SUPP = os.path.join(D_WC, "per_seed"), os.path.join(D_WC, "per_seed_supplementary")
+D_WC_DATA, D_WC_DATA_SUPP = os.path.join(D_WC, "data"), os.path.join(D_WC, "data_supplementary")
+D_WC_META, D_WC_META_SUPP = os.path.join(D_WC, "meta"), os.path.join(D_WC, "meta", "supplementary")
 
 ORDER = ("abf", "abf_w10", "laplacian", "linear", "fr", "smc")           # campaign method keys
 ARM_ID = {"abf": "abf", "abf_w10": "abf_w10", "laplacian": "diffusion", "linear": "linear", "fr": "fr", "smc": "smc_fr"}
 ARM_KEY = {v: k for k, v in ARM_ID.items()}
+# ABF-w10 (ABF with a 10 ps ramp, alanine only) is a SECONDARY, supplementary configuration: an ABF hyperparameter,
+# not a method.  It never enters a main CSV, figure or meta; its files carry the suffix _abf_w10 and live in the
+# *_supplementary directories (user decision 2026-12-13).  Data and summaries are unchanged; only where it is shown.
+W10 = "abf_w10"
+MAIN_ORDER = tuple(a for a in ORDER if a != W10)
 LABEL = {"abf": "ABF", "abf_w10": "ABF-w10", "laplacian": "ABF-Diffusion", "linear": "ABF-Linear", "fr": "ABF-FR",
          "smc": "ABF-SMC-FR"}
 BLOCKS = {"gateway": ("cpu", "gateway"), "b2": ("cpu", "b2"), "lta": ("cpu", "lta"), "alanine_phi": ("ala", "phi"),
@@ -141,6 +150,12 @@ def multinomial_floor(N, K, width):
 def quartiles(x):
     """(q25, median, q75) across seeds (axis 1), numpy's default linear percentile."""
     return np.percentile(np.asarray(x, float), [25.0, 50.0, 75.0], axis=1)
+
+
+def seed_dir(block, m, arm):
+    """The one routing rule for per-seed Experiment I files: main blocks' panel metrics of the five methods go to
+    per_seed/; supplementary metrics, supplementary blocks and every ABF-w10 file go to per_seed_supplementary/."""
+    return D_SEED if (block in MAIN and m in PANEL and arm != W10) else D_SEED_SUPP
 
 
 def write_seed_csv(path, t, x, seeds, tname="t"):
@@ -416,9 +431,8 @@ def export(data, procs, commit, mini, only=None, ala_per_cv=0):
                 raise SystemExit(f"{blk} {arm}: seeds {len(seeds)} != expected {len(expected[blk])}")
             a["seeds"] = seeds
             for m in a["cols"][seeds[0]]:
-                d = D_SEED if (blk in MAIN and m in PANEL) else D_SEED_SUPP
                 x = np.stack([a["cols"][s][m] for s in seeds], axis=1)
-                write_seed_csv(os.path.join(d, f"{blk}_{m}_{ARM_ID[arm]}.csv"), t, x, seeds)
+                write_seed_csv(os.path.join(seed_dir(blk, m, arm), f"{blk}_{m}_{ARM_ID[arm]}.csv"), t, x, seeds)
         if kind == "cpu":
             fl, ref = _floors(blk, b["N"], data)
             t0, T = metrics.window(cv)
@@ -580,6 +594,7 @@ def wallclock(data, commit):
             script="scripts/paper_campaign/convergence.py wallclock", commit=commit or git_commit(), data_root=data,
             host=socket.gethostname(), started_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t_start))))
         complete = True
+        supp = {}
         for view in ("fixed", "chosen"):
             vmeta = dict(arms={})
             # wall-clock grid of this view: fixed up to the last fixed save of any run (hold after a run ends),
@@ -592,6 +607,7 @@ def wallclock(data, commit):
                 hi = W_cap
             g = grid[grid <= hi * (1 + 1e-12)]
             qarms, fe_shared = [], None
+            vsupp = dict(arms={})
             for m in arms:
                 ss = runs.get((view, m), {})
                 if not ss:
@@ -611,15 +627,18 @@ def wallclock(data, commit):
                 fe = ss[seeds[0]]["fe"][:raw_n]
                 E = np.stack([ss[s]["e"][:raw_n] for s in seeds], 1)
                 aid = ARM_ID[m]
+                # ABF-w10 files go to the supplementary directories (never into a main CSV or meta)
+                dseed = D_WC_SEED_SUPP if m == W10 else D_WC_SEED
+                ddata = D_WC_DATA_SUPP if m == W10 else D_WC_DATA
                 if same:
                     Wm = np.stack([ss[s]["wall"][:raw_n] for s in seeds], 1)
-                    write_seed_csv(os.path.join(D_WC, "per_seed", f"{system}_{view}_eF_{aid}.csv"), fe, E, seeds,
+                    write_seed_csv(os.path.join(dseed, f"{system}_{view}_eF_{aid}.csv"), fe, E, seeds,
                                    "force_evals")
-                    write_seed_csv(os.path.join(D_WC, "per_seed", f"{system}_{view}_wall_{aid}.csv"), fe, Wm, seeds,
+                    write_seed_csv(os.path.join(dseed, f"{system}_{view}_wall_{aid}.csv"), fe, Wm, seeds,
                                    "force_evals")
                     raw_files = [f"{system}_{view}_eF_{aid}.csv", f"{system}_{view}_wall_{aid}.csv"]
                 else:
-                    pr = os.path.join(D_WC, "per_seed", f"{system}_{view}_raw_{aid}.csv")
+                    pr = os.path.join(dseed, f"{system}_{view}_raw_{aid}.csv")
                     os.makedirs(os.path.dirname(pr), exist_ok=True)
                     with open(pr, "w") as fh:
                         fh.write("seed,save_step,force_evals,wall_s,e_F\n")
@@ -635,14 +654,17 @@ def wallclock(data, commit):
                     r = ss[s]
                     k = np.searchsorted(r["wall"], g, side="right") - 1
                     V[:, i] = np.where(k < 0, r["e_flat"], r["e"][np.clip(k, 0, None)])
-                write_seed_csv(os.path.join(D_WC, "per_seed", f"{system}_{view}_eF_wall_{aid}.csv"), g, V, seeds, "w")
-                qarms.append((aid, V))
+                write_seed_csv(os.path.join(dseed, f"{system}_{view}_eF_wall_{aid}.csv"), g, V, seeds, "w")
+                if m == W10:
+                    write_quartile_csv(os.path.join(ddata, f"{system}_{view}_eF_vs_wall_{aid}.csv"), g, [(aid, V)], "w")
+                else:
+                    qarms.append((aid, V))
                 # force-evaluation view: true saves; chosen view up to the last save every seed reached by W_cap
                 if view == "chosen":
                     kcap = min(int(np.sum(ss[s]["wall"][:raw_n] <= W_cap)) for s in seeds)
                 else:
                     kcap = raw_n
-                vmeta["arms"][aid] = dict(
+                (vsupp if m == W10 else vmeta)["arms"][aid] = dict(
                     method=m, N=sorted({ss[s]["N"] for s in seeds}), seeds=seeds, n=len(seeds),
                     n_saves=raw_n, n_saves_per_seed={s: int(ss[s]["step"].size) for s in seeds},
                     raw_format="wide" if same else "long", raw_files=raw_files,
@@ -655,18 +677,39 @@ def wallclock(data, commit):
                     hardware_details=sorted({ss[s].get("hardware_details", "") for s in seeds} - {""}),
                     force_evals_source=ss[seeds[0]]["force_evals_source"],
                     records=sorted({ss[s]["key"] for s in seeds}))
-                fq = os.path.join(D_WC, "data", f"{system}_{view}_eF_vs_force_{aid}.csv")
+                fq = os.path.join(ddata, f"{system}_{view}_eF_vs_force_{aid}.csv")
                 write_quartile_csv(fq, fe[:kcap], [(aid, E[:kcap])], "force_evals")
-            write_quartile_csv(os.path.join(D_WC, "data", f"{system}_{view}_eF_vs_wall.csv"), g, qarms, "w")
-            vmeta.update(grid_n=int(g.size), grid_first=float(g[0]), grid_last=float(g[-1]),
-                         grid_rule=("Figure 5 grid (analyze._wgrid over both views: " +
-                                    ("240 log-spaced points from 10^floor(log10(first save)) to the last end"
-                                     if scale == "log" else "240 linear points from 0 to the last end") +
-                                    f"), cut at {'the last fixed-view save' if view == 'fixed' else 'W_cap'}"))
+            write_quartile_csv(os.path.join(D_WC_DATA, f"{system}_{view}_eF_vs_wall.csv"), g, qarms, "w")
+            grid_meta = dict(grid_n=int(g.size), grid_first=float(g[0]), grid_last=float(g[-1]),
+                             grid_rule=("Figure 5 grid (analyze._wgrid over both views and every confirmation arm: " +
+                                        ("240 log-spaced points from 10^floor(log10(first save)) to the last end"
+                                         if scale == "log" else "240 linear points from 0 to the last end") +
+                                        f"), cut at {'the last fixed-view save' if view == 'fixed' else 'W_cap'}"))
+            vmeta.update(grid_meta)
             meta["views"][view] = vmeta
+            if vsupp["arms"]:
+                vsupp.update(grid_meta)
+                supp.setdefault("views", {})[view] = vsupp
         meta["complete"] = complete
         meta["provisional"] = not complete
-        jdump(meta, os.path.join(D_WC, "meta", f"{system}.json"))
+        if supp.get("views"):
+            # the main meta lists the five methods only; the full W* record (computed over every confirmation arm,
+            # W* unchanged) goes with the strong-ABF configuration's views into the supplementary meta
+            ws = meta["info"].get("w_star")
+            if isinstance(ws, dict):
+                meta["info"] = dict(meta["info"])
+                meta["info"]["w_star"] = dict(
+                    ws, arms={k: v for k, v in ws.get("arms", {}).items() if k != W10},
+                    runs=[r for r in ws.get("runs", []) if r.get("arm") != W10],
+                    note_main_view=("arms and runs listed for the five methods; W* itself is computed over every "
+                                    "confirmation arm (unchanged; full record in the layer's w_star.json and in the "
+                                    "supplementary meta)"))
+            sm = dict(meta, views=supp["views"], info=info,
+                      status=("SUPPLEMENTARY: strong-ABF configuration ABF-w10 (secondary, descriptive; an ABF "
+                              "hyperparameter, not a method; every selection method uses the 5 ps ramp, so a "
+                              "comparison with ABF-w10 changes two things at once)"))
+            jdump(sm, os.path.join(D_WC_META_SUPP, f"{system}_{W10}.json"))
+        jdump(meta, os.path.join(D_WC_META, f"{system}.json"))
         print(f"  wallclock {system}: complete {complete}, "
               + ", ".join(f"{v}: {len(m['arms'])} arms x {min(a['n'] for a in m['arms'].values())}-"
                           f"{max(a['n'] for a in m['arms'].values())} seeds"

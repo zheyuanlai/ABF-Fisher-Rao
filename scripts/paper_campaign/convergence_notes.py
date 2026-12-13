@@ -2,7 +2,9 @@
 
 Every number is a MEDIAN across seeds read from the package's CSVs (data/, data_supplementary/, wallclock/data/),
 quoted to 2-3 significant digits; only e_F(T) and I_F are confirmatory (Table 1).  Re-read and update these
-paragraphs when the data change (the alanine Experiment II paragraph in particular, once the confirmation is complete).
+paragraphs when the data change.  The main paragraphs (NOTES, WC_NOTES) cover the five methods only; the strong-ABF
+configuration ABF-w10 (secondary, supplementary) has its own paragraphs (W10_NOTES, W10_WC_NOTES), which go into the
+final "Supplementary" section of CONVERGENCE_SUMMARY.md.
 """
 
 NOTES = {
@@ -39,18 +41,18 @@ NOTES = {
         "0.024-0.032 kJ/mol for the selection arms."),
     "alanine_phi": (
         "e$_F$ is 1.96 kJ/mol at t = 0 (median; that save already holds the first deposit) and rises during the ABF "
-        "ramp to 6.6-6.7 kJ/mol at t = 4 ps (ABF-w10: 6.4 at 6 ps). This is consistent with the 800-sample trust "
+        "ramp to 6.6-6.7 kJ/mol at t = 4 ps. This is consistent with the 800-sample trust "
         "rule: bins below it contribute zero force, and in the ABF run of seed 9930000 the trusted region grows from "
         "9 of 97 bins at t = 0 to 47 at 1 ps, 86 at 4 ps and all 97 at 5 ps. e$_F$ then falls in all arms alike to "
-        "0.86-0.88 at 20 ps (ABF-w10 1.04). From there ABF "
+        "0.86-0.88 at 20 ps. From there ABF "
         "lags: it shows a shoulder at 0.71-0.76 kJ/mol between 25 and 35 ps and ends at 0.306, while the four "
-        "selection arms end at 0.211-0.216 (confirmatory) and ABF-w10 at 0.233. The median crosses the strict level "
-        "0.35 kJ/mol at 46-48 ps for the selection arms and ABF-w10, and at 86 ps for ABF. e$_\\xi$ dips at the ramp "
-        "end (0.20-0.22 at 5 ps; ABF-w10 0.155 at 10 ps), rebounds to 0.57-0.60 at 9 ps and settles at 0.09-0.10, "
+        "selection arms end at 0.211-0.216 (confirmatory). The median crosses the strict level "
+        "0.35 kJ/mol at 46-48 ps for the selection arms and at 86 ps for ABF. e$_\\xi$ dips at the ramp "
+        "end (0.20-0.22 at 5 ps), rebounds to 0.57-0.60 at 9 ps and settles at 0.09-0.10, "
         "just above the 0.086 floor, after about 60 ps in every arm. Between 40 and 50 ps ABF's marginal is flatter "
         "than the selection arms' (0.099-0.108 against 0.109-0.132), so a flat marginal is not what separates the "
-        "arms here. The uniform-weight e$_F^u$ (supplementary) reverses the ranking: at 100 ps ABF has 0.329 and "
-        "ABF-w10 0.318, against 0.396-0.408 kJ/mol for the selection arms."),
+        "arms here. The uniform-weight e$_F^u$ (supplementary) reverses the ranking: at 100 ps ABF has 0.329, "
+        "against 0.396-0.408 kJ/mol for the selection arms."),
     "alanine_psi": (
         "ψ hides the slow φ transition from the bias. e$_F$ rises from 1.92 to 2.48 kJ/mol during the 5 ps ramp "
         "and then decays only to 2.15 kJ/mol at 100 ps in every arm (confirmatory: all four selection arms "
@@ -62,14 +64,43 @@ NOTES = {
         "ABF's final 2.15, so every 'first' crossing is at t = 0."),
     "alanine_2d": (
         "e$_F$ is 3.11 kJ/mol at t = 0, the same in every seed (no cell trusted yet, so the estimate is flat), peaks "
-        "at 6.65-6.95 at 4-5 ps (ABF-w10 6.3 at 7 ps) and converges "
+        "at 6.65-6.95 at 4-5 ps and converges "
         "smoothly in every arm: 0.68-0.70 at 25 ps, then 0.54-0.55 kJ/mol at 100 ps, at or just below the "
         "reference's own RMS standard error 0.559 (an expected level, not a bound). The arms are almost "
         "indistinguishable. ABF-Linear is slightly lower from about 20 ps on (0.538 against 0.544-0.546 at T); it "
         "is the one 'better' verdict, with G = -0.022. e$_\\xi$ on the 97 x 97 grid sits at the 0.341 multinomial "
         "floor from about 20-25 ps in every arm, so the 2-D marginal is flat to within finite-N noise for most of "
-        "the run. e$_{F'}$ ends at 0.79-0.80 kJ/mol/rad for ABF and the selection arms and at 0.69 for ABF-w10, far "
+        "the run. e$_{F'}$ ends at 0.79-0.80 kJ/mol/rad for ABF and the selection arms, far "
         "above its 0.208 floor."),
+}
+
+# SUPPLEMENTARY: the strong-ABF configuration ABF-w10 (secondary, descriptive; an ABF hyperparameter, not a method)
+W10_NOTES = {
+    "alanine_phi": (
+        "The longer ramp delays ABF-w10's e$_F$ peak (6.4 kJ/mol at 6 ps) and its descent: 3.95 at 10 ps against "
+        "2.43-2.46 for the five methods, and 1.04 at 20 ps. Afterwards it avoids ABF's shoulder and ends at 0.233 "
+        "(confirmatory e$_F$(T) of the secondary arm), between ABF (0.306) and the selection methods (0.211-0.216); its "
+        "median crosses the strict level 0.35 at 47 ps, like the selection methods (46-48 ps). Ī$_F$ is 3.9 % below "
+        "ABF's (G -0.039, 27 of 32 seeds), and every selection method is 10.6-11.9 % below ABF-w10 (31-32 of 32). "
+        "e$_\\xi$ dips at its own ramp end (0.155 at 10 ps); the uniform-weight e$_F^u$ at 100 ps is 0.318 kJ/mol."),
+    "alanine_psi": (
+        "ABF-w10 coincides with the five methods: e$_F$(T) 2.16 kJ/mol, e$_{F'}$ 3.44 kJ/mol/rad, and every paired "
+        "comparison within ±0.2 % (G -0.002 against ABF; +0.001 to +0.002 for the selection methods against "
+        "ABF-w10). The longer ramp does not help with the hidden φ transition: 8.3 % of its walkers have reached φ > 0 "
+        "at 100 ps (ABF 8.6 %)."),
+    "alanine_2d": (
+        "ABF-w10's e$_F$ peaks later (6.3 kJ/mol at 7 ps) and is still 3.93 at 10 ps, against 1.82 for ABF. This "
+        "ramp period makes its Ī$_F$ 7.3 % higher than ABF's (G +0.073, 0 of 32 seeds lower), and every selection "
+        "method is 6.9-8.7 % below it (32 of 32). From 25 ps on it matches the five methods (0.677 at 25 ps, 0.539 at "
+        "100 ps), and its e$_{F'}$ ends lower, at 0.69 against 0.79-0.80 kJ/mol/rad."),
+}
+W10_WC_NOTES = {
+    "alanine_phi": (
+        "Fixed view (N = 2048): the 10 ps ramp makes ABF-w10 the last to reach the loose level (88.4 s against "
+        "76.3 s for the five methods); it then reaches mid at 123 s and strict at 203 s (ABF 231 / 325 s, selection "
+        "129-131 / 187-197 s). Best allocation (ABF-w10 at N = 128): 70.3 / 100 / 187 s, the earliest mid crossing "
+        "of any arm (selection 112-123 s, ABF at N = 16 183 s). The per-seed statistics and the speed-ups against "
+        "ABF-w10 are in the supplementary Table S2 (results/paper_campaign/tables/supplementary/)."),
 }
 
 WC_NOTES = {

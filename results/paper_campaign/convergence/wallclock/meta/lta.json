@@ -5883,7 +5883,7 @@
    "grid_n": 237,
    "grid_first": 0.001,
    "grid_last": 52.26060781256151,
-   "grid_rule": "Figure 5 grid (analyze._wgrid over both views: 240 log-spaced points from 10^floor(log10(first save)) to the last end), cut at the last fixed-view save"
+   "grid_rule": "Figure 5 grid (analyze._wgrid over both views and every confirmation arm: 240 log-spaced points from 10^floor(log10(first save)) to the last end), cut at the last fixed-view save"
   },
   "chosen": {
    "arms": {
@@ -6896,15 +6896,15 @@
    "grid_n": 240,
    "grid_first": 0.001,
    "grid_last": 60.0,
-   "grid_rule": "Figure 5 grid (analyze._wgrid over both views: 240 log-spaced points from 10^floor(log10(first save)) to the last end), cut at W_cap"
+   "grid_rule": "Figure 5 grid (analyze._wgrid over both views and every confirmation arm: 240 log-spaced points from 10^floor(log10(first save)) to the last end), cut at W_cap"
   }
  },
  "generator": {
   "script": "scripts/paper_campaign/convergence.py wallclock",
-  "commit": "3cac5084",
+  "commit": "7ea03138",
   "data_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao",
   "host": "asp2a-login-nus01",
-  "started_utc": "2026-12-13T13:45:42Z"
+  "started_utc": "2026-12-13T14:09:17Z"
  },
  "complete": true,
  "provisional": false

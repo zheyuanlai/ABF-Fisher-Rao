@@ -112,7 +112,7 @@ less if a 4-GPU g3 job (four processes) starts.
 
 ## 5. Actual use (PBS job history, 2026-12-13)
 
-Charged SU here are computed from PBS's own `resources_used.walltime` (`qstat -xf`, read 2026-12-13 22:25 SGT):
+Charged SU here are computed from PBS's own `resources_used.walltime` (`qstat -xf`, read 2026-12-13 22:21 SGT):
 1 GPU-h = 64 SU for GPU jobs, ncpus × wall for CPU jobs (a CPU job is charged for its whole allocation). The project
 balance below (`myprojects`) is authoritative; these sums explain it. The PBS history on the login node starts at job
 26478750, so the Phase 2–3 jobs (and the CPU wall-clock smoke) are in `docs/experiments.md` only.
