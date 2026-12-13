@@ -957,6 +957,7 @@ def score_run(job, out_root=None, X=None):
     # Ibar_F^wall(W*) is not computed here: W* is an analysis output (w_star, from the fixed runs)
     ep = endpoints(e["e_F"], wall, step, int(job["N"]), thresholds(job["system"], X), sc.e_flat, None,
                    res.get("n_force_evals_at_save"), job.get("W_censor_s"), exp1)
+    ep["thresholds"] = thresholds(job["system"], X)      # the analyses refuse records scored with other thresholds
     tmp = paths["ef"] + f".tmp{os.getpid()}.npz"
     np.savez_compressed(tmp, save_step=step, wall_s_at_save=wall, e_F=e["e_F"], e_Fp=e["e_Fp"],
                         n_force_evals_at_save=np.asarray(res.get("n_force_evals_at_save", np.zeros(0))))
@@ -1460,6 +1461,16 @@ def choose_N(per_N, tie_frac=0.03):
                    medians=med, reached=reach, median_W_loose=wl[N])
 
 
+def check_scored_thresholds(recs, system, X):
+    """Endpoints (and their contention windows) are computed at finalize with the config's thresholds of that time;
+    the signature no longer covers the thresholds, so an analysis refuses records scored with other ones."""
+    want = thresholds(system, X)
+    bad = [r["key"] for r in recs if (r.get("endpoints") or {}).get("thresholds") != want]
+    if bad:
+        raise WCError(f"{len(bad)} {system} record(s) were scored with thresholds other than the config's {want} "
+                      f"(e.g. {bad[0]}): re-score their endpoints before this analysis")
+
+
 def pick_replicate(reps, window="whole_run"):
     """reps: the records of one job over its replicates -> (record, verdict) of the first replicate whose verdict for
     `window` (whole_run, W_loose, W_mid, W_strict) is uncontended or short, else (None, verdicts): that endpoint of
@@ -1489,6 +1500,7 @@ def decide_allocation(system, out_root=None, X=None, write=True):
     X = X or load_config()
     out_root = out_root or OUT_ROOT
     recs = load_records(system, "pilot", out_root)
+    check_scored_thresholds(recs, system, X)
     by = collections.defaultdict(lambda: collections.defaultdict(list))
     for (m, N, _cfg, _s), reps in by_seed(recs).items():
         by[m][N].append(reps)
@@ -1543,11 +1555,23 @@ def w_star(system, out_root=None, X=None, write=True, kinds=("fixed", "confirm")
     for a in arms.values():
         a["n"] = len(a["walls"])
         a["median_completion_wall_s"] = float(np.median(a["walls"])) if a["walls"] else math.nan
-    rule = scfg(system, X).get("W_star_rule")
-    out = dict(system=system, rule=rule, out_root=out_root, arms=arms, W_star_s=math.nan, argmin_arm=None,
+    S = scfg(system, X)
+    smoke = {r["job"].get("stage") for r in recs} == {"smoke"}
+    want = dict(stage="smoke" if smoke else "main", N=int(S["N_fixed"]),
+                n_steps=int(X["smoke"]["fixed_n_steps"][system]) if smoke else int(S["n_steps_fixed"]),
+                n_seeds=2 if smoke else len(seed_block(system, "fixed", X)))
+    out = dict(system=system, rule=S.get("W_star_rule"), out_root=out_root, expected=want, arms=arms,
+               W_star_s=math.nan, argmin_arm=None,
                hardware=sorted({r["hardware"]["cpu_model"] for r in recs}) if recs else [])
     meds = {m: a["median_completion_wall_s"] for m, a in arms.items() if math.isfinite(a["median_completion_wall_s"])}
     missing = [m for m in methods(X) if m not in meds]
+    # completeness: every arm accounts for the whole fixed seed block at N_fixed and the fixed horizon
+    probs = [f"{m}: {a['n'] + len(a['excluded'])} of {want['n_seeds']} seeds"
+             for m, a in arms.items() if a["n"] + len(a["excluded"]) != want["n_seeds"]]
+    probs += [f"{r['key']}: N {r['N']} / n_steps {r['job']['n_steps']} (expected {want['N']} / {want['n_steps']})"
+              for r in recs if int(r["N"]) != want["N"] or int(r["job"]["n_steps"]) != want["n_steps"]][:5]
+    if probs:
+        out["problem"] = "incomplete fixed-replica set: " + "; ".join(probs)
     if missing:
         out["problem"] = f"no fixed-replica runs for {missing}: W* undefined"
     elif meds:
@@ -1649,6 +1673,7 @@ def law_summary(system, out_root=None, X=None, write=True):
     X = X or load_config()
     out_root = out_root or OUT_ROOT
     recs = load_records(system, "law", out_root)
+    check_scored_thresholds(recs, system, X)
     margin = float(X["law"]["margin"])
     out = dict(system=system, rule=X["law"]["rule"], methods={})
     for m in X["law"]["methods"]:
@@ -1959,7 +1984,7 @@ def main(argv=None):
         print(f"W_STAR {a.system} {s['W_star_s']} s (argmin arm {s['argmin_arm']}; medians "
               f"{ {m: round(v['median_completion_wall_s'], 3) for m, v in s['arms'].items()} }; "
               f"{s.get('problem', 'ok')}; {s['hardware']})", flush=True)
-        return 0 if math.isfinite(s["W_star_s"]) else 1
+        return 0 if math.isfinite(s["W_star_s"]) and "problem" not in s else 1
     if a.cmd == "rescore-contention":
         s = rescore_contention(out_root, out_name=a.out_name)
         print(json.dumps(C.json_safe({k: v for k, v in s.items() if k != "runs"}), indent=1), flush=True)

@@ -358,6 +358,22 @@ Commit b471f520. Node time 10 min 54 s (≈ 23 core-hours). **WC_CPU_SMOKE PASSE
     N 2048) will be short, which is harmless: bench takes the median of its 3 repeats and records `n_uncontended` and
     `n_short`.
 
+  **Caveat: the 5-s cut-off is untested on gateway counter-mode windows** (open; the coordinator decides
+  `min_window_s`). All 14 gateway fixed windows were short, so none was assessed.
+  * The warm-up leaves an own-tick skew across the window's leading edge, which the window sum does not cancel. On
+    those 3-s windows the largest per-cpu net foreign was median 20 and max 58 jiffies (1 jiffy = 0.01 s).
+  * If that skew is a fixed amount, the projected net at W = 5 s is max 0.116, with 3 of 14 runs above 0.10. At 6 s
+    the max is 0.097 (0 of 14); at 8 s it is 0.072; at 10 s, 0.058.
+  * LTA (6-s windows, 26-29 jiffies) stays ≤ 0.06 at 5 s.
+  * Summing from the process start instead of t0 includes the compensating warm-up intervals. It caps gateway at 25
+    jiffies (0.05 at 5 s).
+  * Gateway W_loose and W_mid are expected in the 3-30 s range, so a 5-8 s endpoint window could be flagged falsely.
+  * Options: raise `min_window_s` to 8 s, or sum from the process start.
+
+  **Per-endpoint exclusion is new behaviour.** A seed whose endpoint window is neither uncontended nor short is
+  dropped from that endpoint's pilot median. Repeats are triggered only by the whole-run verdict, so the seed has no
+  repeat to fall back on. The alternative is to also queue a repeat when an endpoint window is not acceptable.
+
 **Equality check (a)**. Each method at the frozen rung runs through the layer in replay mode (8 threads, one CCD):
 
 * same seed, horizon and save grid as the pilot record `results/paper_campaign/pilot/<bench>/<cell>/s<seed>.npz`
@@ -411,11 +427,26 @@ replicate that is uncontended or short for the whole run.
 The config file, thresholds, W\*, the allocation and law rules and the docs are not included. Editing them never
 stales a finished run (tests W9).
 
+Two guards keep this safe (tests W10):
+* Endpoints are computed at finalize with the thresholds of that time, and every record now stores them.
+  `decide-allocation` and `law-summary` refuse records scored with other thresholds; such records must be re-scored
+  first. A re-score command does not exist yet.
+* `w-star` sets `problem` and exits nonzero unless every arm accounts for the whole fixed seed block at N_fixed and
+  the fixed horizon. It still keeps the computed value.
+
+The signature still changes if the source of a run-path function in `wc_cpu.py`, or `expB_common.py`,
+`expB_alloc.py`, `cells.py` or `benchmarks.json`, is edited. None of them may change after the first production run.
+
+The smoke's records carry signatures of the old scheme, so the new code reads them as stale. That matters only for
+resuming in that directory.
+
 A login-node end-to-end check exercised the new run-time code: 2 timed gateway runs (N 16, 3200 steps, 2 threads;
 AMD EPYC-Milan VM).
 * The child's signature matched the driver's.
-* Both windows were short, and no repeat was queued.
-* `contention_expB` was recorded, and the endpoints no longer carry W\*.
+* In the first pass both windows were short, and no repeat was queued.
+* In a second pass the shared login node pushed one short window over the context-switch criterion (6.5 involuntary
+  switches per thread-second). It was contended, and its repeat came back short.
+* `contention_expB` was recorded. The endpoints store their thresholds and no longer carry W\*.
 
 No PBS re-check was needed: the verdict change was re-scored on the node's own telemetry, and no engine code changed.
 

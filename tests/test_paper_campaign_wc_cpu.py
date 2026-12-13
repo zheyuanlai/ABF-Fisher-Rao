@@ -259,8 +259,11 @@ def test_w9_signature_changes_with_the_run(system, frozen):
 
 
 # ---------------------------------------------------------------------------------------------------- W10 W* by rule
-def _rec(out, system, method, seed, wall, status="uncontended", replicate=0, N=2048):
-    job = W.make_job("fixed", system, method, N, seed, 1000, "parallel", 16, "counter")
+def _rec(out, system, method, seed, wall, status="uncontended", replicate=0, N=None, n_steps=None):
+    S = X["systems"][system]
+    N = int(S["N_fixed"]) if N is None else N
+    n_steps = int(S["n_steps_fixed"]) if n_steps is None else n_steps
+    job = W.make_job("fixed", system, method, N, seed, n_steps, "parallel", 16, "counter")
     job["replicate"] = replicate
     p = W.job_paths(job, out)
     os.makedirs(os.path.dirname(p["json"]), exist_ok=True)
@@ -273,30 +276,51 @@ def _rec(out, system, method, seed, wall, status="uncontended", replicate=0, N=2
 
 
 def test_w10_w_star_rule(tmp_path):
-    out = str(tmp_path)
-    walls = {"abf": [30.2, 29.6, 31.0], "laplacian": [31.4, 30.9, 30.95], "linear": [32.0, 31.0, 33.0],
-             "fr": [31.9, 31.5, 31.7], "smc": [30.6, 30.1, 30.4]}
+    out = str(tmp_path / "complete")
+    seeds = W.seed_block("gateway", "fixed", X)
+    rng = np.random.default_rng(1)
+    base = {"abf": 30.0, "laplacian": 30.9, "linear": 31.5, "fr": 31.6, "smc": 30.3}
+    walls = {m: {s: float(b + rng.normal(0.0, 0.2)) for s in seeds} for m, b in base.items()}
     for m, ws in walls.items():
-        for i, w in enumerate(ws):
-            _rec(out, "gateway", m, 100 + i, w)
-    # a contended first replicate is replaced by its first acceptable repeat; 'short' is acceptable
-    _rec(out, "gateway", "abf", 103, 10.0, status="contended")
-    _rec(out, "gateway", "abf", 103, 29.1, status="short", replicate=1)
-    _rec(out, "gateway", "abf", 104, 5.0, status="contended")
-    _rec(out, "gateway", "abf", 104, 5.0, status="unknown", replicate=1)          # no acceptable replicate: excluded
+        for s, w in ws.items():
+            _rec(out, "gateway", m, s, w)
+    # a contended first replicate is replaced by its first acceptable repeat ('short' is acceptable) ...
+    _rec(out, "gateway", "abf", seeds[0], 10.0, status="contended")
+    _rec(out, "gateway", "abf", seeds[0], 29.1, status="short", replicate=1)
+    walls["abf"][seeds[0]] = 29.1
+    # ... and a seed without an acceptable replicate is excluded (counted)
+    _rec(out, "gateway", "abf", seeds[1], 5.0, status="contended")
+    _rec(out, "gateway", "abf", seeds[1], 5.0, status="unknown", replicate=1)
+    del walls["abf"][seeds[1]]
     s = W.w_star("gateway", out, X, e_flat=2.0)
-    med = {m: float(np.median(v)) for m, v in walls.items()}
-    med["abf"] = float(np.median(walls["abf"] + [29.1]))
-    assert s["arms"]["abf"]["n"] == 4 and s["arms"]["abf"]["excluded"][0]["seed"] == 104
-    assert s["arms"]["abf"]["replicates"][s["arms"]["abf"]["seeds"].index(103)] == 1
+    assert "problem" not in s, s.get("problem")
+    med = {m: float(np.median(list(v.values()))) for m, v in walls.items()}
+    a = s["arms"]["abf"]
+    assert a["n"] == 15 and a["excluded"][0]["seed"] == seeds[1] and a["replicates"][a["seeds"].index(seeds[0])] == 1
     assert s["W_star_s"] == math.floor(min(med.values())) and s["argmin_arm"] == min(med, key=med.get)
     assert os.path.exists(os.path.join(out, "gateway", "fixed", "w_star.json"))
-    r = next(x for x in s["runs"] if x["method"] == "fr" and x["seed"] == 100)
+    r = next(x for x in s["runs"] if x["method"] == "fr" and x["seed"] == seeds[2])
     Ws = s["W_star_s"]                                   # e = 2 on [0, 1), 1 on [1, 2), 0.5 on [2, wall), 0.25 after
     expect = (2.0 * 1 + 1.0 * 1 + 0.5 * (Ws - 2.0)) / Ws
     assert r["Ibar_F_wall"] == pytest.approx(expect, rel=1e-12) and r["W_star_covered"]
-    _rec(out, "lta", "abf", 1, 40.0, N=1024)
-    assert "problem" in W.w_star("lta", out, X, e_flat=2.0, write=False)      # an arm without fixed runs: undefined
+    # an incomplete set (3 seeds, a short horizon) is flagged but the value is kept; a missing arm leaves W* undefined
+    out2 = str(tmp_path / "partial")
+    for m in base:
+        for s_ in seeds[:3]:
+            _rec(out2, "gateway", m, s_, 3.0, n_steps=1000)
+    s2 = W.w_star("gateway", out2, X, e_flat=2.0, write=False)
+    assert "3 of 16 seeds" in s2["problem"] and "n_steps 1000" in s2["problem"] and s2["W_star_s"] == 3.0
+    _rec(out2, "lta", "abf", 1, 40.0)
+    assert "W* undefined" in W.w_star("lta", out2, X, e_flat=2.0, write=False)["problem"]
+
+
+def test_w10_analyses_refuse_other_thresholds():
+    thr = W.thresholds("gateway", X)
+    ok = dict(key="a", endpoints=dict(thresholds=dict(thr)))
+    W.check_scored_thresholds([ok], "gateway", X)
+    for bad in (dict(key="b", endpoints=dict(thresholds=dict(thr, mid=thr["mid"] * 2))), dict(key="c", endpoints={})):
+        with pytest.raises(W.WCError):
+            W.check_scored_thresholds([ok, bad], "gateway", X)
 
 
 # ---------------------------------------------------------------------------------------------------- W11 contention
