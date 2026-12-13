@@ -599,24 +599,35 @@ def wallclock(data, commit):
                 seeds = sorted(ss)
                 if len(seeds) != len(info["seeds"]):
                     complete = False
-                # raw per-save matrices (every save of the record)
-                steps = {tuple(ss[s]["step"].tolist()) for s in seeds}
-                fes = {tuple(ss[s]["fe"].tolist()) for s in seeds}
-                if len(steps) != 1 or len(fes) != 1:
-                    nmin = min(ss[s]["step"].size for s in seeds)
-                    if any(not np.array_equal(ss[s]["step"][:nmin], ss[seeds[0]]["step"][:nmin]) for s in seeds):
-                        raise SystemExit(f"{system} {view} {m}: save grids differ between seeds")
-                    raw_n = nmin
-                else:
-                    raw_n = ss[seeds[0]]["step"].size
+                # raw per-save data (every save of the record): wide matrices when every seed has the same save
+                # grid (all CPU runs), else one long file (seed, save_step, force_evals, wall_s, e_F) because the
+                # capped alanine runs stop at different saves (wc_alanine.cap_prefix)
+                nmin = min(ss[s]["step"].size for s in seeds)
+                if any(not np.array_equal(ss[s]["step"][:nmin], ss[seeds[0]]["step"][:nmin]) or
+                       not np.array_equal(ss[s]["fe"][:nmin], ss[seeds[0]]["fe"][:nmin]) for s in seeds):
+                    raise SystemExit(f"{system} {view} {m}: save grids differ between seeds")
+                same = all(ss[s]["step"].size == nmin for s in seeds)
+                raw_n = nmin
                 fe = ss[seeds[0]]["fe"][:raw_n]
                 E = np.stack([ss[s]["e"][:raw_n] for s in seeds], 1)
-                Wm = np.stack([ss[s]["wall"][:raw_n] for s in seeds], 1)
                 aid = ARM_ID[m]
-                write_seed_csv(os.path.join(D_WC, "per_seed", f"{system}_{view}_eF_{aid}.csv"), fe, E, seeds,
-                               "force_evals")
-                write_seed_csv(os.path.join(D_WC, "per_seed", f"{system}_{view}_wall_{aid}.csv"), fe, Wm, seeds,
-                               "force_evals")
+                if same:
+                    Wm = np.stack([ss[s]["wall"][:raw_n] for s in seeds], 1)
+                    write_seed_csv(os.path.join(D_WC, "per_seed", f"{system}_{view}_eF_{aid}.csv"), fe, E, seeds,
+                                   "force_evals")
+                    write_seed_csv(os.path.join(D_WC, "per_seed", f"{system}_{view}_wall_{aid}.csv"), fe, Wm, seeds,
+                                   "force_evals")
+                    raw_files = [f"{system}_{view}_eF_{aid}.csv", f"{system}_{view}_wall_{aid}.csv"]
+                else:
+                    pr = os.path.join(D_WC, "per_seed", f"{system}_{view}_raw_{aid}.csv")
+                    os.makedirs(os.path.dirname(pr), exist_ok=True)
+                    with open(pr, "w") as fh:
+                        fh.write("seed,save_step,force_evals,wall_s,e_F\n")
+                        for s in seeds:
+                            r = ss[s]
+                            for k in range(r["step"].size):
+                                fh.write(f"{s},{int(r['step'][k])},{fmt(r['fe'][k])},{fmt(r['wall'][k])},{fmt(r['e'][k])}\n")
+                    raw_files = [os.path.basename(pr)]
                 # step-held e_F on the wall grid: the latest save with wall <= w; e_flat before the first save;
                 # after a fixed run's last save its final e_F is held (the Ibar_F^wall convention, PREREG §6.3)
                 V = np.empty((g.size, len(seeds)))
@@ -633,7 +644,9 @@ def wallclock(data, commit):
                     kcap = raw_n
                 vmeta["arms"][aid] = dict(
                     method=m, N=sorted({ss[s]["N"] for s in seeds}), seeds=seeds, n=len(seeds),
-                    n_saves=raw_n, n_saves_force_view=kcap, e_flat={s: ss[s]["e_flat"] for s in seeds},
+                    n_saves=raw_n, n_saves_per_seed={s: int(ss[s]["step"].size) for s in seeds},
+                    raw_format="wide" if same else "long", raw_files=raw_files,
+                    n_saves_force_view=kcap, e_flat={s: ss[s]["e_flat"] for s in seeds},
                     end_wall_s={s: ends[m][s] for s in seeds}, w_end_min=min(ends[m].values()),
                     w_end_max=max(ends[m].values()), flagged=[s for s in seeds if ss[s]["flagged"]],
                     threads=sorted({ss[s].get("threads") for s in seeds if ss[s].get("threads") is not None}),

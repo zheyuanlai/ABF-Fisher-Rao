@@ -1,0 +1,2191 @@
+{
+ "benchmark": "B5",
+ "block": "alanine_psi",
+ "title": "B5 alanine dipeptide, \u03be = \u03c8",
+ "status": "final (Experiment I production, all seeds)",
+ "arms": {
+  "abf": {
+   "campaign_key": "abf",
+   "label": "ABF",
+   "colour": "#333333",
+   "linestyle": "solid",
+   "n_seeds": 32
+  },
+  "abf_w10": {
+   "campaign_key": "abf_w10",
+   "label": "ABF-w10",
+   "colour": "#ABABAB",
+   "linestyle": "dashed (4, 2)",
+   "n_seeds": 32
+  },
+  "diffusion": {
+   "campaign_key": "laplacian",
+   "label": "ABF-Diffusion",
+   "colour": "#D55E00",
+   "linestyle": "solid",
+   "n_seeds": 32
+  },
+  "linear": {
+   "campaign_key": "linear",
+   "label": "ABF-Linear",
+   "colour": "#009E73",
+   "linestyle": "solid",
+   "n_seeds": 32
+  },
+  "fr": {
+   "campaign_key": "fr",
+   "label": "ABF-FR",
+   "colour": "#0072B2",
+   "linestyle": "solid",
+   "n_seeds": 32
+  },
+  "smc_fr": {
+   "campaign_key": "smc",
+   "label": "ABF-SMC-FR",
+   "colour": "#AA3377",
+   "linestyle": "solid",
+   "n_seeds": 32
+  }
+ },
+ "seeds": {
+  "abf": [
+   9931000,
+   9931001,
+   9931002,
+   9931003,
+   9931004,
+   9931005,
+   9931006,
+   9931007,
+   9931008,
+   9931009,
+   9931010,
+   9931011,
+   9931012,
+   9931013,
+   9931014,
+   9931015,
+   9931016,
+   9931017,
+   9931018,
+   9931019,
+   9931020,
+   9931021,
+   9931022,
+   9931023,
+   9931024,
+   9931025,
+   9931026,
+   9931027,
+   9931028,
+   9931029,
+   9931030,
+   9931031
+  ],
+  "abf_w10": [
+   9931000,
+   9931001,
+   9931002,
+   9931003,
+   9931004,
+   9931005,
+   9931006,
+   9931007,
+   9931008,
+   9931009,
+   9931010,
+   9931011,
+   9931012,
+   9931013,
+   9931014,
+   9931015,
+   9931016,
+   9931017,
+   9931018,
+   9931019,
+   9931020,
+   9931021,
+   9931022,
+   9931023,
+   9931024,
+   9931025,
+   9931026,
+   9931027,
+   9931028,
+   9931029,
+   9931030,
+   9931031
+  ],
+  "diffusion": [
+   9931000,
+   9931001,
+   9931002,
+   9931003,
+   9931004,
+   9931005,
+   9931006,
+   9931007,
+   9931008,
+   9931009,
+   9931010,
+   9931011,
+   9931012,
+   9931013,
+   9931014,
+   9931015,
+   9931016,
+   9931017,
+   9931018,
+   9931019,
+   9931020,
+   9931021,
+   9931022,
+   9931023,
+   9931024,
+   9931025,
+   9931026,
+   9931027,
+   9931028,
+   9931029,
+   9931030,
+   9931031
+  ],
+  "linear": [
+   9931000,
+   9931001,
+   9931002,
+   9931003,
+   9931004,
+   9931005,
+   9931006,
+   9931007,
+   9931008,
+   9931009,
+   9931010,
+   9931011,
+   9931012,
+   9931013,
+   9931014,
+   9931015,
+   9931016,
+   9931017,
+   9931018,
+   9931019,
+   9931020,
+   9931021,
+   9931022,
+   9931023,
+   9931024,
+   9931025,
+   9931026,
+   9931027,
+   9931028,
+   9931029,
+   9931030,
+   9931031
+  ],
+  "fr": [
+   9931000,
+   9931001,
+   9931002,
+   9931003,
+   9931004,
+   9931005,
+   9931006,
+   9931007,
+   9931008,
+   9931009,
+   9931010,
+   9931011,
+   9931012,
+   9931013,
+   9931014,
+   9931015,
+   9931016,
+   9931017,
+   9931018,
+   9931019,
+   9931020,
+   9931021,
+   9931022,
+   9931023,
+   9931024,
+   9931025,
+   9931026,
+   9931027,
+   9931028,
+   9931029,
+   9931030,
+   9931031
+  ],
+  "smc_fr": [
+   9931000,
+   9931001,
+   9931002,
+   9931003,
+   9931004,
+   9931005,
+   9931006,
+   9931007,
+   9931008,
+   9931009,
+   9931010,
+   9931011,
+   9931012,
+   9931013,
+   9931014,
+   9931015,
+   9931016,
+   9931017,
+   9931018,
+   9931019,
+   9931020,
+   9931021,
+   9931022,
+   9931023,
+   9931024,
+   9931025,
+   9931026,
+   9931027,
+   9931028,
+   9931029,
+   9931030,
+   9931031
+  ]
+ },
+ "config": {
+  "N": 2048,
+  "engine": "alanine.core1d_ala",
+  "base": {
+   "dt": 0.001,
+   "gamma": 1.0,
+   "temperature": 300.0,
+   "save_every": 1000,
+   "n_grid": 97,
+   "abf_estimator": "histogram",
+   "abf_hist_levels": 4,
+   "abf_hist_fixed": false,
+   "abf_min_count": 800.0,
+   "abf_bandwidth": 0.08,
+   "abf_force_clip": 200.0,
+   "abf_warmup_steps": 5000,
+   "abf_project_periodic": true,
+   "kde_bandwidth": 0.15,
+   "fr_rate": 0.05,
+   "score_clip": 2.0,
+   "fr_start_steps": 0,
+   "fr_every": 500,
+   "max_event_fraction": 0.05,
+   "lineage_reset_steps": 6000,
+   "store_accumulators": true,
+   "n_steps": 100000,
+   "n_replicas": 2048,
+   "smc_bins": 24,
+   "kde_kernel": "images"
+  },
+  "init": {
+   "kind": "c7eq",
+   "init_equil_ps": 20.0
+  },
+  "strong_abf": {
+   "abf_warmup_steps": 10000
+  },
+  "horizon_ps": 100.0,
+  "primary_window": {
+   "t0": 1.0,
+   "T": 100.0,
+   "first_save_in_window": 1.0,
+   "last_save_in_window": 100.0,
+   "n_saves_in_window": 100,
+   "rule": "I_F = trapezoid of e_F over the saves with t0 <= t <= T, divided by (last - first save in that set) (metrics.integrated / calibrate_alanine._integ)"
+  },
+  "reference": "results/alanine/reference/reference.npz (2-D MBAR); mean-force references rebuilt on NSCC from exact (frozen, xi-only) bias runs",
+  "benchmarks_json": "configs/paper_campaign/benchmarks.json"
+ },
+ "schedule": {
+  "selection_on_t": 0.0,
+  "selection_every_t": 0.5,
+  "selection_off_t": null,
+  "rate_ramp": null,
+  "abf_ramp": {
+   "t0": 0.0,
+   "t1": 5.0,
+   "abf_w10_t1": 10.0
+  },
+  "estimator_switch_t": null,
+  "markers": [
+   {
+    "t": 5.0,
+    "label": "ABF ramp ends (5 ps)",
+    "ls": "--"
+   },
+   {
+    "t": 10.0,
+    "label": "ABF-w10 ramp ends (10 ps)",
+    "ls": [
+     0,
+     [
+      4,
+      2
+     ]
+    ]
+   }
+  ],
+  "text": "selection from t = 0, every 500 steps = 0.5 ps, never stopped (fr_stop_steps = 0 means never, core1d_ala); ABF bias ramp 0-5 ps (abf_warmup_steps 5000; ABF-w10: 10 ps)."
+ },
+ "frozen_knobs_per_arm": {
+  "abf": [
+   {
+    "method": "abf",
+    "fr_rate": 0.05,
+    "kde_bandwidth": 0.15,
+    "laplacian_scale": 1.0,
+    "smc_bins": 24,
+    "fr_every": 500,
+    "fr_start_steps": 0,
+    "fr_stop_steps": 0,
+    "max_event_fraction": 0.05,
+    "score_clip": 2.0,
+    "abf_warmup_steps": 5000,
+    "abf_estimator": "histogram",
+    "abf_min_count": 800.0,
+    "abf_hist_levels": 4,
+    "abf_force_clip": 200.0,
+    "abf_bandwidth": 0.08,
+    "lineage_reset_steps": 6000,
+    "kde_kernel": "images",
+    "n_replicas": 2048,
+    "dt": 0.001,
+    "save_every": 1000,
+    "n_steps": 100000,
+    "temperature": 300.0,
+    "gamma": 1.0,
+    "init": "c7eq",
+    "frozen_label": ""
+   }
+  ],
+  "abf_w10": [
+   {
+    "method": "abf",
+    "fr_rate": 0.05,
+    "kde_bandwidth": 0.15,
+    "laplacian_scale": 1.0,
+    "smc_bins": 24,
+    "fr_every": 500,
+    "fr_start_steps": 0,
+    "fr_stop_steps": 0,
+    "max_event_fraction": 0.05,
+    "score_clip": 2.0,
+    "abf_warmup_steps": 10000,
+    "abf_estimator": "histogram",
+    "abf_min_count": 800.0,
+    "abf_hist_levels": 4,
+    "abf_force_clip": 200.0,
+    "abf_bandwidth": 0.08,
+    "lineage_reset_steps": 6000,
+    "kde_kernel": "images",
+    "n_replicas": 2048,
+    "dt": 0.001,
+    "save_every": 1000,
+    "n_steps": 100000,
+    "temperature": 300.0,
+    "gamma": 1.0,
+    "init": "c7eq",
+    "frozen_label": ""
+   }
+  ],
+  "diffusion": [
+   {
+    "method": "diffusion_uniform",
+    "fr_rate": 0.05,
+    "kde_bandwidth": 1.18,
+    "laplacian_scale": 0.2479590811781321,
+    "smc_bins": 24,
+    "fr_every": 500,
+    "fr_start_steps": 0,
+    "fr_stop_steps": 0,
+    "max_event_fraction": 0.05,
+    "score_clip": 2.0,
+    "abf_warmup_steps": 5000,
+    "abf_estimator": "histogram",
+    "abf_min_count": 800.0,
+    "abf_hist_levels": 4,
+    "abf_force_clip": 200.0,
+    "abf_bandwidth": 0.08,
+    "lineage_reset_steps": 6000,
+    "kde_kernel": "images",
+    "n_replicas": 2048,
+    "dt": 0.001,
+    "save_every": 1000,
+    "n_steps": 100000,
+    "temperature": 300.0,
+    "gamma": 1.0,
+    "init": "c7eq",
+    "frozen_label": ""
+   }
+  ],
+  "linear": [
+   {
+    "method": "linear_uniform",
+    "fr_rate": 0.00625,
+    "kde_bandwidth": 0.15,
+    "laplacian_scale": 1.0,
+    "smc_bins": 24,
+    "fr_every": 500,
+    "fr_start_steps": 0,
+    "fr_stop_steps": 0,
+    "max_event_fraction": 0.05,
+    "score_clip": 2.0,
+    "abf_warmup_steps": 5000,
+    "abf_estimator": "histogram",
+    "abf_min_count": 800.0,
+    "abf_hist_levels": 4,
+    "abf_force_clip": 200.0,
+    "abf_bandwidth": 0.08,
+    "lineage_reset_steps": 6000,
+    "kde_kernel": "images",
+    "n_replicas": 2048,
+    "dt": 0.001,
+    "save_every": 1000,
+    "n_steps": 100000,
+    "temperature": 300.0,
+    "gamma": 1.0,
+    "init": "c7eq",
+    "frozen_label": ""
+   }
+  ],
+  "fr": [
+   {
+    "method": "fr_uniform",
+    "fr_rate": 0.007735200955769954,
+    "kde_bandwidth": 0.67,
+    "laplacian_scale": 1.0,
+    "smc_bins": 24,
+    "fr_every": 500,
+    "fr_start_steps": 0,
+    "fr_stop_steps": 0,
+    "max_event_fraction": 0.05,
+    "score_clip": 2.0,
+    "abf_warmup_steps": 5000,
+    "abf_estimator": "histogram",
+    "abf_min_count": 800.0,
+    "abf_hist_levels": 4,
+    "abf_force_clip": 200.0,
+    "abf_bandwidth": 0.08,
+    "lineage_reset_steps": 6000,
+    "kde_kernel": "images",
+    "n_replicas": 2048,
+    "dt": 0.001,
+    "save_every": 1000,
+    "n_steps": 100000,
+    "temperature": 300.0,
+    "gamma": 1.0,
+    "init": "c7eq",
+    "frozen_label": ""
+   }
+  ],
+  "smc_fr": [
+   {
+    "method": "smc_uniform",
+    "fr_rate": 0.007735200955769954,
+    "kde_bandwidth": 0.15,
+    "laplacian_scale": 1.0,
+    "smc_bins": 24,
+    "fr_every": 500,
+    "fr_start_steps": 0,
+    "fr_stop_steps": 0,
+    "max_event_fraction": 0.05,
+    "score_clip": 2.0,
+    "abf_warmup_steps": 5000,
+    "abf_estimator": "histogram",
+    "abf_min_count": 800.0,
+    "abf_hist_levels": 4,
+    "abf_force_clip": 200.0,
+    "abf_bandwidth": 0.08,
+    "lineage_reset_steps": 6000,
+    "kde_kernel": "images",
+    "n_replicas": 2048,
+    "dt": 0.001,
+    "save_every": 1000,
+    "n_steps": 100000,
+    "temperature": 300.0,
+    "gamma": 1.0,
+    "init": "c7eq",
+    "frozen_label": ""
+   }
+  ]
+ },
+ "provenance": {
+  "runs": {
+   "abf": {
+    "git": [
+     {
+      "commit": "2f624382aa129d1b8ebc0b39180e91bf34c3de95",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     }
+    ],
+    "knobs": [
+     {
+      "method": "abf",
+      "fr_rate": 0.05,
+      "kde_bandwidth": 0.15,
+      "laplacian_scale": 1.0,
+      "smc_bins": 24,
+      "fr_every": 500,
+      "fr_start_steps": 0,
+      "fr_stop_steps": 0,
+      "max_event_fraction": 0.05,
+      "score_clip": 2.0,
+      "abf_warmup_steps": 5000,
+      "abf_estimator": "histogram",
+      "abf_min_count": 800.0,
+      "abf_hist_levels": 4,
+      "abf_force_clip": 200.0,
+      "abf_bandwidth": 0.08,
+      "lineage_reset_steps": 6000,
+      "kde_kernel": "images",
+      "n_replicas": 2048,
+      "dt": 0.001,
+      "save_every": 1000,
+      "n_steps": 100000,
+      "temperature": 300.0,
+      "gamma": 1.0,
+      "init": "c7eq",
+      "frozen_label": ""
+     }
+    ],
+    "config_hash": [
+     "94326f72b093",
+     "905adf03fa60"
+    ],
+    "param_hash": [
+     "6ffd00dc241f"
+    ],
+    "device": [
+     "cuda"
+    ],
+    "dtype": [
+     "float64"
+    ],
+    "files": [
+     {
+      "run_id": "prod_psi_b0_abf__abf__c7eq__N2048__T100000__ns16__fc61a14fbd65",
+      "npz": "results/paper_campaign/alanine/prod_psi_b0_abf/raw/prod_psi_b0_abf__abf__c7eq__N2048__T100000__ns16__fc61a14fbd65.npz",
+      "sha256": "b8dce550eb46c4caa0f950ad02322c3c008b71af13cbb7c5acb071ce63e28f78",
+      "seeds": [
+       9931000,
+       9931001,
+       9931002,
+       9931003,
+       9931004,
+       9931005,
+       9931006,
+       9931007,
+       9931008,
+       9931009,
+       9931010,
+       9931011,
+       9931012,
+       9931013,
+       9931014,
+       9931015
+      ]
+     },
+     {
+      "run_id": "prod_psi_b1_abf__abf__c7eq__N2048__T100000__ns16__c1396fd551f2",
+      "npz": "results/paper_campaign/alanine/prod_psi_b1_abf/raw/prod_psi_b1_abf__abf__c7eq__N2048__T100000__ns16__c1396fd551f2.npz",
+      "sha256": "450e7a6224792f66703ae79e07bbc7f44f8018d249238daf7481611ba1121039",
+      "seeds": [
+       9931016,
+       9931017,
+       9931018,
+       9931019,
+       9931020,
+       9931021,
+       9931022,
+       9931023,
+       9931024,
+       9931025,
+       9931026,
+       9931027,
+       9931028,
+       9931029,
+       9931030,
+       9931031
+      ]
+     }
+    ]
+   },
+   "abf_w10": {
+    "git": [
+     {
+      "commit": "2f624382aa129d1b8ebc0b39180e91bf34c3de95",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     }
+    ],
+    "knobs": [
+     {
+      "method": "abf",
+      "fr_rate": 0.05,
+      "kde_bandwidth": 0.15,
+      "laplacian_scale": 1.0,
+      "smc_bins": 24,
+      "fr_every": 500,
+      "fr_start_steps": 0,
+      "fr_stop_steps": 0,
+      "max_event_fraction": 0.05,
+      "score_clip": 2.0,
+      "abf_warmup_steps": 10000,
+      "abf_estimator": "histogram",
+      "abf_min_count": 800.0,
+      "abf_hist_levels": 4,
+      "abf_force_clip": 200.0,
+      "abf_bandwidth": 0.08,
+      "lineage_reset_steps": 6000,
+      "kde_kernel": "images",
+      "n_replicas": 2048,
+      "dt": 0.001,
+      "save_every": 1000,
+      "n_steps": 100000,
+      "temperature": 300.0,
+      "gamma": 1.0,
+      "init": "c7eq",
+      "frozen_label": ""
+     }
+    ],
+    "config_hash": [
+     "df2f5cb2e988",
+     "065b4fb3d43c"
+    ],
+    "param_hash": [
+     "6ffd00dc241f"
+    ],
+    "device": [
+     "cuda"
+    ],
+    "dtype": [
+     "float64"
+    ],
+    "files": [
+     {
+      "run_id": "prod_psi_b0_abf_w10__abf__c7eq__N2048__T100000__ns16__34717fdf42cb",
+      "npz": "results/paper_campaign/alanine/prod_psi_b0_abf_w10/raw/prod_psi_b0_abf_w10__abf__c7eq__N2048__T100000__ns16__34717fdf42cb.npz",
+      "sha256": "8a8fe2718f193a4fc4eab07fd64ec8dfc3547c6ab315af4a0f5b7fe58ccd157c",
+      "seeds": [
+       9931000,
+       9931001,
+       9931002,
+       9931003,
+       9931004,
+       9931005,
+       9931006,
+       9931007,
+       9931008,
+       9931009,
+       9931010,
+       9931011,
+       9931012,
+       9931013,
+       9931014,
+       9931015
+      ]
+     },
+     {
+      "run_id": "prod_psi_b1_abf_w10__abf__c7eq__N2048__T100000__ns16__fc6accbfcf77",
+      "npz": "results/paper_campaign/alanine/prod_psi_b1_abf_w10/raw/prod_psi_b1_abf_w10__abf__c7eq__N2048__T100000__ns16__fc6accbfcf77.npz",
+      "sha256": "b203626465a833ddbd15610ac0356ef152498af14a6e8998d40d6bb79d75a361",
+      "seeds": [
+       9931016,
+       9931017,
+       9931018,
+       9931019,
+       9931020,
+       9931021,
+       9931022,
+       9931023,
+       9931024,
+       9931025,
+       9931026,
+       9931027,
+       9931028,
+       9931029,
+       9931030,
+       9931031
+      ]
+     }
+    ]
+   },
+   "diffusion": {
+    "git": [
+     {
+      "commit": "2f624382aa129d1b8ebc0b39180e91bf34c3de95",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     },
+     {
+      "commit": "0aacd6c07ab7dd0b3bd1738365636b7179fbdfc3",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     }
+    ],
+    "knobs": [
+     {
+      "method": "diffusion_uniform",
+      "fr_rate": 0.05,
+      "kde_bandwidth": 1.18,
+      "laplacian_scale": 0.2479590811781321,
+      "smc_bins": 24,
+      "fr_every": 500,
+      "fr_start_steps": 0,
+      "fr_stop_steps": 0,
+      "max_event_fraction": 0.05,
+      "score_clip": 2.0,
+      "abf_warmup_steps": 5000,
+      "abf_estimator": "histogram",
+      "abf_min_count": 800.0,
+      "abf_hist_levels": 4,
+      "abf_force_clip": 200.0,
+      "abf_bandwidth": 0.08,
+      "lineage_reset_steps": 6000,
+      "kde_kernel": "images",
+      "n_replicas": 2048,
+      "dt": 0.001,
+      "save_every": 1000,
+      "n_steps": 100000,
+      "temperature": 300.0,
+      "gamma": 1.0,
+      "init": "c7eq",
+      "frozen_label": ""
+     }
+    ],
+    "config_hash": [
+     "6c164c5733a0",
+     "9813abcebacf"
+    ],
+    "param_hash": [
+     "6ffd00dc241f"
+    ],
+    "device": [
+     "cuda"
+    ],
+    "dtype": [
+     "float64"
+    ],
+    "files": [
+     {
+      "run_id": "prod_psi_b0_laplacian__diffusion_uniform__c7eq__N2048__T100000__ns16__a021410732aa",
+      "npz": "results/paper_campaign/alanine/prod_psi_b0_laplacian/raw/prod_psi_b0_laplacian__diffusion_uniform__c7eq__N2048__T100000__ns16__a021410732aa.npz",
+      "sha256": "5a2dbc6d126eac55b91439ea168b08c7f3c024b1545f3328ec9bf085404820f4",
+      "seeds": [
+       9931000,
+       9931001,
+       9931002,
+       9931003,
+       9931004,
+       9931005,
+       9931006,
+       9931007,
+       9931008,
+       9931009,
+       9931010,
+       9931011,
+       9931012,
+       9931013,
+       9931014,
+       9931015
+      ]
+     },
+     {
+      "run_id": "prod_psi_b1_laplacian__diffusion_uniform__c7eq__N2048__T100000__ns16__57a532f2f644",
+      "npz": "results/paper_campaign/alanine/prod_psi_b1_laplacian/raw/prod_psi_b1_laplacian__diffusion_uniform__c7eq__N2048__T100000__ns16__57a532f2f644.npz",
+      "sha256": "d4bbb93751ba3d551af63b30d330be9dbd0422d6182071907bf51ff9785bc42d",
+      "seeds": [
+       9931016,
+       9931017,
+       9931018,
+       9931019,
+       9931020,
+       9931021,
+       9931022,
+       9931023,
+       9931024,
+       9931025,
+       9931026,
+       9931027,
+       9931028,
+       9931029,
+       9931030,
+       9931031
+      ]
+     }
+    ]
+   },
+   "linear": {
+    "git": [
+     {
+      "commit": "2f624382aa129d1b8ebc0b39180e91bf34c3de95",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     },
+     {
+      "commit": "0aacd6c07ab7dd0b3bd1738365636b7179fbdfc3",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     }
+    ],
+    "knobs": [
+     {
+      "method": "linear_uniform",
+      "fr_rate": 0.00625,
+      "kde_bandwidth": 0.15,
+      "laplacian_scale": 1.0,
+      "smc_bins": 24,
+      "fr_every": 500,
+      "fr_start_steps": 0,
+      "fr_stop_steps": 0,
+      "max_event_fraction": 0.05,
+      "score_clip": 2.0,
+      "abf_warmup_steps": 5000,
+      "abf_estimator": "histogram",
+      "abf_min_count": 800.0,
+      "abf_hist_levels": 4,
+      "abf_force_clip": 200.0,
+      "abf_bandwidth": 0.08,
+      "lineage_reset_steps": 6000,
+      "kde_kernel": "images",
+      "n_replicas": 2048,
+      "dt": 0.001,
+      "save_every": 1000,
+      "n_steps": 100000,
+      "temperature": 300.0,
+      "gamma": 1.0,
+      "init": "c7eq",
+      "frozen_label": ""
+     }
+    ],
+    "config_hash": [
+     "b5df05f59dd6",
+     "eb409ab14e4a"
+    ],
+    "param_hash": [
+     "6ffd00dc241f"
+    ],
+    "device": [
+     "cuda"
+    ],
+    "dtype": [
+     "float64"
+    ],
+    "files": [
+     {
+      "run_id": "prod_psi_b0_linear__linear_uniform__c7eq__N2048__T100000__ns16__3b2dc1cdf393",
+      "npz": "results/paper_campaign/alanine/prod_psi_b0_linear/raw/prod_psi_b0_linear__linear_uniform__c7eq__N2048__T100000__ns16__3b2dc1cdf393.npz",
+      "sha256": "5592d5fee073c6dbafb6d4d748b4ea4ffe6dccd065bd3200b48ae4e3ccf55072",
+      "seeds": [
+       9931000,
+       9931001,
+       9931002,
+       9931003,
+       9931004,
+       9931005,
+       9931006,
+       9931007,
+       9931008,
+       9931009,
+       9931010,
+       9931011,
+       9931012,
+       9931013,
+       9931014,
+       9931015
+      ]
+     },
+     {
+      "run_id": "prod_psi_b1_linear__linear_uniform__c7eq__N2048__T100000__ns16__e53d9c05fd63",
+      "npz": "results/paper_campaign/alanine/prod_psi_b1_linear/raw/prod_psi_b1_linear__linear_uniform__c7eq__N2048__T100000__ns16__e53d9c05fd63.npz",
+      "sha256": "6000fdaf733b6ffaf6d7bfb027d321caca41857262068849bbc7bc53f7b3474b",
+      "seeds": [
+       9931016,
+       9931017,
+       9931018,
+       9931019,
+       9931020,
+       9931021,
+       9931022,
+       9931023,
+       9931024,
+       9931025,
+       9931026,
+       9931027,
+       9931028,
+       9931029,
+       9931030,
+       9931031
+      ]
+     }
+    ]
+   },
+   "fr": {
+    "git": [
+     {
+      "commit": "2f624382aa129d1b8ebc0b39180e91bf34c3de95",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     },
+     {
+      "commit": "0aacd6c07ab7dd0b3bd1738365636b7179fbdfc3",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     }
+    ],
+    "knobs": [
+     {
+      "method": "fr_uniform",
+      "fr_rate": 0.007735200955769954,
+      "kde_bandwidth": 0.67,
+      "laplacian_scale": 1.0,
+      "smc_bins": 24,
+      "fr_every": 500,
+      "fr_start_steps": 0,
+      "fr_stop_steps": 0,
+      "max_event_fraction": 0.05,
+      "score_clip": 2.0,
+      "abf_warmup_steps": 5000,
+      "abf_estimator": "histogram",
+      "abf_min_count": 800.0,
+      "abf_hist_levels": 4,
+      "abf_force_clip": 200.0,
+      "abf_bandwidth": 0.08,
+      "lineage_reset_steps": 6000,
+      "kde_kernel": "images",
+      "n_replicas": 2048,
+      "dt": 0.001,
+      "save_every": 1000,
+      "n_steps": 100000,
+      "temperature": 300.0,
+      "gamma": 1.0,
+      "init": "c7eq",
+      "frozen_label": ""
+     }
+    ],
+    "config_hash": [
+     "d53aa9656c3d",
+     "8d8195e2becf"
+    ],
+    "param_hash": [
+     "6ffd00dc241f"
+    ],
+    "device": [
+     "cuda"
+    ],
+    "dtype": [
+     "float64"
+    ],
+    "files": [
+     {
+      "run_id": "prod_psi_b0_fr__fr_uniform__c7eq__N2048__T100000__ns16__7fb85eb5adcc",
+      "npz": "results/paper_campaign/alanine/prod_psi_b0_fr/raw/prod_psi_b0_fr__fr_uniform__c7eq__N2048__T100000__ns16__7fb85eb5adcc.npz",
+      "sha256": "e915e53341a4dd257bb3d699d969adfc45fab5d7215448feef7ea0ad446fd079",
+      "seeds": [
+       9931000,
+       9931001,
+       9931002,
+       9931003,
+       9931004,
+       9931005,
+       9931006,
+       9931007,
+       9931008,
+       9931009,
+       9931010,
+       9931011,
+       9931012,
+       9931013,
+       9931014,
+       9931015
+      ]
+     },
+     {
+      "run_id": "prod_psi_b1_fr__fr_uniform__c7eq__N2048__T100000__ns16__3fb9d7c22219",
+      "npz": "results/paper_campaign/alanine/prod_psi_b1_fr/raw/prod_psi_b1_fr__fr_uniform__c7eq__N2048__T100000__ns16__3fb9d7c22219.npz",
+      "sha256": "bf76800ccb09a39c5a2ba92ffa1c1c1aae4da6f811a15bb81614ab87e568f4b3",
+      "seeds": [
+       9931016,
+       9931017,
+       9931018,
+       9931019,
+       9931020,
+       9931021,
+       9931022,
+       9931023,
+       9931024,
+       9931025,
+       9931026,
+       9931027,
+       9931028,
+       9931029,
+       9931030,
+       9931031
+      ]
+     }
+    ]
+   },
+   "smc_fr": {
+    "git": [
+     {
+      "commit": "2f624382aa129d1b8ebc0b39180e91bf34c3de95",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     },
+     {
+      "commit": "7bd91862f2f8d13de9799e7a4cc0994ac30adf8c",
+      "branch": "paper-campaign-20261213",
+      "dirty": null,
+      "source": ".git files (no git binary)"
+     }
+    ],
+    "knobs": [
+     {
+      "method": "smc_uniform",
+      "fr_rate": 0.007735200955769954,
+      "kde_bandwidth": 0.15,
+      "laplacian_scale": 1.0,
+      "smc_bins": 24,
+      "fr_every": 500,
+      "fr_start_steps": 0,
+      "fr_stop_steps": 0,
+      "max_event_fraction": 0.05,
+      "score_clip": 2.0,
+      "abf_warmup_steps": 5000,
+      "abf_estimator": "histogram",
+      "abf_min_count": 800.0,
+      "abf_hist_levels": 4,
+      "abf_force_clip": 200.0,
+      "abf_bandwidth": 0.08,
+      "lineage_reset_steps": 6000,
+      "kde_kernel": "images",
+      "n_replicas": 2048,
+      "dt": 0.001,
+      "save_every": 1000,
+      "n_steps": 100000,
+      "temperature": 300.0,
+      "gamma": 1.0,
+      "init": "c7eq",
+      "frozen_label": ""
+     }
+    ],
+    "config_hash": [
+     "c671f34136fa",
+     "8fcc31bd84fe"
+    ],
+    "param_hash": [
+     "6ffd00dc241f"
+    ],
+    "device": [
+     "cuda"
+    ],
+    "dtype": [
+     "float64"
+    ],
+    "files": [
+     {
+      "run_id": "prod_psi_b0_smc__smc_uniform__c7eq__N2048__T100000__ns16__464472b12f0d",
+      "npz": "results/paper_campaign/alanine/prod_psi_b0_smc/raw/prod_psi_b0_smc__smc_uniform__c7eq__N2048__T100000__ns16__464472b12f0d.npz",
+      "sha256": "76e8bab260456343234abe5474abee913c13d20366771f5fdf2631bd9468ba7a",
+      "seeds": [
+       9931000,
+       9931001,
+       9931002,
+       9931003,
+       9931004,
+       9931005,
+       9931006,
+       9931007,
+       9931008,
+       9931009,
+       9931010,
+       9931011,
+       9931012,
+       9931013,
+       9931014,
+       9931015
+      ]
+     },
+     {
+      "run_id": "prod_psi_b1_smc__smc_uniform__c7eq__N2048__T100000__ns16__371acf8a8683",
+      "npz": "results/paper_campaign/alanine/prod_psi_b1_smc/raw/prod_psi_b1_smc__smc_uniform__c7eq__N2048__T100000__ns16__371acf8a8683.npz",
+      "sha256": "7583590c3baf32ca148f93f63128594cb590e387eef72949ae07e193ade722ce",
+      "seeds": [
+       9931016,
+       9931017,
+       9931018,
+       9931019,
+       9931020,
+       9931021,
+       9931022,
+       9931023,
+       9931024,
+       9931025,
+       9931026,
+       9931027,
+       9931028,
+       9931029,
+       9931030,
+       9931031
+      ]
+     }
+    ]
+   }
+  },
+  "reference": {
+   "path": "results/alanine/reference/reference.npz",
+   "sha256": "1615eb28a49bf60351a1cb7b92114ea27c149b00acc77c9dde780b6f6ff7298d",
+   "mean_force_path": "results/paper_campaign/alanine/reference/mean_force_ref.npz",
+   "mean_force_sha256": "b5fb911ae27a78941d91edff9387b8ff193c7d03aca81c4ca334a3bc341b528b",
+   "kind": "2-D umbrella / MBAR free energy (1-D: its marginal); mean force: campaign frozen-bias reference (mean_force_ref.npz)"
+  },
+  "exporter": {
+   "script": "scripts/paper_campaign/convergence.py export",
+   "commit": "92c56f04",
+   "data_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao",
+   "host": "x1001c0s0b0n0",
+   "cpu": "AMD EPYC 7713 64-Core Processor",
+   "procs": 16,
+   "pbs_job": "26484933.pbs101",
+   "python": "3.12.15",
+   "numpy": "2.5.4",
+   "mini": false,
+   "pool_wall_s": 53.73616147041321,
+   "started_utc": "2026-12-13T09:26:24Z"
+  },
+  "build": {
+   "script": "scripts/paper_campaign/convergence.py build",
+   "commit": "92c56f04610b22005d8b177827b4e6c94f94e0fa",
+   "utc": "2026-12-13T09:35:15Z"
+  },
+  "table1": "results/paper_campaign/analysis/prod/table1.json",
+  "table1_sha256": "db44f7628e92a2cf20fea4793c6473b9525425582a76a059dcd324c3a774727a"
+ },
+ "definitions": {
+  "e_F": "free-energy error per save: gateway / LTA / B2 the accepted scorers of metrics.errors (gateway RMS on the 151 eval nodes of [-1.5, 1.5] after centring; LTA RMS over 180 bins after removing the mean difference; B2 centred domain-RMS on [-2.5, 2.5]); alanine aligned L2 against the MBAR reference (calibrate_alanine._refs / summarise), equilibrium weight (8 kT mask) and, as e_F_u, uniform weight",
+  "e_Fp": "mean-force error per save: gateway / LTA / B2 the scorers' e_F' (gateway function-space RMS with the hard within-bin floor 0.0323; LTA RMS of Gamma - gamma_ref over 180 bins; B2 domain-RMS of Gamma - F'_ref including the piecewise-constant floor); alanine 1-D: the engine's bin mean force (= cumulative acc_fs / acc_cs), centred, against the centred campaign reference mean force (mean_force_ref.npz, frozen-bias runs, window [10, 100] ps), RMS with the normalised equilibrium weight; alanine 2-D: the spectral gradient of the PMF estimate (the applied, projected field) against the campaign 2-D reference bin mean force, vector RMS with the normalised equilibrium weight on the 8 kT mask (analyze_alanine_burnin.errors, with the campaign references)",
+  "e_xi": "e_xi(t) = ||p_t - u||_{L2(domain)} = sqrt(sum_k (c_k / (N w) - 1/|D|)^2 w), from the walkers' INSTANTANEOUS histogram c_k at the save (counts of the N current replicas on the K equal cells of width [area] w covering the domain D of measure |D|), against the UNIFORM density u = 1/|D| (the selection target of every method); the UROPS 2026 definition (deliverables/UROPS_2026/scripts/common.l2_to_uniform). Raw counts, no smoothing; ABF arms included (they do not select).",
+  "I_F": "(T - t0)^-1 int_t0^T e_F dt, trapezoid over the saves in the primary window (metrics.integrated / calibrate_alanine._integ): exactly the Table 1 statistic",
+  "statistics": "median and 25th / 75th percentiles ACROSS SEEDS of the per-seed error at every saved checkpoint (numpy percentile, linear interpolation); not confidence bounds",
+  "tv": "marginal diagnostic: total variation 0.5 sum_k |p_k - q_k| of the instantaneous walker histogram of xi on coarse cells against the uniform target (the selection target of every method): gateway, LTA 18 cells of 10 ABF bins, B2 12 cells of 10 bins (eqb_metrics.coarse_bins / tv_to_uniform; floor = exact E[TV] of N iid uniform draws, eqb_metrics.tv_floor); alanine 24 cells of ~15 deg (1-D) and 12 x 12 cells (2-D) (analyze_alanine_burnin.tv_uniform, floor by its normal approximation)",
+  "e_F_u": "alanine e_F with UNIFORM weight: 1-D on the reference's finite support, 2-D on the 8 kT mask (calibrate_alanine._refs: weights 'uniform8'); same alignment",
+  "phi_pos": "alanine: walker fraction with phi > 0 (phi run: marg_hist; psi run: joint_hist summed over psi; 2-D: marg_hist summed over psi); C7ax = the engine's basin_frac[..., 2]"
+ },
+ "units": {
+  "t": "ps",
+  "eF": "kJ/mol",
+  "eFp": "kJ/mol/rad",
+  "exi": "rad^-1/2"
+ },
+ "marginal": {
+  "type": "instantaneous replica histogram (raw counts of the N current walkers at the save; no smoothing, not interval-averaged)",
+  "cells": 97,
+  "cell_width": 0.06477510625958337,
+  "domain": "psi on the circle [-pi, pi), 97 equal bins",
+  "domain_measure": 6.283185307179586,
+  "u": 0.15915494309189535,
+  "N": 2048,
+  "source": "marg_hist (engine: counts / N stored as float32; reconstructed counts rint(p N) are integers to 0.0e+00 and sum to N)"
+ },
+ "floors": {
+  "exi": [
+   {
+    "value": 0.08637353736783387,
+    "label": "finite-N floor",
+    "kind": "finite-N multinomial floor: sqrt((1 - 1/K) / (N w)) = RMS of ||p_hat - u|| for N independent exactly-uniform walkers on the K equal cells (not a hard bound: a selection method that equalises occupancy can sit slightly below it)",
+    "N": 2048,
+    "K": 97,
+    "w": 0.06477510625958337,
+    "drawn": true
+   }
+  ],
+  "eF": [
+   {
+    "value": 0.26694894499848115,
+    "label": "reference noise",
+    "drawn": true,
+    "kind": "median over 200 bootstrap replicates of the reference of the aligned, equilibrium-weighted L2 between replicate and point estimate (the 1-D marginal of the 2-D MBAR reference, propagated replicate by replicate)",
+    "source": "deliverables/UROPS_2026_Alanine_CV/data/reference/reference_1d.json profiles.psi.eF_reference_noise_floor_median",
+    "same_reference_and_weight_as_campaign": true
+   }
+  ],
+  "eFp": [
+   {
+    "value": 0.028194031452579465,
+    "label": "reference noise",
+    "drawn": true,
+    "kind": "sqrt(sum_k w_k se_k^2): the campaign mean-force reference's standard error (mean_force_ref.npz, frozen-bias runs) with the normalised equilibrium weight of the e_F' read-out"
+   }
+  ]
+ },
+ "checks": {
+  "marg_hist_count_max_dev": 0.0,
+  "reference_1d_psi_F_max_dev_after_shift": 8.698654625929061e-16,
+  "reference_1d_psi_eq_weight_max_dev": 6.938893903907228e-18,
+  "reference_1d_psi_mask_equal": true
+ },
+ "time_grid": {
+  "n": 101,
+  "first": 0.0,
+  "last": 100.0,
+  "window": {
+   "t0": 1.0,
+   "T": 100.0,
+   "first_save_in_window": 1.0,
+   "last_save_in_window": 100.0,
+   "n_saves_in_window": 100,
+   "rule": "I_F = trapezoid of e_F over the saves with t0 <= t <= T, divided by (last - first save in that set) (metrics.integrated / calibrate_alanine._integ)"
+  },
+  "note": "every row is a checkpoint the engine saved (no interpolation, smoothing or thinning); the three panels and all arms share this grid"
+ },
+ "files": {
+  "eF": "results/paper_campaign/convergence/data/alanine_psi_eF.csv",
+  "eFp": "results/paper_campaign/convergence/data/alanine_psi_eFp.csv",
+  "exi": "results/paper_campaign/convergence/data/alanine_psi_exi.csv",
+  "eF_u": "results/paper_campaign/convergence/data_supplementary/alanine_psi_eF_u.csv",
+  "tv": "results/paper_campaign/convergence/data_supplementary/alanine_psi_tv.csv",
+  "phi_pos": "results/paper_campaign/convergence/data_supplementary/alanine_psi_phi_pos.csv"
+ },
+ "figures": [
+  "results/paper_campaign/convergence/figures/alanine_psi.pdf",
+  "results/paper_campaign/convergence/figures/alanine_psi.png"
+ ],
+ "reproduced_statistics": {
+  "arms": {
+   "abf": {
+    "n": 32,
+    "I_F_quartiles_from_csv": [
+     2.213739229286616,
+     2.218529581765152,
+     2.2229265800050504
+    ],
+    "e_F_T_quartiles_from_csv": [
+     2.147346675,
+     2.1514886185,
+     2.157130609
+    ],
+    "table1_I_F_quartiles": [
+     2.2137392292871034,
+     2.2185295817653112,
+     2.2229265800050024
+    ],
+    "table1_e_F_T_quartiles": [
+     2.147346674652595,
+     2.1514886184398883,
+     2.1571306089535174
+    ],
+    "max_rel_dev_I_F": 2.2026530765884072e-13,
+    "max_rel_dev_e_F_T": 1.6178347902868565e-10
+   },
+   "abf_w10": {
+    "n": 32,
+    "I_F_quartiles_from_csv": [
+     2.210770968219697,
+     2.2151848824722227,
+     2.2211781410467175
+    ],
+    "e_F_T_quartiles_from_csv": [
+     2.1536125035,
+     2.1590393050000003,
+     2.1624507765
+    ],
+    "table1_I_F_quartiles": [
+     2.2107709682005847,
+     2.21518488248938,
+     2.2211781410382234
+    ],
+    "table1_e_F_T_quartiles": [
+     2.1536125036944798,
+     2.1590393053564707,
+     2.1624507765042633
+    ],
+    "max_rel_dev_I_F": 8.645068891904806e-12,
+    "max_rel_dev_e_F_T": 1.6510603019697679e-10
+   },
+   "diffusion": {
+    "n": 32,
+    "I_F_quartiles_from_csv": [
+     2.215297259834596,
+     2.2183451898106057,
+     2.2231811277727274
+    ],
+    "e_F_T_quartiles_from_csv": [
+     2.149361374,
+     2.1543655250000002,
+     2.15788773525
+    ],
+    "table1_I_F_quartiles": [
+     2.2152972598367944,
+     2.2183451898111626,
+     2.2231811277740645
+    ],
+    "table1_e_F_T_quartiles": [
+     2.1493613738397723,
+     2.1543655252504803,
+     2.157887735210518
+    ],
+    "max_rel_dev_I_F": 9.92300955998907e-13,
+    "max_rel_dev_e_F_T": 1.162662873060124e-10
+   },
+   "linear": {
+    "n": 32,
+    "I_F_quartiles_from_csv": [
+     2.215613812373737,
+     2.220881447762626,
+     2.2247213813813134
+    ],
+    "e_F_T_quartiles_from_csv": [
+     2.152953008,
+     2.1576395245,
+     2.161054484
+    ],
+    "table1_I_F_quartiles": [
+     2.2156138123654885,
+     2.2208814477557497,
+     2.2247213813421154
+    ],
+    "table1_e_F_T_quartiles": [
+     2.1529530082226165,
+     2.157639524118541,
+     2.1610544837007044
+    ],
+    "max_rel_dev_I_F": 1.7619275170978276e-11,
+    "max_rel_dev_e_F_T": 1.7679452949933124e-10
+   },
+   "fr": {
+    "n": 32,
+    "I_F_quartiles_from_csv": [
+     2.214803308900252,
+     2.220063350282828,
+     2.22444423538005
+    ],
+    "e_F_T_quartiles_from_csv": [
+     2.149415546,
+     2.154498256,
+     2.15705786775
+    ],
+    "table1_I_F_quartiles": [
+     2.2148033089273333,
+     2.2200633502722456,
+     2.2244442353908838
+    ],
+    "table1_e_F_T_quartiles": [
+     2.149415545874757,
+     2.1544982560394157,
+     2.15705786774574
+    ],
+    "max_rel_dev_I_F": 1.2227473241491823e-11,
+    "max_rel_dev_e_F_T": 5.826857048182993e-11
+   },
+   "smc_fr": {
+    "n": 32,
+    "I_F_quartiles_from_csv": [
+     2.214285343450758,
+     2.2197567812550503,
+     2.2245146117550503
+    ],
+    "e_F_T_quartiles_from_csv": [
+     2.1506846255000003,
+     2.1541895425,
+     2.15973757375
+    ],
+    "table1_I_F_quartiles": [
+     2.214285343419902,
+     2.219756781281225,
+     2.224514611756887
+    ],
+    "table1_e_F_T_quartiles": [
+     2.1506846257748107,
+     2.1541895425541218,
+     2.1597375738724676
+    ],
+    "max_rel_dev_I_F": 1.3934862767928695e-11,
+    "max_rel_dev_e_F_T": 1.2777810068828302e-10
+   }
+  },
+  "family1": [
+   {
+    "method": "fr",
+    "median_G_from_csv": -0.00023738895957455637,
+    "table1_median_G": -0.0002373889520742968,
+    "table1_ci": [
+     -0.0011539784716028997,
+     0.001508120215736217
+    ],
+    "wins": 17,
+    "n": 32,
+    "verdict": "unresolved",
+    "abs_dev": 7.500259555136626e-12
+   },
+   {
+    "method": "linear",
+    "median_G_from_csv": 0.0005397015510818376,
+    "table1_median_G": 0.0005397015572237526,
+    "table1_ci": [
+     -0.000182223548849419,
+     0.001843976868020881
+    ],
+    "wins": 13,
+    "n": 32,
+    "verdict": "unresolved",
+    "abs_dev": 6.1419149930894146e-12
+   },
+   {
+    "method": "diffusion",
+    "median_G_from_csv": 0.0001754370976583061,
+    "table1_median_G": 0.00017543710484243142,
+    "table1_ci": [
+     -0.0007411211149282078,
+     0.0012288428829766431
+    ],
+    "wins": 14,
+    "n": 32,
+    "verdict": "unresolved",
+    "abs_dev": 7.184125310703143e-12
+   },
+   {
+    "method": "smc_fr",
+    "median_G_from_csv": 3.077691401247659e-05,
+    "table1_median_G": 3.077691103000864e-05,
+    "table1_ci": [
+     -0.001370625862575831,
+     0.0016163331851597807
+    ],
+    "wins": 16,
+    "n": 32,
+    "verdict": "unresolved",
+    "abs_dev": 2.9824679509925234e-12
+   }
+  ]
+ },
+ "crossing_levels": {
+  "levels": [
+   [
+    "loose",
+    4.3029772368797765
+   ],
+   [
+    "mid",
+    2.6893607730498603
+   ],
+   [
+    "strict",
+    2.1514886184398883
+   ]
+  ],
+  "rule": "multiples 2, 1.25, 1 of ABF's Table 1 median e_F(T) = 2.151 (rule fixed before reading the curves)",
+  "crossings": {
+   "abf": {
+    "loose": {
+     "level": 4.3029772368797765,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "mid": {
+     "level": 2.6893607730498603,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "strict": {
+     "level": 2.1514886184398883,
+     "first_t": 0.0,
+     "persistent_t": "inf"
+    }
+   },
+   "abf_w10": {
+    "loose": {
+     "level": 4.3029772368797765,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "mid": {
+     "level": 2.6893607730498603,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "strict": {
+     "level": 2.1514886184398883,
+     "first_t": 0.0,
+     "persistent_t": "inf"
+    }
+   },
+   "diffusion": {
+    "loose": {
+     "level": 4.3029772368797765,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "mid": {
+     "level": 2.6893607730498603,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "strict": {
+     "level": 2.1514886184398883,
+     "first_t": 0.0,
+     "persistent_t": "inf"
+    }
+   },
+   "linear": {
+    "loose": {
+     "level": 4.3029772368797765,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "mid": {
+     "level": 2.6893607730498603,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "strict": {
+     "level": 2.1514886184398883,
+     "first_t": 0.0,
+     "persistent_t": "inf"
+    }
+   },
+   "fr": {
+    "loose": {
+     "level": 4.3029772368797765,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "mid": {
+     "level": 2.6893607730498603,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "strict": {
+     "level": 2.1514886184398883,
+     "first_t": 0.0,
+     "persistent_t": "inf"
+    }
+   },
+   "smc_fr": {
+    "loose": {
+     "level": 4.3029772368797765,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "mid": {
+     "level": 2.6893607730498603,
+     "first_t": 0.0,
+     "persistent_t": 0.0
+    },
+    "strict": {
+     "level": 2.1514886184398883,
+     "first_t": 0.0,
+     "persistent_t": "inf"
+    }
+   }
+  }
+ },
+ "checkpoints": {
+  "indices": [
+   1,
+   10,
+   25,
+   50,
+   100
+  ],
+  "values": {
+   "eF": {
+    "abf": [
+     {
+      "t": 1.0,
+      "median": 1.94277757,
+      "q25": 1.878048303,
+      "q75": 2.054386045
+     },
+     {
+      "t": 10.0,
+      "median": 2.358782012,
+      "q25": 2.346110834,
+      "q75": 2.37974106
+     },
+     {
+      "t": 25.0,
+      "median": 2.242685563,
+      "q25": 2.235798632,
+      "q75": 2.245373786
+     },
+     {
+      "t": 50.0,
+      "median": 2.193460901,
+      "q25": 2.190104282,
+      "q75": 2.198092477
+     },
+     {
+      "t": 100.0,
+      "median": 2.151488619,
+      "q25": 2.147346675,
+      "q75": 2.157130609
+     }
+    ],
+    "abf_w10": [
+     {
+      "t": 1.0,
+      "median": 1.848965881,
+      "q25": 1.764870851,
+      "q75": 1.888419838
+     },
+     {
+      "t": 10.0,
+      "median": 2.344958786,
+      "q25": 2.339559395,
+      "q75": 2.355476184
+     },
+     {
+      "t": 25.0,
+      "median": 2.250930035,
+      "q25": 2.242657463,
+      "q75": 2.255616394
+     },
+     {
+      "t": 50.0,
+      "median": 2.202907521,
+      "q25": 2.199075848,
+      "q75": 2.206574613
+     },
+     {
+      "t": 100.0,
+      "median": 2.159039305,
+      "q25": 2.153612504,
+      "q75": 2.162450777
+     }
+    ],
+    "diffusion": [
+     {
+      "t": 1.0,
+      "median": 1.941925136,
+      "q25": 1.877887494,
+      "q75": 2.054355097
+     },
+     {
+      "t": 10.0,
+      "median": 2.355454971,
+      "q25": 2.34560508,
+      "q75": 2.376269906
+     },
+     {
+      "t": 25.0,
+      "median": 2.241911031,
+      "q25": 2.237145364,
+      "q75": 2.249628808
+     },
+     {
+      "t": 50.0,
+      "median": 2.195587041,
+      "q25": 2.190398091,
+      "q75": 2.199274966
+     },
+     {
+      "t": 100.0,
+      "median": 2.154365525,
+      "q25": 2.149361374,
+      "q75": 2.157887735
+     }
+    ],
+    "linear": [
+     {
+      "t": 1.0,
+      "median": 1.943465971,
+      "q25": 1.877712868,
+      "q75": 2.07113509
+     },
+     {
+      "t": 10.0,
+      "median": 2.358074656,
+      "q25": 2.341076155,
+      "q75": 2.372171968
+     },
+     {
+      "t": 25.0,
+      "median": 2.241002333,
+      "q25": 2.237512621,
+      "q75": 2.246693233
+     },
+     {
+      "t": 50.0,
+      "median": 2.197929832,
+      "q25": 2.192887765,
+      "q75": 2.200925987
+     },
+     {
+      "t": 100.0,
+      "median": 2.157639524,
+      "q25": 2.152953008,
+      "q75": 2.161054484
+     }
+    ],
+    "fr": [
+     {
+      "t": 1.0,
+      "median": 1.941918376,
+      "q25": 1.873294143,
+      "q75": 2.054352659
+     },
+     {
+      "t": 10.0,
+      "median": 2.357907826,
+      "q25": 2.344132489,
+      "q75": 2.373908807
+     },
+     {
+      "t": 25.0,
+      "median": 2.245260868,
+      "q25": 2.235849599,
+      "q75": 2.249984835
+     },
+     {
+      "t": 50.0,
+      "median": 2.197130215,
+      "q25": 2.191536798,
+      "q75": 2.19885697
+     },
+     {
+      "t": 100.0,
+      "median": 2.154498256,
+      "q25": 2.149415546,
+      "q75": 2.157057868
+     }
+    ],
+    "smc_fr": [
+     {
+      "t": 1.0,
+      "median": 1.942763481,
+      "q25": 1.878332135,
+      "q75": 2.053583321
+     },
+     {
+      "t": 10.0,
+      "median": 2.355410444,
+      "q25": 2.343989426,
+      "q75": 2.366900302
+     },
+     {
+      "t": 25.0,
+      "median": 2.241212442,
+      "q25": 2.236257954,
+      "q75": 2.248726305
+     },
+     {
+      "t": 50.0,
+      "median": 2.195065756,
+      "q25": 2.191179529,
+      "q75": 2.200148956
+     },
+     {
+      "t": 100.0,
+      "median": 2.154189543,
+      "q25": 2.150684626,
+      "q75": 2.159737574
+     }
+    ]
+   },
+   "eFp": {
+    "abf": [
+     {
+      "t": 1.0,
+      "median": 3.399190626,
+      "q25": 3.247284775,
+      "q75": 3.602861119
+     },
+     {
+      "t": 10.0,
+      "median": 3.893380201,
+      "q25": 3.87655019,
+      "q75": 3.907173783
+     },
+     {
+      "t": 25.0,
+      "median": 3.641894944,
+      "q25": 3.630039281,
+      "q75": 3.648010448
+     },
+     {
+      "t": 50.0,
+      "median": 3.529088446,
+      "q25": 3.520402041,
+      "q75": 3.539598944
+     },
+     {
+      "t": 100.0,
+      "median": 3.430460144,
+      "q25": 3.417490221,
+      "q75": 3.440255752
+     }
+    ],
+    "abf_w10": [
+     {
+      "t": 1.0,
+      "median": 3.20917404,
+      "q25": 3.031604727,
+      "q75": 3.404025017
+     },
+     {
+      "t": 10.0,
+      "median": 3.893181572,
+      "q25": 3.854649804,
+      "q75": 3.920368321
+     },
+     {
+      "t": 25.0,
+      "median": 3.677626658,
+      "q25": 3.667304043,
+      "q75": 3.686519573
+     },
+     {
+      "t": 50.0,
+      "median": 3.552262259,
+      "q25": 3.545034463,
+      "q75": 3.562488324
+     },
+     {
+      "t": 100.0,
+      "median": 3.442652253,
+      "q25": 3.434069464,
+      "q75": 3.453079364
+     }
+    ],
+    "diffusion": [
+     {
+      "t": 1.0,
+      "median": 3.404976391,
+      "q25": 3.245771877,
+      "q75": 3.608872288
+     },
+     {
+      "t": 10.0,
+      "median": 3.883615586,
+      "q25": 3.870320658,
+      "q75": 3.895894021
+     },
+     {
+      "t": 25.0,
+      "median": 3.643310114,
+      "q25": 3.631456788,
+      "q75": 3.655969237
+     },
+     {
+      "t": 50.0,
+      "median": 3.538082882,
+      "q25": 3.518238349,
+      "q75": 3.543373071
+     },
+     {
+      "t": 100.0,
+      "median": 3.434549066,
+      "q25": 3.421885759,
+      "q75": 3.439442965
+     }
+    ],
+    "linear": [
+     {
+      "t": 1.0,
+      "median": 3.399704252,
+      "q25": 3.24144735,
+      "q75": 3.610173125
+     },
+     {
+      "t": 10.0,
+      "median": 3.883360392,
+      "q25": 3.862598394,
+      "q75": 3.905549257
+     },
+     {
+      "t": 25.0,
+      "median": 3.644119595,
+      "q25": 3.637368702,
+      "q75": 3.656039637
+     },
+     {
+      "t": 50.0,
+      "median": 3.539711646,
+      "q25": 3.533275278,
+      "q75": 3.545079004
+     },
+     {
+      "t": 100.0,
+      "median": 3.439063068,
+      "q25": 3.432726773,
+      "q75": 3.443471035
+     }
+    ],
+    "fr": [
+     {
+      "t": 1.0,
+      "median": 3.399170435,
+      "q25": 3.245766224,
+      "q75": 3.60633769
+     },
+     {
+      "t": 10.0,
+      "median": 3.88375835,
+      "q25": 3.874713486,
+      "q75": 3.897547955
+     },
+     {
+      "t": 25.0,
+      "median": 3.644945875,
+      "q25": 3.635564145,
+      "q75": 3.65941061
+     },
+     {
+      "t": 50.0,
+      "median": 3.535634964,
+      "q25": 3.524815586,
+      "q75": 3.540273191
+     },
+     {
+      "t": 100.0,
+      "median": 3.432319898,
+      "q25": 3.422367961,
+      "q75": 3.439447864
+     }
+    ],
+    "smc_fr": [
+     {
+      "t": 1.0,
+      "median": 3.42564089,
+      "q25": 3.24760028,
+      "q75": 3.606930982
+     },
+     {
+      "t": 10.0,
+      "median": 3.884784042,
+      "q25": 3.867883483,
+      "q75": 3.89551811
+     },
+     {
+      "t": 25.0,
+      "median": 3.636155528,
+      "q25": 3.62910373,
+      "q75": 3.645726807
+     },
+     {
+      "t": 50.0,
+      "median": 3.537080155,
+      "q25": 3.518465449,
+      "q75": 3.544299425
+     },
+     {
+      "t": 100.0,
+      "median": 3.434605752,
+      "q25": 3.423641943,
+      "q75": 3.447332303
+     }
+    ]
+   },
+   "exi": {
+    "abf": [
+     {
+      "t": 1.0,
+      "median": 0.4772822854,
+      "q25": 0.4726066016,
+      "q75": 0.4822727493
+     },
+     {
+      "t": 10.0,
+      "median": 0.1263949118,
+      "q25": 0.1180977175,
+      "q75": 0.1346119549
+     },
+     {
+      "t": 25.0,
+      "median": 0.1179322297,
+      "q25": 0.1093934298,
+      "q75": 0.1218030717
+     },
+     {
+      "t": 50.0,
+      "median": 0.09651293587,
+      "q25": 0.08985860397,
+      "q75": 0.101368521
+     },
+     {
+      "t": 100.0,
+      "median": 0.09905454381,
+      "q25": 0.09491803918,
+      "q75": 0.1038438477
+     }
+    ],
+    "abf_w10": [
+     {
+      "t": 1.0,
+      "median": 0.4954264992,
+      "q25": 0.4898528278,
+      "q75": 0.5008811953
+     },
+     {
+      "t": 10.0,
+      "median": 0.1211511125,
+      "q25": 0.1160861243,
+      "q75": 0.1250238702
+     },
+     {
+      "t": 25.0,
+      "median": 0.1100726678,
+      "q25": 0.1076552219,
+      "q75": 0.1127392104
+     },
+     {
+      "t": 50.0,
+      "median": 0.0960553828,
+      "q25": 0.09319631625,
+      "q75": 0.0996181912
+     },
+     {
+      "t": 100.0,
+      "median": 0.09751931205,
+      "q25": 0.09541952552,
+      "q75": 0.1012688997
+     }
+    ],
+    "diffusion": [
+     {
+      "t": 1.0,
+      "median": 0.4772513042,
+      "q25": 0.4724545515,
+      "q75": 0.482141098
+     },
+     {
+      "t": 10.0,
+      "median": 0.1265603495,
+      "q25": 0.1225038471,
+      "q75": 0.1342446973
+     },
+     {
+      "t": 25.0,
+      "median": 0.11297643,
+      "q25": 0.1094437948,
+      "q75": 0.1201067144
+     },
+     {
+      "t": 50.0,
+      "median": 0.09250135005,
+      "q25": 0.08942491839,
+      "q75": 0.0957867266
+     },
+     {
+      "t": 100.0,
+      "median": 0.100397986,
+      "q25": 0.09459713193,
+      "q75": 0.1052606759
+     }
+    ],
+    "linear": [
+     {
+      "t": 1.0,
+      "median": 0.4762168956,
+      "q25": 0.4708295414,
+      "q75": 0.4805118628
+     },
+     {
+      "t": 10.0,
+      "median": 0.1250960561,
+      "q25": 0.1218467075,
+      "q75": 0.1332721823
+     },
+     {
+      "t": 25.0,
+      "median": 0.1157921222,
+      "q25": 0.1126086605,
+      "q75": 0.1187739943
+     },
+     {
+      "t": 50.0,
+      "median": 0.09425556231,
+      "q25": 0.089087082,
+      "q75": 0.09734936397
+     },
+     {
+      "t": 100.0,
+      "median": 0.09588202726,
+      "q25": 0.09159298231,
+      "q75": 0.1015230026
+     }
+    ],
+    "fr": [
+     {
+      "t": 1.0,
+      "median": 0.477255157,
+      "q25": 0.4722210094,
+      "q75": 0.4819521144
+     },
+     {
+      "t": 10.0,
+      "median": 0.1271842022,
+      "q25": 0.1198072116,
+      "q75": 0.1359242932
+     },
+     {
+      "t": 25.0,
+      "median": 0.1174178896,
+      "q25": 0.1108988564,
+      "q75": 0.1220444702
+     },
+     {
+      "t": 50.0,
+      "median": 0.0930734147,
+      "q25": 0.0887757494,
+      "q75": 0.09686317478
+     },
+     {
+      "t": 100.0,
+      "median": 0.09670459098,
+      "q25": 0.09122018144,
+      "q75": 0.1004294635
+     }
+    ],
+    "smc_fr": [
+     {
+      "t": 1.0,
+      "median": 0.4763985062,
+      "q25": 0.4725085947,
+      "q75": 0.4816329089
+     },
+     {
+      "t": 10.0,
+      "median": 0.1249797206,
+      "q25": 0.1200147722,
+      "q75": 0.1342791439
+     },
+     {
+      "t": 25.0,
+      "median": 0.1133993624,
+      "q25": 0.1078004421,
+      "q75": 0.1188975249
+     },
+     {
+      "t": 50.0,
+      "median": 0.0918437914,
+      "q25": 0.08994048904,
+      "q75": 0.09476280137
+     },
+     {
+      "t": 100.0,
+      "median": 0.09894334058,
+      "q25": 0.09547816542,
+      "q75": 0.1020641151
+     }
+    ]
+   }
+  }
+ }
+}
