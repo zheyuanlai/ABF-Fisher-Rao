@@ -1,0 +1,7703 @@
+{
+ "fastest": {
+  "abf": {
+   "1024": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.3782780504622374e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.13782780504622374
+   },
+   "128": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.8971289459462545e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.18971289459462545
+   },
+   "16": {
+    "impl": "parallel",
+    "s_per_walker_step": 4.3380489654888757e-07,
+    "threads": 8,
+    "us_per_walker_step": 0.4338048965488876
+   },
+   "2048": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.3417835657492107e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.13417835657492105
+   },
+   "256": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.6663173531696883e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.16663173531696884
+   },
+   "32": {
+    "impl": "parallel",
+    "s_per_walker_step": 3.3155597041059084e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.3315559704105908
+   },
+   "512": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.481519045872422e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.1481519045872422
+   },
+   "64": {
+    "impl": "parallel",
+    "s_per_walker_step": 2.3651917539003382e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.2365191753900338
+   }
+  },
+  "fr": {
+   "1024": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.5673219319675505e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.15673219319675505
+   },
+   "128": {
+    "impl": "parallel",
+    "s_per_walker_step": 2.14393120669835e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.21439312066983499
+   },
+   "16": {
+    "impl": "parallel",
+    "s_per_walker_step": 4.96125338023982e-07,
+    "threads": 8,
+    "us_per_walker_step": 0.49612533802398195
+   },
+   "2048": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.453181374320896e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.1453181374320896
+   },
+   "256": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.8599611816322674e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.18599611816322675
+   },
+   "32": {
+    "impl": "parallel",
+    "s_per_walker_step": 3.699321957356005e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.36993219573560054
+   },
+   "512": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.6551128336459443e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.16551128336459442
+   },
+   "64": {
+    "impl": "parallel",
+    "s_per_walker_step": 2.6473128179986814e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.26473128179986816
+   }
+  },
+  "laplacian": {
+   "1024": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.5628527539017037e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.15628527539017037
+   },
+   "128": {
+    "impl": "parallel",
+    "s_per_walker_step": 2.2140026321721963e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.22140026321721962
+   },
+   "16": {
+    "impl": "parallel",
+    "s_per_walker_step": 5.013043177730954e-07,
+    "threads": 8,
+    "us_per_walker_step": 0.5013043177730954
+   },
+   "2048": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.491501507795571e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.14915015077955712
+   },
+   "256": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.914531890975013e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.1914531890975013
+   },
+   "32": {
+    "impl": "parallel",
+    "s_per_walker_step": 3.790632526374793e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.3790632526374793
+   },
+   "512": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.6854470979599986e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.16854470979599986
+   },
+   "64": {
+    "impl": "parallel",
+    "s_per_walker_step": 2.6843823704515067e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.2684382370451507
+   }
+  },
+  "linear": {
+   "1024": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.5490704964046625e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.15490704964046625
+   },
+   "128": {
+    "impl": "parallel",
+    "s_per_walker_step": 2.2111222454365512e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.22111222454365512
+   },
+   "16": {
+    "impl": "parallel",
+    "s_per_walker_step": 5.103653817059239e-07,
+    "threads": 8,
+    "us_per_walker_step": 0.5103653817059239
+   },
+   "2048": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.483352675450078e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.1483352675450078
+   },
+   "256": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.881068523440869e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.18810685234408692
+   },
+   "32": {
+    "impl": "parallel",
+    "s_per_walker_step": 3.9316950153155024e-07,
+    "threads": 8,
+    "us_per_walker_step": 0.3931695015315502
+   },
+   "512": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.6792137906804783e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.16792137906804783
+   },
+   "64": {
+    "impl": "parallel",
+    "s_per_walker_step": 2.7123657841912065e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.27123657841912063
+   }
+  },
+  "smc": {
+   "1024": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.4326709498770167e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.14326709498770168
+   },
+   "128": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.94724956512952e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.194724956512952
+   },
+   "16": {
+    "impl": "parallel",
+    "s_per_walker_step": 4.522075172189943e-07,
+    "threads": 8,
+    "us_per_walker_step": 0.4522075172189943
+   },
+   "2048": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.3724140055349683e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.13724140055349682
+   },
+   "256": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.7178428707893546e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.17178428707893545
+   },
+   "32": {
+    "impl": "parallel",
+    "s_per_walker_step": 3.572495805656217e-07,
+    "threads": 8,
+    "us_per_walker_step": 0.3572495805656217
+   },
+   "512": {
+    "impl": "parallel",
+    "s_per_walker_step": 1.529728704099398e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.1529728704099398
+   },
+   "64": {
+    "impl": "parallel",
+    "s_per_walker_step": 2.4223203495997345e-07,
+    "threads": 16,
+    "us_per_walker_step": 0.24223203495997345
+   }
+  }
+ },
+ "flagged_doc": "bench windows are not replicated: windows whose verdict is neither uncontended nor short, kept in the median of the repeats",
+ "flagged_seeds": 0,
+ "generated_utc": "2026-12-13T07:02:09Z",
+ "n_windows": 720,
+ "rule": "fastest = smallest median wall per walker-step over the repeats; within 3 % of the best is tied, ties go to fewer cores (serial = 1 core, wins a tie with parallel t = 1)",
+ "system": "lta",
+ "table": [
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.0783676516278623e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.4230626116041094,
+    "dynamics_s": 61.658931345678866,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002466228324919939,
+    "selection_s": 0.0,
+    "sync_s": 2.326531595084816
+   },
+   "us_per_walker_step": 2.0783676516278624,
+   "us_per_walker_step_all": [
+    2.0783676516278624,
+    2.10235346777381,
+    2.0496461228503904
+   ],
+   "wall_s_median": 64.51407120609656
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.1076758820005732e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.5031739838887006,
+    "dynamics_s": 30.51981735980371,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00020018569193780422,
+    "selection_s": 0.0,
+    "sync_s": 3.165272503567394
+   },
+   "us_per_walker_step": 1.1076758820005732,
+   "us_per_walker_step_all": [
+    1.1076758820005732,
+    1.0942871084315207,
+    1.1200439207035136
+   ],
+   "wall_s_median": 34.3819789099507
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 6.445900118516571e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.5213589298073202,
+    "dynamics_s": 15.399306085688295,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00019971723668277264,
+    "selection_s": 0.0,
+    "sync_s": 3.9335719793161843
+   },
+   "us_per_walker_step": 0.6445900118516571,
+   "us_per_walker_step_all": [
+    0.6447199757834217,
+    0.6403976945610642,
+    0.6445900118516571
+   ],
+   "wall_s_median": 20.008219343959354
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 4.3380489654888757e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.5557527643395588,
+    "dynamics_s": 7.779442380458931,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00020446325652301311,
+    "selection_s": 0.0,
+    "sync_s": 4.935114016465377
+   },
+   "us_per_walker_step": 0.4338048965488876,
+   "us_per_walker_step_all": [
+    0.4338048965488876,
+    0.429100765787401,
+    0.434338571127076
+   ],
+   "wall_s_median": 13.464882227941416
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.543644878912346e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 1.247340519214049,
+    "dynamics_s": 4.202078256181267,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00021388963796198368,
+    "selection_s": 0.0,
+    "sync_s": 11.772396099542675
+   },
+   "us_per_walker_step": 0.5543644878912346,
+   "us_per_walker_step_all": [
+    0.5526434534507036,
+    0.5732602400712494,
+    0.5543644878912346
+   ],
+   "wall_s_median": 17.208469233009964
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.667029794108051e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6670297941080512,
+   "us_per_walker_step_all": [
+    1.6670297941080512,
+    1.6560981857765,
+    1.6866412103847022
+   ],
+   "wall_s_median": 51.80704412795603
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.0047086872068576e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3550984328612685,
+    "dynamics_s": 61.229786041541956,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00025633303448557854,
+    "selection_s": 0.0,
+    "sync_s": 1.2097891755402088
+   },
+   "us_per_walker_step": 2.0047086872068576,
+   "us_per_walker_step_all": [
+    2.00529020266913,
+    2.0047086872068576,
+    1.9971015006528128
+   ],
+   "wall_s_median": 62.873910177033395
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0435230357757063e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3977231568424031,
+    "dynamics_s": 30.5613462854526,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00023159896954894066,
+    "selection_s": 0.0,
+    "sync_s": 1.7995385722024366
+   },
+   "us_per_walker_step": 1.0435230357757064,
+   "us_per_walker_step_all": [
+    1.0435230357757064,
+    1.0576004496101632,
+    1.0425495851904998
+   ],
+   "wall_s_median": 32.733159895054996
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.721838972325107e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.40437804034445435,
+    "dynamics_s": 15.464568714640336,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0001941912341862917,
+    "selection_s": 0.0,
+    "sync_s": 2.0049381865828764
+   },
+   "us_per_walker_step": 0.5721838972325107,
+   "us_per_walker_step_all": [
+    0.579978674185592,
+    0.5705990572929901,
+    0.5721838972325107
+   ],
+   "wall_s_median": 17.943554755998775
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.482826725265416e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.42651127791032195,
+    "dynamics_s": 7.785581005489803,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0001759856240823865,
+    "selection_s": 0.0,
+    "sync_s": 2.645784557709703
+   },
+   "us_per_walker_step": 0.3482826725265416,
+   "us_per_walker_step_all": [
+    0.3463986652983901,
+    0.35148307239675586,
+    0.3482826725265416
+   ],
+   "wall_s_median": 10.921862712013535
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.3155597041059084e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.7676278429571539,
+    "dynamics_s": 4.036513768398436,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00020945037249475718,
+    "selection_s": 0.0,
+    "sync_s": 5.42338159456267
+   },
+   "us_per_walker_step": 0.3315559704105908,
+   "us_per_walker_step_all": [
+    0.3336908540366797,
+    0.3253203389628349,
+    0.3315559704105908
+   ],
+   "wall_s_median": 10.397755306912586
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6649577106439514e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6649577106439513,
+   "us_per_walker_step_all": [
+    1.6245120898436956,
+    1.673708847264758,
+    1.6649577106439513
+   ],
+   "wall_s_median": 52.25454792997334
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9987467379223745e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3201239010086283,
+    "dynamics_s": 62.971975586144254,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00023351679556071758,
+    "selection_s": 0.0,
+    "sync_s": 0.6357673433376476
+   },
+   "us_per_walker_step": 1.9987467379223745,
+   "us_per_walker_step_all": [
+    1.9987467379223745,
+    1.931025507455312,
+    2.01747419273867
+   ],
+   "wall_s_median": 63.966726972023025
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0116552472974642e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3387619564309716,
+    "dynamics_s": 30.993513745313976,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00019966752734035254,
+    "selection_s": 0.0,
+    "sync_s": 1.0126765178865753
+   },
+   "us_per_walker_step": 1.0116552472974643,
+   "us_per_walker_step_all": [
+    1.0059918485656756,
+    1.0116552472974643,
+    1.0215161684565526
+   ],
+   "wall_s_median": 32.40894548292272
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.374532612942554e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3493551112478599,
+    "dynamics_s": 15.722103732579853,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00017652998212724924,
+    "selection_s": 0.0,
+    "sync_s": 1.0782245946465991
+   },
+   "us_per_walker_step": 0.5374532612942554,
+   "us_per_walker_step_all": [
+    0.5419860319648251,
+    0.5313854143537355,
+    0.5374532612942554
+   ],
+   "wall_s_median": 17.19964293402154
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.024503539071096e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.3675436283228919,
+    "dynamics_s": 7.9445636082673445,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00019141705706715584,
+    "selection_s": 0.0,
+    "sync_s": 1.3336749496520497
+   },
+   "us_per_walker_step": 0.30245035390710956,
+   "us_per_walker_step_all": [
+    0.30245035390710956,
+    0.3037917940749443,
+    0.29981261829637634
+   ],
+   "wall_s_median": 9.677545434096828
+  },
+  {
+   "N": 64,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 2.3651917539003382e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.4932365865679458,
+    "dynamics_s": 4.041516982935718,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002408995060250163,
+    "selection_s": 0.0,
+    "sync_s": 2.966630953262211
+   },
+   "us_per_walker_step": 0.2365191753900338,
+   "us_per_walker_step_all": [
+    0.23789455218169073,
+    0.23108905644827854,
+    0.2365191753900338
+   ],
+   "wall_s_median": 7.569072113954462
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6348813272126486e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6348813272126486,
+   "us_per_walker_step_all": [
+    1.6348813272126486,
+    1.633417835872327,
+    1.6514685290038262
+   ],
+   "wall_s_median": 52.42533088999335
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9505753083990383e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.34293718729168177,
+    "dynamics_s": 64.07158156763762,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00023680157028138638,
+    "selection_s": 0.0,
+    "sync_s": 0.3355424338951707
+   },
+   "us_per_walker_step": 1.9505753083990383,
+   "us_per_walker_step_all": [
+    1.9505753083990383,
+    1.9525236751633201,
+    1.9387973766924915
+   ],
+   "wall_s_median": 64.769104783074
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0039889017586272e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3613430452533066,
+    "dynamics_s": 32.42998775403248,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00020574289374053478,
+    "selection_s": 0.0,
+    "sync_s": 0.6216703727259301
+   },
+   "us_per_walker_step": 1.0039889017586272,
+   "us_per_walker_step_all": [
+    1.0143132717416847,
+    1.0039889017586272,
+    0.9939536649729537
+   ],
+   "wall_s_median": 33.420125956996344
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.15598786978444e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.35285762848798186,
+    "dynamics_s": 16.10684122654493,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0001754281111061573,
+    "selection_s": 0.0,
+    "sync_s": 0.567732443130808
+   },
+   "us_per_walker_step": 0.515598786978444,
+   "us_per_walker_step_all": [
+    0.515598786978444,
+    0.5117258633807372,
+    0.5212488817695278
+   ],
+   "wall_s_median": 17.045235245954245
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.802827221330517e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.3603917785221711,
+    "dynamics_s": 8.234706705101416,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00017354986630380154,
+    "selection_s": 0.0,
+    "sync_s": 0.7212510516983457
+   },
+   "us_per_walker_step": 0.2802827221330517,
+   "us_per_walker_step_all": [
+    0.2802827221330517,
+    0.2838483498673365,
+    0.2790549087232345
+   ],
+   "wall_s_median": 9.325870926957577
+  },
+  {
+   "N": 128,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.8971289459462545e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.48587486904580146,
+    "dynamics_s": 4.1702608008126845,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00016984029207378626,
+    "selection_s": 0.0,
+    "sync_s": 1.6446117065352155
+   },
+   "us_per_walker_step": 0.18971289459462545,
+   "us_per_walker_step_all": [
+    0.1899782986659678,
+    0.18971289459462545,
+    0.18929807041179933
+   ],
+   "wall_s_median": 6.319116661092266
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.663312391569131e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.663312391569131,
+   "us_per_walker_step_all": [
+    1.672681256377473,
+    1.6588074104144348,
+    1.663312391569131
+   ],
+   "wall_s_median": 55.43565787898842
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.969930434180848e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.35529363877139986,
+    "dynamics_s": 70.04020076012239,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00023320561740547419,
+    "selection_s": 0.0,
+    "sync_s": 0.1861469679279253
+   },
+   "us_per_walker_step": 1.969930434180848,
+   "us_per_walker_step_all": [
+    2.1001280257830026,
+    1.969930434180848,
+    1.959076072167439
+   ],
+   "wall_s_median": 70.59320055902936
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0020625975926123e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3588345213793218,
+    "dynamics_s": 34.997818453004584,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00020149245392531157,
+    "selection_s": 0.0,
+    "sync_s": 0.44001993612619117
+   },
+   "us_per_walker_step": 1.0020625975926123,
+   "us_per_walker_step_all": [
+    0.9616594745428605,
+    1.0020625975926123,
+    1.005752813246848
+   ],
+   "wall_s_median": 35.90115841093939
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.086682095679862e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3637684272835031,
+    "dynamics_s": 17.484358796325978,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0001852331915870309,
+    "selection_s": 0.0,
+    "sync_s": 0.3286287503433414
+   },
+   "us_per_walker_step": 0.5086682095679862,
+   "us_per_walker_step_all": [
+    0.5123449052083137,
+    0.5086682095679862,
+    0.5066892218413462
+   ],
+   "wall_s_median": 18.217827562009916
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.6733663740211946e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.366557132685557,
+    "dynamics_s": 8.77123080563615,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00017129164189100266,
+    "selection_s": 0.0,
+    "sync_s": 0.4016872667998541
+   },
+   "us_per_walker_step": 0.26733663740211944,
+   "us_per_walker_step_all": [
+    0.26569948118246123,
+    0.26733663740211944,
+    0.27142356471661816
+   ],
+   "wall_s_median": 9.571428095106967
+  },
+  {
+   "N": 256,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.6663173531696883e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.4020413338439539,
+    "dynamics_s": 4.472761174089101,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00022333289962261915,
+    "selection_s": 0.0,
+    "sync_s": 1.00052159466577
+   },
+   "us_per_walker_step": 0.16663173531696884,
+   "us_per_walker_step_all": [
+    0.16663173531696884,
+    0.16746802262256702,
+    0.1656075489260426
+   ],
+   "wall_s_median": 5.959249374922365
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6590926948879314e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6590926948879314,
+   "us_per_walker_step_all": [
+    1.621484369824581,
+    1.6696863775374973,
+    1.6590926948879314
+   ],
+   "wall_s_median": 59.63322529208381
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9693180916002952e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.30586721072904766,
+    "dynamics_s": 79.90564880834427,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00023105565924197435,
+    "selection_s": 0.0,
+    "sync_s": 0.11309762566816062
+   },
+   "us_per_walker_step": 1.9693180916002953,
+   "us_per_walker_step_all": [
+    1.969497022980704,
+    1.9693180916002953,
+    1.959397102962157
+   ],
+   "wall_s_median": 80.32801676692907
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 9.861118625015782e-07,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3042764929123223,
+    "dynamics_s": 39.852222073823214,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00020955444779247046,
+    "selection_s": 0.0,
+    "sync_s": 0.42469258984783664
+   },
+   "us_per_walker_step": 0.9861118625015782,
+   "us_per_walker_step_all": [
+    0.9810313015956733,
+    0.9861118625015782,
+    0.9995678733692633
+   ],
+   "wall_s_median": 40.37115393206477
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.025174655581092e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.30542903835885227,
+    "dynamics_s": 19.907936056464678,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00019454862922430038,
+    "selection_s": 0.0,
+    "sync_s": 0.3861715672828723
+   },
+   "us_per_walker_step": 0.5025174655581092,
+   "us_per_walker_step_all": [
+    0.5020482367513068,
+    0.5035845522797899,
+    0.5025174655581092
+   ],
+   "wall_s_median": 20.609920970979147
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.6010712089904093e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.3035718142054975,
+    "dynamics_s": 10.045216700149467,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00018031231593340635,
+    "selection_s": 0.0,
+    "sync_s": 0.3032037683442468
+   },
+   "us_per_walker_step": 0.2601071208990409,
+   "us_per_walker_step_all": [
+    0.2601071208990409,
+    0.2589041212255931,
+    0.2612678057289486
+   ],
+   "wall_s_median": 10.636826268048026
+  },
+  {
+   "N": 512,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.481519045872422e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.3274428497534245,
+    "dynamics_s": 5.0621769175777445,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00021860224660485983,
+    "selection_s": 0.0,
+    "sync_s": 0.666881702360115
+   },
+   "us_per_walker_step": 0.1481519045872422,
+   "us_per_walker_step_all": [
+    0.14851836953084785,
+    0.1477792272453371,
+    0.1481519045872422
+   ],
+   "wall_s_median": 6.0676932339556515
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6535919830403145e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6535919830403145,
+   "us_per_walker_step_all": [
+    1.6407112841155442,
+    1.6535919830403145,
+    1.6925451786164558
+   ],
+   "wall_s_median": 67.79865065205377
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.946846753060072e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.2721885720966384,
+    "dynamics_s": 99.19841016212013,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00023151107598096132,
+    "selection_s": 0.0,
+    "sync_s": 0.07621662493329495
+   },
+   "us_per_walker_step": 1.9468467530600717,
+   "us_per_walker_step_all": [
+    1.9323276362608035,
+    1.9468467530600717,
+    1.989868446158501
+   ],
+   "wall_s_median": 99.5456596770091
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 9.952961643231599e-07,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.27426737814676017,
+    "dynamics_s": 50.30909633234842,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002287102397531271,
+    "selection_s": 0.0,
+    "sync_s": 0.3718066203291528
+   },
+   "us_per_walker_step": 0.9952961643231599,
+   "us_per_walker_step_all": [
+    0.9952961643231599,
+    0.9802580233402599,
+    0.9977713383780914
+   ],
+   "wall_s_median": 50.97158719401341
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 4.997219304679372e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.2703179989475757,
+    "dynamics_s": 24.89115116998437,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00020187313202768564,
+    "selection_s": 0.0,
+    "sync_s": 0.40292737624258734
+   },
+   "us_per_walker_step": 0.4997219304679372,
+   "us_per_walker_step_all": [
+    0.5005713139325962,
+    0.4997219304679372,
+    0.49920987318046167
+   ],
+   "wall_s_median": 25.569283316959627
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.548368752930704e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.27097934985067695,
+    "dynamics_s": 12.514075325248996,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00017471122555434704,
+    "selection_s": 0.0,
+    "sync_s": 0.27149265581101645
+   },
+   "us_per_walker_step": 0.2548368752930704,
+   "us_per_walker_step_all": [
+    0.256117056869698,
+    0.2548368752930704,
+    0.253615940656952
+   ],
+   "wall_s_median": 13.026778790983371
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.3782780504622374e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.2958392226137221,
+    "dynamics_s": 6.288698853291862,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00017484952695667744,
+    "selection_s": 0.0,
+    "sync_s": 0.4391538673589821
+   },
+   "us_per_walker_step": 0.13782780504622374,
+   "us_per_walker_step_all": [
+    0.13736677871065694,
+    0.13782780504622374,
+    0.13839830768347383
+   ],
+   "wall_s_median": 7.056111462065019
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6545166818673351e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6545166818673351,
+   "us_per_walker_step_all": [
+    1.668105028708548,
+    1.6545166818673351,
+    1.629938106998452
+   ],
+   "wall_s_median": 84.79702958895359
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9734172422507375e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.29440883558709174,
+    "dynamics_s": 140.93744886794593,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002500822301954031,
+    "selection_s": 0.0,
+    "sync_s": 0.05759218137245625
+   },
+   "us_per_walker_step": 1.9734172422507374,
+   "us_per_walker_step_all": [
+    2.0746515390972795,
+    1.9734172422507374,
+    1.9301369421251973
+   ],
+   "wall_s_median": 141.30193772690836
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 9.93130444627847e-07,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.2923093537101522,
+    "dynamics_s": 70.28261920035584,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002447431907057762,
+    "selection_s": 0.0,
+    "sync_s": 0.5863213972188532
+   },
+   "us_per_walker_step": 0.993130444627847,
+   "us_per_walker_step_all": [
+    1.0010281738573212,
+    0.993130444627847,
+    0.9644235031904221
+   ],
+   "wall_s_median": 71.30331826105248
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 4.944959816725714e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.29550852545071393,
+    "dynamics_s": 34.973616181639954,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002120134886354208,
+    "selection_s": 0.0,
+    "sync_s": 0.12489475062466227
+   },
+   "us_per_walker_step": 0.4944959816725714,
+   "us_per_walker_step_all": [
+    0.49790189297027604,
+    0.4944959816725714,
+    0.4904146765625228
+   ],
+   "wall_s_median": 35.42655157507397
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.5080791223975517e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.29726542229764163,
+    "dynamics_s": 17.407646220905008,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00018502329476177692,
+    "selection_s": 0.0,
+    "sync_s": 0.2852509480435401
+   },
+   "us_per_walker_step": 0.2508079122397552,
+   "us_per_walker_step_all": [
+    0.2531290042611545,
+    0.2508079122397552,
+    0.24916944241416178
+   ],
+   "wall_s_median": 17.97004053904675
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.3417835657492107e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.31989340914878994,
+    "dynamics_s": 8.771030990952568,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00019680021796375513,
+    "selection_s": 0.0,
+    "sync_s": 0.4799476653133752
+   },
+   "us_per_walker_step": 0.13417835657492105,
+   "us_per_walker_step_all": [
+    0.13417835657492105,
+    0.1313056555015161,
+    0.1351506192084647
+   ],
+   "wall_s_median": 9.594403964933008
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "abf",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6386732837228616e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6386732837228615,
+   "us_per_walker_step_all": [
+    1.645513244856526,
+    1.6386732837228615,
+    1.6207839296839666
+   ],
+   "wall_s_median": 118.5488924649544
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.088061541276905e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.42530694359447807,
+    "dynamics_s": 59.884203841909766,
+    "kde_score_s": 1.5343060294399038,
+    "saves_s": 0.00026684324257075787,
+    "selection_s": 0.3541217813035473,
+    "sync_s": 2.4577015045797452
+   },
+   "us_per_walker_step": 2.088061541276905,
+   "us_per_walker_step_all": [
+    2.088061541276905,
+    2.108817347262478,
+    2.0561025867815865
+   ],
+   "wall_s_median": 64.80549453594722
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.163495347365521e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.531565505429171,
+    "dynamics_s": 30.22749714110978,
+    "kde_score_s": 1.5621004136046395,
+    "saves_s": 0.00028215209022164345,
+    "selection_s": 0.3514253665925935,
+    "sync_s": 3.273104007705115
+   },
+   "us_per_walker_step": 1.1634953473655212,
+   "us_per_walker_step_all": [
+    1.1828552188148933,
+    1.151055002700711,
+    1.1634953473655212
+   ],
+   "wall_s_median": 36.10048686200753
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 7.240798368835991e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.5443251407705247,
+    "dynamics_s": 15.431788790709106,
+    "kde_score_s": 1.5710896010277793,
+    "saves_s": 0.0002074550138786435,
+    "selection_s": 0.3568454220658168,
+    "sync_s": 4.336838055431144
+   },
+   "us_per_walker_step": 0.7240798368835991,
+   "us_per_walker_step_all": [
+    0.7240798368835991,
+    0.7095825874671391,
+    0.7283953311192212
+   ],
+   "wall_s_median": 22.456460384069942
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 4.96125338023982e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.534268845571205,
+    "dynamics_s": 7.820747484336607,
+    "kde_score_s": 1.6020667031407356,
+    "saves_s": 0.00023412867449223995,
+    "selection_s": 0.34660141880158335,
+    "sync_s": 4.924600586295128
+   },
+   "us_per_walker_step": 0.49612533802398195,
+   "us_per_walker_step_all": [
+    0.4934555743489,
+    0.49612533802398195,
+    0.5022027057937825
+   ],
+   "wall_s_median": 15.381538309971802
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 6.144836444984018e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 1.1651026440085843,
+    "dynamics_s": 4.193024045147467,
+    "kde_score_s": 1.7334562115138397,
+    "saves_s": 0.0002532697981223464,
+    "selection_s": 0.3866134403506294,
+    "sync_s": 11.312139006928192
+   },
+   "us_per_walker_step": 0.6144836444984018,
+   "us_per_walker_step_all": [
+    0.602061230339738,
+    0.6286592562825414,
+    0.6144836444984018
+   ],
+   "wall_s_median": 19.05664061603602
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.7317131025076075e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.7317131025076076,
+   "us_per_walker_step_all": [
+    1.7317131025076076,
+    1.772096409278371,
+    1.7124542952804707
+   ],
+   "wall_s_median": 53.79759911401197
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.0604069028308915e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.33898550970479846,
+    "dynamics_s": 61.56554205552675,
+    "kde_score_s": 1.0267141599906608,
+    "saves_s": 0.00027547217905521393,
+    "selection_s": 0.21486448997166008,
+    "sync_s": 1.236928969155997
+   },
+   "us_per_walker_step": 2.0604069028308913,
+   "us_per_walker_step_all": [
+    2.0683041155924307,
+    2.0604069028308913,
+    1.976453340432727
+   ],
+   "wall_s_median": 64.59610480407719
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0986062623677148e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.37341822613961995,
+    "dynamics_s": 30.822956501564477,
+    "kde_score_s": 1.0256438865326345,
+    "saves_s": 0.00021412328351289034,
+    "selection_s": 0.20998299086932093,
+    "sync_s": 1.8645077917026356
+   },
+   "us_per_walker_step": 1.0986062623677149,
+   "us_per_walker_step_all": [
+    1.1076359326807506,
+    1.0707799086617342,
+    1.0986062623677149
+   ],
+   "wall_s_median": 34.42990030895453
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 6.187099680005304e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.42533244064543396,
+    "dynamics_s": 15.476038094289834,
+    "kde_score_s": 1.0188455031020567,
+    "saves_s": 0.00019744690507650375,
+    "selection_s": 0.2104384492849931,
+    "sync_s": 2.084086093615042
+   },
+   "us_per_walker_step": 0.6187099680005304,
+   "us_per_walker_step_all": [
+    0.6187099680005304,
+    0.6191945613257606,
+    0.6129174849623572
+   ],
+   "wall_s_median": 19.379058975959197
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.896159482754532e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.40203003340866417,
+    "dynamics_s": 7.81372990210366,
+    "kde_score_s": 1.0608541521942243,
+    "saves_s": 0.00022349413484334946,
+    "selection_s": 0.20799659739714116,
+    "sync_s": 2.6257577445794595
+   },
+   "us_per_walker_step": 0.3896159482754532,
+   "us_per_walker_step_all": [
+    0.3868806293629253,
+    0.3896159482754532,
+    0.39115829833917815
+   ],
+   "wall_s_median": 12.193377083982341
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.699321957356005e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.7091210214421153,
+    "dynamics_s": 4.033706924506987,
+    "kde_score_s": 1.0701671009883285,
+    "saves_s": 0.0002568161580711603,
+    "selection_s": 0.22406550182495266,
+    "sync_s": 5.561209027087898
+   },
+   "us_per_walker_step": 0.36993219573560054,
+   "us_per_walker_step_all": [
+    0.37736175520800924,
+    0.36993219573560054,
+    0.36939212558687967
+   ],
+   "wall_s_median": 11.581572690978646
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6847683189780581e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6847683189780582,
+   "us_per_walker_step_all": [
+    1.6790349974902106,
+    1.694909744431546,
+    1.6847683189780582
+   ],
+   "wall_s_median": 52.86937344400212
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9892067646802995e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.32570966775529087,
+    "dynamics_s": 61.57739682763349,
+    "kde_score_s": 0.7507330364314839,
+    "saves_s": 0.00023901753593236208,
+    "selection_s": 0.14053295634221286,
+    "sync_s": 0.6417675928678364
+   },
+   "us_per_walker_step": 1.9892067646802996,
+   "us_per_walker_step_all": [
+    2.0342416328124577,
+    1.9892067646802996,
+    1.877384077276171
+   ],
+   "wall_s_median": 63.561381819075905
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0455291181642678e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3372189636575058,
+    "dynamics_s": 31.270637193403672,
+    "kde_score_s": 0.7542842767434195,
+    "saves_s": 0.00022059830371290445,
+    "selection_s": 0.13938276038970798,
+    "sync_s": 0.8647178595419973
+   },
+   "us_per_walker_step": 1.0455291181642679,
+   "us_per_walker_step_all": [
+    1.0455291181642679,
+    1.0470521111983544,
+    0.9951489260402013
+   ],
+   "wall_s_median": 33.42115112300962
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.712120605456524e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3614637568825856,
+    "dynamics_s": 15.731482752948068,
+    "kde_score_s": 0.7424810421653092,
+    "saves_s": 0.0002096903044730425,
+    "selection_s": 0.137892167433165,
+    "sync_s": 1.130034492816776
+   },
+   "us_per_walker_step": 0.5712120605456524,
+   "us_per_walker_step_all": [
+    0.5747265704750741,
+    0.5712120605456524,
+    0.5137520184575806
+   ],
+   "wall_s_median": 18.242164026014507
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.320861918950868e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.3641830339329317,
+    "dynamics_s": 7.896952697265078,
+    "kde_score_s": 0.7895860073622316,
+    "saves_s": 0.00020124646835029125,
+    "selection_s": 0.1396288916002959,
+    "sync_s": 1.3567743783642072
+   },
+   "us_per_walker_step": 0.3320861918950868,
+   "us_per_walker_step_all": [
+    0.3320861918950868,
+    0.33173079733235983,
+    0.3327826326161206
+   ],
+   "wall_s_median": 10.589888921007514
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.6473128179986814e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.47071994829457253,
+    "dynamics_s": 4.01380889727443,
+    "kde_score_s": 0.8006751781795174,
+    "saves_s": 0.00030551920644938946,
+    "selection_s": 0.14402297395281494,
+    "sync_s": 2.9660356352833332
+   },
+   "us_per_walker_step": 0.26473128179986816,
+   "us_per_walker_step_all": [
+    0.2637278899745373,
+    0.2685474305356668,
+    0.26473128179986816
+   ],
+   "wall_s_median": 8.434142203070223
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6900061587269495e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6900061587269495,
+   "us_per_walker_step_all": [
+    1.6949985553045128,
+    1.6900061587269495,
+    1.6515017899716138
+   ],
+   "wall_s_median": 54.12033111904748
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.99622567854855e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.34460332919843495,
+    "dynamics_s": 64.99877451488283,
+    "kde_score_s": 0.6184141306439415,
+    "saves_s": 0.00023994222283363342,
+    "selection_s": 0.10363518923986703,
+    "sync_s": 0.34445991727989167
+   },
+   "us_per_walker_step": 1.9962256785485502,
+   "us_per_walker_step_all": [
+    1.8510718324516044,
+    1.9962256785485502,
+    2.002021600325558
+   ],
+   "wall_s_median": 66.42936338705476
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0216169948572921e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3531161278951913,
+    "dynamics_s": 32.3049534142483,
+    "kde_score_s": 0.6643178146332502,
+    "saves_s": 0.00023247464559972286,
+    "selection_s": 0.10471954627428204,
+    "sync_s": 0.5428664879291318
+   },
+   "us_per_walker_step": 1.0216169948572922,
+   "us_per_walker_step_all": [
+    1.0366768571278349,
+    1.0216169948572922,
+    0.9914853641248557
+   ],
+   "wall_s_median": 33.95036777306814
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.423523924150686e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3546155506046489,
+    "dynamics_s": 16.243806148908334,
+    "kde_score_s": 0.6273462029639632,
+    "saves_s": 0.00020652590319514275,
+    "selection_s": 0.10230241948738694,
+    "sync_s": 0.5711216619529296
+   },
+   "us_per_walker_step": 0.5423523924150686,
+   "us_per_walker_step_all": [
+    0.5434600434568893,
+    0.5423523924150686,
+    0.522465472560422
+   ],
+   "wall_s_median": 17.986949309008196
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.0168507376326183e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.35749208950437605,
+    "dynamics_s": 8.172741755071911,
+    "kde_score_s": 0.6289468156173825,
+    "saves_s": 0.00019147712737321854,
+    "selection_s": 0.10412759345490485,
+    "sync_s": 0.7156290534330765
+   },
+   "us_per_walker_step": 0.3016850737632618,
+   "us_per_walker_step_all": [
+    0.30305216132925733,
+    0.30106526249937815,
+    0.3016850737632618
+   ],
+   "wall_s_median": 9.979577687103301
+  },
+  {
+   "N": 128,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 2.14393120669835e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.43849452619906515,
+    "dynamics_s": 4.191817289873143,
+    "kde_score_s": 0.6306730363285169,
+    "saves_s": 0.00021003291476517916,
+    "selection_s": 0.10889235802460462,
+    "sync_s": 1.6669296371546807
+   },
+   "us_per_walker_step": 0.21439312066983499,
+   "us_per_walker_step_all": [
+    0.2128381559259651,
+    0.21503424736314022,
+    0.21439312066983499
+   ],
+   "wall_s_median": 7.074603567947634
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6776247938499485e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6776247938499484,
+   "us_per_walker_step_all": [
+    1.594448753742957,
+    1.7002532414380767,
+    1.6776247938499484
+   ],
+   "wall_s_median": 55.819471754017286
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9796683953776057e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.365938946721144,
+    "dynamics_s": 69.67172370036133,
+    "kde_score_s": 0.5442229795735329,
+    "saves_s": 0.00025854469276964664,
+    "selection_s": 0.09204596641939133,
+    "sync_s": 0.1963519435375929
+   },
+   "us_per_walker_step": 1.9796683953776057,
+   "us_per_walker_step_all": [
+    1.8106803785485681,
+    1.9796683953776057,
+    1.9886367781585554
+   ],
+   "wall_s_median": 70.8939028820023
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0230180562492327e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3725350920576602,
+    "dynamics_s": 35.095722874160856,
+    "kde_score_s": 0.5282170481514186,
+    "saves_s": 0.00021242687944322824,
+    "selection_s": 0.08956125553231686,
+    "sync_s": 0.4383202386670746
+   },
+   "us_per_walker_step": 1.0230180562492328,
+   "us_per_walker_step_all": [
+    1.0100590402998932,
+    1.0230180562492328,
+    1.030125087925171
+   ],
+   "wall_s_median": 36.557151937973686
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.276534286470753e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3656254094094038,
+    "dynamics_s": 17.414780198945664,
+    "kde_score_s": 0.5269154292764142,
+    "saves_s": 0.0002020626561716199,
+    "selection_s": 0.09066221071407199,
+    "sync_s": 0.40815450390800834
+   },
+   "us_per_walker_step": 0.5276534286470753,
+   "us_per_walker_step_all": [
+    0.5200549301738041,
+    0.5276534286470753,
+    0.531842935545986
+   ],
+   "wall_s_median": 18.81992826005444
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.8910669322688894e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.3689840395236388,
+    "dynamics_s": 8.83213291609718,
+    "kde_score_s": 0.53765577042941,
+    "saves_s": 0.00017292704433202744,
+    "selection_s": 0.08756844827439636,
+    "sync_s": 0.4098170829092851
+   },
+   "us_per_walker_step": 0.2891066932268889,
+   "us_per_walker_step_all": [
+    0.28720220475406677,
+    0.2891066932268889,
+    0.29146010820492546
+   ],
+   "wall_s_median": 10.248259783955291
+  },
+  {
+   "N": 256,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.8599611816322674e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.4058490637689829,
+    "dynamics_s": 4.4460155613778625,
+    "kde_score_s": 0.5525195928057656,
+    "saves_s": 0.00019762793090194464,
+    "selection_s": 0.0907397698611021,
+    "sync_s": 1.0180386289139278
+   },
+   "us_per_walker_step": 0.18599611816322675,
+   "us_per_walker_step_all": [
+    0.1861227630229223,
+    0.18468890325493703,
+    0.18599611816322675
+   ],
+   "wall_s_median": 6.554512072005309
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6115014646175041e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.611501464617504,
+   "us_per_walker_step_all": [
+    1.5308386933270413,
+    1.6836341673486763,
+    1.611501464617504
+   ],
+   "wall_s_median": 57.839137671049684
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.971249680468645e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.311288895085454,
+    "dynamics_s": 79.57660482719075,
+    "kde_score_s": 0.43697641126345843,
+    "saves_s": 0.00023708876688033342,
+    "selection_s": 0.09210169373545796,
+    "sync_s": 0.11845371127128601
+   },
+   "us_per_walker_step": 1.9712496804686452,
+   "us_per_walker_step_all": [
+    1.9871855740234423,
+    1.9712496804686452,
+    1.9587335346689845
+   ],
+   "wall_s_median": 80.53844864398707
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.003208654132474e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.31540086644236,
+    "dynamics_s": 39.851493472757284,
+    "kde_score_s": 0.4373488553101197,
+    "saves_s": 0.00021719629876315594,
+    "selection_s": 0.08612663950771093,
+    "sync_s": 0.20800682430854067
+   },
+   "us_per_walker_step": 1.003208654132474,
+   "us_per_walker_step_all": [
+    1.003208654132474,
+    1.0130197388358888,
+    0.9717353587234356
+   ],
+   "wall_s_median": 40.90755334100686
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.244598572251864e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3190459442557767,
+    "dynamics_s": 20.05942114701611,
+    "kde_score_s": 0.4465311107924208,
+    "saves_s": 0.0002045431174337864,
+    "selection_s": 0.08418989856727421,
+    "sync_s": 0.43243168081971817
+   },
+   "us_per_walker_step": 0.5244598572251864,
+   "us_per_walker_step_all": [
+    0.5283744371430051,
+    0.5244598572251864,
+    0.5244547970050917
+   ],
+   "wall_s_median": 21.290497572976165
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.764960714519778e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.31473543599713594,
+    "dynamics_s": 10.029937899380457,
+    "kde_score_s": 0.42676293570548296,
+    "saves_s": 0.00022420601453632116,
+    "selection_s": 0.08065722754690796,
+    "sync_s": 0.25848833624331746
+   },
+   "us_per_walker_step": 0.2764960714519778,
+   "us_per_walker_step_all": [
+    0.2768094547188108,
+    0.2764960714519778,
+    0.2757653481125999
+   ],
+   "wall_s_median": 11.128183977911249
+  },
+  {
+   "N": 512,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.6551128336459443e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.34819556365255266,
+    "dynamics_s": 5.068990647116152,
+    "kde_score_s": 0.4428974424954504,
+    "saves_s": 0.00025390018709003925,
+    "selection_s": 0.0872283304343,
+    "sync_s": 0.6348349902909831
+   },
+   "us_per_walker_step": 0.16551128336459442,
+   "us_per_walker_step_all": [
+    0.16468566991913272,
+    0.16551128336459442,
+    0.16643486344491976
+   ],
+   "wall_s_median": 6.586731999996118
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6372305317077008e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6372305317077007,
+   "us_per_walker_step_all": [
+    1.5562224200190635,
+    1.6843926520853831,
+    1.6372305317077007
+   ],
+   "wall_s_median": 66.29518305498641
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9916600878900682e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.26806240889709443,
+    "dynamics_s": 99.6995880114846,
+    "kde_score_s": 0.35730511310976,
+    "saves_s": 0.00022414850536733866,
+    "selection_s": 0.09043356729671359,
+    "sync_s": 0.07724565453827381
+   },
+   "us_per_walker_step": 1.9916600878900683,
+   "us_per_walker_step_all": [
+    2.029484306380406,
+    1.9557024464196124,
+    1.9916600878900683
+   ],
+   "wall_s_median": 100.48487917601597
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0075773631835243e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.27511283883359283,
+    "dynamics_s": 50.16139963141177,
+    "kde_score_s": 0.3658326220465824,
+    "saves_s": 0.00022203836124390364,
+    "selection_s": 0.0878736685262993,
+    "sync_s": 0.31999984465073794
+   },
+   "us_per_walker_step": 1.0075773631835243,
+   "us_per_walker_step_all": [
+    1.012165260776025,
+    1.0075773631835243,
+    0.9957439124984072
+   ],
+   "wall_s_median": 51.21695237595122
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.114456369483378e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.2787538543343544,
+    "dynamics_s": 24.936942495434778,
+    "kde_score_s": 0.3602504013106227,
+    "saves_s": 0.00020232517272233963,
+    "selection_s": 0.08019731857348233,
+    "sync_s": 0.21632803915417753
+   },
+   "us_per_walker_step": 0.5114456369483378,
+   "us_per_walker_step_all": [
+    0.5139882511722741,
+    0.5086171009755466,
+    0.5114456369483378
+   ],
+   "wall_s_median": 25.878022475983016
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.6748307753905463e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.27528319566044956,
+    "dynamics_s": 12.483807288706885,
+    "kde_score_s": 0.35896367637906224,
+    "saves_s": 0.0002128485357388854,
+    "selection_s": 0.07739843730814755,
+    "sync_s": 0.18909065551997628
+   },
+   "us_per_walker_step": 0.26748307753905465,
+   "us_per_walker_step_all": [
+    0.26748307753905465,
+    0.26902923776030246,
+    0.26685631565896983
+   ],
+   "wall_s_median": 13.387027463992126
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.5673219319675505e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.33056907390709966,
+    "dynamics_s": 6.328676664372324,
+    "kde_score_s": 0.36795018427073956,
+    "saves_s": 0.00020456791389733553,
+    "selection_s": 0.07485460711177438,
+    "sync_s": 0.49901126862096135
+   },
+   "us_per_walker_step": 0.15673219319675505,
+   "us_per_walker_step_all": [
+    0.15673219319675505,
+    0.15323780094149697,
+    0.15753339254539847
+   ],
+   "wall_s_median": 7.699254737002775
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6943309806303356e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6943309806303357,
+   "us_per_walker_step_all": [
+    1.6611571073553932,
+    1.6943309806303357,
+    1.6957148339505086
+   ],
+   "wall_s_median": 86.29665245802607
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9804127537099704e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.29278368584346026,
+    "dynamics_s": 140.61507240799256,
+    "kde_score_s": 0.3309449969092384,
+    "saves_s": 0.0002632142277434468,
+    "selection_s": 0.09144011163152754,
+    "sync_s": 0.059338585124351084
+   },
+   "us_per_walker_step": 1.9804127537099705,
+   "us_per_walker_step_all": [
+    1.955958756415536,
+    1.9868400451817556,
+    1.9804127537099705
+   ],
+   "wall_s_median": 141.39408036298119
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 9.916853873695194e-07,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.2946629002690315,
+    "dynamics_s": 69.6151871549082,
+    "kde_score_s": 0.3282930247951299,
+    "saves_s": 0.00023595616221427917,
+    "selection_s": 0.08887402131222188,
+    "sync_s": 0.1813120321603492
+   },
+   "us_per_walker_step": 0.9916853873695194,
+   "us_per_walker_step_all": [
+    0.9872879436519117,
+    0.9934046021157882,
+    0.9916853873695194
+   ],
+   "wall_s_median": 70.60718349798117
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.110425964517162e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.29504836490377784,
+    "dynamics_s": 34.95462071656948,
+    "kde_score_s": 0.32829845999367535,
+    "saves_s": 0.0002438074443489313,
+    "selection_s": 0.08362520055379719,
+    "sync_s": 0.38185022326069884
+   },
+   "us_per_walker_step": 0.5110425964517162,
+   "us_per_walker_step_all": [
+    0.5010594121093467,
+    0.5110425964517162,
+    0.5153983694981434
+   ],
+   "wall_s_median": 36.05849249800667
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.655675969738998e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.29426103783771396,
+    "dynamics_s": 17.42548272339627,
+    "kde_score_s": 0.3292362802894786,
+    "saves_s": 0.00021941110026091337,
+    "selection_s": 0.07756613846868277,
+    "sync_s": 0.34631997616088483
+   },
+   "us_per_walker_step": 0.2655675969738998,
+   "us_per_walker_step_all": [
+    0.2650298933569199,
+    0.26701608577468505,
+    0.2655675969738998
+   ],
+   "wall_s_median": 18.48101398604922
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.453181374320896e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.3138776879059151,
+    "dynamics_s": 8.806692173988267,
+    "kde_score_s": 0.3302930520148948,
+    "saves_s": 0.00019450439140200615,
+    "selection_s": 0.07355470827315003,
+    "sync_s": 0.3183137829983025
+   },
+   "us_per_walker_step": 0.1453181374320896,
+   "us_per_walker_step_all": [
+    0.145279345997551,
+    0.14540252356785763,
+    0.1453181374320896
+   ],
+   "wall_s_median": 9.859906993922777
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "fr",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.673155870738204e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.673155870738204,
+   "us_per_walker_step_all": [
+    1.6254036057944177,
+    1.673155870738204,
+    1.6985968160497578
+   ],
+   "wall_s_median": 119.23340338398702
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.1255598330412796e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.4212186719523743,
+    "dynamics_s": 60.67175554076675,
+    "kde_score_s": 1.7836809480795637,
+    "saves_s": 0.0002511861966922879,
+    "selection_s": 0.35383073543198407,
+    "sync_s": 2.517058065161109
+   },
+   "us_per_walker_step": 2.1255598330412795,
+   "us_per_walker_step_all": [
+    2.1255598330412795,
+    2.1025130494801187,
+    2.1267549444322262
+   ],
+   "wall_s_median": 65.96025303506758
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.191722184307764e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.5371947278035805,
+    "dynamics_s": 30.586149694689084,
+    "kde_score_s": 1.821623191353865,
+    "saves_s": 0.0002562088193371892,
+    "selection_s": 0.36708092654589564,
+    "sync_s": 3.4747220778954215
+   },
+   "us_per_walker_step": 1.191722184307764,
+   "us_per_walker_step_all": [
+    1.1988826824866314,
+    1.191722184307764,
+    1.1805836986013674
+   ],
+   "wall_s_median": 36.97110954497475
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 7.140051228551177e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.5518904499476776,
+    "dynamics_s": 15.36169944293215,
+    "kde_score_s": 1.7847804910270497,
+    "saves_s": 0.00022314069792628288,
+    "selection_s": 0.36156766349449754,
+    "sync_s": 3.9530664056073874
+   },
+   "us_per_walker_step": 0.7140051228551176,
+   "us_per_walker_step_all": [
+    0.7196163389342776,
+    0.7140051228551176,
+    0.7102499366548424
+   ],
+   "wall_s_median": 22.143948721000925
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.013043177730954e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.5322194715263322,
+    "dynamics_s": 7.7836415098718135,
+    "kde_score_s": 1.8009886267827824,
+    "saves_s": 0.0002800868824124336,
+    "selection_s": 0.3515771869570017,
+    "sync_s": 4.901641028540325
+   },
+   "us_per_walker_step": 0.5013043177730954,
+   "us_per_walker_step_all": [
+    0.5001430746119695,
+    0.5013043177730954,
+    0.5147688905253744
+   ],
+   "wall_s_median": 15.540945174987428
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 6.278224813513589e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 1.778035806491971,
+    "dynamics_s": 4.153777591462131,
+    "kde_score_s": 1.9082185423467308,
+    "saves_s": 0.00026040675584226847,
+    "selection_s": 0.3831408635014668,
+    "sync_s": 11.15322570346325
+   },
+   "us_per_walker_step": 0.6278224813513589,
+   "us_per_walker_step_all": [
+    0.6121305934243537,
+    0.6278224813513589,
+    0.6301256536479135
+   ],
+   "wall_s_median": 19.468883670051582
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.7452741900721473e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.7452741900721473,
+   "us_per_walker_step_all": [
+    1.7452741900721473,
+    1.7127901441388833,
+    1.74895562842039
+   ],
+   "wall_s_median": 54.21127042896114
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.0639056251942143e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3394689472625032,
+    "dynamics_s": 61.61617474525701,
+    "kde_score_s": 1.1898813085863367,
+    "saves_s": 0.0002464370336383581,
+    "selection_s": 0.20918460795655847,
+    "sync_s": 1.2721049725078046
+   },
+   "us_per_walker_step": 2.0639056251942143,
+   "us_per_walker_step_all": [
+    2.0639056251942143,
+    2.040985949933353,
+    2.0781894046876914
+   ],
+   "wall_s_median": 64.69973939098418
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0969621355153929e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.39157392096240073,
+    "dynamics_s": 30.742590474837925,
+    "kde_score_s": 1.1844883448211476,
+    "saves_s": 0.0002870396710932255,
+    "selection_s": 0.21038792980834842,
+    "sync_s": 1.7561771447653882
+   },
+   "us_per_walker_step": 1.096962135515393,
+   "us_per_walker_step_all": [
+    1.1185735678395758,
+    1.089937890950902,
+    1.096962135515393
+   ],
+   "wall_s_median": 34.374700683983974
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 6.184632875639788e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.40229481318965554,
+    "dynamics_s": 15.42373196047265,
+    "kde_score_s": 1.209817651542835,
+    "saves_s": 0.00023636349942535162,
+    "selection_s": 0.20694344874937087,
+    "sync_s": 2.053235722472891
+   },
+   "us_per_walker_step": 0.6184632875639788,
+   "us_per_walker_step_all": [
+    0.6154299750316264,
+    0.6184632875639788,
+    0.620198158757527
+   ],
+   "wall_s_median": 19.369927873951383
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.937984921208226e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.4021320001920685,
+    "dynamics_s": 7.758178171337931,
+    "kde_score_s": 1.208040227764286,
+    "saves_s": 0.000246645649895072,
+    "selection_s": 0.20954936533235013,
+    "sync_s": 2.6345016136911
+   },
+   "us_per_walker_step": 0.39379849212082263,
+   "us_per_walker_step_all": [
+    0.3879464140292536,
+    0.39379849212082263,
+    0.3942271737325124
+   ],
+   "wall_s_median": 12.321795839001425
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.790632526374793e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.7281519211828709,
+    "dynamics_s": 4.038810703743366,
+    "kde_score_s": 1.2618560148403049,
+    "saves_s": 0.0002568385098129511,
+    "selection_s": 0.23332437651697546,
+    "sync_s": 5.521967061140458
+   },
+   "us_per_walker_step": 0.3790632526374793,
+   "us_per_walker_step_all": [
+    0.3811891376926724,
+    0.37377633766482177,
+    0.3790632526374793
+   ],
+   "wall_s_median": 11.863995157997124
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.7038181843417988e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.7038181843417988,
+   "us_per_walker_step_all": [
+    1.697984850583604,
+    1.7038181843417988,
+    1.7356198275706447
+   ],
+   "wall_s_median": 53.445393930072896
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9802701246059466e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.31521700136363506,
+    "dynamics_s": 61.39105534204282,
+    "kde_score_s": 0.8968511094572023,
+    "saves_s": 0.000240780645981431,
+    "selection_s": 0.13773683970794082,
+    "sync_s": 0.642317560268566
+   },
+   "us_per_walker_step": 1.9802701246059466,
+   "us_per_walker_step_all": [
+    2.0018192838847426,
+    1.972949557652252,
+    1.9802701246059466
+   ],
+   "wall_s_median": 63.39526709308848
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0353648242509432e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.34140849055256695,
+    "dynamics_s": 30.890097311523277,
+    "kde_score_s": 0.8556684008799493,
+    "saves_s": 0.00021468952763825655,
+    "selection_s": 0.14023058756720275,
+    "sync_s": 0.9695860497886315
+   },
+   "us_per_walker_step": 1.0353648242509432,
+   "us_per_walker_step_all": [
+    1.0353648242509432,
+    1.027154415169207,
+    1.119567565918563
+   ],
+   "wall_s_median": 33.10509835300036
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.715798216177366e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.34943885542452335,
+    "dynamics_s": 15.734368260047631,
+    "kde_score_s": 0.9180032624863088,
+    "saves_s": 0.00017842522356659174,
+    "selection_s": 0.13832573976833373,
+    "sync_s": 1.1332714978780132
+   },
+   "us_per_walker_step": 0.5715798216177366,
+   "us_per_walker_step_all": [
+    0.5715798216177366,
+    0.5713157558564793,
+    0.5732863639650532
+   ],
+   "wall_s_median": 18.248091790941544
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.3400223105293966e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.35074249492026865,
+    "dynamics_s": 7.924414534660173,
+    "kde_score_s": 0.8798507725587115,
+    "saves_s": 0.0002123510930687189,
+    "selection_s": 0.1371785099618137,
+    "sync_s": 1.340121081797406
+   },
+   "us_per_walker_step": 0.33400223105293964,
+   "us_per_walker_step_all": [
+    0.33690711259926803,
+    0.33400223105293964,
+    0.33354256881163263
+   ],
+   "wall_s_median": 10.649836134980433
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.6843823704515067e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.4968858213396743,
+    "dynamics_s": 4.028275233125896,
+    "kde_score_s": 0.9065695720491931,
+    "saves_s": 0.000244901399128139,
+    "selection_s": 0.1448940052650869,
+    "sync_s": 2.93989954454446
+   },
+   "us_per_walker_step": 0.2684382370451507,
+   "us_per_walker_step_all": [
+    0.27619304755717167,
+    0.2673011286143871,
+    0.2684382370451507
+   ],
+   "wall_s_median": 8.551912808907218
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6833924513017943e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6833924513017944,
+   "us_per_walker_step_all": [
+    1.6833924513017944,
+    1.7146288291655765,
+    1.6475218229819195
+   ],
+   "wall_s_median": 53.91567637305707
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.999960004100861e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3433615695685148,
+    "dynamics_s": 64.93174736888614,
+    "kde_score_s": 0.7313966534566134,
+    "saves_s": 0.00023905234411358833,
+    "selection_s": 0.10578155308030546,
+    "sync_s": 0.3571683421032503
+   },
+   "us_per_walker_step": 1.999960004100861,
+   "us_per_walker_step_all": [
+    1.975351793585863,
+    1.999960004100861,
+    2.0009167611002945
+   ],
+   "wall_s_median": 66.49495794496033
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0275862836275943e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.36258015141356736,
+    "dynamics_s": 32.34377009753371,
+    "kde_score_s": 0.7392662258353084,
+    "saves_s": 0.0002554231323301792,
+    "selection_s": 0.10539318737573922,
+    "sync_s": 0.642242222209461
+   },
+   "us_per_walker_step": 1.0275862836275942,
+   "us_per_walker_step_all": [
+    1.0275862836275942,
+    1.0362617904282463,
+    1.0109117355113995
+   ],
+   "wall_s_median": 34.104708903003484
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.520394706043892e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3578821113333106,
+    "dynamics_s": 16.39227204414783,
+    "kde_score_s": 0.7267076880671084,
+    "saves_s": 0.00022708671167492867,
+    "selection_s": 0.10336272057611495,
+    "sync_s": 0.671942813845817
+   },
+   "us_per_walker_step": 0.5520394706043892,
+   "us_per_walker_step_all": [
+    0.5676905368848869,
+    0.5500217458006773,
+    0.5520394706043892
+   ],
+   "wall_s_median": 18.298775663017295
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.083624971016737e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.3591436839196831,
+    "dynamics_s": 8.196944195093238,
+    "kde_score_s": 0.7163573144935071,
+    "saves_s": 0.0001798379234969616,
+    "selection_s": 0.10462410084437579,
+    "sync_s": 0.7233949876244878
+   },
+   "us_per_walker_step": 0.3083624971016737,
+   "us_per_walker_step_all": [
+    0.3045442690108757,
+    0.3093590901698917,
+    0.3083624971016737
+   ],
+   "wall_s_median": 10.190254051005468
+  },
+  {
+   "N": 128,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 2.2140026321721963e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.4421330961631611,
+    "dynamics_s": 4.1627423911122605,
+    "kde_score_s": 0.7570630916161463,
+    "saves_s": 0.00019598414655774832,
+    "selection_s": 0.10761885100509971,
+    "sync_s": 1.7577849246372352
+   },
+   "us_per_walker_step": 0.22140026321721962,
+   "us_per_walker_step_all": [
+    0.22277314589776628,
+    0.21893816646828176,
+    0.22140026321721962
+   ],
+   "wall_s_median": 7.29347031598445
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6903835795233135e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6903835795233135,
+   "us_per_walker_step_all": [
+    1.6903835795233135,
+    1.6427920790041146,
+    1.7124732244118
+   ],
+   "wall_s_median": 56.11814400309231
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.996429459764689e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.36366317397914827,
+    "dynamics_s": 70.0575924773002,
+    "kde_score_s": 0.6255697886226699,
+    "saves_s": 0.0002509327605366707,
+    "selection_s": 0.08912253950256854,
+    "sync_s": 0.1988111905520782
+   },
+   "us_per_walker_step": 1.996429459764689,
+   "us_per_walker_step_all": [
+    1.9858299553713248,
+    2.005663969888853,
+    1.996429459764689
+   ],
+   "wall_s_median": 71.34418612299487
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0247751271814802e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.368263864540495,
+    "dynamics_s": 35.06208938494092,
+    "kde_score_s": 0.6212782829534262,
+    "saves_s": 0.00021906569600105286,
+    "selection_s": 0.08843435894232243,
+    "sync_s": 0.4719675193191506
+   },
+   "us_per_walker_step": 1.0247751271814802,
+   "us_per_walker_step_all": [
+    1.0134507920270153,
+    1.0247751271814802,
+    1.0284343358724375
+   ],
+   "wall_s_median": 36.61509067204315
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.288663546897017e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.36696018709335476,
+    "dynamics_s": 17.415708436223213,
+    "kde_score_s": 0.6189083731733263,
+    "saves_s": 0.00022199831437319517,
+    "selection_s": 0.08682666253298521,
+    "sync_s": 0.3210460239206441
+   },
+   "us_per_walker_step": 0.5288663546897017,
+   "us_per_walker_step_all": [
+    0.5288663546897017,
+    0.5146410835967193,
+    0.5301361777696911
+   ],
+   "wall_s_median": 18.827509208931588
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.9204960022752856e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.38409468880854547,
+    "dynamics_s": 8.811237045796588,
+    "kde_score_s": 0.6232121109496802,
+    "saves_s": 0.0001822060439735651,
+    "selection_s": 0.08560373599175364,
+    "sync_s": 0.415671285285498
+   },
+   "us_per_walker_step": 0.29204960022752857,
+   "us_per_walker_step_all": [
+    0.2908135831717118,
+    0.29204960022752857,
+    0.29328169371562274
+   ],
+   "wall_s_median": 10.337348929955624
+  },
+  {
+   "N": 256,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.914531890975013e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.4102425391320139,
+    "dynamics_s": 4.4716095364201465,
+    "kde_score_s": 0.640869630035013,
+    "saves_s": 0.00018805335275828838,
+    "selection_s": 0.08785063389223069,
+    "sync_s": 1.0653993035084568
+   },
+   "us_per_walker_step": 0.1914531890975013,
+   "us_per_walker_step_all": [
+    0.19169178040480497,
+    0.1914531890975013,
+    0.1878864145207141
+   ],
+   "wall_s_median": 6.7299559760140255
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.655064694629497e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.655064694629497,
+   "us_per_walker_step_all": [
+    1.7014512634773382,
+    1.6362865136746527,
+    1.655064694629497
+   ],
+   "wall_s_median": 59.38161390798632
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.967251797721777e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3114839361514896,
+    "dynamics_s": 79.2738540743012,
+    "kde_score_s": 0.5220383612904698,
+    "saves_s": 0.0002618933795019984,
+    "selection_s": 0.08995280391536653,
+    "sync_s": 0.11686644854489714
+   },
+   "us_per_walker_step": 1.967251797721777,
+   "us_per_walker_step_all": [
+    1.967251797721777,
+    1.9287538913734654,
+    1.9913956534537647
+   ],
+   "wall_s_median": 80.35696108196862
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0054239703132832e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.31339720729738474,
+    "dynamics_s": 39.33306801028084,
+    "kde_score_s": 0.522602753364481,
+    "saves_s": 0.00021839863620698452,
+    "selection_s": 0.08524264441803098,
+    "sync_s": 0.3634938762988895
+   },
+   "us_per_walker_step": 1.0054239703132832,
+   "us_per_walker_step_all": [
+    1.0054239703132832,
+    0.9784608216477864,
+    1.018866200619565
+   ],
+   "wall_s_median": 40.7169414710952
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.227189283535457e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3175868395483121,
+    "dynamics_s": 19.9008524781093,
+    "kde_score_s": 0.523413427406922,
+    "saves_s": 0.00020260317251086235,
+    "selection_s": 0.08306784753222018,
+    "sync_s": 0.33887414151104167
+   },
+   "us_per_walker_step": 0.5227189283535456,
+   "us_per_walker_step_all": [
+    0.5187121371439692,
+    0.5227189283535456,
+    0.5259275663433982
+   ],
+   "wall_s_median": 21.196412822930142
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.7866518743167033e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.31707268115133047,
+    "dynamics_s": 10.010481662597158,
+    "kde_score_s": 0.5293639161391184,
+    "saves_s": 0.00019373733084648848,
+    "selection_s": 0.0798168727196753,
+    "sync_s": 0.2483253522659652
+   },
+   "us_per_walker_step": 0.27866518743167035,
+   "us_per_walker_step_all": [
+    0.2830956384097287,
+    0.27850241425918887,
+    0.27866518743167035
+   ],
+   "wall_s_median": 11.192569307982922
+  },
+  {
+   "N": 512,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.6854470979599986e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.3399613545043394,
+    "dynamics_s": 5.067448838533892,
+    "kde_score_s": 0.5313836035784334,
+    "saves_s": 0.00016712909564375877,
+    "selection_s": 0.08136589510831982,
+    "sync_s": 0.6374775858930661
+   },
+   "us_per_walker_step": 0.16854470979599986,
+   "us_per_walker_step_all": [
+    0.16854470979599986,
+    0.16885796510450746,
+    0.16691779996638917
+   ],
+   "wall_s_median": 6.6816367550054565
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6914927544576131e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.691492754457613,
+   "us_per_walker_step_all": [
+    1.691492754457613,
+    1.6995967784168897,
+    1.6640180195963694
+   ],
+   "wall_s_median": 68.85837977798656
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9587213925130225e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.27354406064841896,
+    "dynamics_s": 98.99847328313626,
+    "kde_score_s": 0.4605805716710165,
+    "saves_s": 0.00023184705059975386,
+    "selection_s": 0.09130401944275945,
+    "sync_s": 0.08248636359348893
+   },
+   "us_per_walker_step": 1.9587213925130225,
+   "us_per_walker_step_all": [
+    1.9587213925130225,
+    1.9464760857734595,
+    2.013058187628758
+   ],
+   "wall_s_median": 99.9119653860107
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0034370767584733e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.2796496780356392,
+    "dynamics_s": 49.60471073916415,
+    "kde_score_s": 0.459426749846898,
+    "saves_s": 0.00021638593170791864,
+    "selection_s": 0.08611106756143272,
+    "sync_s": 0.33151588175678626
+   },
+   "us_per_walker_step": 1.0034370767584733,
+   "us_per_walker_step_all": [
+    1.0034370767584733,
+    1.0083035695326241,
+    0.9966471295570045
+   ],
+   "wall_s_median": 50.70951816800516
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.177386904316942e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.2751496861455962,
+    "dynamics_s": 24.965369358600583,
+    "kde_score_s": 0.4571032194653526,
+    "saves_s": 0.00022223417181521654,
+    "selection_s": 0.07854180748108774,
+    "sync_s": 0.30643950472585857
+   },
+   "us_per_walker_step": 0.5177386904316943,
+   "us_per_walker_step_all": [
+    0.5177386904316943,
+    0.5133073014955395,
+    0.5185680586919261
+   ],
+   "wall_s_median": 26.134625868988223
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.72229665396632e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.27111494133714586,
+    "dynamics_s": 12.480334132313146,
+    "kde_score_s": 0.4550562483491376,
+    "saves_s": 0.00022153707686811686,
+    "selection_s": 0.0746394811430946,
+    "sync_s": 0.3013037261698628
+   },
+   "us_per_walker_step": 0.272229665396632,
+   "us_per_walker_step_all": [
+    0.27136667721379126,
+    0.272229665396632,
+    0.2726706865246342
+   ],
+   "wall_s_median": 13.568579799029976
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.5628527539017037e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.29854850517585874,
+    "dynamics_s": 6.327188109433337,
+    "kde_score_s": 0.4661612450145185,
+    "saves_s": 0.00023580470588058233,
+    "selection_s": 0.07313510740641505,
+    "sync_s": 0.47109083739633206
+   },
+   "us_per_walker_step": 0.15628527539017037,
+   "us_per_walker_step_all": [
+    0.15541914475913168,
+    0.15628527539017037,
+    0.15782285126988427
+   ],
+   "wall_s_median": 7.6113313341047615
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.685389426919907e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.685389426919907,
+   "us_per_walker_step_all": [
+    1.6877372791365512,
+    1.685389426919907,
+    1.6772755072565815
+   ],
+   "wall_s_median": 85.65090204507578
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.948568697688794e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.30446672765538096,
+    "dynamics_s": 138.3578591789119,
+    "kde_score_s": 0.43980529287364334,
+    "saves_s": 0.0002556949621066451,
+    "selection_s": 0.09368630475364625,
+    "sync_s": 0.05865456338506192
+   },
+   "us_per_walker_step": 1.9485686976887941,
+   "us_per_walker_step_all": [
+    1.9485686976887941,
+    1.9448966089839814,
+    1.9971496664728268
+   ],
+   "wall_s_median": 139.24508584698197
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0072991416374559e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.29132237122394145,
+    "dynamics_s": 70.1471515474841,
+    "kde_score_s": 0.43868262879550457,
+    "saves_s": 0.0002261796034872532,
+    "selection_s": 0.09093015512917191,
+    "sync_s": 0.5261406639474444
+   },
+   "us_per_walker_step": 1.007299141637456,
+   "us_per_walker_step_all": [
+    1.0128879595375415,
+    0.983599997168009,
+    1.007299141637456
+   ],
+   "wall_s_median": 71.43969242996536
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.176732647782955e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.30231975472997874,
+    "dynamics_s": 35.060567347478354,
+    "kde_score_s": 0.4396896935068071,
+    "saves_s": 0.0002514150692149997,
+    "selection_s": 0.08817876246757805,
+    "sync_s": 0.47951854948769324
+   },
+   "us_per_walker_step": 0.5176732647782956,
+   "us_per_walker_step_all": [
+    0.521546011945399,
+    0.5071527950841906,
+    0.5176732647782956
+   ],
+   "wall_s_median": 36.381493680994026
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.6896848847854924e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.2962092022644356,
+    "dynamics_s": 17.45390845935617,
+    "kde_score_s": 0.4387818262912333,
+    "saves_s": 0.00019155244808644056,
+    "selection_s": 0.08096421777736396,
+    "sync_s": 0.28257719227985945
+   },
+   "us_per_walker_step": 0.26896848847854926,
+   "us_per_walker_step_all": [
+    0.26896848847854926,
+    0.2672926091804584,
+    0.26977125257114193
+   ],
+   "wall_s_median": 18.575457612983882
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.491501507795571e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.3146169619867578,
+    "dynamics_s": 8.797770996287,
+    "kde_score_s": 0.4411702319048345,
+    "saves_s": 0.00018509523943066597,
+    "selection_s": 0.07658477255608886,
+    "sync_s": 0.3291870405373629
+   },
+   "us_per_walker_step": 0.14915015077955712,
+   "us_per_walker_step_all": [
+    0.1493669505824376,
+    0.14798811992401775,
+    0.14915015077955712
+   ],
+   "wall_s_median": 9.965576734975912
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "laplacian",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.672225633888047e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.672225633888047,
+   "us_per_walker_step_all": [
+    1.6644533485684103,
+    1.69273040794072,
+    1.672225633888047
+   ],
+   "wall_s_median": 118.90155708906241
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.1246634181655583e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.4250934274168685,
+    "dynamics_s": 60.72166061413009,
+    "kde_score_s": 1.7808714500861242,
+    "saves_s": 0.0003134344005957246,
+    "selection_s": 0.34294902067631483,
+    "sync_s": 2.4944479689002037
+   },
+   "us_per_walker_step": 2.124663418165558,
+   "us_per_walker_step_all": [
+    2.145028268682836,
+    2.0631998672191303,
+    2.124663418165558
+   ],
+   "wall_s_median": 65.93455253902357
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.1839439940748283e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.5156860378338024,
+    "dynamics_s": 30.4571301859105,
+    "kde_score_s": 1.7425707576330751,
+    "saves_s": 0.00022123439703136683,
+    "selection_s": 0.3559249087702483,
+    "sync_s": 3.4869802055181935
+   },
+   "us_per_walker_step": 1.1839439940748282,
+   "us_per_walker_step_all": [
+    1.1839439940748282,
+    1.1553711839534724,
+    1.185266310710631
+   ],
+   "wall_s_median": 36.73300377407577
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 7.166263794905111e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.5174405841389671,
+    "dynamics_s": 15.363881995988777,
+    "kde_score_s": 1.757416374166496,
+    "saves_s": 0.0002214866690337658,
+    "selection_s": 0.3497307450743392,
+    "sync_s": 4.0171140685270075
+   },
+   "us_per_walker_step": 0.7166263794905111,
+   "us_per_walker_step_all": [
+    0.7145537174172508,
+    0.7166263794905111,
+    0.7174375821591639
+   ],
+   "wall_s_median": 22.227782363072038
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.103653817059239e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.5345105002634227,
+    "dynamics_s": 7.785121698791045,
+    "kde_score_s": 1.8062577219679952,
+    "saves_s": 0.00022788788191974163,
+    "selection_s": 0.3458533235825598,
+    "sync_s": 5.151774845624459
+   },
+   "us_per_walker_step": 0.5103653817059239,
+   "us_per_walker_step_all": [
+    0.5103653817059239,
+    0.5137915910798558,
+    0.5047208426428067
+   ],
+   "wall_s_median": 15.821916404995136
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 6.210258954752135e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 1.2411798558896407,
+    "dynamics_s": 4.17646426770807,
+    "kde_score_s": 1.8781655969796702,
+    "saves_s": 0.00026080035604536533,
+    "selection_s": 0.38555274275131524,
+    "sync_s": 11.406285574099456
+   },
+   "us_per_walker_step": 0.6210258954752135,
+   "us_per_walker_step_all": [
+    0.6217586240571412,
+    0.6136668124365011,
+    0.6210258954752135
+   ],
+   "wall_s_median": 19.257645689998753
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.7279536179330534e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.7279536179330535,
+   "us_per_walker_step_all": [
+    1.7279536179330535,
+    1.7198997906916702,
+    1.7355413739248131
+   ],
+   "wall_s_median": 53.675727162044495
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9854620320302274e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.33251625660341233,
+    "dynamics_s": 59.26240537955891,
+    "kde_score_s": 1.1305117084411904,
+    "saves_s": 0.00024960562586784363,
+    "selection_s": 0.20264950848650187,
+    "sync_s": 1.2233087216736749
+   },
+   "us_per_walker_step": 1.9854620320302274,
+   "us_per_walker_step_all": [
+    1.9961384520153538,
+    1.9803759998694657,
+    1.9854620320302274
+   ],
+   "wall_s_median": 62.276504572015256
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0868005725266509e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3926091919420287,
+    "dynamics_s": 30.408642315189354,
+    "kde_score_s": 1.1525855644140393,
+    "saves_s": 0.0002548762131482363,
+    "selection_s": 0.21204431424848735,
+    "sync_s": 1.6792881886358373
+   },
+   "us_per_walker_step": 1.086800572526651,
+   "us_per_walker_step_all": [
+    1.0845074960305587,
+    1.086800572526651,
+    1.0997300557960443
+   ],
+   "wall_s_median": 33.988876454066485
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 6.190270110664642e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.41159163136035204,
+    "dynamics_s": 15.431275696813827,
+    "kde_score_s": 1.1494034723145887,
+    "saves_s": 0.00023263716138899326,
+    "selection_s": 0.20812916557770222,
+    "sync_s": 2.064703775482485
+   },
+   "us_per_walker_step": 0.6190270110664642,
+   "us_per_walker_step_all": [
+    0.6228458198241545,
+    0.6116786444673986,
+    0.6190270110664642
+   ],
+   "wall_s_median": 19.385762133053504
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.9316950153155024e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.4273853305494413,
+    "dynamics_s": 7.781650119475671,
+    "kde_score_s": 1.1860096296295524,
+    "saves_s": 0.00019087886903434992,
+    "selection_s": 0.21002589142881334,
+    "sync_s": 2.551516797437216
+   },
+   "us_per_walker_step": 0.3931695015315502,
+   "us_per_walker_step_all": [
+    0.3931695015315502,
+    0.3873096018234416,
+    0.39548286689523593
+   ],
+   "wall_s_median": 12.303340874961577
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.8601201910826904e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.7571458003949374,
+    "dynamics_s": 4.022037092610844,
+    "kde_score_s": 1.238676122855395,
+    "saves_s": 0.00021264632232487202,
+    "selection_s": 0.22940054454375058,
+    "sync_s": 5.695902415231103
+   },
+   "us_per_walker_step": 0.38601201910826904,
+   "us_per_walker_step_all": [
+    0.3848328346028514,
+    0.38601201910826904,
+    0.3869306542014783
+   ],
+   "wall_s_median": 12.079349739011377
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6988670727869249e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6988670727869248,
+   "us_per_walker_step_all": [
+    1.6765906989917312,
+    1.7064800239268152,
+    1.6988670727869248
+   ],
+   "wall_s_median": 53.30010593601037
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.027333110644728e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3348651333944872,
+    "dynamics_s": 62.770834532915615,
+    "kde_score_s": 0.9139731309842318,
+    "saves_s": 0.0002660019090399146,
+    "selection_s": 0.14449267147574574,
+    "sync_s": 0.6766309548402205
+   },
+   "us_per_walker_step": 2.027333110644728,
+   "us_per_walker_step_all": [
+    2.027333110644728,
+    2.006696098764375,
+    2.0410135981099606
+   ],
+   "wall_s_median": 64.84236909705214
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0243802875303725e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3335691636893898,
+    "dynamics_s": 30.571830734843388,
+    "kde_score_s": 0.8411014357116073,
+    "saves_s": 0.00022079457994550467,
+    "selection_s": 0.13458125630859286,
+    "sync_s": 0.8371944852406159
+   },
+   "us_per_walker_step": 1.0243802875303725,
+   "us_per_walker_step_all": [
+    1.0325003684253413,
+    1.0243802875303725,
+    1.0071056259107536
+   ],
+   "wall_s_median": 32.76076902390923
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.693351564445947e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.35462181677576154,
+    "dynamics_s": 15.671851278486429,
+    "kde_score_s": 0.8712262389017269,
+    "saves_s": 0.00021246261894702911,
+    "selection_s": 0.13795913569629192,
+    "sync_s": 1.087248425144935
+   },
+   "us_per_walker_step": 0.5693351564445948,
+   "us_per_walker_step_all": [
+    0.5734591790352775,
+    0.5693351564445948,
+    0.5646371561207767
+   ],
+   "wall_s_median": 18.182896798942238
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.383389576508004e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.36402023246046156,
+    "dynamics_s": 7.938184730766807,
+    "kde_score_s": 0.9189323945902288,
+    "saves_s": 0.00018994964193552732,
+    "selection_s": 0.1382629337022081,
+    "sync_s": 1.3699187863094267
+   },
+   "us_per_walker_step": 0.33833895765080035,
+   "us_per_walker_step_all": [
+    0.3456824256204527,
+    0.33833895765080035,
+    0.3370690017580576
+   ],
+   "wall_s_median": 10.783717619022354
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.7123657841912065e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.49791536410339177,
+    "dynamics_s": 4.037483969012101,
+    "kde_score_s": 0.8968099047197029,
+    "saves_s": 0.00022819347213953733,
+    "selection_s": 0.14481504855211824,
+    "sync_s": 2.9885431902876007
+   },
+   "us_per_walker_step": 0.27123657841912063,
+   "us_per_walker_step_all": [
+    0.27189465957159575,
+    0.2676096479149237,
+    0.27123657841912063
+   ],
+   "wall_s_median": 8.635101433028467
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6953240534841522e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6953240534841523,
+   "us_per_walker_step_all": [
+    1.7020084589186506,
+    1.6386063289057042,
+    1.6953240534841523
+   ],
+   "wall_s_median": 54.27071096398868
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9535258119465955e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.34653798572253436,
+    "dynamics_s": 63.525093029486015,
+    "kde_score_s": 0.7347716741496697,
+    "saves_s": 0.0002365735126659274,
+    "selection_s": 0.10246305237524211,
+    "sync_s": 0.3465889731887728
+   },
+   "us_per_walker_step": 1.9535258119465955,
+   "us_per_walker_step_all": [
+    1.9535258119465955,
+    2.014214765525442,
+    1.9464705570006422
+   ],
+   "wall_s_median": 65.05552402103785
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0090320981475997e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3412649043602869,
+    "dynamics_s": 31.725472370919306,
+    "kde_score_s": 0.7179935306776315,
+    "saves_s": 0.000223611481487751,
+    "selection_s": 0.10337524313945323,
+    "sync_s": 0.6801100050215609
+   },
+   "us_per_walker_step": 1.0090320981475998,
+   "us_per_walker_step_all": [
+    1.0090320981475998,
+    1.004390663539804,
+    1.0364923637704728
+   ],
+   "wall_s_median": 33.58134437596891
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.489821166671997e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3557560913031921,
+    "dynamics_s": 16.30204210037482,
+    "kde_score_s": 0.7521107408683747,
+    "saves_s": 0.00022040714975446463,
+    "selection_s": 0.10415219166316092,
+    "sync_s": 0.6230622706061695
+   },
+   "us_per_walker_step": 0.5489821166671996,
+   "us_per_walker_step_all": [
+    0.5449839497070268,
+    0.5507306301410608,
+    0.5489821166671996
+   ],
+   "wall_s_median": 18.19784408994019
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.06021639418456e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.35656510724220425,
+    "dynamics_s": 8.210209897879395,
+    "kde_score_s": 0.7236202922649682,
+    "saves_s": 0.0001859826734289527,
+    "selection_s": 0.10351396526675671,
+    "sync_s": 0.7229830107680755
+   },
+   "us_per_walker_step": 0.306021639418456,
+   "us_per_walker_step_all": [
+    0.306021639418456,
+    0.30900038997287993,
+    0.30504074384983443
+   ],
+   "wall_s_median": 10.1131736690877
+  },
+  {
+   "N": 128,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 2.2111222454365512e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.4420266426168382,
+    "dynamics_s": 4.189170272424235,
+    "kde_score_s": 0.7448289815802127,
+    "saves_s": 0.00021613016724586487,
+    "selection_s": 0.11062649358063936,
+    "sync_s": 1.760313063459762
+   },
+   "us_per_walker_step": 0.22111222454365512,
+   "us_per_walker_step_all": [
+    0.21823375026315261,
+    0.22111222454365512,
+    0.22834431855471848
+   ],
+   "wall_s_median": 7.285523027996533
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6394446681639845e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6394446681639845,
+   "us_per_walker_step_all": [
+    1.68438164082166,
+    1.6394446681639845,
+    1.6281656193693077
+   ],
+   "wall_s_median": 54.65478387393523
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9886186943343393e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3605833472684026,
+    "dynamics_s": 69.57537176844198,
+    "kde_score_s": 0.6226325574098155,
+    "saves_s": 0.0002354545285925269,
+    "selection_s": 0.0931170447729528,
+    "sync_s": 0.19373989256564528
+   },
+   "us_per_walker_step": 1.9886186943343394,
+   "us_per_walker_step_all": [
+    1.9886186943343394,
+    2.0286921287417194,
+    1.9507100048182717
+   ],
+   "wall_s_median": 70.85990202601533
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0256815080727695e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3685629537794739,
+    "dynamics_s": 35.00447342643747,
+    "kde_score_s": 0.6337589616887271,
+    "saves_s": 0.0002369140274822712,
+    "selection_s": 0.09182994510047138,
+    "sync_s": 0.48003174125915393
+   },
+   "us_per_walker_step": 1.0256815080727695,
+   "us_per_walker_step_all": [
+    1.0144505645181805,
+    1.0279500847635366,
+    1.0256815080727695
+   ],
+   "wall_s_median": 36.62536803504918
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.390231933271631e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.36992181302048266,
+    "dynamics_s": 17.57368203168153,
+    "kde_score_s": 0.618584813317284,
+    "saves_s": 0.00020944129209965467,
+    "selection_s": 0.09010193811263889,
+    "sync_s": 0.4966891030489933
+   },
+   "us_per_walker_step": 0.5390231933271631,
+   "us_per_walker_step_all": [
+    0.5375064467443735,
+    0.5390231933271631,
+    0.5579417939126566
+   ],
+   "wall_s_median": 19.18354201200418
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.9212529348872825e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.3759979318128899,
+    "dynamics_s": 8.820776573527837,
+    "kde_score_s": 0.6364882702473551,
+    "saves_s": 0.0001816420117393136,
+    "selection_s": 0.08889218629337847,
+    "sync_s": 0.4042228995531332
+   },
+   "us_per_walker_step": 0.29212529348872823,
+   "us_per_walker_step_all": [
+    0.29139057760403375,
+    0.29251437464002567,
+    0.29212529348872823
+   ],
+   "wall_s_median": 10.340132578043267
+  },
+  {
+   "N": 256,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.881068523440869e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.4068435732042417,
+    "dynamics_s": 4.46521028096322,
+    "kde_score_s": 0.6252193640684709,
+    "saves_s": 0.00023843033704906702,
+    "selection_s": 0.0901049030944705,
+    "sync_s": 1.0101911959136487
+   },
+   "us_per_walker_step": 0.18810685234408692,
+   "us_per_walker_step_all": [
+    0.18810685234408692,
+    0.18910304244930862,
+    0.18556434293562538
+   ],
+   "wall_s_median": 6.613281315076165
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6698028296218582e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.669802829621858,
+   "us_per_walker_step_all": [
+    1.669802829621858,
+    1.7165425654980027,
+    1.6614991738606477
+   ],
+   "wall_s_median": 59.83777118602302
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.0284899213872147e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.31317418930120766,
+    "dynamics_s": 82.03857669094577,
+    "kde_score_s": 0.5142117729410529,
+    "saves_s": 0.00023965316358953714,
+    "selection_s": 0.09230257465969771,
+    "sync_s": 0.11762880475725979
+   },
+   "us_per_walker_step": 2.0284899213872145,
+   "us_per_walker_step_all": [
+    1.9702610722333702,
+    2.0284899213872145,
+    2.1117769135419926
+   ],
+   "wall_s_median": 83.09194673202
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 9.882953115228094e-07,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3176755077438429,
+    "dynamics_s": 39.31777642155066,
+    "kde_score_s": 0.5192734957672656,
+    "saves_s": 0.00021865416783839464,
+    "selection_s": 0.09265459794551134,
+    "sync_s": 0.2953822094714269
+   },
+   "us_per_walker_step": 0.9882953115228095,
+   "us_per_walker_step_all": [
+    0.9862917244466491,
+    1.0178427388344367,
+    0.9882953115228095
+   ],
+   "wall_s_median": 40.52446537592914
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.290813890307315e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.31701000162865967,
+    "dynamics_s": 20.041484225570457,
+    "kde_score_s": 0.5275142962345853,
+    "saves_s": 0.00021332898177206516,
+    "selection_s": 0.08349242759868503,
+    "sync_s": 0.42165317610488273
+   },
+   "us_per_walker_step": 0.5290813890307315,
+   "us_per_walker_step_all": [
+    0.5201331496436978,
+    0.5290813890307315,
+    0.535151728255793
+   ],
+   "wall_s_median": 21.44640364102088
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.807037735048349e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.3184852593112737,
+    "dynamics_s": 10.041599482879974,
+    "kde_score_s": 0.5183713984442875,
+    "saves_s": 0.0002090618945658207,
+    "selection_s": 0.08083293726667762,
+    "sync_s": 0.2993042846210301
+   },
+   "us_per_walker_step": 0.2807037735048349,
+   "us_per_walker_step_all": [
+    0.2807037735048349,
+    0.28040997060543305,
+    0.29359927649844997
+   ],
+   "wall_s_median": 11.274150846060365
+  },
+  {
+   "N": 512,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.6792137906804783e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.33604874461889267,
+    "dynamics_s": 5.06649214837671,
+    "kde_score_s": 0.5190869264770299,
+    "saves_s": 0.0001974868355318904,
+    "selection_s": 0.08216840622480959,
+    "sync_s": 0.651107394034625
+   },
+   "us_per_walker_step": 0.16792137906804783,
+   "us_per_walker_step_all": [
+    0.16702887512944167,
+    0.1684729948919994,
+    0.16792137906804783
+   ],
+   "wall_s_median": 6.6622309650992975
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6906787662416416e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6906787662416416,
+   "us_per_walker_step_all": [
+    1.6906787662416416,
+    1.6898729140317907,
+    1.8176193963540754
+   ],
+   "wall_s_median": 69.04503476608079
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9462097328452426e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.27969608060084283,
+    "dynamics_s": 98.82996091677342,
+    "kde_score_s": 0.4432397907366976,
+    "saves_s": 0.0002496560337021947,
+    "selection_s": 0.08902977604884654,
+    "sync_s": 0.07758720370475203
+   },
+   "us_per_walker_step": 1.9462097328452426,
+   "us_per_walker_step_all": [
+    1.9462097328452426,
+    1.9693967180046459,
+    1.9020398178364908
+   ],
+   "wall_s_median": 99.72614399599843
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0000006208656487e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.27620652120094746,
+    "dynamics_s": 49.87746401556069,
+    "kde_score_s": 0.44549543003086,
+    "saves_s": 0.00022036849986761808,
+    "selection_s": 0.08599213988054544,
+    "sync_s": 0.1539705147733912
+   },
+   "us_per_walker_step": 1.0000006208656487,
+   "us_per_walker_step_all": [
+    1.0090148842436975,
+    0.99075144720094,
+    1.0000006208656487
+   ],
+   "wall_s_median": 50.823819531011395
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.117213554361418e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.2749269331106916,
+    "dynamics_s": 24.84225492729456,
+    "kde_score_s": 0.44998566119465977,
+    "saves_s": 0.00020313309505581856,
+    "selection_s": 0.08336093684192747,
+    "sync_s": 0.16163357309415005
+   },
+   "us_per_walker_step": 0.5117213554361418,
+   "us_per_walker_step_all": [
+    0.5094759047210573,
+    0.5149290285506444,
+    0.5117213554361418
+   ],
+   "wall_s_median": 25.82197394501418
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.6932186598287445e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.27411815139930695,
+    "dynamics_s": 12.412291983870091,
+    "kde_score_s": 0.4405065996106714,
+    "saves_s": 0.00020100362598896027,
+    "selection_s": 0.07533536991104484,
+    "sync_s": 0.17689646620419808
+   },
+   "us_per_walker_step": 0.26932186598287444,
+   "us_per_walker_step_all": [
+    0.2736541483727706,
+    0.2680106213536722,
+    0.26932186598287444
+   ],
+   "wall_s_median": 13.410079214023426
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.5490704964046625e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.29836161085404456,
+    "dynamics_s": 6.285779694997473,
+    "kde_score_s": 0.44898293644655496,
+    "saves_s": 0.0001918664202094078,
+    "selection_s": 0.07498198188841343,
+    "sync_s": 0.4526285294414265
+   },
+   "us_per_walker_step": 0.15490704964046625,
+   "us_per_walker_step_all": [
+    0.1540247638975719,
+    0.15490704964046625,
+    0.1552114471034353
+   ],
+   "wall_s_median": 7.551382222911343
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6649533133128596e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6649533133128596,
+   "us_per_walker_step_all": [
+    1.6649533133128596,
+    1.6462951244799722,
+    1.6801152851220045
+   ],
+   "wall_s_median": 84.67394157801755
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.965767913770833e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.2900332477875054,
+    "dynamics_s": 139.3352953181602,
+    "kde_score_s": 0.4090490514645353,
+    "saves_s": 0.00026829284615814686,
+    "selection_s": 0.08984441717620939,
+    "sync_s": 0.05988342734053731
+   },
+   "us_per_walker_step": 1.9657679137708328,
+   "us_per_walker_step_all": [
+    1.9657679137708328,
+    1.9694136943030571,
+    1.8803940404306256
+   ],
+   "wall_s_median": 140.20244190702215
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0065501495091667e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.2927844385849312,
+    "dynamics_s": 70.06382066104561,
+    "kde_score_s": 0.41096965584438294,
+    "saves_s": 0.0002512492937967181,
+    "selection_s": 0.09020977013278753,
+    "sync_s": 0.6216737664071843
+   },
+   "us_per_walker_step": 1.0065501495091667,
+   "us_per_walker_step_all": [
+    1.0065501495091667,
+    1.0017950690439648,
+    1.0110567788728986
+   ],
+   "wall_s_median": 71.48471832403447
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.156200156572292e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.2888296756427735,
+    "dynamics_s": 35.11122501656064,
+    "kde_score_s": 0.4117215337464586,
+    "saves_s": 0.00022078270558267832,
+    "selection_s": 0.08636994322296232,
+    "sync_s": 0.3148294613347389
+   },
+   "us_per_walker_step": 0.5156200156572293,
+   "us_per_walker_step_all": [
+    0.5494271776039265,
+    0.5156200156572293,
+    0.5130642714523977
+   ],
+   "wall_s_median": 36.28202160797082
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.66060536034729e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.29482318041846156,
+    "dynamics_s": 17.489865304378327,
+    "kde_score_s": 0.409877568599768,
+    "saves_s": 0.00021570385433733463,
+    "selection_s": 0.07856113859452307,
+    "sync_s": 0.13093611736258026
+   },
+   "us_per_walker_step": 0.266060536034729,
+   "us_per_walker_step_all": [
+    0.26498834505067254,
+    0.266060536034729,
+    0.2666355997045381
+   ],
+   "wall_s_median": 18.40529389202129
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.483352675450078e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.31435992009937763,
+    "dynamics_s": 8.829660806826723,
+    "kde_score_s": 0.4097042742650956,
+    "saves_s": 0.00019511545542627573,
+    "selection_s": 0.07345030293799937,
+    "sync_s": 0.3439342338606366
+   },
+   "us_per_walker_step": 0.1483352675450078,
+   "us_per_walker_step_all": [
+    0.14770017734235807,
+    0.1483352675450078,
+    0.1497749237955759
+   ],
+   "wall_s_median": 9.965554684051313
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "linear",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.625048336522165e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.625048336522165,
+   "us_per_walker_step_all": [
+    1.625048336522165,
+    1.681337559765931,
+    1.543780640527833
+   ],
+   "wall_s_median": 117.34301936696284
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.063612546188172e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.4292607372626662,
+    "dynamics_s": 60.592853479785845,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00028245814610272646,
+    "selection_s": 0.5396464167861268,
+    "sync_s": 2.448720743879676
+   },
+   "us_per_walker_step": 2.063612546188172,
+   "us_per_walker_step_all": [
+    2.050044156283093,
+    2.063612546188172,
+    2.070704601987927
+   ],
+   "wall_s_median": 64.0535899050301
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.1360076618795272e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.5748481201007962,
+    "dynamics_s": 30.699906429334078,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00022634549532085657,
+    "selection_s": 0.5313741769641638,
+    "sync_s": 3.346370627579745
+   },
+   "us_per_walker_step": 1.1360076618795272,
+   "us_per_walker_step_all": [
+    1.1323909921240254,
+    1.13902720979695,
+    1.1360076618795272
+   ],
+   "wall_s_median": 35.26027149998117
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 6.673311649403028e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.5493496933486313,
+    "dynamics_s": 15.405972219537944,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00023714627604931593,
+    "selection_s": 0.5617928941501305,
+    "sync_s": 4.031504333834164
+   },
+   "us_per_walker_step": 0.6673311649403029,
+   "us_per_walker_step_all": [
+    0.6673311649403029,
+    0.6662450024729575,
+    0.6715660917961941
+   ],
+   "wall_s_median": 20.71179960796144
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 4.522075172189943e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.5599532548803836,
+    "dynamics_s": 7.780227682145778,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00026923161931335926,
+    "selection_s": 0.5528932054294273,
+    "sync_s": 4.995198027289007
+   },
+   "us_per_walker_step": 0.4522075172189943,
+   "us_per_walker_step_all": [
+    0.44999675976669096,
+    0.4522075172189943,
+    0.45832043043674275
+   ],
+   "wall_s_median": 14.035931142047048
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.813692672518301e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 1.311543669900857,
+    "dynamics_s": 4.187417324232229,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00022964889649301767,
+    "selection_s": 0.601840189890936,
+    "sync_s": 11.723241354571655
+   },
+   "us_per_walker_step": 0.58136926725183,
+   "us_per_walker_step_all": [
+    0.5494091005516566,
+    0.58136926725183,
+    0.5824269410481975
+   ],
+   "wall_s_median": 18.049169303965755
+  },
+  {
+   "N": 16,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6650710019537958e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6650710019537958,
+   "us_per_walker_step_all": [
+    1.6650710019537958,
+    1.6498875193671363,
+    1.6989852642571652
+   ],
+   "wall_s_median": 51.74435923702549
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.003584438023154e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3357993990648538,
+    "dynamics_s": 60.83677429985255,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00025173730682581663,
+    "selection_s": 0.36284340429119766,
+    "sync_s": 1.2539102616719902
+   },
+   "us_per_walker_step": 2.003584438023154,
+   "us_per_walker_step_all": [
+    2.003584438023154,
+    2.0341467820950734,
+    1.9389685127597052
+   ],
+   "wall_s_median": 62.85833089903463
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.063025985740751e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.38339144841302186,
+    "dynamics_s": 30.809691118542105,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00027693912852555513,
+    "selection_s": 0.36495874961838126,
+    "sync_s": 1.6990302761550993
+   },
+   "us_per_walker_step": 1.063025985740751,
+   "us_per_walker_step_all": [
+    1.0441760451802413,
+    1.063025985740751,
+    1.0688286258149067
+   ],
+   "wall_s_median": 33.332522533950396
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.848618841469033e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3972481902455911,
+    "dynamics_s": 15.415204735036241,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00022233265917748213,
+    "selection_s": 0.36248949624132365,
+    "sync_s": 2.0353235827060416
+   },
+   "us_per_walker_step": 0.5848618841469033,
+   "us_per_walker_step_all": [
+    0.5848618841469033,
+    0.5739903458978309,
+    0.5853671998049018
+   ],
+   "wall_s_median": 18.310666615027003
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.572495805656217e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.4280043280450627,
+    "dynamics_s": 7.761119517919724,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002242896007373929,
+    "selection_s": 0.37443322921171784,
+    "sync_s": 2.479717421316309
+   },
+   "us_per_walker_step": 0.3572495805656217,
+   "us_per_walker_step_all": [
+    0.35269023450534104,
+    0.3572495805656217,
+    0.3582270099627749
+   ],
+   "wall_s_median": 11.199974564951845
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.5087757164925886e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.7510022716596723,
+    "dynamics_s": 4.0580469280757825,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002834182232618332,
+    "selection_s": 0.3975191180361435,
+    "sync_s": 5.7950692300873925
+   },
+   "us_per_walker_step": 0.35087757164925887,
+   "us_per_walker_step_all": [
+    0.35352234420618817,
+    0.3486828171238206,
+    0.35087757164925887
+   ],
+   "wall_s_median": 11.00247591396328
+  },
+  {
+   "N": 32,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6454310532897882e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6454310532897882,
+   "us_per_walker_step_all": [
+    1.6454310532897882,
+    1.6825530216465268,
+    1.6308837826803333
+   ],
+   "wall_s_median": 51.57045000407379
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.939082252571704e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3236024044454098,
+    "dynamics_s": 60.9096361878328,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00025151961017400026,
+    "selection_s": 0.25965887075290084,
+    "sync_s": 0.6211179263191298
+   },
+   "us_per_walker_step": 1.9390822525717037,
+   "us_per_walker_step_all": [
+    1.9103959270485875,
+    2.011729057452764,
+    1.9390822525717037
+   ],
+   "wall_s_median": 62.13422168791294
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0342424888979925e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3404740138212219,
+    "dynamics_s": 31.345426243555266,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00023852859158068895,
+    "selection_s": 0.26507314026821405,
+    "sync_s": 1.0339648833614774
+   },
+   "us_per_walker_step": 1.0342424888979924,
+   "us_per_walker_step_all": [
+    1.0366827132164265,
+    1.0342424888979924,
+    1.0192840058910708
+   ],
+   "wall_s_median": 33.01911002898123
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.387285785786844e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.34478499984834343,
+    "dynamics_s": 15.542405765037984,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00023220328148454428,
+    "selection_s": 0.2591567983618006,
+    "sync_s": 1.1012936878250912
+   },
+   "us_per_walker_step": 0.5387285785786844,
+   "us_per_walker_step_all": [
+    0.5427273578106906,
+    0.5380990994467538,
+    0.5387285785786844
+   ],
+   "wall_s_median": 17.23610395693686
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 3.1089450797783987e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.35872522823046893,
+    "dynamics_s": 7.90620110880991,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002067530294880271,
+    "selection_s": 0.2642319214064628,
+    "sync_s": 1.3665154230839107
+   },
+   "us_per_walker_step": 0.31089450797783985,
+   "us_per_walker_step_all": [
+    0.31259503388885906,
+    0.3085630594076368,
+    0.31089450797783985
+   ],
+   "wall_s_median": 9.94094642798882
+  },
+  {
+   "N": 64,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 2.4223203495997345e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.5035374567378312,
+    "dynamics_s": 4.024657053691044,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00022115011233836412,
+    "selection_s": 0.2802663517650217,
+    "sync_s": 2.909960904653417
+   },
+   "us_per_walker_step": 0.24223203495997345,
+   "us_per_walker_step_all": [
+    0.24223203495997345,
+    0.2394568693034671,
+    0.2457377935873713
+   ],
+   "wall_s_median": 7.7461028039688244
+  },
+  {
+   "N": 64,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6466726820340228e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6466726820340227,
+   "us_per_walker_step_all": [
+    1.6466726820340227,
+    1.7062818122099088,
+    1.6066145746397829
+   ],
+   "wall_s_median": 52.7940705899382
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.963459193586914e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3459293470950797,
+    "dynamics_s": 64.41602930624504,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002924043219536543,
+    "selection_s": 0.20266826474107802,
+    "sync_s": 0.36493665631860495
+   },
+   "us_per_walker_step": 1.963459193586914,
+   "us_per_walker_step_all": [
+    1.963459193586914,
+    1.9755087105143807,
+    1.9230028961298256
+   ],
+   "wall_s_median": 65.35078017204069
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 9.87129679295625e-07,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.34847544494550675,
+    "dynamics_s": 31.65566246432718,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002511157654225826,
+    "selection_s": 0.18900281062815338,
+    "sync_s": 0.7170893363654613
+   },
+   "us_per_walker_step": 0.9871296792956249,
+   "us_per_walker_step_all": [
+    0.9871296792956249,
+    1.024268412500836,
+    0.9608919884120345
+   ],
+   "wall_s_median": 32.93782012502197
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.260116083339501e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.35895805701147765,
+    "dynamics_s": 16.32505157988635,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00023333390709012747,
+    "selection_s": 0.2047012058319524,
+    "sync_s": 0.595227409095969
+   },
+   "us_per_walker_step": 0.5260116083339501,
+   "us_per_walker_step_all": [
+    0.5260116083339501,
+    0.5255082891949314,
+    0.5307601926422952
+   ],
+   "wall_s_median": 17.489442770951428
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.861461232403902e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.3732179763028398,
+    "dynamics_s": 8.186298916203668,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002708564279600978,
+    "selection_s": 0.19457908521872014,
+    "sync_s": 0.7246427322097588
+   },
+   "us_per_walker_step": 0.2861461232403902,
+   "us_per_walker_step_all": [
+    0.2861461232403902,
+    0.28732834531031887,
+    0.28556139368447475
+   ],
+   "wall_s_median": 9.5054621869931
+  },
+  {
+   "N": 128,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.94724956512952e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.43302129628136754,
+    "dynamics_s": 4.153764040420356,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002986442996188998,
+    "selection_s": 0.20965082151815295,
+    "sync_s": 1.6406585872391588
+   },
+   "us_per_walker_step": 0.194724956512952,
+   "us_per_walker_step_all": [
+    0.19644323987601334,
+    0.194724956512952,
+    0.1942070544297773
+   ],
+   "wall_s_median": 6.46664097905159
+  },
+  {
+   "N": 128,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6747836373383506e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6747836373383507,
+   "us_per_walker_step_all": [
+    1.8253801170885708,
+    1.6747836373383507,
+    1.6747655533208672
+   ],
+   "wall_s_median": 55.790876845945604
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.916492935580057e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.35452395398169756,
+    "dynamics_s": 68.09093871887308,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00030256493482738733,
+    "selection_s": 0.1519603233318776,
+    "sync_s": 0.1810340250376612
+   },
+   "us_per_walker_step": 1.916492935580057,
+   "us_per_walker_step_all": [
+    1.916492935580057,
+    1.9133666854145301,
+    1.9780843436516684
+   ],
+   "wall_s_median": 68.78855283895973
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.0051623126931493e-06,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.3654813407920301,
+    "dynamics_s": 35.03752912103664,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00027324026450514793,
+    "selection_s": 0.1527441069483757,
+    "sync_s": 0.44193931750487536
+   },
+   "us_per_walker_step": 1.0051623126931493,
+   "us_per_walker_step_all": [
+    1.009273810158599,
+    0.9969843964843979,
+    1.0051623126931493
+   ],
+   "wall_s_median": 36.010890362085775
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.119511711275967e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.36854952317662537,
+    "dynamics_s": 17.448799338308163,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00026453263126313686,
+    "selection_s": 0.1520063066855073,
+    "sync_s": 0.33388078355346806
+   },
+   "us_per_walker_step": 0.5119511711275967,
+   "us_per_walker_step_all": [
+    0.5119511711275967,
+    0.5090927293622372,
+    0.5143922448231326
+   ],
+   "wall_s_median": 18.31583060999401
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.736785162104146e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.37234948412515223,
+    "dynamics_s": 8.789576435796334,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002545176539570093,
+    "selection_s": 0.15134341013617814,
+    "sync_s": 0.40527425255277194
+   },
+   "us_per_walker_step": 0.2736785162104146,
+   "us_per_walker_step_all": [
+    0.2727808242828663,
+    0.2736785162104146,
+    0.27554507428249053
+   ],
+   "wall_s_median": 9.775245354045182
+  },
+  {
+   "N": 256,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.7178428707893546e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.40736000204924494,
+    "dynamics_s": 4.476808246552537,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002472031628713012,
+    "selection_s": 0.15315397293306887,
+    "sync_s": 1.0786586336544133
+   },
+   "us_per_walker_step": 0.17178428707893545,
+   "us_per_walker_step_all": [
+    0.17567962776562732,
+    0.16903343652453864,
+    0.17178428707893545
+   ],
+   "wall_s_median": 6.125210360973142
+  },
+  {
+   "N": 256,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6862696555335789e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6862696555335788,
+   "us_per_walker_step_all": [
+    1.683565124415054,
+    1.694411726433979,
+    1.6862696555335788
+   ],
+   "wall_s_median": 60.49938990001101
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.955187061101545e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.3136486520525068,
+    "dynamics_s": 79.45555561757647,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0003504035994410515,
+    "selection_s": 0.12533509719651192,
+    "sync_s": 0.1136671087006107
+   },
+   "us_per_walker_step": 1.9551870611015452,
+   "us_per_walker_step_all": [
+    1.915908263803582,
+    1.9551870611015452,
+    2.017473136947956
+   ],
+   "wall_s_median": 80.03034600394312
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 9.732369704768947e-07,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.30937651928979903,
+    "dynamics_s": 39.10805721633369,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00033440289553254843,
+    "selection_s": 0.12229183327872306,
+    "sync_s": 0.3398837289423682
+   },
+   "us_per_walker_step": 0.9732369704768947,
+   "us_per_walker_step_all": [
+    0.9732369704768947,
+    0.9532256125946029,
+    1.0013728630193934
+   ],
+   "wall_s_median": 39.88700293295551
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.071944093098561e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.3147561016958207,
+    "dynamics_s": 19.918588609725703,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0003066747449338436,
+    "selection_s": 0.12360400182660669,
+    "sync_s": 0.2877126429521013
+   },
+   "us_per_walker_step": 0.5071944093098562,
+   "us_per_walker_step_all": [
+    0.5135641561878401,
+    0.5032318758480869,
+    0.5071944093098562
+   ],
+   "wall_s_median": 20.58687052805908
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.6239246077466307e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.31905962177552283,
+    "dynamics_s": 10.0000993184658,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0002887626178562641,
+    "selection_s": 0.12434617744293064,
+    "sync_s": 0.24111417830863502
+   },
+   "us_per_walker_step": 0.26239246077466305,
+   "us_per_walker_step_all": [
+    0.26239246077466305,
+    0.262297921354578,
+    0.2632744083977438
+   ],
+   "wall_s_median": 10.689844014006667
+  },
+  {
+   "N": 512,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.529728704099398e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.3499695691280067,
+    "dynamics_s": 5.06929560725257,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00027909327764064074,
+    "selection_s": 0.12625618639867753,
+    "sync_s": 0.6746060119185131
+   },
+   "us_per_walker_step": 0.1529728704099398,
+   "us_per_walker_step_all": [
+    0.1545153889651374,
+    0.15224680263751603,
+    0.1529728704099398
+   ],
+   "wall_s_median": 6.2086453990777954
+  },
+  {
+   "N": 512,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6546245686868133e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6546245686868133,
+   "us_per_walker_step_all": [
+    1.6546245686868133,
+    1.6295939668945416,
+    1.6688802254558748
+   ],
+   "wall_s_median": 67.35094733303413
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9632583985677835e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.27349013672210276,
+    "dynamics_s": 99.91624231962487,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0020859427750110626,
+    "selection_s": 0.11032291920855641,
+    "sync_s": 0.07395560562144965
+   },
+   "us_per_walker_step": 1.9632583985677836,
+   "us_per_walker_step_all": [
+    1.9387644967764572,
+    1.9632583985677836,
+    1.9700532835296751
+   ],
+   "wall_s_median": 100.39896530203987
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 9.88801720052379e-07,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.2764599525835365,
+    "dynamics_s": 50.01955334667582,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0019226772710680962,
+    "selection_s": 0.11230600427370518,
+    "sync_s": 0.1201603104127571
+   },
+   "us_per_walker_step": 0.9888017200523791,
+   "us_per_walker_step_all": [
+    1.0116972184884314,
+    0.9830584301425915,
+    0.9888017200523791
+   ],
+   "wall_s_median": 50.54495880496688
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 5.017979336571443e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.27498402155470103,
+    "dynamics_s": 24.868591764505254,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0009630825370550156,
+    "selection_s": 0.10947285313159227,
+    "sync_s": 0.34072059983736835
+   },
+   "us_per_walker_step": 0.5017979336571443,
+   "us_per_walker_step_all": [
+    0.5110128120766906,
+    0.4961506712220398,
+    0.5017979336571443
+   ],
+   "wall_s_median": 25.59630225400906
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.570449321600184e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.27325047878548503,
+    "dynamics_s": 12.462628969369689,
+    "kde_score_s": 0.0,
+    "saves_s": 0.001732451724819839,
+    "selection_s": 0.1102695990120992,
+    "sync_s": 0.17711414987570606
+   },
+   "us_per_walker_step": 0.25704493216001845,
+   "us_per_walker_step_all": [
+    0.2549745622104638,
+    0.25704493216001845,
+    0.2583468545253709
+   ],
+   "wall_s_median": 13.076110103051178
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "short",
+    "short",
+    "short"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 3,
+   "n_uncontended": 0,
+   "s_per_walker_step": 1.4326709498770167e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.30363705626223236,
+    "dynamics_s": 6.287098896733369,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0016768558416515589,
+    "selection_s": 0.107532090973109,
+    "sync_s": 0.4820553137760726
+   },
+   "us_per_walker_step": 0.14326709498770168,
+   "us_per_walker_step_all": [
+    0.1409326250306246,
+    0.1443880223632732,
+    0.14326709498770168
+   ],
+   "wall_s_median": 7.231134537025355
+  },
+  {
+   "N": 1024,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6298880951467253e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6298880951467254,
+   "us_per_walker_step_all": [
+    1.6172560979839545,
+    1.6298880951467254,
+    1.6698515332336683
+   ],
+   "wall_s_median": 82.95248220907524
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.9610270462559734e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": 0.2939477941254154,
+    "dynamics_s": 139.76526758470573,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0017976368544623256,
+    "selection_s": 0.10246339300647378,
+    "sync_s": 0.0698855728842318
+   },
+   "us_per_walker_step": 1.9610270462559733,
+   "us_per_walker_step_all": [
+    1.9631143206386998,
+    1.9610270462559733,
+    1.947543641665561
+   ],
+   "wall_s_median": 140.2390376609983
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 9.798640951165302e-07,
+   "threads": 2,
+   "timer_split_median": {
+    "abf_update_s": 0.29883291746955365,
+    "dynamics_s": 69.64130204997491,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0016470280243083835,
+    "selection_s": 0.10080677771475166,
+    "sync_s": 0.3711729432689026
+   },
+   "us_per_walker_step": 0.9798640951165302,
+   "us_per_walker_step_all": [
+    0.9700642537760965,
+    0.9798640951165302,
+    0.9943357613603137
+   ],
+   "wall_s_median": 70.14050558395684
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 4.946003281588673e-07,
+   "threads": 4,
+   "timer_split_median": {
+    "abf_update_s": 0.29469126695767045,
+    "dynamics_s": 34.79959005929413,
+    "kde_score_s": 0.0,
+    "saves_s": 0.00176766118966043,
+    "selection_s": 0.10083771275822073,
+    "sync_s": 0.11661600417573936
+   },
+   "us_per_walker_step": 0.4946003281588673,
+   "us_per_walker_step_all": [
+    0.5019909276029466,
+    0.4937486912126588,
+    0.4946003281588673
+   ],
+   "wall_s_median": 35.313303697970696
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 2.553695213843336e-07,
+   "threads": 8,
+   "timer_split_median": {
+    "abf_update_s": 0.29551074688788503,
+    "dynamics_s": 17.498329066263977,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0016249686013907194,
+    "selection_s": 0.10147548490203917,
+    "sync_s": 0.3186052189266775
+   },
+   "us_per_walker_step": 0.25536952138433355,
+   "us_per_walker_step_all": [
+    0.25491329098106996,
+    0.25536952138433355,
+    0.2569840970409132
+   ],
+   "wall_s_median": 18.163008015952073
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "parallel",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.3724140055349683e-07,
+   "threads": 16,
+   "timer_split_median": {
+    "abf_update_s": 0.32430134422611445,
+    "dynamics_s": 8.845537412584235,
+    "kde_score_s": 0.0,
+    "saves_s": 0.0015405272133648396,
+    "selection_s": 0.10035891993902624,
+    "sync_s": 0.3548238932999084
+   },
+   "us_per_walker_step": 0.13724140055349682,
+   "us_per_walker_step_all": [
+    0.13724140055349682,
+    0.13561443242148624,
+    0.13760012324155468
+   ],
+   "wall_s_median": 9.666922113974579
+  },
+  {
+   "N": 2048,
+   "contention": [
+    "uncontended",
+    "uncontended",
+    "uncontended"
+   ],
+   "hardware": "AMD EPYC 7713 64-Core Processor",
+   "impl": "serial",
+   "method": "smc",
+   "n": 3,
+   "n_short": 0,
+   "n_uncontended": 3,
+   "s_per_walker_step": 1.6639317035810563e-06,
+   "threads": 1,
+   "timer_split_median": {
+    "abf_update_s": null,
+    "dynamics_s": null,
+    "kde_score_s": null,
+    "saves_s": null,
+    "selection_s": null,
+    "sync_s": null
+   },
+   "us_per_walker_step": 1.6639317035810564,
+   "us_per_walker_step_all": [
+    1.6735977443659067,
+    1.6106894071640454,
+    1.6639317035810564
+   ],
+   "wall_s_median": 119.06427147006616
+  }
+ ],
+ "tie_frac": 0.03
+}
