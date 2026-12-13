@@ -304,7 +304,7 @@ def figure(block, ex, arms, paths, out_dir, name, title, metrics=C.PANEL, ptitle
         draw_panel(ax, block, ex, m, arms, pth, sched, logx=logx)
         ax.set_title((ptitles or PTITLE)[m] if isinstance((ptitles or PTITLE), dict) else (ptitles or PTITLE)[k],
                      loc="left", fontsize=7.5)
-    fig.suptitle(title, fontsize=8, x=0.01, ha="left", y=1.04 + (0.05 if w10 else 0.0))
+    fig.suptitle(title, fontsize=8, x=0.01, ha="left", y=1.04 + (0.02 if w10 else 0.0))
     fig.tight_layout(w_pad=1.2)
     legend(fig, arms, block, ex, sched, ncol=(6 if w10 else 5) if len(metrics) >= 3 else 3)
     os.makedirs(out_dir, exist_ok=True)
@@ -716,7 +716,7 @@ def wallclock_figures():
     return out, outs
 
 
-def wc_figure(system, M, MS, out_dir, name):
+def wc_figure(system, M, MS, out_dir, fname):
     """One Experiment II figure: (a) fixed view, (b) best allocation, (c) both views against force evaluations."""
     info = M["info"]
     hw = wc_hw(M)
@@ -802,7 +802,7 @@ def wc_figure(system, M, MS, out_dir, name):
     fig.legend(handles=hs, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=4, frameon=False, fontsize=6.3)
     os.makedirs(out_dir, exist_ok=True)
     for ext in ("pdf", "png"):
-        fig.savefig(os.path.join(out_dir, f"{name}.{ext}"), bbox_inches="tight", pad_inches=0.03,
+        fig.savefig(os.path.join(out_dir, f"{fname}.{ext}"), bbox_inches="tight", pad_inches=0.03,
                     **({"metadata": {"CreationDate": None}} if ext == "pdf" else {}))
     plt.close(fig)
 

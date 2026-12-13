@@ -75,8 +75,32 @@ NOTES = {
 }
 
 # SUPPLEMENTARY: the strong-ABF configuration ABF-w10 (secondary, descriptive; an ABF hyperparameter, not a method)
-W10_NOTES = {}
-W10_WC_NOTES = {}
+W10_NOTES = {
+    "alanine_phi": (
+        "The longer ramp delays ABF-w10's e$_F$ peak (6.4 kJ/mol at 6 ps) and its descent: 3.95 at 10 ps against "
+        "2.43-2.46 for the five methods, and 1.04 at 20 ps. Afterwards it avoids ABF's shoulder and ends at 0.233 "
+        "(confirmatory e$_F$(T) of the secondary arm), between ABF (0.306) and the selection methods (0.211-0.216); its "
+        "median crosses the strict level 0.35 at 47 ps, like the selection methods (46-48 ps). Ī$_F$ is 3.9 % below "
+        "ABF's (G -0.039, 27 of 32 seeds), and every selection method is 10.6-11.9 % below ABF-w10 (31-32 of 32). "
+        "e$_\\xi$ dips at its own ramp end (0.155 at 10 ps); the uniform-weight e$_F^u$ at 100 ps is 0.318 kJ/mol."),
+    "alanine_psi": (
+        "ABF-w10 coincides with the five methods: e$_F$(T) 2.16 kJ/mol, e$_{F'}$ 3.44 kJ/mol/rad, and every paired "
+        "comparison within ±0.2 % (G -0.002 against ABF; +0.001 to +0.002 for the selection methods against "
+        "ABF-w10). A longer ramp does not reach the hidden φ transition either."),
+    "alanine_2d": (
+        "ABF-w10's e$_F$ peaks later (6.3 kJ/mol at 7 ps) and is still 3.93 at 10 ps, against 1.82 for ABF. This "
+        "ramp period makes its Ī$_F$ 7.3 % higher than ABF's (G +0.073, 0 of 32 seeds lower), and every selection "
+        "method is 6.9-8.7 % below it (32 of 32). From 25 ps on it matches the five methods (0.677 at 25 ps, 0.539 at "
+        "100 ps), and its e$_{F'}$ ends lower, at 0.69 against 0.79-0.80 kJ/mol/rad."),
+}
+W10_WC_NOTES = {
+    "alanine_phi": (
+        "Fixed view (N = 2048): the 10 ps ramp makes ABF-w10 the last to reach the loose level (88.4 s against "
+        "76.3 s for the five methods); it then reaches mid at 123 s and strict at 203 s (ABF 231 / 325 s, selection "
+        "129-131 / 187-197 s). Best allocation (ABF-w10 at N = 128): 70.3 / 100 / 187 s, the earliest mid crossing "
+        "of any arm (selection 112-123 s, ABF at N = 16 183 s). The per-seed statistics and the speed-ups against "
+        "ABF-w10 are in the supplementary Table S2 (results/paper_campaign/tables/supplementary/)."),
+}
 
 WC_NOTES = {
     "gateway": (
