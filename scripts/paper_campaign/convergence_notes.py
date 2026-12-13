@@ -86,7 +86,8 @@ W10_NOTES = {
     "alanine_psi": (
         "ABF-w10 coincides with the five methods: e$_F$(T) 2.16 kJ/mol, e$_{F'}$ 3.44 kJ/mol/rad, and every paired "
         "comparison within ±0.2 % (G -0.002 against ABF; +0.001 to +0.002 for the selection methods against "
-        "ABF-w10). A longer ramp does not reach the hidden φ transition either."),
+        "ABF-w10). The longer ramp does not help with the hidden φ transition: 8.3 % of its walkers have reached φ > 0 "
+        "at 100 ps (ABF 8.6 %)."),
     "alanine_2d": (
         "ABF-w10's e$_F$ peaks later (6.3 kJ/mol at 7 ps) and is still 3.93 at 10 ps, against 1.82 for ABF. This "
         "ramp period makes its Ī$_F$ 7.3 % higher than ABF's (G +0.073, 0 of 32 seeds lower), and every selection "
