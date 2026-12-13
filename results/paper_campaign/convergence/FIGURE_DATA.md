@@ -29,7 +29,7 @@ columns are in `data_supplementary/alanine_*_<metric>_abf_w10.csv` (section "Sup
 | `gateway` (B1) | 225 | 0.004 – 40 | reduced time | reduced energy (β = 16) | reduced force (energy per unit x) | x^−1/2; x ∈ [−1.8, 1.8]; 1/3.6 | instantaneous histogram, 180 bins (w = 0.02), N = 2048 | on from the first opportunity t = 0.004, every 0.004, rate ramp g(t) = γ(1 − e^{−t/4}); never off | [0.2, 40] (201 saves) |
 | `b2` (B2) | 401 | 0 – 200 | reduced time | reduced energy (β = 4) | reduced force | x^−1/2; x ∈ [−3, 3]; 1/6 | instantaneous histogram, 120 bins (w = 0.05), N = 1000 | on from t = 0 (first opportunity 0.01, every 0.01), rate ramp τ = 20; never off | [0, 200] (401 saves) |
 | `lta` (B3) | 225 | 0.006 – 60 | engine time units (EM step h = 2e−4) | kJ/mol | kJ/mol/rad | rad^−1/2; circle [−π, π); 1/(2π) | instantaneous **histogram**, 180 bins (w = 2π/180), N = 1024 | ABF warm-up ramp 0 – 4; **on at t = 4** (every 5 steps = 0.001), together with the estimator switch; never off | [4, 60] (188 saves) |
-| `alanine_phi` (B4) | 101 | 0 – 100 | ps | kJ/mol | kJ/mol/rad | rad^−1/2; φ on the circle; 1/(2π) | instantaneous histogram, 97 bins (w = 2π/97), N = 2048 | on from t = 0, every 0.5 ps; never off. ABF bias ramp 0 – 5 ps (ABF-w10: 0 – 10 ps) | [1, 100] (100 saves) |
+| `alanine_phi` (B4) | 101 | 0 – 100 | ps | kJ/mol | kJ/mol/rad | rad^−1/2; φ on the circle; 1/(2π) | instantaneous histogram, 97 bins (w = 2π/97), N = 2048 | on from t = 0, every 0.5 ps; never off. ABF bias ramp 0 – 5 ps for every method | [1, 100] (100 saves) |
 | `alanine_psi` (B5) | 101 | 0 – 100 | ps | kJ/mol | kJ/mol/rad | rad^−1/2; ψ on the circle; 1/(2π) | instantaneous histogram, 97 bins, N = 2048 | as B4 | [1, 100] |
 | `alanine_2d` (B6) | 101 | 0 – 100 | ps | kJ/mol | kJ/mol/rad | rad^−1; (φ, ψ) on the torus; 1/(2π)² | instantaneous histogram, 97 × 97 cells (w = (2π/97)²), N = 2048 | as B4 | [1, 100] |
 | `supplementary/b2_leftwell` | 401 | 0 – 200 | as B2 | as B2 | as B2 | as B2 | as B2 | as B2; all walkers start in the left well; 16 seeds | [0, 200] |
@@ -188,7 +188,7 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
 |---|---|---|---|---|---|
 | gateway | fixed N = 2048 (16 pinned cores); best allocation ABF 64, Diffusion 64, Linear 128, FR 128, SMC-FR 64 (8 pinned cores) | AMD EPYC 7713 | Figure 5 grid: 240 log-spaced points from 0.001 s; fixed-view CSV to the last run end (31.5 s), best allocation to 60 s | 0.02 / 0.0055 / 0.002 (reduced energy) | final, 32 seeds per arm and view (9941300–31) |
 | lta | fixed N = 1024; best allocation ABF 32, Diffusion 256, Linear 256, FR 128, SMC-FR 128 (16 pinned cores in both views) | AMD EPYC 7713 | as gateway; fixed view to 52.3 s, best allocation to 60 s | 0.5 / 0.13 / 0.03 kJ/mol | final, 32 seeds (9942300–31) |
-| alanine_phi | fixed N = 2048; best allocation ABF 16, Diffusion / Linear / FR / SMC-FR 1024 | NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) | 240 linear points from 0 s (computed over every confirmation arm, ABF-w10 included, as for Figure 5); fixed view to 421.8 s, best allocation to 480 s | 1.0 / 0.5 / 0.35 kJ/mol | final: 16 of 16 seeds per method in both views; 192 of 192 confirmation records, 32 of them ABF-w10's (export 2026-12-13 22:09 SGT, commit 7ea03138) |
+| alanine_phi | fixed N = 2048; best allocation ABF 16, Diffusion / Linear / FR / SMC-FR 1024 | NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) | Figure 5 grid: 240 linear points from 0 s; fixed view to 421.8 s, best allocation to 480 s | 1.0 / 0.5 / 0.35 kJ/mol | final: 16 of 16 seeds per method in both views (export 2026-12-13 22:09 SGT, commit 7ea03138) |
 
 * Panels:
   * (a) fixed view, e_F against timed wall clock. Each seed's final value is held after its run ends (dotted); the
@@ -199,10 +199,12 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
     `n_force_evals_at_save`; alanine uses N × save step.
 * The alanine t = 0 save (0 force evaluations) is in the CSVs, but a log axis cannot show it, so (c) omits it.
 * Thresholds come from `configs/paper_campaign/wallclock_*.json`. The medians on the Figure 5 grid equal
-  `results/paper_campaign/summaries/wallclock.json` (Figure 5) to its 6 printed digits for all three systems, ABF-w10
-  included (validated).
+  `results/paper_campaign/summaries/wallclock.json` (Figure 5) to its 6 printed digits for all three systems
+  (validated).
 * **Supplementary ABF-w10** (alanine; secondary, descriptive): fixed view N = 2048, best allocation N = 128.
   `wallclock/data_supplementary/alanine_phi_<view>_eF_vs_{wall,force}_abf_w10.csv` (same wall grid as the main CSV),
   per-seed and raw files in `wallclock/per_seed_supplementary/`, meta `wallclock/meta/supplementary/alanine_phi_abf_w10.json`,
-  figure `wallclock/figures/supplementary/alanine_phi_with_abf_w10`.
+  figure `wallclock/figures/supplementary/alanine_phi_with_abf_w10`. Its 32 records are part of the 192 confirmation
+  records; as in Figure 5, the alanine wall grid and W* (400 s, argmin ABF) are computed over all 192, so the split
+  changes neither. Its medians equal Figure 5's ABF-w10 curves to 6 digits (validated).
 * Wall-clock values hold only for the hardware named in each figure title.
