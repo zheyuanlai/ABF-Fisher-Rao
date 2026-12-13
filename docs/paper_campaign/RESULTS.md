@@ -1,0 +1,145 @@
+# Paper campaign: results
+
+Branch `paper-campaign-20261213`. Design: `EXPERIMENT_PLAN.md`. Frozen rules: `PREREGISTRATION.md` (freeze commit
+2cbc77e7; Phase 5 freeze e641434b). Every number below comes from a committed table or summary, named next to it.
+
+Every finding carries one label:
+* **confirmatory:** frozen configuration, fresh production seeds, preregistered statistic;
+* **exploratory:** any other number (secondary metrics, mechanism diagnostics, comparisons outside the families);
+* **unresolved:** neither better nor worse after correction;
+* **negative:** selection made things worse.
+
+Methods: ABF; ABF-Diffusion (the LRS Laplacian score); ABF-Linear; ABF-FR (score log r̂); ABF-SMC-FR. Every selection
+method pulls the reaction-coordinate marginal toward the **uniform** distribution. Alanine also has ABF-w10 (a
+10 ps ramp), a strong-ABF arm that is compared descriptively.
+
+## 1. Experiment I: main comparison (Phase 4)
+
+**Data.** 32 paired seeds per method on each of the six benchmarks: 688 CPU runs and 48 alanine stages.
+* `audit.py`: AUDIT_PASSED against the freeze for every block (one engine hash per benchmark, all commits descending
+  from the freeze, every seed present, no failures).
+* Statistics: `collect.py prod` → `results/paper_campaign/analysis/prod/table1.{md,json}`.
+* Table 3 of the paper: `results/paper_campaign/tables/table3_results.md`. Figures: `results/paper_campaign/figures/`
+  (sources per panel in `NOTES.md`).
+
+**Statistic** (PREREGISTRATION §5).
+* Per seed, G = (Ī_F(M) − Ī_F(ABF)) / Ī_F(ABF): the relative change of the time-averaged free-energy error. G = −0.32
+  means 32 % less error than ABF.
+* Family 1 (24 tests: every selection method vs ABF) and family 2 (18 tests: FR vs Diffusion, FR vs Linear, SMC-FR
+  vs FR): Wilcoxon signed-rank tests, Holm-corrected.
+* Median G with a 95 % paired-bootstrap CI.
+
+### 1.1 Selection vs ABF (family 1; confirmatory)
+
+| benchmark | ABF-Diffusion | ABF-Linear | ABF-FR | ABF-SMC-FR | verdict |
+|---|---|---|---|---|---|
+| B1 entropic gateway | −0.366 [−0.386, −0.310] | −0.350 [−0.390, −0.312] | −0.322 [−0.378, −0.278] | −0.458 [−0.485, −0.441] | all better, 31–32/32 wins |
+| B2 three-well (negative control) | +0.012 [+0.002, +0.020] | +0.054 [+0.037, +0.074] | +0.032 [+0.024, +0.050] | +0.072 [+0.057, +0.096] | **all worse** |
+| B3 ethane / LTA 150 K | −0.714 [−0.735, −0.685] | −0.780 [−0.807, −0.764] | −0.789 [−0.803, −0.762] | −0.737 [−0.753, −0.719] | all better, 32/32 |
+| B4 alanine, ξ = φ | −0.145 [−0.163, −0.126] | −0.139 [−0.146, −0.132] | −0.140 [−0.149, −0.121] | −0.147 [−0.156, −0.126] | all better, 32/32 |
+| B5 alanine, ξ = ψ | +0.000 [−0.001, +0.001] | +0.001 [−0.000, +0.002] | −0.000 [−0.001, +0.002] | +0.000 [−0.001, +0.002] | all unresolved |
+| B6 alanine, ξ = (φ, ψ) | +0.003 [−0.004, +0.006] | **−0.022 [−0.025, −0.011]** | −0.001 [−0.003, +0.006] | +0.001 [−0.010, +0.009] | Linear better; others unresolved |
+
+* **Where selection helps, all four methods help, by benchmark-sized amounts.** The gains are 32–46 % on B1, 71–79 %
+  on B3 and 14–15 % on B4.
+  * On B4 the four CIs overlap.
+  * On B1 SMC-FR is ahead (−46 % vs −32 to −37 %).
+  * On B3 FR and Linear (−79 %, −78 %) are ahead of SMC-FR (−74 %) and Diffusion (−71 %); their CIs do not overlap.
+* **On the negative control B2 every method is worse than ABF, by 1–7 %.** These are confirmatory negative findings.
+  B2 is calibrated at the activity floor (LIMITATIONS, Calibration), so this is the harm of a minimally active
+  method.
+* **On alanine, the benefit depends entirely on the collective variable.** Selection on φ helps (B4). Selection on
+  ψ (B5), where φ is a hidden slow coordinate, changes nothing. Selection on (φ, ψ) (B6) changes nothing except a
+  2.2 % gain for Linear.
+
+### 1.2 Direct contrasts (family 2; confirmatory)
+
+| benchmark | FR vs Diffusion | FR vs Linear | SMC-FR vs FR |
+|---|---|---|---|
+| B1 | unresolved (+0.029) | unresolved (+0.092) | **SMC-FR better** (−0.186 [−0.275, −0.131]) |
+| B2 | **FR worse** (+0.022 [+0.015, +0.031]) | **FR better** (−0.017 [−0.023, −0.012]) | **SMC-FR worse** (+0.036 [+0.027, +0.049]) |
+| B3 | **FR better** (−0.255 [−0.380, −0.196]) | unresolved (−0.046) | **SMC-FR worse** (+0.189 [+0.092, +0.292]) |
+| B4 | unresolved (+0.014) | unresolved (−0.000) | unresolved (−0.011) |
+| B5 | unresolved | unresolved | unresolved |
+| B6 | unresolved (−0.003) | **FR worse** (+0.023 [+0.012, +0.029]) | unresolved (+0.004) |
+
+* No score function dominates. FR beats Diffusion on LTA (B3) but loses to it on B2. FR beats Linear on B2 but loses
+  to it on B6.
+* **SMC-FR vs FR (Q3).** SMC-FR is better on B1 but worse on B2 and B3.
+* **Equivalence** (median D inside ±10 % for Ī_F and ±25 % for e_F(T)):
+  * Shown on both metrics for alanine φ, ψ and (φ, ψ).
+  * Shown for Ī_F only on B2, where SMC-FR is nevertheless significantly worse, by 3.6 %.
+  * Not shown on B1 or B3.
+* So birth–death FR and SMC-FR agree on alanine and disagree on the CPU benchmarks. The direction depends on the
+  benchmark.
+
+### 1.3 Safety diagnostics in production (exploratory; qualify §1.1–1.2)
+
+The calibration safety rule (median minimum windowed ESS/N ≥ 0.15, maximum family share ≤ 0.10) was met by every
+frozen rung on its pilot seeds. In production:
+
+| benchmark, method | seeds with min ESS/N < 0.15 | seeds with family share > 0.10 | median min ESS/N |
+|---|---|---|---|
+| B1 ABF-SMC-FR | 32/32 | 3/32 | 0.052 |
+| B3 ABF-SMC-FR | 15/32 | 0/32 | 0.151 |
+| B1 ABF-Diffusion | 8/32 | 0/32 | 0.163 |
+| B1 ABF-FR | 1/32 | 0/32 | 0.266 |
+
+SMC-FR inherits FR's frozen rate and has no safety calibration of its own (plan §4.2). On B1 it runs far below the
+ESS threshold. Its best B1 result (−45.8 %, and better than FR in family 2) is therefore achieved with strong
+genealogical collapse. Every other method/benchmark pair has median min ESS/N ≥ 0.22 and no violations.
+
+### 1.4 Mechanism (exploratory; Figure 4)
+
+Selection pays off when the bottleneck is populating a region that ABF reaches only slowly once it has been
+discovered. It does not pay off when the bottleneck is a slow coordinate orthogonal to ξ.
+
+* **B1 (Fig 4a, b).** Every arm first reaches the far well at about the same time: median t ≈ 1.0–1.35. Selection
+  establishes it (half the target population) 4–7× sooner: ABF 16.5; Diffusion 3.2, Linear 3.6, FR 4.0, SMC-FR 2.4.
+* **B3 (Fig 4e, f).** Selection establishes the window population at t ≈ 4.5–6.0 against 11.1 for ABF. The barrier
+  estimate at T is 16.88–16.95 kJ/mol for the selection arms, against a reference of 16.95; ABF gives 17.28.
+* **B2 (Fig 4c, d).** The upper-channel share converges to 0.64–0.67 for every method (flat-x equilibrium 0.628).
+  Every method makes ≈ 225 upper-channel and ≈ 3300 lower-channel transitions. Selection does not open the channel
+  ABF under-samples, so only its noise remains.
+* **B5 (Fig 4g).** With ξ = ψ, the hidden φ > 0 population reaches only ≈ 0.085 by 100 ps for every arm, against
+  0.321 at equilibrium given a flat ψ. The ψ marginal is already near uniform, so selection is almost idle (R 0.03–0.06).
+* **B4 and B6 (Fig 4h).** The φ > 0 fraction overshoots to 0.93–0.95 at 9–10 ps and settles near 0.51. On B6
+  selection has nothing left to correct (R 0.09–0.36, except Linear 0.88), consistent with the B6 null.
+
+### 1.5 Mean force, marginal and final error (exploratory; Figure 2, Table 3)
+
+* **Final error e_F(T)** follows Ī_F:
+  * B1: 0.0017–0.0022 for the selection arms vs 0.0056 for ABF;
+  * B3: 0.031–0.047 vs 0.140 kJ/mol;
+  * B4: 0.211–0.216 vs 0.306 kJ/mol;
+  * B2: 0.014–0.021 vs 0.013.
+* **Mean-force error e_F′** separates the arms like e_F on B1, B3 and B4, and stays flat (≈ 3.4 kJ/mol/rad) for every
+  arm on B5.
+* **Marginal TV to uniform (claim a):** selection reaches the finite-N floor sooner on B1 and B3. SMC-FR gives the
+  lowest TV on B3 (0.036) but not the lowest e_F(T) (0.047 vs FR 0.033). A faster marginal is therefore not by
+  itself a better free energy.
+
+### 1.6 Weighting of the alanine error (exploratory; Figure 3c)
+
+* The primary alanine metric weights the error by the equilibrium density (8 kT mask). Under the uniform weight (the
+  co-reported column), the B4 result **reverses**: every selection method is 7.6–9.9 % *worse* than ABF. Example: FR
+  is +7.6 % [+6.8, +9.8] uniformly weighted vs −14.0 % [−14.9, −12.1] equilibrium weighted.
+* The aligned error profile at 100 ps (Fig 3c) puts FR's excess at φ ≈ 40–90°, a region of small equilibrium weight.
+  The equilibrium-weighted gain comes from the well-populated basins.
+* B5 and B6 are ≈ 0 under both weights.
+
+### 1.7 Secondary blocks (exploratory; `table1.md`, secondary)
+
+* **ABF-w10 (strong ABF):**
+  * B4: ABF-w10 is 3.9 % better than ABF, and every selection method beats ABF-w10 by 10.6–11.9 %.
+  * B6: ABF-w10 is 7.3 % worse than ABF, and every selection method beats it by 6.9–8.7 %.
+  * B5: no differences.
+* **LTA R2 (online selection stop):** every method under R2 beats the fixed-schedule ABF by 71–81 %. Against the same
+  method on the fixed schedule, R2 helps SMC-FR (−22.5 % [−28.0, −17.7]) and Linear (−11.8 % [−20.0, −0.3]). FR
+  (−10.0 % [−19.4, +2.5]) and Diffusion (+1.7 %) are unresolved.
+* **B2 left-well start** (16 seeds): every selection method is worse than ABF, by 1.0–16.9 %.
+
+## 2. Experiment II: wall-clock (Phase 5)
+
+In progress: gateway confirmation done; LTA confirmation and the alanine φ pilot running. Filled in from
+`results/paper_campaign/wallclock/*/confirm/summary.json` when Phase 5 ends.
