@@ -1,21 +1,90 @@
 {
- "_status": "DRAFT 2026-12-13, before the freeze: the Experiment II alanine design (plan §6) as far as every scope option shares it (throughput benchmark, fixed replica). The allocation part waits for the user's scope decision; nothing here runs before the freeze.",
+ "status": "DRAFT",
+ "_status": "DRAFT 2026-12-13: the Experiment II alanine design, option (b) of the user's scope decision of 2026-12-13 (a declared deviation from plan section 6.4: PREREGISTRATION section 8). Throughput benchmark (descriptive), allocation pilot (4 seeds x N in {16, 128, 1024, 2048}), allocation by the wc_cpu rule, a 16-seed confirmation that is also the fixed-replica block. Proposed here for review: W_cap 480 s, the fixed guard cap 600 s, the seed blocks, the parts (job sizing), covariate-only contention. The status is set to frozen at the freeze, in one commit with wallclock_cpu.json; nothing but smokes runs before it. The run signature covers only what changes a run (wc_alanine.signature_inputs), so editing analysis values or docs here never stales a finished run.",
  "study": "paper_campaign_wallclock_alanine",
- "engine": "configs/paper_campaign/benchmarks.json alanine.base_1d + cv phi + init (c7eq, init_equil_ps) + the arm's knobs (abf: none; abf_w10: strong_abf; fr / linear / laplacian / smc: results/paper_campaign/calibration/frozen.json alanine_phi); only n_replicas, n_steps, save_every, rng_seed, wall_cap_s and store_accumulators change per job",
+ "version": "paper_campaign_wc_alanine/2",
+ "generator": "scripts/paper_campaign/wc_alanine.py (run by scripts/nscc_a100_alanine/runner.py with ALA_COMMON=wc_alanine; task scripts/paper_campaign/nscc/tasks/wc_alanine.sh)",
+ "engine": "configs/paper_campaign/benchmarks.json alanine.base_1d + cv phi + init (c7eq, init_equil_ps) + the arm's knobs (abf: none; abf_w10: strong_abf; fr / linear / laplacian / smc: results/paper_campaign/calibration/frozen.json alanine_phi); only n_replicas, n_steps, save_every, rng_seed, wall_cap_s and store_accumulators change per job; the knobs are carried to every N unchanged (no retuning per N)",
  "arms": ["abf", "abf_w10", "fr", "linear", "laplacian", "smc"],
+ "arms_doc": "ABF, ABF-w10 (the 10 ps ramp, benchmarks.json strong_abf), and the four selection methods, every one targeting the UNIFORM reaction-coordinate marginal (engine methods fr_uniform, linear_uniform, diffusion_uniform, smc_uniform; cells.ALANINE_METHOD; user rule)",
  "science": {
   "fixed_N": 2048,
   "fixed_n_steps": 100000,
   "fixed_save_every": 1000,
-  "fixed_wall_cap_s": 1500.0,
+  "fixed_guard_cap_s": 600.0,
+  "fixed_guard_doc": "proposed: a guard, not a horizon. The fixed-replica run is the 100 ps Experiment I run (100 000 steps of 1 fs); the engine stops it only if its timed wall passes 600 s (1.41 x the slowest of 48 historical 100-ps runs at N 2048 on the A100, 424 s; campaign smoke 3.96-4.08 ms/step = 400 s). A fixed-role run that the guard stops is a failed run (PREREGISTRATION section 4): its outputs are kept as attempt 1 and it is rerun once; a second stop enters the analyses as a failure (completion and Experiment I's Ibar_F = +inf). 600 s instead of the earlier 1500 s because the runner reserves cap + 300 s per run (packing of 2 h jobs)",
   "bench_N": [16, 64, 128, 256, 512, 1024, 2048],
   "bench_steps": 2000,
   "thresholds_file": "results/paper_campaign/alanine/thresholds.json",
   "threshold_names": ["loose", "mid", "strict"]
  },
- "hardware": "one NVIDIA A100-SXM4-40GB per run (NSCC ASPIRE2A gdev / g1, select=1:ncpus=16:ngpus=1), one seed per process, child pinned to two cores of the job's cpuset, OMP_NUM_THREADS=1; every record stores the hardware it ran on",
+ "pilot": {
+  "N": [16, 128, 1024, 2048],
+  "B_walker_steps": 204800000,
+  "W_cap_s": 480.0,
+  "save_every": 1000,
+  "parts": [[16, 2048], [128, 1024]],
+  "doc": "Option (b): 4 pilot seeds per (arm, N), N in {16, 128, 1024, 2048}. Horizon of every pilot run (and of each arm's chosen run in the confirmation): n_steps = B / N walker-steps (B = 2048 x 100 000, the fixed arm's force-evaluation budget) or the common wall cap W_cap, whichever ends first (the engine stops after the first save whose timed wall exceeds W_cap; W_eps > W_cap is censored for every (arm, N) alike); save every 1000 steps (1 ps) at every N. In practice W_cap binds at N <= 1024 (127-145 ps per walker in 480 s) and B at N 2048 (100 ps in ~400 s).",
+  "W_cap_doc": "proposed 2026-12-13: W_cap = 480 s = 1.15 x the 100 ps fixed run at N 2048 (VALIDATION section 10: 3.96-4.08 ms/step -> ~400 s; 1.15 x 400 = 460, rounded up), which also covers the slowest of the 48 historical 100-ps N-2048 runs on the A100 (396-424 s). The historical A100 study (same e_F, mid 0.5 kJ/mol; results/nscc_a100_alanine/prod, 8 seeds per rung, 900 s cap) says small N needs no more: the largest per-seed W_mid over ABF, birth-death and SMC-WFR at N 16 / 128 / 1024 / 2048 is 177 / 329 / 250 / 279 s (no censoring at these N). Strict (0.35) took up to 507-550 s at N 16-128 there, so strict is expected to be censored at small N for some seeds: reported, not used by the allocation.",
+  "parts_doc": "job sizing: a pilot seed is two parts, N {16, 2048} and N {128, 1024} (12 runs each, ~5400-5900 s), each one 2 h gdev job; the parts' (N, seed) initial ensembles are disjoint, so no two jobs build the same ensemble; within a seed the 24 cells run in the order default_rng(order_seed + seed).permutation, split by part"
+ },
+ "allocation_rule": {
+  "_doc": "as wc_cpu (configs/paper_campaign/wallclock_cpu.json allocation_rule), implemented by the same function (wc_cpu.choose_N) on the pilot records' allocation view; decided by the user's option (b) on 2026-12-13",
+  "objective": "each arm picks the N in pilot.N minimising the median over its 4 pilot seeds of W_mid (mid = 0.5 kJ/mol, results/paper_campaign/alanine/thresholds.json; timed clock; censored = +inf, eqb_metrics.quantile_inf; W_mid > W_cap is censored)",
+  "tie_frac": 0.03,
+  "tie": "N whose median W_mid is within 3 % of the arm's smallest are tied; among them the largest number of seeds reaching mid wins, then the smaller median force evaluations to mid (N x steps at the W_mid save), then the smaller N",
+  "censoring": "an N whose median W_mid is +inf (with 4 seeds: at least 2 censored, quantile_inf takes the upper neighbour) is not identifiable and never chosen while another N is identifiable",
+  "all_censored": "if no N of an arm is identifiable, the arm's allocation is reported as 'not identifiable at mid' and its confirmation arm is the N with the most seeds reaching mid, then the smaller median W_loose, then the smaller N (so with no seed reaching mid or loose anywhere: N 16), flagged in allocation.json and in the paper",
+  "reported": "per (arm, N): seeds reaching mid, median W_mid / W_loose / force evaluations, selection events (a chosen N where a selection arm made no event in the median run is flagged 'selection inactive': the arm is ABF there), steady-state ms/step against the bench, hosts, covariate flags (flagged_seeds); written to <out>/pilot/allocation.json by `wc_alanine.py decide`, which refuses an incomplete pilot"
+ },
+ "confirm": {
+  "doc": "16 fresh seeds; per seed each arm's chosen (N, horizon) and the six fixed-replica arms (N 2048, 100 ps, guard cap). The fixed-replica block of plan section 6.3 is these 16 seeds (no separate fixed block). An arm whose chosen N is 2048 has the same horizon as its fixed arm (B / 2048 = 100 000 steps), so one run (role 'shared') serves both: its fixed view is the whole run, its chosen view is the prefix up to the first save past W_cap, censored at W_cap (the engine's cap is run control only, so that prefix is the run a capped job would have made). Per seed the run order is default_rng(order_seed + seed).permutation of [per arm: fixed or shared, then chosen]; one seed = one part = one 2 h gdev job (6-12 runs, at most ~5800 s)",
+  "W_star_rule": "see W_star_rule"
+ },
+ "W_star_rule": "W* = floor(min over the six arms of the median over the 16 confirmation seeds of the completion wall time (timed wall at the last save) of the arm's fixed-role run (fixed or shared; a fixed-role failure counts +inf)), in whole seconds; an analysis output (wc_alanine.py w-star -> <out>/confirm/w_star.json with its inputs and Ibar_F^wall(W*) of every confirmation run), never an input to a run; completeness guard: every arm must hold all 16 seeds, scored with the config's thresholds. Expectation, not an input: ~400 s, below W_cap (480 s), so every chosen run covers [0, W*]",
+ "endpoints": {
+  "W_eps": "wall time on the engine's timed clock (seconds since its timed start; process start, imports, graph capture and the initial ensemble excluded) of the first save after which e_F <= eps at EVERY later save (ala_common.persistent_index); never reached -> censored, +inf, never imputed. Co-reported: W_eps_e2e (+ process start, from the runner's launch) and W_eps_full (+ the initial ensemble's measured cost)",
+  "W_interp": "expB_common.w_interp: log-linear in e_F between the last failing save and the first persistent one",
+  "force_evals": "N x completed steps at the W_eps save (one force evaluation per walker per step; selection copies walkers and evaluates no force)",
+  "Ibar_F_wall": "expB_common.ibar_wall: (1 / W*) int_0^W* e_F(w) dw, e_F(w) the error of the latest save at or before w (e_flat before the first save)",
+  "Ibar_F_exp1": "fixed-role runs: Experiment I's Ibar_F over [1, 100] ps (benchmarks.json alanine.primary_window_ps; trapezoid over the saves, calibrate_alanine._integ), equilibrium weight (primary) and uniform weight (co-reported, Ibar_F_u_exp1)",
+  "e_F": "ala_common.Scorer: equilibrium-weighted aligned L2 against the phi marginal of the 2-D MBAR reference on the cells within 8 kT (bitwise the e_F that froze the thresholds, VALIDATION section 10); e_F_u: uniform weight on every finite cell; computed in the child after the timed run",
+  "scoring": "after the run, from the stored arrays (wc_alanine.score_record); every view stores its thresholds and the analyses refuse other ones; `wc_alanine.py rescore <kind>` re-scores without a rerun",
+  "median": "eqb_metrics.quantile_inf (a median hidden by censoring is +inf = 'not identifiable', never imputed)"
+ },
+ "contention": {
+  "rule": "proposed: covariates only, no repeats. Every run has its own A100 (PBS ngpus=1) and its process is pinned to two cores of the job's exclusive cpuset, so the CPU layer's per-core contention rule has nothing to arbitrate; GPU runs are not bitwise reproducible, so a repeat would be a fresh draw, not a re-timing. Recorded per run: host and GPU UUID, the net foreign busy fraction of its two pinned cpus over the engine call (/proc/stat busy minus the process's own utime + stime, over total jiffies), the compute processes nvidia-smi lists on its GPU after the run, and (in the allocation) its steady-state ms/step against the bench median",
+  "host_foreign_busy_flag": 0.10,
+  "flag": "a run is flagged if another compute process is on its GPU or its pinned cpus' net foreign busy exceeds 0.10; flagged runs are kept and counted (flagged_seeds in every summary), never dropped or repeated",
+  "host_noise": "node-to-node host spread (historical A100 study: +-10-15 % per step at N <= 128, +-3 % at N >= 1024) is part of every W, as there"
+ },
+ "hardware": "one NVIDIA A100-SXM4-40GB per run (NSCC ASPIRE2A gdev, select=1:ncpus=16:ngpus=1:mem=110gb), one seed per process, child pinned to two cores of the job's cpuset, OMP_NUM_THREADS=1; every record stores the hardware it ran on (GPU model, UUID, driver, host CPU model, pinned cpus, PBS job)",
  "software": {"env": "deca26", "torch": "2.6.0+cu124"},
- "seeds": {"fixed": [9940000, 9940015], "bench": [9940100, 9940102], "smoke": [9940190, 9940191]},
+ "seeds": {"bench": [9940100, 9940102], "pilot": [9940200, 9940203], "confirm": [9940300, 9940315],
+           "smoke": [9940900, 9940901]},
+ "seeds_retired": {"9940000-9940015": "the separate fixed-replica block of the earlier draft; never run; merged into the confirmation by option (b); not reused",
+                   "9940190-9940191": "the layer's first smoke (jobs 26478028, 26478169)"},
+ "seeds_doc": "proposed 2026-12-13: disjoint blocks within 9940100-9940999 (PREREGISTRATION section 4: wall-clock seeds from 9940000; CPU uses 9941xxx / 9942xxx); checked unused with git grep (matches are substrings of hashes / floats only). smoke: pilot seed 9940900, confirmation seed 9940901. Within a block every arm of (N, seed) shares the initial ensemble (init_seed = the seed) and the Langevin stream (rng_seed = the seed); GPU reductions are not bitwise reproducible, so pairing is statistical",
  "order_seed": 20261213,
- "guards": {"run_timeout_s": 2100}
+ "guards": {"run_timeout_s": 2100},
+ "jobs": "every block runs as 2 h gdev jobs of scripts/nscc_a100_alanine/pbs/gpu_task.pbs with TASK=scripts/paper_campaign/nscc/tasks/wc_alanine.sh, WHAT=<bench|pilot|confirm>, PART=<part> (jobs/<what>_<part>.jsonl; bench is one part 'all'). The runner starts a run only if (its wall cap + 300 s) fits before walltime - 120 s (init 600 s, bench window 340 s): with W_cap 480 a capped run reserves 780 s, a fixed run 900 s. A part ends with a completeness check (nonzero exit on a gap); `decide` runs once on the login node after the whole pilot, then `plan confirm`; `w-star` and `summarize-confirm` after the confirmation",
+ "cost_model": {
+  "ms_per_step": {"16": 3.32, "64": 3.36, "128": 3.40, "256": 3.47, "512": 3.55, "1024": 3.78, "2048": 4.0},
+  "init_s": {"16": 14, "64": 14, "128": 15, "256": 16, "512": 18, "1024": 21, "2048": 28},
+  "run_overhead_s": 5.0,
+  "init_overhead_s": 10.0,
+  "smoke_gpu_h": 0.5,
+  "cap_gpu_h": 45.0,
+  "doc": "A100 steady-state ms per step of all N walkers (docs/nscc_a100/ALANINE_RESULTS.md section 2; N 2048: the campaign smoke, VALIDATION section 10), initial-ensemble seconds (same table; + process overhead, smoke 26478028: 31-37 s at N 2048), per-run process overhead (smoke 26478169: 15.7-16.7 s per 12 s run); `wc_alanine.py cost` prints the per-block estimate"
+ },
+ "smoke": {
+  "doc": "the layer's GPU smoke (scripts/paper_campaign/nscc/tasks/wc_alanine_smoke.sh; output root results/paper_campaign/wallclock/alanine_smoke/<PBS job>): pilot (seed smoke[0]) -> decide -> confirmation (seed smoke[1]) -> w-star -> smoke-report through the real runner, two arms, N 16 and 2048, a few hundred steps; W_cap small so the N 16 runs are stopped by the cap and the N 2048 runs complete their steps",
+  "arms": ["abf", "fr"],
+  "N": [16, 2048],
+  "B_walker_steps": 1024000,
+  "W_cap_s": 3.0,
+  "save_every": 50,
+  "fixed_n_steps": 500,
+  "fixed_guard_cap_s": 60.0
+ }
 }

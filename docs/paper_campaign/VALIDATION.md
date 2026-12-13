@@ -506,3 +506,88 @@ Decided 2026-12-13, recorded in the config's doc fields:
 
 Not run (config still DRAFT until the freeze): bench, pilot, fixed, confirm and law. The pilot → allocation → confirmation → law-summary chain was exercised only at toy sizes, on the login node
 (plumbing, no timing).
+
+## 12. Alanine wall-clock layer, option (b) (Phase 5) — DRAFT
+
+`scripts/paper_campaign/wc_alanine.py` v2 with `configs/paper_campaign/wallclock_alanine.json` (status DRAFT), run by
+the historical runner with `ALA_COMMON=wc_alanine`. Blocks: bench, pilot, decide, confirm, w-star. The design is
+PREREGISTRATION §6.3 and §8.1.
+
+**Runner path checks** (code reading, then the smoke below):
+
+* **`wall_cap_s` stops the run.** The runner passes the job to `child.py`, which calls `wc_alanine.run_child`. That
+  puts `wall_cap_s` into `Ala1DSimConfig`, and `core1d_ala` (line 605) stops after the first save whose
+  timed-clock stamp exceeds the cap. `steps_done < n_steps` and `truncated = 1`.
+  * The cap is run control only: no RNG draw and no state change, and it is not in the config hash. So a capped run
+    is a prefix of the uncapped one. The 'shared' role relies on this.
+  * The overshoot is at most one save interval: ≈ 3.3–4.2 s at 1000 steps per save.
+* **Runner reservation.** The runner starts a job only if (`wall_cap_s` + 300 s) fits before the walltime minus
+  120 s. Initial ensembles reserve 600 s and bench windows 340 s.
+  * In a 2 h gdev job that leaves 7080 s. A pilot or chosen run reserves 780 s at W_cap 480; a fixed run reserves
+    900 s at the 600 s guard (1800 s at the earlier 1500 s cap).
+  * The runner makes one pass over its list and **exits 0 when it skips jobs** that do not fit or whose initial
+    ensemble is missing. This is why smoke 26478028 ran only its initial ensembles. So every task now ends with
+    `wc_alanine.py check-list`, which exits nonzero on a gap.
+  * Jobs are sized so that one job finishes one part:
+    * pilot parts: one seed × N {16, 2048} (≈ 5400 s) or one seed × N {128, 1024} (≈ 5900 s);
+    * confirmation parts: one seed (6–12 runs, ≤ 5500 s);
+    * the parts' (N, seed) initial ensembles are disjoint, so no two jobs build the same one. GPU builds are not
+      bitwise reproducible, so a second build could differ.
+* **A worktree smoke must re-point the tree.** `gpu_task.pbs` sources the main tree's `env.sh`, which sets
+  `ABFFR_ROOT` and `PYTHONPATH` to the main tree. `wc_alanine_smoke.sh` re-points both to `WC_ROOT`. The commit is
+  passed as `ABFFR_GIT_COMMIT`, because a worktree's `.git` is a file that `ala_common.git_commit` cannot read.
+
+**Login-node checks** (`tests/test_paper_campaign_wc_alanine.py`, 14 tests, ltafl env with CPU torch):
+
+* The pilot plan: 96 runs and 16 initial ensembles in 8 parts. n_steps = B / N, W_cap 480 s, saves every 1000 steps,
+  and the order rotated per seed.
+* The confirmation plan with shared runs. Seed blocks are disjoint from each other, from the retired blocks and from
+  the CPU blocks.
+* Endpoints on the prefix at W_cap: the prefix scores bitwise like the truncated arrays, and a failure after the
+  capped horizon does not count there.
+* The allocation rule through `wc_cpu.choose_N`, case by case:
+  * a clear winner;
+  * a 3 % tie resolved by force evaluations;
+  * a median made +∞ by 2 censored seeds out of 4;
+  * all censored with loose reached at one N;
+  * all censored everywhere, falling to N 16 and flagged selection-inactive;
+  * an incomplete pilot, which is refused.
+* W\* = floor(min median) with its coverage and the guard.
+* The signature covers run inputs only.
+* The timed child imports neither `wc_cpu` nor `expB_*`.
+* Cost and job sizing fit the 2 h jobs and the 45 GPU-h cap.
+* The scorer: `e_F` and the new uniform-weight `e_F_u` equal `calibrate_alanine._refs` + `_aligned_l2_batch`
+  **bitwise** (7 random PMFs).
+* `ala_common.persistent_index` equals `expB_common.persistent_index` on 200 random series with NaNs.
+* `rescore` is idempotent, and the runner's reserve is cap + 300 s.
+* The analysis imports (`wc_cpu.choose_N`, `expB_common`) also load in the GPU env deca26.
+
+**GPU smoke 26479616** (gdev, 13:37–13:39 SGT, x1000c0s3b0n0, NVIDIA A100-SXM4-40GB GPU-ebe591c8 + 2 pinned cores of
+an AMD EPYC 7713; commit 9ce5684a run from the worktree): **PASSED**, 8 of 8 checks
+(`results/paper_campaign/wallclock/alanine_smoke/26479616/smoke_report.json`).
+
+* Plan: pilot abf, fr × N 16, 2048 (seed 9940900; W_cap 3 s; a save every 50 steps) → `decide` → confirmation
+  (seed 9940901) → `w-star`, all through the real runner. 8 runs and 4 initial ensembles, 0 failures, every list
+  complete.
+* **Wall-cap stop.** Every N 16 run (64 000 planned steps) stopped at 900 steps, at the first save past 3 s:
+  * last save at 3.06–3.10 s, the previous one at 2.89–2.93 s;
+  * overshoot 0.06–0.10 s.
+* **Completion at N 2048.** Every N 2048 run completed its 500 steps, in 2.17–2.34 s.
+* **Allocation.** Every run was censored at every threshold, as expected after ≤ 900 steps. `decide` took the
+  all-censored branch: N 16 for both arms, flagged "not identifiable at mid". FR was also flagged
+  "selection inactive" (0 events at N 16). The confirmation followed the decision: 2 fixed runs and 2 chosen runs.
+* **W\*.** 2 s (argmin fr); Ī_F^wall(W\*) was computed for all 4 confirmation runs.
+* **Cost.**
+
+  | quantity | value |
+  |---|---|
+  | steady state at N 16 | 3.33–3.37 ms/step |
+  | steady state at N 2048, ABF | 4.17–4.20 ms/step |
+  | steady state at N 2048, FR | 4.19–4.87 ms/step (4.87: the pilot run with 18 events in 500 steps) |
+  | process start overhead | 3.8–4.6 s |
+  | initial ensembles | 13.8 s (N 16), 27.7–28.4 s (N 2048) |
+
+* **Covariates.** Pinned-cpu net foreign busy fraction ≤ 0.0064. Each run's own PID was the only compute process
+  on its GPU. No run was flagged.
+* Not exercised on the GPU: the shared role (a chosen N 2048), because the smoke's decision was N 16. It is covered
+  by tests A3 and A5.

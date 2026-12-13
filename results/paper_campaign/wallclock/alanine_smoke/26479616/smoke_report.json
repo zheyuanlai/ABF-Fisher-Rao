@@ -1,0 +1,262 @@
+{
+ "verdict": "PASSED",
+ "checks": [
+  {
+   "check": "pilot complete",
+   "ok": true,
+   "info": "4/4"
+  },
+  {
+   "check": "decision written",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "check": "confirmation follows the decision",
+   "ok": true,
+   "info": "[('chosen', 'abf', 16), ('chosen', 'fr', 16), ('fixed', 'abf', 2048), ('fixed', 'fr', 2048)]"
+  },
+  {
+   "check": "every record scored",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "check": "GPU UUID in every record",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "check": "capped runs stop at the first save past W_cap",
+   "ok": true,
+   "info": "[('pilot/fr_N16/s9940900', '900/64000', 0.097), ('pilot/abf_N16/s9940900', '900/64000', 0.06), ('confirm/fr_N16_chosen/s9940901', '900/64000', 0.058), ('confirm/abf_N16_chosen/s9940901', '900/64000', 0.083)]"
+  },
+  {
+   "check": "N_fixed runs complete their steps",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "check": "W* defined",
+   "ok": true,
+   "info": "2.0"
+  }
+ ],
+ "runs": [
+  {
+   "key": "pilot/abf_N2048/s9940900",
+   "role": "pilot",
+   "N": 2048,
+   "steps": "500/500",
+   "truncated": false,
+   "wall_cap_s": 3.0,
+   "last_save_wall_s": 2.1778272290248424,
+   "prev_save_wall_s": 1.9695702299941331,
+   "n_saves": 11,
+   "overshoot_s": null,
+   "c_ss_ms_per_step": 4.166160796303302,
+   "events": 0,
+   "start_overhead_s": 4.549759864807129,
+   "init_wall_s": 28.42864662304055,
+   "gpu_uuid": "GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4",
+   "host": "x1000c0s3b0n0",
+   "foreign_busy_frac": 0.0,
+   "gpu_apps": [
+    2300355
+   ],
+   "own_pid_seen": true,
+   "scored": true
+  },
+  {
+   "key": "pilot/fr_N16/s9940900",
+   "role": "pilot",
+   "N": 16,
+   "steps": "900/64000",
+   "truncated": true,
+   "wall_cap_s": 3.0,
+   "last_save_wall_s": 3.096677879919298,
+   "prev_save_wall_s": 2.928399586933665,
+   "n_saves": 19,
+   "overshoot_s": 0.096677879919298,
+   "c_ss_ms_per_step": 3.365821544494894,
+   "events": 0,
+   "start_overhead_s": 4.1991190910339355,
+   "init_wall_s": 13.824786018929444,
+   "gpu_uuid": "GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4",
+   "host": "x1000c0s3b0n0",
+   "foreign_busy_frac": 0.004815409309791332,
+   "gpu_apps": [
+    2300565
+   ],
+   "own_pid_seen": true,
+   "scored": true,
+   "cap_stop_ok": true
+  },
+  {
+   "key": "pilot/abf_N16/s9940900",
+   "role": "pilot",
+   "N": 16,
+   "steps": "900/64000",
+   "truncated": true,
+   "wall_cap_s": 3.0,
+   "last_save_wall_s": 3.0601899690227583,
+   "prev_save_wall_s": 2.8935920109506696,
+   "n_saves": 19,
+   "overshoot_s": 0.060189969022758305,
+   "c_ss_ms_per_step": 3.3316346157031753,
+   "events": 0,
+   "start_overhead_s": 4.073790788650513,
+   "init_wall_s": 13.824786018929444,
+   "gpu_uuid": "GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4",
+   "host": "x1000c0s3b0n0",
+   "foreign_busy_frac": 0.0016260162601626016,
+   "gpu_apps": [
+    2300591
+   ],
+   "own_pid_seen": true,
+   "scored": true,
+   "cap_stop_ok": true
+  },
+  {
+   "key": "pilot/fr_N2048/s9940900",
+   "role": "pilot",
+   "N": 2048,
+   "steps": "500/500",
+   "truncated": false,
+   "wall_cap_s": 3.0,
+   "last_save_wall_s": 2.341106918058358,
+   "prev_save_wall_s": 1.958852060022764,
+   "n_saves": 11,
+   "overshoot_s": null,
+   "c_ss_ms_per_step": 4.868176416028291,
+   "events": 18,
+   "start_overhead_s": 3.779911994934082,
+   "init_wall_s": 28.42864662304055,
+   "gpu_uuid": "GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4",
+   "host": "x1000c0s3b0n0",
+   "foreign_busy_frac": 0.00211864406779661,
+   "gpu_apps": [
+    2300641
+   ],
+   "own_pid_seen": true,
+   "scored": true
+  },
+  {
+   "key": "confirm/fr_N2048_fixed/s9940901",
+   "role": "fixed",
+   "N": 2048,
+   "steps": "500/500",
+   "truncated": false,
+   "wall_cap_s": 60.0,
+   "last_save_wall_s": 2.1673976400634274,
+   "prev_save_wall_s": 1.9551775000290945,
+   "n_saves": 11,
+   "overshoot_s": null,
+   "c_ss_ms_per_step": 4.191576688084751,
+   "events": 15,
+   "start_overhead_s": 3.810453176498413,
+   "init_wall_s": 27.69853704702109,
+   "gpu_uuid": "GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4",
+   "host": "x1000c0s3b0n0",
+   "foreign_busy_frac": 0.0,
+   "gpu_apps": [
+    2300858
+   ],
+   "own_pid_seen": true,
+   "scored": true
+  },
+  {
+   "key": "confirm/abf_N2048_fixed/s9940901",
+   "role": "fixed",
+   "N": 2048,
+   "steps": "500/500",
+   "truncated": false,
+   "wall_cap_s": 60.0,
+   "last_save_wall_s": 2.1894808310316876,
+   "prev_save_wall_s": 1.9796349230455235,
+   "n_saves": 11,
+   "overshoot_s": null,
+   "c_ss_ms_per_step": 4.20161996409297,
+   "events": 0,
+   "start_overhead_s": 4.054276704788208,
+   "init_wall_s": 27.69853704702109,
+   "gpu_uuid": "GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4",
+   "host": "x1000c0s3b0n0",
+   "foreign_busy_frac": 0.0,
+   "gpu_apps": [
+    2300870
+   ],
+   "own_pid_seen": true,
+   "scored": true
+  },
+  {
+   "key": "confirm/fr_N16_chosen/s9940901",
+   "role": "chosen",
+   "N": 16,
+   "steps": "900/64000",
+   "truncated": true,
+   "wall_cap_s": 3.0,
+   "last_save_wall_s": 3.0580358740407974,
+   "prev_save_wall_s": 2.892028409987688,
+   "n_saves": 19,
+   "overshoot_s": 0.05803587404079735,
+   "c_ss_ms_per_step": 3.3259839890524745,
+   "events": 0,
+   "start_overhead_s": 3.855022430419922,
+   "init_wall_s": 13.762489011976868,
+   "gpu_uuid": "GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4",
+   "host": "x1000c0s3b0n0",
+   "foreign_busy_frac": 0.00487012987012987,
+   "gpu_apps": [
+    2300943
+   ],
+   "own_pid_seen": true,
+   "scored": true,
+   "cap_stop_ok": true
+  },
+  {
+   "key": "confirm/abf_N16_chosen/s9940901",
+   "role": "chosen",
+   "N": 16,
+   "steps": "900/64000",
+   "truncated": true,
+   "wall_cap_s": 3.0,
+   "last_save_wall_s": 3.083047531894408,
+   "prev_save_wall_s": 2.9155929239932448,
+   "n_saves": 19,
+   "overshoot_s": 0.08304753189440817,
+   "c_ss_ms_per_step": 3.3493180642835796,
+   "events": 0,
+   "start_overhead_s": 3.965904951095581,
+   "init_wall_s": 13.762489011976868,
+   "gpu_uuid": "GPU-ebe591c8-ea12-9752-570e-d1c4e97c28a4",
+   "host": "x1000c0s3b0n0",
+   "foreign_busy_frac": 0.006430868167202572,
+   "gpu_apps": [
+    2300956
+   ],
+   "own_pid_seen": true,
+   "scored": true,
+   "cap_stop_ok": true
+  }
+ ],
+ "allocation": {
+  "abf": {
+   "N": 16,
+   "n_steps": 64000,
+   "W_cap_s": 3.0,
+   "selection_inactive": false
+  },
+  "fr": {
+   "N": 16,
+   "n_steps": 64000,
+   "W_cap_s": 3.0,
+   "selection_inactive": true
+  }
+ },
+ "W_star": {
+  "W_star_s": 2.0,
+  "argmin_arm": "fr",
+  "problem": null
+ }
+}
