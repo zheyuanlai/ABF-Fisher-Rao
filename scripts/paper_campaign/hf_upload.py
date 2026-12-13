@@ -19,6 +19,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -33,14 +34,15 @@ def excluded(rel):
     return any(fnmatch.fnmatch(rel, p) or fnmatch.fnmatch("x/" + rel, p) for p in EXCLUDE)
 
 
-def walk(sets):
+def walk(sets, extra=()):
     for s in sets:
         top = os.path.join(BASE, s)
         for d, dirs, files in os.walk(top):
             dirs[:] = sorted(x for x in dirs if not excluded(os.path.relpath(os.path.join(d, x), BASE) + "/x"))
             for f in sorted(files):
                 rel = os.path.relpath(os.path.join(d, f), BASE)
-                if not excluded(rel) and os.path.isfile(os.path.join(d, f)):
+                if (not excluded(rel) and not any(fnmatch.fnmatch(rel, p) for p in extra)
+                        and os.path.isfile(os.path.join(d, f))):
                     yield rel
 
 
@@ -63,13 +65,18 @@ def cmd_manifest(a):
     t0, n, tot = time.time(), 0, 0
     out = manifest_path(a.label)
     with open(out + ".tmp", "w") as f:
-        for rel in walk(a.sets):
+        for rel in walk(a.sets, a.exclude):
             p = os.path.join(BASE, rel)
             st = os.stat(p)
             f.write(json.dumps(dict(path=rel, size=st.st_size, sha256=sha256(p)), sort_keys=True) + "\n")
             n += 1
             tot += st.st_size
     os.replace(out + ".tmp", out)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    with open(manifest_path(a.label)[:-6] + ".meta.json", "w") as f:
+        json.dump(dict(label=a.label, sets=a.sets, exclude=list(EXCLUDE) + list(a.exclude), files=n, bytes=tot,
+                       git_commit=head, utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())), f, indent=1)
+        f.write("\n")
     print(f"manifest {os.path.relpath(out, ROOT)}: {n} files, {tot / 1e9:.3f} GB, {time.time() - t0:.0f} s")
 
 
@@ -94,11 +101,11 @@ def cmd_upload(a):
     if not getattr(info, "private", False):
         raise SystemExit(f"{a.repo} is not private: refusing to upload unpublished results")
     man = load_manifest(a.label)
-    sets = sorted({m["path"].split("/", 1)[0] for m in man})
     t0 = time.time()
+    esc = lambda p: "".join("[" + c + "]" if c in "[]*?" else c for c in p)   # exact-path fnmatch patterns
     ci = A.upload_folder(repo_id=a.repo, repo_type="dataset", folder_path=BASE,
-                         allow_patterns=[f"{s}/*" for s in sets] + [f"raw_manifest/{a.label}.jsonl"],
-                         ignore_patterns=list(EXCLUDE[:-1]),
+                         allow_patterns=[esc(m["path"]) for m in man]
+                         + [f"raw_manifest/{a.label}.jsonl", f"raw_manifest/{a.label}.meta.json"],
                          commit_message=f"paper campaign raw results, manifest {a.label} ({len(man)} files)")
     print(f"uploaded {len(man)} files of manifest {a.label} to dataset {a.repo} in {time.time() - t0:.0f} s: {ci}")
 
@@ -133,6 +140,8 @@ def main(argv=None):
     m = sp.add_parser("manifest")
     m.add_argument("--label", required=True)
     m.add_argument("--sets", nargs="+", default=list(SETS), choices=SETS)
+    m.add_argument("--exclude", nargs="*", default=[], help="extra fnmatch patterns on paths relative to "
+                   "results/paper_campaign, e.g. 'alanine/prod_*' while production still writes there")
     for name in ("upload", "verify"):
         p = sp.add_parser(name)
         p.add_argument("--repo", required=True)

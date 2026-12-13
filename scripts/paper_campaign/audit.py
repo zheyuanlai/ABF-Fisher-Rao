@@ -75,9 +75,13 @@ def audit_cpu(files, freeze):
             problems.append(f"{bench}: engine or cells.py differs between recorded commits ({diff})")
         if len(b["bsha"]) != 1:
             problems.append(f"{bench}: {len(b['bsha'])} benchmarks.json hashes")
-        sizes = {len(v) for v in b["cells"].values()}
-        if len(sizes) != 1:
-            problems.append(f"{bench}: seeds per cell differ {sorted(sizes)}")
+        blocks = {}                      # a block = the cells of one output directory (prod/b2 vs prod/b2_leftwell)
+        for cell, seeds in b["cells"].items():
+            blocks.setdefault(os.path.dirname(cell), []).append(frozenset(seeds))
+        for blk, seedsets in sorted(blocks.items()):
+            if len(set(seedsets)) != 1:
+                problems.append(f"{bench} {blk}: cells of one block do not share one seed set "
+                                f"(sizes {sorted({len(s) for s in seedsets})})")
         if freeze:
             nd = descends(b["commits"], freeze)
             if nd:
