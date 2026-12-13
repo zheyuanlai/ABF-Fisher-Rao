@@ -1,0 +1,1886 @@
+{
+ "out_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/.claude/worktrees/agent-a61d3dd7c280c3578/results/paper_campaign/wallclock/cpu_smoke/26478847",
+ "systems": {
+  "gateway": {
+   "bench_complete": 30,
+   "bench_contention": {
+    "contended": 11,
+    "uncontended": 19
+   },
+   "bench_failed": 0,
+   "bench_fastest": {
+    "abf": {
+     "16": {
+      "impl": "parallel",
+      "s_per_walker_step": 9.881337937986246e-08,
+      "threads": 16,
+      "us_per_walker_step": 0.09881337937986245
+     },
+     "256": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.2743926999974064e-08,
+      "threads": 16,
+      "us_per_walker_step": 0.012743926999974065
+     }
+    },
+    "fr": {
+     "16": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.0040067530644592e-07,
+      "threads": 1,
+      "us_per_walker_step": 0.10040067530644592
+     },
+     "256": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.4224524689780083e-08,
+      "threads": 16,
+      "us_per_walker_step": 0.014224524689780083
+     }
+    },
+    "laplacian": {
+     "16": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.0191898693301481e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.10191898693301482
+     },
+     "256": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.3342627687961795e-08,
+      "threads": 16,
+      "us_per_walker_step": 0.013342627687961794
+     }
+    },
+    "linear": {
+     "16": {
+      "impl": "parallel",
+      "s_per_walker_step": 9.097284031304297e-08,
+      "threads": 1,
+      "us_per_walker_step": 0.09097284031304298
+     },
+     "256": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.34909596235957e-08,
+      "threads": 16,
+      "us_per_walker_step": 0.0134909596235957
+     }
+    },
+    "smc": {
+     "16": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.0187135881278664e-07,
+      "threads": 1,
+      "us_per_walker_step": 0.10187135881278664
+     },
+     "256": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.3565826004196424e-08,
+      "threads": 16,
+      "us_per_walker_step": 0.013565826004196424
+     }
+    }
+   },
+   "bench_table": [
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "abf",
+     "threads": 1,
+     "us_per_walker_step": 0.10587549855699763,
+     "wall_s_median": 1.6940193489426747
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "abf",
+     "threads": 16,
+     "us_per_walker_step": 0.09881337937986245,
+     "wall_s_median": 1.58102632407099
+    },
+    {
+     "N": 16,
+     "impl": "serial",
+     "method": "abf",
+     "threads": 1,
+     "us_per_walker_step": 0.11597891362180235,
+     "wall_s_median": 1.855929306941107
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "abf",
+     "threads": 1,
+     "us_per_walker_step": 0.08002947968634544,
+     "wall_s_median": 1.2804786789929494
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "abf",
+     "threads": 16,
+     "us_per_walker_step": 0.012743926999974065,
+     "wall_s_median": 0.20390950492583215
+    },
+    {
+     "N": 256,
+     "impl": "serial",
+     "method": "abf",
+     "threads": 1,
+     "us_per_walker_step": 0.17740915281319758,
+     "wall_s_median": 2.8390494839986786
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "fr",
+     "threads": 1,
+     "us_per_walker_step": 0.10040067530644592,
+     "wall_s_median": 1.6064156038919464
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "fr",
+     "threads": 16,
+     "us_per_walker_step": 0.10422179975284962,
+     "wall_s_median": 1.6675532850204036
+    },
+    {
+     "N": 16,
+     "impl": "serial",
+     "method": "fr",
+     "threads": 1,
+     "us_per_walker_step": 0.14058103956631385,
+     "wall_s_median": 2.249637275002897
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "fr",
+     "threads": 1,
+     "us_per_walker_step": 0.08177566381345969,
+     "wall_s_median": 1.3084165229229257
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "fr",
+     "threads": 16,
+     "us_per_walker_step": 0.014224524689780083,
+     "wall_s_median": 0.22759835608303547
+    },
+    {
+     "N": 256,
+     "impl": "serial",
+     "method": "fr",
+     "threads": 1,
+     "us_per_walker_step": 0.13272047874488635,
+     "wall_s_median": 2.1237811129540205
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "laplacian",
+     "threads": 1,
+     "us_per_walker_step": 0.10872238762385678,
+     "wall_s_median": 1.739563231007196
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "laplacian",
+     "threads": 16,
+     "us_per_walker_step": 0.10191898693301482,
+     "wall_s_median": 1.6307078489335254
+    },
+    {
+     "N": 16,
+     "impl": "serial",
+     "method": "laplacian",
+     "threads": 1,
+     "us_per_walker_step": 0.11732808568922337,
+     "wall_s_median": 1.8775216010399163
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "laplacian",
+     "threads": 1,
+     "us_per_walker_step": 0.0796425150037976,
+     "wall_s_median": 1.2742869530338794
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "laplacian",
+     "threads": 16,
+     "us_per_walker_step": 0.013342627687961794,
+     "wall_s_median": 0.21348761406261474
+    },
+    {
+     "N": 256,
+     "impl": "serial",
+     "method": "laplacian",
+     "threads": 1,
+     "us_per_walker_step": 0.12251543337333715,
+     "wall_s_median": 1.9605545429512858
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "linear",
+     "threads": 1,
+     "us_per_walker_step": 0.09097284031304298,
+     "wall_s_median": 1.4555693321162835
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "linear",
+     "threads": 16,
+     "us_per_walker_step": 0.10286505825206405,
+     "wall_s_median": 1.6458466029725969
+    },
+    {
+     "N": 16,
+     "impl": "serial",
+     "method": "linear",
+     "threads": 1,
+     "us_per_walker_step": 0.11466925787681248,
+     "wall_s_median": 1.8349808159982786
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "linear",
+     "threads": 1,
+     "us_per_walker_step": 0.09361889513093047,
+     "wall_s_median": 1.4979088550899178
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "linear",
+     "threads": 16,
+     "us_per_walker_step": 0.0134909596235957,
+     "wall_s_median": 0.2158607740420848
+    },
+    {
+     "N": 256,
+     "impl": "serial",
+     "method": "linear",
+     "threads": 1,
+     "us_per_walker_step": 0.13387075450009434,
+     "wall_s_median": 2.1422238289378583
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "smc",
+     "threads": 1,
+     "us_per_walker_step": 0.10187135881278664,
+     "wall_s_median": 1.6299474119441584
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "smc",
+     "threads": 16,
+     "us_per_walker_step": 0.10142398387688445,
+     "wall_s_median": 1.6227875890908763
+    },
+    {
+     "N": 16,
+     "impl": "serial",
+     "method": "smc",
+     "threads": 1,
+     "us_per_walker_step": 0.1372603088748292,
+     "wall_s_median": 2.1965146909933537
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "smc",
+     "threads": 1,
+     "us_per_walker_step": 0.07999308899889002,
+     "wall_s_median": 1.2798945939866826
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "smc",
+     "threads": 16,
+     "us_per_walker_step": 0.013565826004196424,
+     "wall_s_median": 0.21705828502308577
+    },
+    {
+     "N": 256,
+     "impl": "serial",
+     "method": "smc",
+     "threads": 1,
+     "us_per_walker_step": 0.13751288555795327,
+     "wall_s_median": 2.2005055909976363
+    }
+   ],
+   "confirm_complete": 0,
+   "confirm_contention": {},
+   "confirm_failed": 0,
+   "equal_check": {
+    "passed": true,
+    "rows": [
+     {
+      "Ibar_F_exp1": 0.02069984013648667,
+      "Ibar_F_exp1_equal": true,
+      "Ibar_F_exp1_reference": 0.02069984013648667,
+      "config": "abf_N2048_t8_replay",
+      "e_F_bitwise": true,
+      "e_F_max_abs_diff": 0.0,
+      "keys_compared": [
+       "C_all",
+       "M_all",
+       "X_final",
+       "Y_final",
+       "fr_deaths_cum",
+       "fr_deaths_hist",
+       "fr_deaths_hist_cum",
+       "fr_events_hist",
+       "fr_events_hist_cum",
+       "fr_kc_cum",
+       "fr_kd_cum",
+       "fr_opp_cum",
+       "fr_opp_death_cum",
+       "fr_opp_event_cum",
+       "max_abs_bias",
+       "n_force_evals",
+       "n_fr_steps",
+       "save_step",
+       "save_t",
+       "save_u"
+      ],
+      "keys_differing": [],
+      "keys_missing_in_reference": [],
+      "method": "abf",
+      "n_keys": 20,
+      "n_saves": 225,
+      "n_steps": 1600000,
+      "noise": "replay",
+      "opportunities": 0,
+      "passed": true,
+      "reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/gateway/abf/s9800000.npz",
+      "reference_only_keys": [
+       "events_cum",
+       "first_arrival_step",
+       "first_arrival_t",
+       "gen_ess_run",
+       "gen_ess_win",
+       "gen_maxfam_run",
+       "gen_maxfam_win",
+       "gen_nuniq_run",
+       "gen_nuniq_win",
+       "gen_win_age_steps",
+       "hist_inst",
+       "lineage_visited",
+       "region_frac",
+       "traces",
+       "traces_anc",
+       "traces_rebirth",
+       "traces_step",
+       "traces_t",
+       "y2_sum_inst",
+       "y_sum_inst"
+      ],
+      "replacements": 0.0,
+      "seed": 9800000,
+      "threads": 8
+     },
+     {
+      "Ibar_F_exp1": 0.016403890485466147,
+      "Ibar_F_exp1_equal": true,
+      "Ibar_F_exp1_reference": 0.016403890485466147,
+      "config": "laplacian_N2048_t8_replay",
+      "e_F_bitwise": true,
+      "e_F_max_abs_diff": 0.0,
+      "keys_compared": [
+       "C_all",
+       "M_all",
+       "X_final",
+       "Y_final",
+       "fr_deaths_cum",
+       "fr_deaths_hist",
+       "fr_deaths_hist_cum",
+       "fr_events_hist",
+       "fr_events_hist_cum",
+       "fr_kc_cum",
+       "fr_kd_cum",
+       "fr_opp_cum",
+       "fr_opp_death_cum",
+       "fr_opp_event_cum",
+       "max_abs_bias",
+       "n_force_evals",
+       "n_fr_steps",
+       "save_step",
+       "save_t",
+       "save_u"
+      ],
+      "keys_differing": [],
+      "keys_missing_in_reference": [],
+      "method": "laplacian",
+      "n_keys": 20,
+      "n_saves": 225,
+      "n_steps": 1600000,
+      "noise": "replay",
+      "opportunities": 10000,
+      "passed": true,
+      "reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/gateway/laplacian_m4_s0.97/s9800000.npz",
+      "reference_only_keys": [
+       "events_cum",
+       "first_arrival_step",
+       "first_arrival_t",
+       "gen_ess_run",
+       "gen_ess_win",
+       "gen_maxfam_run",
+       "gen_maxfam_win",
+       "gen_nuniq_run",
+       "gen_nuniq_win",
+       "gen_win_age_steps",
+       "hist_inst",
+       "lineage_visited",
+       "region_frac",
+       "traces",
+       "traces_anc",
+       "traces_rebirth",
+       "traces_step",
+       "traces_t",
+       "y2_sum_inst",
+       "y_sum_inst"
+      ],
+      "replacements": 4022.0,
+      "seed": 9800000,
+      "threads": 8
+     },
+     {
+      "Ibar_F_exp1": 0.01972823383578415,
+      "Ibar_F_exp1_equal": true,
+      "Ibar_F_exp1_reference": 0.01972823383578415,
+      "config": "linear_N2048_t8_replay",
+      "e_F_bitwise": true,
+      "e_F_max_abs_diff": 0.0,
+      "keys_compared": [
+       "C_all",
+       "M_all",
+       "X_final",
+       "Y_final",
+       "fr_deaths_cum",
+       "fr_deaths_hist",
+       "fr_deaths_hist_cum",
+       "fr_events_hist",
+       "fr_events_hist_cum",
+       "fr_kc_cum",
+       "fr_kd_cum",
+       "fr_opp_cum",
+       "fr_opp_death_cum",
+       "fr_opp_event_cum",
+       "max_abs_bias",
+       "n_force_evals",
+       "n_fr_steps",
+       "save_step",
+       "save_t",
+       "save_u"
+      ],
+      "keys_differing": [],
+      "keys_missing_in_reference": [],
+      "method": "linear",
+      "n_keys": 20,
+      "n_saves": 225,
+      "n_steps": 1600000,
+      "noise": "replay",
+      "opportunities": 10000,
+      "passed": true,
+      "reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/gateway/linear_m2_s0.1/s9800000.npz",
+      "reference_only_keys": [
+       "events_cum",
+       "first_arrival_step",
+       "first_arrival_t",
+       "gen_ess_run",
+       "gen_ess_win",
+       "gen_maxfam_run",
+       "gen_maxfam_win",
+       "gen_nuniq_run",
+       "gen_nuniq_win",
+       "gen_win_age_steps",
+       "hist_inst",
+       "lineage_visited",
+       "region_frac",
+       "traces",
+       "traces_anc",
+       "traces_rebirth",
+       "traces_step",
+       "traces_t",
+       "y2_sum_inst",
+       "y_sum_inst"
+      ],
+      "replacements": 8484.0,
+      "seed": 9800000,
+      "threads": 8
+     },
+     {
+      "Ibar_F_exp1": 0.014811439330962751,
+      "Ibar_F_exp1_equal": true,
+      "Ibar_F_exp1_reference": 0.014811439330962751,
+      "config": "fr_N2048_t8_replay",
+      "e_F_bitwise": true,
+      "e_F_max_abs_diff": 0.0,
+      "keys_compared": [
+       "C_all",
+       "M_all",
+       "X_final",
+       "Y_final",
+       "fr_deaths_cum",
+       "fr_deaths_hist",
+       "fr_deaths_hist_cum",
+       "fr_events_hist",
+       "fr_events_hist_cum",
+       "fr_kc_cum",
+       "fr_kd_cum",
+       "fr_opp_cum",
+       "fr_opp_death_cum",
+       "fr_opp_event_cum",
+       "max_abs_bias",
+       "n_force_evals",
+       "n_fr_steps",
+       "save_step",
+       "save_t",
+       "save_u"
+      ],
+      "keys_differing": [],
+      "keys_missing_in_reference": [],
+      "method": "fr",
+      "n_keys": 20,
+      "n_saves": 225,
+      "n_steps": 1600000,
+      "noise": "replay",
+      "opportunities": 10000,
+      "passed": true,
+      "reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/gateway/fr_m2_s1.35/s9800000.npz",
+      "reference_only_keys": [
+       "events_cum",
+       "first_arrival_step",
+       "first_arrival_t",
+       "gen_ess_run",
+       "gen_ess_win",
+       "gen_maxfam_run",
+       "gen_maxfam_win",
+       "gen_nuniq_run",
+       "gen_nuniq_win",
+       "gen_win_age_steps",
+       "hist_inst",
+       "lineage_visited",
+       "region_frac",
+       "traces",
+       "traces_anc",
+       "traces_rebirth",
+       "traces_step",
+       "traces_t",
+       "y2_sum_inst",
+       "y_sum_inst"
+      ],
+      "replacements": 3987.0,
+      "seed": 9800000,
+      "threads": 8
+     },
+     {
+      "Ibar_F_exp1": 0.009024002293225268,
+      "Ibar_F_exp1_equal": true,
+      "Ibar_F_exp1_reference": 0.009024002293225268,
+      "config": "smc_N2048_t8_replay",
+      "e_F_bitwise": true,
+      "e_F_max_abs_diff": 0.0,
+      "keys_compared": [
+       "C_all",
+       "M_all",
+       "X_final",
+       "Y_final",
+       "fr_deaths_cum",
+       "fr_deaths_hist",
+       "fr_deaths_hist_cum",
+       "fr_events_hist",
+       "fr_events_hist_cum",
+       "fr_kc_cum",
+       "fr_kd_cum",
+       "fr_opp_cum",
+       "fr_opp_death_cum",
+       "fr_opp_event_cum",
+       "max_abs_bias",
+       "n_force_evals",
+       "n_fr_steps",
+       "save_step",
+       "save_t",
+       "save_u"
+      ],
+      "keys_differing": [],
+      "keys_missing_in_reference": [],
+      "method": "smc",
+      "n_keys": 20,
+      "n_saves": 225,
+      "n_steps": 1600000,
+      "noise": "replay",
+      "opportunities": 10000,
+      "passed": true,
+      "reference": "results/paper_campaign/wallclock/cpu_smoke/26478847/gateway/equal/smc_N2048_exp1/s9800000.npz",
+      "reference_only_keys": [
+       "events_cum",
+       "first_arrival_step",
+       "first_arrival_t",
+       "gen_ess_run",
+       "gen_ess_win",
+       "gen_maxfam_run",
+       "gen_maxfam_win",
+       "gen_nuniq_run",
+       "gen_nuniq_win",
+       "gen_win_age_steps",
+       "hist_inst",
+       "lineage_visited",
+       "region_frac",
+       "traces",
+       "traces_anc",
+       "traces_rebirth",
+       "traces_step",
+       "traces_t",
+       "y2_sum_inst",
+       "y_sum_inst"
+      ],
+      "replacements": 22734.0,
+      "seed": 9800000,
+      "threads": 8
+     }
+    ],
+    "scorer_check": {
+     "passed": true,
+     "runs": [
+      {
+       "bitwise": true,
+       "max_abs_diff": {
+        "e_F": 0.0,
+        "e_Fp": 0.0
+       },
+       "n_saves": 225,
+       "path": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/gateway/abf/s9800000.npz"
+      },
+      {
+       "bitwise": true,
+       "max_abs_diff": {
+        "e_F": 0.0,
+        "e_Fp": 0.0
+       },
+       "n_saves": 225,
+       "path": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/gateway/laplacian_m4_s0.97/s9800000.npz"
+      },
+      {
+       "bitwise": true,
+       "max_abs_diff": {
+        "e_F": 0.0,
+        "e_Fp": 0.0
+       },
+       "n_saves": 225,
+       "path": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/gateway/linear_m2_s0.1/s9800000.npz"
+      },
+      {
+       "bitwise": true,
+       "max_abs_diff": {
+        "e_F": 0.0,
+        "e_Fp": 0.0
+       },
+       "n_saves": 225,
+       "path": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/gateway/fr_m2_s1.35/s9800000.npz"
+      }
+     ],
+     "system": "gateway"
+    },
+    "system": "gateway"
+   },
+   "equal_complete": 6,
+   "equal_contention": {
+    "None": 1,
+    "contended": 2,
+    "uncontended": 3
+   },
+   "equal_failed": 0,
+   "fixed_complete": 14,
+   "fixed_contention": {
+    "contended": 4,
+    "uncontended": 10
+   },
+   "fixed_failed": 0,
+   "fixed_throughput": {
+    "abf": {
+     "N": 2048,
+     "R": [
+      0.0,
+      0.0
+     ],
+     "hardware": "AMD EPYC 7713 64-Core Processor, cpus 64-79 on x1001c1s3b1n1",
+     "measured_from_step": 80000,
+     "n": 2,
+     "n_steps": 160000,
+     "peak_rss_mb": [
+      154.5234375,
+      154.11328125
+     ],
+     "start_overhead_s": [
+      3.6213154792785645,
+      3.434706687927246
+     ],
+     "threads": 16,
+     "timer_split": {
+      "abf_update_s": 0.5676421563700167,
+      "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+      "dynamics_s": 2.165041168489991,
+      "kde_score_s": 0.0,
+      "other_s": 0.0005195473863954803,
+      "replay_noise_s": null,
+      "saves_s": 0.001269415719434619,
+      "selection_s": 0.0,
+      "sync_s": 0.1942332529855037
+     },
+     "us_per_walker_step": [
+      0.009006145697298962,
+      0.009045939678742343
+     ],
+     "us_per_walker_step_whole": [
+      0.00893764974669864,
+      0.009053103439526922
+     ],
+     "warmup_s": [
+      2.513731630053371,
+      2.5415725209750235
+     ]
+    },
+    "fr": {
+     "N": 2048,
+     "R": [
+      1.53369140625,
+      1.53955078125
+     ],
+     "hardware": "AMD EPYC 7713 64-Core Processor, cpus 16-31 on x1001c1s3b1n1",
+     "measured_from_step": 80000,
+     "n": 2,
+     "n_steps": 160000,
+     "peak_rss_mb": [
+      170.70703125,
+      170.16796875
+     ],
+     "start_overhead_s": [
+      3.456042766571045,
+      4.485597848892212
+     ],
+     "threads": 16,
+     "timer_split": {
+      "abf_update_s": 0.6097832853316071,
+      "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+      "dynamics_s": 2.219926529126966,
+      "kde_score_s": 0.0772566864034161,
+      "other_s": 0.0014231256924714941,
+      "replay_noise_s": null,
+      "saves_s": 0.0014922191621735692,
+      "selection_s": 0.05029043206013739,
+      "sync_s": 0.21465903611922127
+     },
+     "us_per_walker_step": [
+      0.009713790704779512,
+      0.00958486742561604
+     ],
+     "us_per_walker_step_whole": [
+      0.009688791162076882,
+      0.009438582675258544
+     ],
+     "warmup_s": [
+      2.509387140045874,
+      2.537403743946925
+     ]
+    },
+    "laplacian": {
+     "N": 2048,
+     "R": [
+      0.82177734375,
+      0.8486328125
+     ],
+     "hardware": "AMD EPYC 7713 64-Core Processor, cpus 80-95 on x1001c1s3b1n1",
+     "measured_from_step": 80000,
+     "n": 2,
+     "n_steps": 160000,
+     "peak_rss_mb": [
+      170.51171875,
+      170.41796875
+     ],
+     "start_overhead_s": [
+      3.86362361907959,
+      4.679085731506348
+     ],
+     "threads": 16,
+     "timer_split": {
+      "abf_update_s": 0.5866274099011431,
+      "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+      "dynamics_s": 2.166566048719902,
+      "kde_score_s": 0.03445677238050848,
+      "other_s": 0.001227579395274514,
+      "replay_noise_s": null,
+      "saves_s": 0.0014316230081021786,
+      "selection_s": 0.05278562696184963,
+      "sync_s": 0.174632512569785
+     },
+     "us_per_walker_step": [
+      0.009236048077099213,
+      0.00927823978855713
+     ],
+     "us_per_walker_step_whole": [
+      0.009209346758964898,
+      0.009241277557237026
+     ],
+     "warmup_s": [
+      2.5052021719748154,
+      2.535482211969793
+     ]
+    },
+    "linear": {
+     "N": 2048,
+     "R": [
+      0.93310546875,
+      0.9580078125
+     ],
+     "hardware": "AMD EPYC 7713 64-Core Processor, cpus 48-63 on x1001c1s3b1n1",
+     "measured_from_step": 80000,
+     "n": 2,
+     "n_steps": 160000,
+     "peak_rss_mb": [
+      170.30078125,
+      170.48046875
+     ],
+     "start_overhead_s": [
+      3.696293830871582,
+      4.311321020126343
+     ],
+     "threads": 16,
+     "timer_split": {
+      "abf_update_s": 0.5984821322019531,
+      "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+      "dynamics_s": 2.2304401816379715,
+      "kde_score_s": 0.0320044388063252,
+      "other_s": 0.0014958287063824294,
+      "replay_noise_s": null,
+      "saves_s": 0.001543922582641244,
+      "selection_s": 0.056609958061017096,
+      "sync_s": 0.195463593992997
+     },
+     "us_per_walker_step": [
+      0.009463220830951968,
+      0.009400812567150751
+     ],
+     "us_per_walker_step_whole": [
+      0.009509373318294934,
+      0.009514360812445943
+     ],
+     "warmup_s": [
+      2.502293528057635,
+      2.569444503984414
+     ]
+    },
+    "smc": {
+     "N": 2048,
+     "R": [
+      0.89892578125,
+      0.91357421875
+     ],
+     "hardware": "AMD EPYC 7713 64-Core Processor, cpus 96-111 on x1001c1s3b1n1",
+     "measured_from_step": 80000,
+     "n": 2,
+     "n_steps": 160000,
+     "peak_rss_mb": [
+      189.12109375,
+      189.0
+     ],
+     "start_overhead_s": [
+      4.129898548126221,
+      4.1072211265563965
+     ],
+     "threads": 16,
+     "timer_split": {
+      "abf_update_s": 0.5901566361596469,
+      "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+      "dynamics_s": 2.1635514377996654,
+      "kde_score_s": 0.0,
+      "other_s": 0.0013734207548790067,
+      "replay_noise_s": null,
+      "saves_s": 0.004035623744130135,
+      "selection_s": 0.044767633895389736,
+      "sync_s": 0.18225753863522576
+     },
+     "us_per_walker_step": [
+      0.009019996399217689,
+      0.009358472857456945
+     ],
+     "us_per_walker_step_whole": [
+      0.009112922827370085,
+      0.009399126174969297
+     ],
+     "warmup_s": [
+      2.504357878002338,
+      2.570706219994463
+     ]
+    }
+   },
+   "law_complete": 0,
+   "law_contention": {},
+   "law_failed": 0,
+   "pilot_complete": 0,
+   "pilot_contention": {},
+   "pilot_failed": 0
+  },
+  "lta": {
+   "bench_complete": 30,
+   "bench_contention": {
+    "contended": 5,
+    "uncontended": 25
+   },
+   "bench_failed": 0,
+   "bench_fastest": {
+    "abf": {
+     "16": {
+      "impl": "parallel",
+      "s_per_walker_step": 5.36906809953507e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.536906809953507
+     },
+     "256": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.6317913906178386e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.16317913906178386
+     }
+    },
+    "fr": {
+     "16": {
+      "impl": "parallel",
+      "s_per_walker_step": 6.120878719957545e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.6120878719957545
+     },
+     "256": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.8467192049581156e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.18467192049581155
+     }
+    },
+    "laplacian": {
+     "16": {
+      "impl": "parallel",
+      "s_per_walker_step": 6.259282479877584e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.6259282479877584
+     },
+     "256": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.8741412449109558e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.18741412449109557
+     }
+    },
+    "linear": {
+     "16": {
+      "impl": "parallel",
+      "s_per_walker_step": 6.39049404009711e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.639049404009711
+     },
+     "256": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.8910581519345956e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.18910581519345956
+     }
+    },
+    "smc": {
+     "16": {
+      "impl": "parallel",
+      "s_per_walker_step": 5.832731570117176e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.5832731570117176
+     },
+     "256": {
+      "impl": "parallel",
+      "s_per_walker_step": 1.6816925070908684e-07,
+      "threads": 16,
+      "us_per_walker_step": 0.16816925070908684
+     }
+    }
+   },
+   "bench_table": [
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "abf",
+     "threads": 1,
+     "us_per_walker_step": 2.0511289309943095,
+     "wall_s_median": 4.7578691160306334
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "abf",
+     "threads": 16,
+     "us_per_walker_step": 0.536906809953507,
+     "wall_s_median": 1.2450781390070915
+    },
+    {
+     "N": 16,
+     "impl": "serial",
+     "method": "abf",
+     "threads": 1,
+     "us_per_walker_step": 1.6542593824560754,
+     "wall_s_median": 3.9036956280469894
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "abf",
+     "threads": 1,
+     "us_per_walker_step": 1.7731413514391987,
+     "wall_s_median": 12.904692367068492
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "abf",
+     "threads": 16,
+     "us_per_walker_step": 0.16317913906178386,
+     "wall_s_median": 1.1552501609548926
+    },
+    {
+     "N": 256,
+     "impl": "serial",
+     "method": "abf",
+     "threads": 1,
+     "us_per_walker_step": 1.5577527992825484,
+     "wall_s_median": 10.745967700961046
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "fr",
+     "threads": 1,
+     "us_per_walker_step": 1.909415466012433,
+     "wall_s_median": 4.449008597992361
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "fr",
+     "threads": 16,
+     "us_per_walker_step": 0.6120878719957545,
+     "wall_s_median": 1.4018126389710233
+    },
+    {
+     "N": 16,
+     "impl": "serial",
+     "method": "fr",
+     "threads": 1,
+     "us_per_walker_step": 1.525651573028881,
+     "wall_s_median": 3.6520961429923773
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "fr",
+     "threads": 1,
+     "us_per_walker_step": 1.8288145748729516,
+     "wall_s_median": 13.06255804700777
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "fr",
+     "threads": 16,
+     "us_per_walker_step": 0.18467192049581155,
+     "wall_s_median": 1.207056142971851
+    },
+    {
+     "N": 256,
+     "impl": "serial",
+     "method": "fr",
+     "threads": 1,
+     "us_per_walker_step": 1.5140255878948001,
+     "wall_s_median": 10.793673694017343
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "laplacian",
+     "threads": 1,
+     "us_per_walker_step": 1.968865866016131,
+     "wall_s_median": 4.496204364928417
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "laplacian",
+     "threads": 16,
+     "us_per_walker_step": 0.6259282479877584,
+     "wall_s_median": 1.4293634679634124
+    },
+    {
+     "N": 16,
+     "impl": "serial",
+     "method": "laplacian",
+     "threads": 1,
+     "us_per_walker_step": 1.6505736819817685,
+     "wall_s_median": 3.8910006710793823
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "laplacian",
+     "threads": 1,
+     "us_per_walker_step": 1.7748430055495072,
+     "wall_s_median": 13.076106227003038
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "laplacian",
+     "threads": 16,
+     "us_per_walker_step": 0.18741412449109557,
+     "wall_s_median": 1.2139659959357232
+    },
+    {
+     "N": 256,
+     "impl": "serial",
+     "method": "laplacian",
+     "threads": 1,
+     "us_per_walker_step": 1.5845658152516207,
+     "wall_s_median": 11.110775633016601
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "linear",
+     "threads": 1,
+     "us_per_walker_step": 1.7999641629867256,
+     "wall_s_median": 4.212042585015297
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "linear",
+     "threads": 16,
+     "us_per_walker_step": 0.639049404009711,
+     "wall_s_median": 1.461986250942573
+    },
+    {
+     "N": 16,
+     "impl": "serial",
+     "method": "linear",
+     "threads": 1,
+     "us_per_walker_step": 1.5645939505193383,
+     "wall_s_median": 3.725153759936802
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "linear",
+     "threads": 1,
+     "us_per_walker_step": 1.7838684309342507,
+     "wall_s_median": 13.001433774945326
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "linear",
+     "threads": 16,
+     "us_per_walker_step": 0.18910581519345956,
+     "wall_s_median": 1.2170715930406004
+    },
+    {
+     "N": 256,
+     "impl": "serial",
+     "method": "linear",
+     "threads": 1,
+     "us_per_walker_step": 1.4461644034845926,
+     "wall_s_median": 10.770365873002447
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "smc",
+     "threads": 1,
+     "us_per_walker_step": 1.8737348839640617,
+     "wall_s_median": 4.407866848981939
+    },
+    {
+     "N": 16,
+     "impl": "parallel",
+     "method": "smc",
+     "threads": 16,
+     "us_per_walker_step": 0.5832731570117176,
+     "wall_s_median": 1.3497734230477363
+    },
+    {
+     "N": 16,
+     "impl": "serial",
+     "method": "smc",
+     "threads": 1,
+     "us_per_walker_step": 1.4345283435541205,
+     "wall_s_median": 3.4002892050193623
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "smc",
+     "threads": 1,
+     "us_per_walker_step": 1.6526036108910178,
+     "wall_s_median": 12.226333572994918
+    },
+    {
+     "N": 256,
+     "impl": "parallel",
+     "method": "smc",
+     "threads": 16,
+     "us_per_walker_step": 0.16816925070908684,
+     "wall_s_median": 1.1745794350281358
+    },
+    {
+     "N": 256,
+     "impl": "serial",
+     "method": "smc",
+     "threads": 1,
+     "us_per_walker_step": 1.3954553038735962,
+     "wall_s_median": 10.768114230944775
+    }
+   ],
+   "confirm_complete": 0,
+   "confirm_contention": {},
+   "confirm_failed": 0,
+   "equal_check": {
+    "passed": true,
+    "rows": [
+     {
+      "Ibar_F_exp1": 0.33610922548386996,
+      "Ibar_F_exp1_equal": true,
+      "Ibar_F_exp1_reference": 0.33610922548386996,
+      "config": "abf_N1024_t8_replay",
+      "e_F_bitwise": true,
+      "e_F_max_abs_diff": 0.0,
+      "keys_compared": [
+       "C_all",
+       "C_all_final",
+       "C_prod",
+       "C_prod_final",
+       "M_all",
+       "M_all_final",
+       "M_prod",
+       "M_prod_final",
+       "anc_final",
+       "birth_hist",
+       "cum_deaths",
+       "cum_opps",
+       "cum_opps_with_event",
+       "death_hist",
+       "events_per_opp_hist",
+       "fr_score_absmax",
+       "fr_score_std",
+       "n_force_evals",
+       "n_fr_opps",
+       "q_final",
+       "save_step",
+       "save_t",
+       "save_u",
+       "total_replacement_events"
+      ],
+      "keys_differing": [],
+      "keys_missing_in_reference": [],
+      "method": "abf",
+      "n_keys": 24,
+      "n_saves": 225,
+      "n_steps": 300000,
+      "noise": "replay",
+      "opportunities": 0,
+      "passed": true,
+      "reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/lta/abf/s9820000.npz",
+      "reference_only_keys": [
+       "events_translocations",
+       "events_window_crossings",
+       "first_opposite_step",
+       "first_window_step",
+       "gen_ess",
+       "gen_ess_win",
+       "gen_max_frac",
+       "gen_max_frac_win",
+       "gen_n_unique",
+       "gen_n_unique_win",
+       "hist_inst",
+       "lineage_ever_opposite",
+       "lineage_ever_window",
+       "n_cage_crossings_lineage",
+       "n_transitions",
+       "region_frac",
+       "traces",
+       "traces_anc",
+       "traces_step"
+      ],
+      "replacements": 0.0,
+      "seed": 9820000,
+      "threads": 8
+     },
+     {
+      "Ibar_F_exp1": 0.08483672319318604,
+      "Ibar_F_exp1_equal": true,
+      "Ibar_F_exp1_reference": 0.08483672319318604,
+      "config": "laplacian_N1024_t8_replay",
+      "e_F_bitwise": true,
+      "e_F_max_abs_diff": 0.0,
+      "keys_compared": [
+       "C_all",
+       "C_all_final",
+       "C_prod",
+       "C_prod_final",
+       "M_all",
+       "M_all_final",
+       "M_prod",
+       "M_prod_final",
+       "anc_final",
+       "birth_hist",
+       "cum_deaths",
+       "cum_opps",
+       "cum_opps_with_event",
+       "death_hist",
+       "events_per_opp_hist",
+       "fr_score_absmax",
+       "fr_score_std",
+       "n_force_evals",
+       "n_fr_opps",
+       "q_final",
+       "save_step",
+       "save_t",
+       "save_u",
+       "total_replacement_events"
+      ],
+      "keys_differing": [],
+      "keys_missing_in_reference": [],
+      "method": "laplacian",
+      "n_keys": 24,
+      "n_saves": 225,
+      "n_steps": 300000,
+      "noise": "replay",
+      "opportunities": 56001,
+      "passed": true,
+      "reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/lta/laplacian_m4_s1.18/s9820000.npz",
+      "reference_only_keys": [
+       "events_translocations",
+       "events_window_crossings",
+       "first_opposite_step",
+       "first_window_step",
+       "gen_ess",
+       "gen_ess_win",
+       "gen_max_frac",
+       "gen_max_frac_win",
+       "gen_n_unique",
+       "gen_n_unique_win",
+       "hist_inst",
+       "lineage_ever_opposite",
+       "lineage_ever_window",
+       "n_cage_crossings_lineage",
+       "n_transitions",
+       "region_frac",
+       "traces",
+       "traces_anc",
+       "traces_step"
+      ],
+      "replacements": 871.0,
+      "seed": 9820000,
+      "threads": 8
+     },
+     {
+      "Ibar_F_exp1": 0.0635790416747496,
+      "Ibar_F_exp1_equal": true,
+      "Ibar_F_exp1_reference": 0.0635790416747496,
+      "config": "linear_N1024_t8_replay",
+      "e_F_bitwise": true,
+      "e_F_max_abs_diff": 0.0,
+      "keys_compared": [
+       "C_all",
+       "C_all_final",
+       "C_prod",
+       "C_prod_final",
+       "M_all",
+       "M_all_final",
+       "M_prod",
+       "M_prod_final",
+       "anc_final",
+       "birth_hist",
+       "cum_deaths",
+       "cum_opps",
+       "cum_opps_with_event",
+       "death_hist",
+       "events_per_opp_hist",
+       "fr_score_absmax",
+       "fr_score_std",
+       "n_force_evals",
+       "n_fr_opps",
+       "q_final",
+       "save_step",
+       "save_t",
+       "save_u",
+       "total_replacement_events"
+      ],
+      "keys_differing": [],
+      "keys_missing_in_reference": [],
+      "method": "linear",
+      "n_keys": 24,
+      "n_saves": 225,
+      "n_steps": 300000,
+      "noise": "replay",
+      "opportunities": 56001,
+      "passed": true,
+      "reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/lta/linear_m8_s1.18/s9820000.npz",
+      "reference_only_keys": [
+       "events_translocations",
+       "events_window_crossings",
+       "first_opposite_step",
+       "first_window_step",
+       "gen_ess",
+       "gen_ess_win",
+       "gen_max_frac",
+       "gen_max_frac_win",
+       "gen_n_unique",
+       "gen_n_unique_win",
+       "hist_inst",
+       "lineage_ever_opposite",
+       "lineage_ever_window",
+       "n_cage_crossings_lineage",
+       "n_transitions",
+       "region_frac",
+       "traces",
+       "traces_anc",
+       "traces_step"
+      ],
+      "replacements": 998.0,
+      "seed": 9820000,
+      "threads": 8
+     },
+     {
+      "Ibar_F_exp1": 0.0718015205478008,
+      "Ibar_F_exp1_equal": true,
+      "Ibar_F_exp1_reference": 0.0718015205478008,
+      "config": "fr_N1024_t8_replay",
+      "e_F_bitwise": true,
+      "e_F_max_abs_diff": 0.0,
+      "keys_compared": [
+       "C_all",
+       "C_all_final",
+       "C_prod",
+       "C_prod_final",
+       "M_all",
+       "M_all_final",
+       "M_prod",
+       "M_prod_final",
+       "anc_final",
+       "birth_hist",
+       "cum_deaths",
+       "cum_opps",
+       "cum_opps_with_event",
+       "death_hist",
+       "events_per_opp_hist",
+       "fr_score_absmax",
+       "fr_score_std",
+       "n_force_evals",
+       "n_fr_opps",
+       "q_final",
+       "save_step",
+       "save_t",
+       "save_u",
+       "total_replacement_events"
+      ],
+      "keys_differing": [],
+      "keys_missing_in_reference": [],
+      "method": "fr",
+      "n_keys": 24,
+      "n_saves": 225,
+      "n_steps": 300000,
+      "noise": "replay",
+      "opportunities": 56001,
+      "passed": true,
+      "reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/lta/fr_m8_s1.18/s9820000.npz",
+      "reference_only_keys": [
+       "events_translocations",
+       "events_window_crossings",
+       "first_opposite_step",
+       "first_window_step",
+       "gen_ess",
+       "gen_ess_win",
+       "gen_max_frac",
+       "gen_max_frac_win",
+       "gen_n_unique",
+       "gen_n_unique_win",
+       "hist_inst",
+       "lineage_ever_opposite",
+       "lineage_ever_window",
+       "n_cage_crossings_lineage",
+       "n_transitions",
+       "region_frac",
+       "traces",
+       "traces_anc",
+       "traces_step"
+      ],
+      "replacements": 976.0,
+      "seed": 9820000,
+      "threads": 8
+     },
+     {
+      "Ibar_F_exp1": 0.07697802187591497,
+      "Ibar_F_exp1_equal": true,
+      "Ibar_F_exp1_reference": 0.07697802187591497,
+      "config": "smc_N1024_t8_replay",
+      "e_F_bitwise": true,
+      "e_F_max_abs_diff": 0.0,
+      "keys_compared": [
+       "C_all",
+       "C_all_final",
+       "C_prod",
+       "C_prod_final",
+       "M_all",
+       "M_all_final",
+       "M_prod",
+       "M_prod_final",
+       "anc_final",
+       "birth_hist",
+       "cum_deaths",
+       "cum_opps",
+       "cum_opps_with_event",
+       "death_hist",
+       "events_per_opp_hist",
+       "fr_score_absmax",
+       "fr_score_std",
+       "n_force_evals",
+       "n_fr_opps",
+       "q_final",
+       "save_step",
+       "save_t",
+       "save_u",
+       "total_replacement_events"
+      ],
+      "keys_differing": [],
+      "keys_missing_in_reference": [],
+      "method": "smc",
+      "n_keys": 24,
+      "n_saves": 225,
+      "n_steps": 300000,
+      "noise": "replay",
+      "opportunities": 56001,
+      "passed": true,
+      "reference": "results/paper_campaign/wallclock/cpu_smoke/26478847/lta/equal/smc_N1024_exp1/s9820000.npz",
+      "reference_only_keys": [
+       "events_translocations",
+       "events_window_crossings",
+       "first_opposite_step",
+       "first_window_step",
+       "gen_ess",
+       "gen_ess_win",
+       "gen_max_frac",
+       "gen_max_frac_win",
+       "gen_n_unique",
+       "gen_n_unique_win",
+       "hist_inst",
+       "lineage_ever_opposite",
+       "lineage_ever_window",
+       "n_cage_crossings_lineage",
+       "n_transitions",
+       "region_frac",
+       "traces",
+       "traces_anc",
+       "traces_step"
+      ],
+      "replacements": 13113.0,
+      "seed": 9820000,
+      "threads": 8
+     }
+    ],
+    "scorer_check": {
+     "passed": true,
+     "runs": [
+      {
+       "bitwise": true,
+       "max_abs_diff": {
+        "e_F": 0.0,
+        "e_Fp": 0.0
+       },
+       "n_saves": 225,
+       "path": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/lta/abf/s9820000.npz"
+      },
+      {
+       "bitwise": true,
+       "max_abs_diff": {
+        "e_F": 0.0,
+        "e_Fp": 0.0
+       },
+       "n_saves": 225,
+       "path": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/lta/laplacian_m4_s1.18/s9820000.npz"
+      },
+      {
+       "bitwise": true,
+       "max_abs_diff": {
+        "e_F": 0.0,
+        "e_Fp": 0.0
+       },
+       "n_saves": 225,
+       "path": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/lta/linear_m8_s1.18/s9820000.npz"
+      },
+      {
+       "bitwise": true,
+       "max_abs_diff": {
+        "e_F": 0.0,
+        "e_Fp": 0.0
+       },
+       "n_saves": 225,
+       "path": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/paper_campaign/pilot/lta/fr_m8_s1.18/s9820000.npz"
+      }
+     ],
+     "system": "lta"
+    },
+    "system": "lta"
+   },
+   "equal_complete": 6,
+   "equal_contention": {
+    "None": 1,
+    "uncontended": 5
+   },
+   "equal_failed": 0,
+   "fixed_complete": 10,
+   "fixed_contention": {
+    "uncontended": 10
+   },
+   "fixed_failed": 0,
+   "fixed_throughput": {
+    "abf": {
+     "N": 1024,
+     "R": [
+      0.0,
+      0.0
+     ],
+     "hardware": "AMD EPYC 7713 64-Core Processor, cpus 48-63 on x1001c1s3b1n1",
+     "measured_from_step": 20000,
+     "n": 2,
+     "n_steps": 40000,
+     "peak_rss_mb": [
+      124.0546875,
+      123.92578125
+     ],
+     "start_overhead_s": [
+      2.283738136291504,
+      1.7430980205535889
+     ],
+     "threads": 16,
+     "timer_split": {
+      "abf_update_s": 0.24801937770098448,
+      "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+      "dynamics_s": 5.229832958204497,
+      "kde_score_s": 0.0,
+      "other_s": 0.004315611789934337,
+      "replay_noise_s": 0.0,
+      "saves_s": 0.00018974742852151394,
+      "selection_s": 0.0,
+      "sync_s": 0.3192790389221045
+     },
+     "us_per_walker_step": [
+      0.14162758144493637,
+      0.14624369135844972
+     ],
+     "us_per_walker_step_whole": [
+      0.14164138703733897,
+      0.14500839619131511
+     ],
+     "warmup_s": [
+      0.00017275591380894184,
+      0.0001683869631960988
+     ]
+    },
+    "fr": {
+     "N": 1024,
+     "R": [
+      0.4091796875,
+      0.412109375
+     ],
+     "hardware": "AMD EPYC 7713 64-Core Processor, cpus 80-95 on x1001c1s3b1n1",
+     "measured_from_step": 20000,
+     "n": 2,
+     "n_steps": 40000,
+     "peak_rss_mb": [
+      136.5,
+      137.19921875
+     ],
+     "start_overhead_s": [
+      1.6718463897705078,
+      0.9305102825164795
+     ],
+     "threads": 16,
+     "timer_split": {
+      "abf_update_s": 0.2340516921831295,
+      "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+      "dynamics_s": 5.11460592912772,
+      "kde_score_s": 0.25878513255156577,
+      "other_s": 0.003819249337539077,
+      "replay_noise_s": 0.0,
+      "saves_s": 0.00017420377116650343,
+      "selection_s": 0.05380515870638192,
+      "sync_s": 0.40308507740701316
+     },
+     "us_per_walker_step": [
+      0.1570093785176141,
+      0.15269144477656482
+     ],
+     "us_per_walker_step_whole": [
+      0.14815232590592586,
+      0.1465487464116677
+     ],
+     "warmup_s": [
+      0.00016881804913282394,
+      0.0001676660031080246
+     ]
+    },
+    "laplacian": {
+     "N": 1024,
+     "R": [
+      0.375,
+      0.3720703125
+     ],
+     "hardware": "AMD EPYC 7713 64-Core Processor, cpus 0-15 on x1001c1s3b1n1",
+     "measured_from_step": 20000,
+     "n": 2,
+     "n_steps": 40000,
+     "peak_rss_mb": [
+      135.30078125,
+      135.23046875
+     ],
+     "start_overhead_s": [
+      1.258274793624878,
+      0.8955397605895996
+     ],
+     "threads": 16,
+     "timer_split": {
+      "abf_update_s": 0.22926983144134283,
+      "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+      "dynamics_s": 5.026776738537592,
+      "kde_score_s": 0.3213946201140061,
+      "other_s": 0.008243748103268445,
+      "replay_noise_s": 0.0,
+      "saves_s": 0.00022752629593014717,
+      "selection_s": 0.05089399532880634,
+      "sync_s": 0.3564455891464604
+     },
+     "us_per_walker_step": [
+      0.15579720952132448,
+      0.15483937021372185
+     ],
+     "us_per_walker_step_whole": [
+      0.14631947182692784,
+      0.14567998095742496
+     ],
+     "warmup_s": [
+      0.00017282599583268166,
+      0.00017163390293717384
+     ]
+    },
+    "linear": {
+     "N": 1024,
+     "R": [
+      0.4267578125,
+      0.421875
+     ],
+     "hardware": "AMD EPYC 7713 64-Core Processor, cpus 96-111 on x1001c1s3b1n1",
+     "measured_from_step": 20000,
+     "n": 2,
+     "n_steps": 40000,
+     "peak_rss_mb": [
+      135.171875,
+      136.05078125
+     ],
+     "start_overhead_s": [
+      1.6803488731384277,
+      0.943488597869873
+     ],
+     "threads": 16,
+     "timer_split": {
+      "abf_update_s": 0.229902679217048,
+      "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+      "dynamics_s": 5.119831402909767,
+      "kde_score_s": 0.3136853078613058,
+      "other_s": 0.007677555317059159,
+      "replay_noise_s": 0.0,
+      "saves_s": 0.00015497347339987755,
+      "selection_s": 0.05288867326453328,
+      "sync_s": 0.4047427920086193
+     },
+     "us_per_walker_step": [
+      0.15986936908802818,
+      0.15583177866460574
+     ],
+     "us_per_walker_step_whole": [
+      0.14963078786536244,
+      0.1485288911879934
+     ],
+     "warmup_s": [
+      0.0001751800300553441,
+      0.0001749289222061634
+     ]
+    },
+    "smc": {
+     "N": 1024,
+     "R": [
+      1.1943359375,
+      1.2099609375
+     ],
+     "hardware": "AMD EPYC 7713 64-Core Processor, cpus 80-95 on x1001c1s3b1n1",
+     "measured_from_step": 20000,
+     "n": 2,
+     "n_steps": 40000,
+     "peak_rss_mb": [
+      151.99609375,
+      151.94140625
+     ],
+     "start_overhead_s": [
+      2.3995120525360107,
+      1.9699442386627197
+     ],
+     "threads": 16,
+     "timer_split": {
+      "abf_update_s": 0.26108761178329587,
+      "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+      "dynamics_s": 5.09978584000055,
+      "kde_score_s": 0.0,
+      "other_s": 0.0067761922255158424,
+      "replay_noise_s": 0.0,
+      "saves_s": 0.000920585822314024,
+      "selection_s": 0.07439074805006385,
+      "sync_s": 0.3890460151233128
+     },
+     "us_per_walker_step": [
+      0.1445352642576836,
+      0.15296526904080565
+     ],
+     "us_per_walker_step_whole": [
+      0.1423826953129037,
+      0.15070625117346026
+     ],
+     "warmup_s": [
+      0.0001553311012685299,
+      0.00015746592544019222
+     ]
+    }
+   },
+   "law_complete": 0,
+   "law_contention": {},
+   "law_failed": 0,
+   "pilot_complete": 0,
+   "pilot_contention": {},
+   "pilot_failed": 0
+  }
+ }
+}

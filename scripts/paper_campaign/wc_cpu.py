@@ -1705,7 +1705,7 @@ def main(argv=None):
         s = check_equal(a.system, out_root, X, frozen_path=frozen)
         for row in s["rows"]:
             print(f"{a.system} {row['method']:9s} {'PASS' if row['passed'] else 'FAIL'} keys {row.get('n_keys')} "
-                  f"differing {row.get('keys_differing')} missing {row.get('keys_missing')} saves "
+                  f"differing {row.get('keys_differing')} missing {row.get('keys_missing_in_reference')} saves "
                   f"{row.get('n_saves')} e_F max|diff| {row.get('e_F_max_abs_diff')} replacements "
                   f"{row.get('replacements')} ref {row.get('reference')} {row.get('problem', '')}", flush=True)
         sc = s["scorer_check"]

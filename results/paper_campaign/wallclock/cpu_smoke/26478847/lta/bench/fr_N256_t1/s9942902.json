@@ -1,0 +1,457 @@
+{
+ "N": 256,
+ "allocation": {
+  "ccds": [
+   5
+  ],
+  "cores": [
+   40
+  ],
+  "cores_all": [
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47
+  ],
+  "cpus": [
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   168,
+   169,
+   170,
+   171,
+   172,
+   173,
+   174,
+   175
+  ],
+  "flagged": false,
+  "max_busy_at_launch": 0.01,
+  "waited_s": 0.044146060943603516
+ },
+ "benchmarks_sha256": "62336c30ae92b650febbf02f1dc04cd35ec6b45eeb04d25e3afe548a29398717",
+ "contention": {
+  "whole_run": {
+   "busy_threshold": 0.1,
+   "ccd_max_foreign_busy": 0.03278688524590164,
+   "ccd_max_foreign_busy_lower": 0.03278688524590164,
+   "ccd_scope": {
+    "max_foreign_busy": 0.03278688524590164,
+    "max_foreign_busy_lower": 0.03278688524590164,
+    "status": "uncontended",
+    "worst_cpu": 40
+   },
+   "contended": false,
+   "covered": true,
+   "ctx_per_thread_s": 0.9269823206944454,
+   "ctx_threshold": 5.0,
+   "foreign_busy": {
+    "168": 0.0014255167498218105,
+    "169": 0.0,
+    "170": 0.0,
+    "171": 0.0,
+    "172": 0.0028530670470756064,
+    "173": 0.008559201141226819,
+    "174": 0.002136752136752137,
+    "175": 0.0014255167498218105,
+    "40": 0.03278688524590164,
+    "41": 0.0014245014245014246,
+    "42": 0.0,
+    "43": 0.0007127583749109052,
+    "44": 0.0,
+    "45": 0.0,
+    "46": 0.0,
+    "47": 0.0
+   },
+   "gap": false,
+   "max_foreign_busy": 0.03278688524590164,
+   "max_foreign_busy_lower": 0.03278688524590164,
+   "mean_freq_mhz": 3262.3571428571427,
+   "mixed_pid": false,
+   "n_incomplete": 0,
+   "n_intervals": 14,
+   "n_rows_own_moved": 0,
+   "overlap": false,
+   "reasons": [],
+   "scope": "own",
+   "status": "uncontended",
+   "threads": 1,
+   "window": [
+    1797127501.4584484,
+    1797127514.5210063
+   ],
+   "worst_cpu": 40
+  }
+ },
+ "contention_status": {
+  "whole_run": "uncontended"
+ },
+ "counters": {
+  "R": 0.33984375,
+  "opportunities": 1563,
+  "opportunities_with_event": 84,
+  "replacements": 87.0
+ },
+ "engine": "lta_parallel/1",
+ "engine_cfg": {
+  "abf_force_clip": 60.0,
+  "burn_in_steps": 20000,
+  "cap_min": 1,
+  "deposit_clip": 480.0,
+  "diagnostics": true,
+  "fr_every": 5,
+  "fr_rate": 3.1937750846920325,
+  "fr_start_steps": 20000,
+  "genealogy_window_tu": 4.0,
+  "h": 0.0002,
+  "kde_bandwidth": 1.18,
+  "kde_kernel": "images",
+  "max_event_fraction": 0.02,
+  "n_grid": 180,
+  "score_clip": 2.0,
+  "smc_bins": 45,
+  "warmup_steps": 20000
+ },
+ "engine_cfg_sha256": "ca047b577e2052bd6e0216e5485ac026b6b8d26a1407ca852a521318089d4030",
+ "engine_file": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/.claude/worktrees/agent-a61d3dd7c280c3578/src/parallel/lta_parallel.py",
+ "engine_meta": {
+  "N": 256,
+  "T_K": 150.0,
+  "cap": 5,
+  "chunk_steps": 15625,
+  "compiler": {
+   "compile_target": {
+    "cpu_features_sha256": "482007b115a33ca5bfa22a3be475aab1b76ec542321e19cf9174650c67c127e5",
+    "cpu_name": "znver3",
+    "triple": "x86_64-unknown-linux-gnu"
+   },
+   "flags": "njit(parallel=True, error_model='numpy'); per-walker code njit(error_model='numpy'); on-disk cache keyed by every dependency source (see numba_cache); validated _lj_bead fastmath={'reassoc'} (sum only); no FMA contraction",
+   "llvm": "22.1.0",
+   "llvmlite": "0.50.0",
+   "numba": "0.68.0"
+  },
+  "conventions": {
+   "n_force_evals_at_save": "N (k + 1) at the save of step k",
+   "save": "state at the start of the saved step; accumulators include that step's deposit (validated engine)",
+   "t_sync_s": "parallel-phase wall minus the mean per-thread walker-work time (launch, join, imbalance); best effort",
+   "timers_off": "phase timers NaN",
+   "wall_s_at_save": "seconds since the timed start (after warm-up), CLOCK_MONOTONIC in the kernel"
+  },
+  "cost_keys": [
+   "wall_s_at_save",
+   "wall_total_s",
+   "warmup_s",
+   "t_force_move_s",
+   "t_abf_s",
+   "t_sync_s",
+   "t_fr_s",
+   "t_save_s",
+   "t_noise_s",
+   "t_other_s",
+   "peak_rss_mb",
+   "meta",
+   "threads",
+   "n_parallel_regions",
+   "busy_per_thread_s"
+  ],
+  "counter_key": [
+   "10903090978309752518",
+   "3717551942770700438"
+  ],
+  "counter_key_entropy": [
+   9942902,
+   256,
+   150,
+   2
+  ],
+  "counter_layout": "Philox4x64-10 counter (move step, slot, word 0|1, 0); Box-Muller (u0,u1),(u2,u3) per word; first 6 of 8 normals in [bead][xyz] order",
+  "cpus": [
+   40
+  ],
+  "decomposition": "prange over threads, static contiguous walker blocks; move(k)+force(k+1) fused; deposits, bias, saves and FR serial in slot order",
+  "engine": "lta_parallel/1",
+  "env": {
+   "CUDA_VISIBLE_DEVICES": "",
+   "GOMP_SPINCOUNT": null,
+   "NUMBA_CACHE_DIR": "/scratch/users/nus/e1297740/logs/wc_cpu_cache/numba_47be9ddc19fc",
+   "NUMBA_CPU_FEATURES": null,
+   "NUMBA_CPU_NAME": null,
+   "NUMBA_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OMP_PLACES": "{40}",
+   "OMP_PROC_BIND": "close",
+   "OMP_WAIT_POLICY": "active"
+  },
+  "fr_active": true,
+  "git_commit": "unknown",
+  "git_dirty": null,
+  "git_status": "",
+  "h": 0.0002,
+  "histogram_bins": 6,
+  "host": "x1001c1s3b1n1",
+  "host_cpu": "znver3",
+  "imported_utc": "2026-12-13T02:05:00Z",
+  "kde_kernel": "images",
+  "keys_shared_with_validated": [
+   "save_step",
+   "save_t",
+   "save_u",
+   "M_all",
+   "C_all",
+   "M_prod",
+   "C_prod",
+   "cum_deaths",
+   "cum_opps",
+   "cum_opps_with_event",
+   "events_per_opp_hist",
+   "q_final",
+   "anc_final",
+   "M_all_final",
+   "C_all_final",
+   "M_prod_final",
+   "C_prod_final",
+   "birth_hist",
+   "death_hist",
+   "total_replacement_events",
+   "n_fr_opps",
+   "fr_score_std",
+   "fr_score_absmax",
+   "n_force_evals",
+   "cfg_json"
+  ],
+  "laplacian_scale": 0.01,
+  "method": "fr",
+  "n_chunks": 2,
+  "n_cpus": 1,
+  "n_saves": 568,
+  "n_steps": 27813,
+  "noise_mode": "counter",
+  "numba_cache": {
+   "dependency_files": [
+    "src/parallel/lta_parallel.py",
+    "src/parallel/philox.py",
+    "src/parallel/__init__.py",
+    "src/lta_ladder_numba.py"
+   ],
+   "dependency_fingerprint": "e869823ced17e3d0af149b68fcf878800ca086e34e2ae631abef0f639d447456",
+   "kernel_cache_hits": 1,
+   "kernel_cache_misses": 0,
+   "kernel_cache_path": "/scratch/users/nus/e1297740/logs/wc_cpu_cache/numba_47be9ddc19fc/parallel_28e99b31908326d2181f46b08f07f1445533b181",
+   "locator": "DepUserProvidedCacheLocator",
+   "mode": "dependency-keyed",
+   "numba_cache_dir": "/scratch/users/nus/e1297740/logs/wc_cpu_cache/numba_47be9ddc19fc"
+  },
+  "numba_num_threads_config": 1,
+  "numpy": "2.5.4",
+  "peak_rss_method": "VmHWM after reset at run start",
+  "python": "3.12.15",
+  "rng": {
+   "entropy": [
+    9942902,
+    256,
+    150
+   ],
+   "fr": "child 2: random((n_opportunities, N + 2 cap)) per chunk (validated layout)",
+   "ic": "child 0",
+   "noise_replay": "child 1: standard_normal((n_moves, N, 2, 3)) per chunk (validated layout)",
+   "spawn_keys": [
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   "streams": {
+    "fr": "child 2",
+    "ic": "child 0",
+    "noise": "child 1"
+   }
+  },
+  "run_end_utc": "2026-12-13T02:05:14Z",
+  "score_stats_returned": false,
+  "seed": 9942902,
+  "selection_block_width": 266,
+  "selection_functions": "lta_ladder_numba._fr_score (kernel matrix: cfg kde_kernel) -> fr_select_native (N + 2 cap uniforms)",
+  "selection_rule": "fr",
+  "selection_rule_code": 1,
+  "selection_timers": {
+   "definition": "t_fr_s = t_sel_score_s (_fr_score KDE marginal + score, + _laplacian_score / _linear_score, + score statistics; 0 for SMC-FR) + t_sel_select_s (fr_select_native / smc_select_native) + t_sel_apply_s (copies, histograms, counters) + t_sel_uniform_draw_s (PCG64 child-2 blocks, Python)",
+   "n_opportunities": 1563,
+   "t_sel_apply_s": 0.0009148381650447845,
+   "t_sel_score_s": 0.034292511409148574,
+   "t_sel_select_s": 0.003050976083613932,
+   "t_sel_uniform_draw_s": 0.0023049580631777644
+  },
+  "selfcheck": {
+   "N": 16,
+   "fr_events": 1,
+   "n_steps": 200,
+   "passed": true,
+   "pid": 3970252,
+   "ran_in_this_call": true,
+   "seed": 15409,
+   "wall_s": 0.28438838198781013
+  },
+  "smc_bins": null,
+  "sources_sha256": {
+   "src/lta_ladder_numba.py": "3e0a37e3378226dd7705fb3e51116bac22837351ed58ffcd1b9b1ea083fa9c63",
+   "src/parallel/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "src/parallel/lta_parallel.py": "4fc93574f7f62143f9da609d652591c0e46b80818ec4639986cf04ec294767cf",
+   "src/parallel/philox.py": "db996b3819dc06541a96d3b614abf14cd34fc21de320dc5c5e403bb12dcf7f59"
+  },
+  "system": "lta",
+  "threading_layer": "omp",
+  "threads": 1,
+  "timers": true,
+  "validated_engine": "lta_ladder_numba/2"
+ },
+ "engine_threads": 1,
+ "finalized_utc": "2026-12-13T02:05:15Z",
+ "finished_utc": "2026-12-13T02:05:14Z",
+ "frozen_file": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/.claude/worktrees/agent-a61d3dd7c280c3578/results/paper_campaign/wallclock/cpu_smoke/26478847/provisional_frozen.json",
+ "frozen_sha256": "127a35155eeec135a9aa16bbf278077ad8d7444251194be7643e94d892926800",
+ "git_commit": "b471f520",
+ "hardware": {
+  "cpu_model": "AMD EPYC 7713 64-Core Processor",
+  "hostname": "x1001c1s3b1n1",
+  "n_cpus_online": 256,
+  "n_pinned": 1,
+  "numpy": "2.5.4",
+  "pbs_jobid": "26478847.pbs101",
+  "pinned_cpus": "40",
+  "platform": "Linux-4.18.0-553.189.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "python": "3.12.15"
+ },
+ "holds": {
+  "end": {
+   "boundary": "end",
+   "row_t": 1797127515.139,
+   "seen": true,
+   "waited_s": 0.6047375779598951
+  },
+  "start": {
+   "boundary": "start",
+   "row_t": 1797127501.115,
+   "seen": true,
+   "waited_s": 0.9551452419254929
+  }
+ },
+ "host": {
+  "cpus": [
+   40
+  ],
+  "host": "x1001c1s3b1n1",
+  "numpy": "2.5.4",
+  "platform": "Linux-4.18.0-553.189.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "python": "3.12.15"
+ },
+ "impl": "parallel",
+ "import_s": 0.030420780181884766,
+ "job": {
+  "N": 256,
+  "config": "fr_N256_t1",
+  "grid": "union",
+  "impl": "parallel",
+  "kind": "bench",
+  "method": "fr",
+  "mode": "timed",
+  "n_pre": 20000,
+  "n_steps": 27813,
+  "noise": "counter",
+  "repeat": 0,
+  "replicate": 0,
+  "seed": 9942902,
+  "stage": "smoke",
+  "system": "lta",
+  "threads": 1,
+  "timeout_s": 900.0
+ },
+ "key": "smoke|lta|bench|fr_N256_t1|s9942902|r0",
+ "knobs": {
+  "fr_rate": 3.1937750846920325,
+  "kde_bandwidth": 1.18
+ },
+ "libgomp_loaded_before_import": null,
+ "method": "fr",
+ "mode": "timed",
+ "n_force_evals": 7120384,
+ "n_saves": 568,
+ "n_steps": 27813,
+ "noise": "counter",
+ "omp_team_cpus": null,
+ "peak_rss_mb": 126.8046875,
+ "pid": 3970252,
+ "proc_wall_s": 15.873412370681763,
+ "process_age_s": 14.650000000023283,
+ "process_start_epoch": 1797127499.874472,
+ "science_sha256": {
+  "C_all": "c732bf949ff6ab61badeda26300be88448ae6b666a84adecdb9bb46d334d8440",
+  "C_prod": "74025f285566bf701e0c48e80797f6d7d3a78b7af89904f36bca4c2fc56eda6b",
+  "M_all": "53dd92b7b907a4a74ec7a25a64cf05462c1d1ce21c1e0929926ac3f664300981",
+  "M_prod": "625cf47b98adc800267b046ba5b512a326f4c8a31a7e680e82a16c8589c8865d",
+  "save_step": "9fb7bcc1af68f7a510d86d05ea7e651c5d2557217d23f778f8fac40488290e84"
+ },
+ "seed": 9942902,
+ "signature": "c15ed40fd97e5bdbeb76",
+ "sources_sha256": {
+  "configs/paper_campaign/benchmarks.json": "62336c30ae92b650febbf02f1dc04cd35ec6b45eeb04d25e3afe548a29398717",
+  "configs/paper_campaign/wallclock_cpu.json": "6a3b5cf49bd98547e39bdad31a38e4912542b25956cfc90f998858bc62f23aaa",
+  "scripts/final_campaign/expB_alloc.py": "cecaaff7e49543f5d5aac3f8c0ad44ef13f7970d45d9989b68d9949a57460d7f",
+  "scripts/final_campaign/expB_common.py": "2dcd3e78652e6cd869549fd992d228cc6b127a65a6cc4b6dc004c49b1f8bb439",
+  "scripts/paper_campaign/cells.py": "f3002567a4f3985ac1c7e07e34ce8fd9123c1dc252181734aa3fb184c6ca1177",
+  "scripts/paper_campaign/wc_cpu.py": "1eac9319f8f1998bbca25b2e95885188c5dffe2e113df4989486f0c65f6ab8e9",
+  "src/lta_ladder_numba.py": "3e0a37e3378226dd7705fb3e51116bac22837351ed58ffcd1b9b1ea083fa9c63",
+  "src/parallel/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "src/parallel/lta_parallel.py": "4fc93574f7f62143f9da609d652591c0e46b80818ec4639986cf04ec294767cf",
+  "src/parallel/philox.py": "db996b3819dc06541a96d3b614abf14cd34fc21de320dc5c5e403bb12dcf7f59"
+ },
+ "start_overhead_s": 1.5839765071868896,
+ "status": "complete",
+ "system": "lta",
+ "t0_epoch": 1797127501.4584484,
+ "t0_epoch_source": "return epoch - wall_total_s",
+ "telemetry": "s9942902.telemetry.npz",
+ "threads": 1,
+ "throughput": {
+  "measured_from_step": 20000,
+  "s_per_walker_step": 1.8288145748729516e-06,
+  "s_per_walker_step_whole": 1.8345934936824085e-06,
+  "us_per_walker_step": 1.8288145748729516
+ },
+ "timer_split": {
+  "abf_update_s": 0.05818815412931144,
+  "definition": "dynamics = force/bin + move (in-kernel, team mean); abf_update = deposit + bias read; kde_score = KDE + score (+ score statistics; 0 for SMC-FR); selection = the rest of the selection opportunity (resampling, copies, uniform draws); saves; sync = barrier / launch waits; other = wall - the parts",
+  "dynamics_s": 12.927530990098603,
+  "kde_score_s": 0.034292511409148574,
+  "other_s": 0.001995980041101575,
+  "replay_noise_s": 0.0,
+  "saves_s": 0.00019274279475212097,
+  "selection_s": 0.006270772311836481,
+  "sync_s": 0.03408689622301608
+ },
+ "timers": {
+  "t_abf_s": 0.05818815412931144,
+  "t_force_move_s": 12.927530990098603,
+  "t_fr_s": 0.040563283720985055,
+  "t_save_s": 0.00019274279475212097,
+  "t_sync_s": 0.03408689622301608
+ },
+ "version": "paper_campaign_wc_cpu/1",
+ "wall_total_s": 13.06255804700777,
+ "warmup_s": 0.00014065403956919909,
+ "wc_config_sha256": "6a3b5cf49bd98547e39bdad31a38e4912542b25956cfc90f998858bc62f23aaa"
+}
