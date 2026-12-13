@@ -21,11 +21,13 @@
   (export 57 s, wallclock 23.6 s) with exit 0; log `/scratch/users/nus/e1297740/logs/pc_conv_export_26484933.log`.
   **The Experiment I files in this package come from this job**: `per_seed/`, `per_seed_supplementary/` and
   `meta/_export/`. Their exporter stamp is in `meta/_export/<block>.json → generator`.
-* `wallclock/` does **not** come from that job. It was re-exported on the login node at 18:00:29 – 18:00:57 SGT
-  (28.4 s) by `convergence.py wallclock --commit 46988d21`. That code writes the capped alanine runs' raw saves in long
-  format, and the export picks up more alanine confirmation records. The stamp is in
-  `wallclock/meta/<system>.json → generator`. The stage only reads the small Experiment II records, so the login
-  node is enough; it is re-run the same way when the alanine confirmation completes.
+* `wallclock/` does **not** come from that job. It was re-exported on the login node at 2026-12-13
+  21:45:38 – 21:46:15 SGT (37 s) by `convergence.py wallclock --commit 3cac5084`, after the alanine confirmation
+  had completed (192 of 192 records). The stamp is in `wallclock/meta/<system>.json → generator`. The stage only
+  reads the small Experiment II records, so the login node is enough.
+  * Two earlier exports were provisional and are superseded: job 26484933 at 17:27 SGT and a login-node run at
+    18:00 SGT (46988d21; 123 of 192 records). The second introduced the long raw format for the capped alanine
+    runs.
 * The build (CSVs, figures, `meta/<bench>.json`, summary) and the validation ran on the login node; the build commit is
   in `meta/<bench>.json → provenance.build`.
 * Table 1: `results/paper_campaign/analysis/prod/table1.json` (sha256 db44f7628e92…), written by `collect.py prod`
@@ -274,14 +276,13 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
 |---|---|---|---|---|
 | gateway | `results/paper_campaign/wallclock/cpu/gateway/confirm` (both views; record ids `main\|gateway\|confirm\|<arm>_N<N>_t<threads>_{fixed,chosen}\|s<seed>\|r<k>`) | bench 26480155, fixed 26480156 (W* = 29 s), pilot 26480157, confirmation **26480860**, law check 26480861 | 9941300–31 | AMD EPYC 7713; fixed view 16 pinned cores, best allocation 8 pinned cores |
 | lta | `results/paper_campaign/wallclock/cpu/lta/confirm` (both views) | bench 26480158, fixed 26480159 (W* = 43 s), pilot 26480160, confirmation **26482414** (16:00:32–16:47:53 SGT), law check 26482415 | 9942300–31 | AMD EPYC 7713, 16 pinned cores |
-| alanine_phi | `results/paper_campaign/wallclock/alanine/confirm` (`wc_alanine._records`; ids `confirm/<arm>_N<N>_{fixed,chosen}/s<seed>`) | bench 26480161, pilot 26480162–69, confirmation **26483116–26483131** (16 parts; at 18:03 SGT 26483116–25 done, 26483126–31 running) | 9940300–15 | NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) |
+| alanine_phi | `results/paper_campaign/wallclock/alanine/confirm` (`wc_alanine._records`; ids `confirm/<arm>_N<N>_{fixed,chosen}/s<seed>`) | bench 26480161, pilot 26480162–69, confirmation **26483116–26483131** (16 gdev parts, 16:15–19:31 SGT, all exit 0; 192 of 192 records, 0 flagged; 10 A100 GPUs on 9 hosts); W* = 400 s (argmin ABF) from `wc_alanine.py w-star` (`confirm/w_star.json`, committed 88ad41cd) | 9940300–15 | NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) |
 
 * Views follow Figure 5 / Table 4 exactly (`analyze._wc_cpu`; `wc_cpu.by_seed` role rule and `pick_replicate`;
   alanine `wc_alanine._records`, `alloc_view` / `fixed_view`). Best allocations come from the pilot (FIGURE_DATA.md).
 * Per-run hardware, thread count and implementation are in `wallclock/meta/<system>.json → views.<view>.arms`.
-* The gateway and LTA medians reproduce Figure 5 (`summaries/wallclock.json`) to its 6 printed digits.
+* The medians of all three systems reproduce Figure 5 (`summaries/wallclock.json`, written by
+  `analyze.py --wallclock` at 21:39 SGT from the complete records) to its 6 printed digits.
 * W* (the fixed-view cap of Ī_F^wall) comes from the separate `fixed` stage (jobs above); the curves themselves use only
   the confirmation records.
-* At the 18:00 SGT export the alanine records number 123 of the 192 planned (10–13 of 16 seeds per arm in the fixed
-  view, 10 in the best-allocation view). It is **provisional**; the re-run command is in
-  README.md.
+* The alanine export is final: 192 of the 192 planned records, 16 of 16 seeds per arm in both views.

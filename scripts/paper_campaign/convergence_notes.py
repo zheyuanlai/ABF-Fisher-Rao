@@ -89,11 +89,12 @@ WC_NOTES = {
         "Linear and FR, and Diffusion and SMC-FR do not reach it within W$_{cap}$ = 60 s. Exploratory; Table 4 holds "
         "the preregistered statistics."),
     "alanine_phi": (
-        "Fixed view "
-        "(N = 2048, A100; numbers at the 18:00 SGT export): the selection arms and ABF-w10 reach the mid level "
-        "0.5 kJ/mol at 123-131 s and the strict level 0.35 at 189-221 s, against 231 s and 323 s for ABF. In the "
-        "best-allocation view ABF runs at N = 16 and needs about 40 times fewer force evaluations than the N = 1024 "
-        "selection arms to reach the strict level (1.2e6 against 4.5e7-5.1e7). It is still slower in wall clock "
-        "(255 s against 163-189 s), because small-N runs on the A100 are limited by the host, not by the force "
-        "evaluations."),
+        "Final: 16 of 16 seeds per arm in both views. Fixed view (N = 2048, A100): every arm reaches the loose "
+        "level 1 kJ/mol at 76 s of median wall clock. The four selection arms reach the mid level 0.5 at 129-131 s "
+        "and the strict level 0.35 at 187-197 s, against 231 s and 325 s for ABF. These are crossings of the median "
+        "curve; Table 4 gives the medians of the per-seed W$_\\varepsilon$ (ABF 229 / 324 s, selection 126-130 / "
+        "185-195 s). In the best-allocation view ABF runs at N = 16 and needs 35-39 times fewer force evaluations "
+        "than the N = 1024 selection arms to reach the strict level (1.3e6 against 4.6e7-5.1e7). It is still slower "
+        "in wall clock (265 s against 167-183 s), because small-N runs on the A100 are limited by the host (206 "
+        "against 3.7 µs per walker-step in the bench), not by the force evaluations."),
 }
