@@ -163,12 +163,13 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
   * e_ξ dips to 0.118 at 7 ps, bumps to 0.14 at 13–16 ps (ABF-w10: dip 0.097 at 14 ps) and settles at 0.09–0.10,
     near the 0.086 floor.
 * **alanine_2d (B6)**
-  * e_F: 3.11 at t = 0 in every seed (flat estimate: the record's `trust_frac` is 0 at t = 0), peak 6.65–6.95 at
+  * e_F: 3.11 at t = 0 in every seed (flat estimate: no cell is trusted yet), peak 6.65–6.95 at
     4–5 ps (ABF-w10: 6.3 at 7 ps), then a smooth fall to 0.54–0.55 kJ/mol, at or just below the 0.559 reference
     noise.
   * e_F′: plateau at 4.1–4.7 kJ/mol/rad between 1 and 4 ps (ABF-w10: to 6 ps) and a drop at the ramp end, as in B4.
-    In the ABF record of seed 9932000, `trust_frac` is 0, 0.23, 0.34, 0.47, 0.79 and 1.0 at 0, 1, 3, 4, 5 and
-    6 ps.
+    In the ABF record of seed 9932000 (batch file `prod_2d_b0_abf`, seeds 9932000–07), the trusted fraction of the
+    97 × 97 cells (1 − `hist_untrusted_frac[:, 0]`) is 0, 0.23, 0.34, 0.48, 0.80 and 1.0 at 0, 1, 3, 4, 5 and 6 ps.
+    The batch-mean `trust_frac` is 0 at t = 0 as well.
   * e_ξ: 0.86 → dip 0.36 at 5 ps (ABF-w10: 0.35 at 10 ps) → bump 0.42–0.43 at 7–8 ps (ABF-w10: 0.40 at 12 ps) →
     the 0.341 floor from about 20 ps.
 
