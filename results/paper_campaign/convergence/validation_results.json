@@ -399,49 +399,49 @@
     "detail": "max rel dev 4.1e-10"
    },
    {
-    "check": "gateway abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "gateway abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.9e-11, e_F(T) 4.7e-11 (rel)"
+    "detail": "n 32, max rel dev 4.7e-11"
    },
    {
-    "check": "gateway diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "gateway fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 3.8e-11, e_F(T) 2.0e-10 (rel)"
+    "detail": "n 32, max rel dev 3.6e-10"
    },
    {
-    "check": "gateway linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "gateway diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 3.2e-11, e_F(T) 2.0e-10 (rel)"
+    "detail": "n 32, max rel dev 2.0e-10"
    },
    {
-    "check": "gateway fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "gateway linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 2.1e-11, e_F(T) 3.6e-10 (rel)"
+    "detail": "n 32, max rel dev 2.0e-10"
    },
    {
-    "check": "gateway smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "gateway smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 3.5e-11, e_F(T) 2.0e-10 (rel)"
+    "detail": "n 32, max rel dev 2.0e-10"
    },
    {
-    "check": "gateway fr vs ABF: median G from the CSVs = Table 1",
+    "check": "gateway fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.322202 vs -0.322202 (|dev| 1.4e-11)"
+    "detail": "-0.322202 vs -0.322202; wins 32 vs 32"
    },
    {
-    "check": "gateway linear vs ABF: median G from the CSVs = Table 1",
+    "check": "gateway linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.349956 vs -0.349956 (|dev| 1.3e-11)"
+    "detail": "-0.349956 vs -0.349956; wins 32 vs 32"
    },
    {
-    "check": "gateway diffusion vs ABF: median G from the CSVs = Table 1",
+    "check": "gateway diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.366346 vs -0.366346 (|dev| 8.1e-12)"
+    "detail": "-0.366346 vs -0.366346; wins 31 vs 31"
    },
    {
-    "check": "gateway smc_fr vs ABF: median G from the CSVs = Table 1",
+    "check": "gateway smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.458489 vs -0.458489 (|dev| 3.4e-12)"
+    "detail": "-0.458489 vs -0.458489; wins 32 vs 32"
    },
    {
     "check": "gateway: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
@@ -821,49 +821,49 @@
     "detail": "max rel dev 4.3e-10"
    },
    {
-    "check": "b2 abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "b2 abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.4e-11, e_F(T) 2.9e-10 (rel)"
+    "detail": "n 32, max rel dev 2.9e-10"
    },
    {
-    "check": "b2 diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "b2 fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 2.6e-11, e_F(T) 2.6e-10 (rel)"
+    "detail": "n 32, max rel dev 2.5e-10"
    },
    {
-    "check": "b2 linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "b2 diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 2.9e-11, e_F(T) 2.1e-10 (rel)"
+    "detail": "n 32, max rel dev 2.6e-10"
    },
    {
-    "check": "b2 fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "b2 linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.4e-11, e_F(T) 2.5e-10 (rel)"
+    "detail": "n 32, max rel dev 2.1e-10"
    },
    {
-    "check": "b2 smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "b2 smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 2.7e-11, e_F(T) 2.6e-10 (rel)"
+    "detail": "n 32, max rel dev 2.6e-10"
    },
    {
-    "check": "b2 fr vs ABF: median G from the CSVs = Table 1",
+    "check": "b2 fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.031526 vs +0.031526 (|dev| 1.7e-11)"
+    "detail": "+0.031526 vs +0.031526; wins 4 vs 4"
    },
    {
-    "check": "b2 linear vs ABF: median G from the CSVs = Table 1",
+    "check": "b2 linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.054112 vs +0.054112 (|dev| 8.8e-12)"
+    "detail": "+0.054112 vs +0.054112; wins 3 vs 3"
    },
    {
-    "check": "b2 diffusion vs ABF: median G from the CSVs = Table 1",
+    "check": "b2 diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.011590 vs +0.011590 (|dev| 1.2e-11)"
+    "detail": "+0.011590 vs +0.011590; wins 9 vs 9"
    },
    {
-    "check": "b2 smc_fr vs ABF: median G from the CSVs = Table 1",
+    "check": "b2 smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.071810 vs +0.071810 (|dev| 4.6e-12)"
+    "detail": "+0.071810 vs +0.071810; wins 0 vs 0"
    },
    {
     "check": "b2: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
@@ -1233,49 +1233,49 @@
     "detail": "max rel dev 4.0e-10"
    },
    {
-    "check": "lta abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "lta abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 3.9e-12, e_F(T) 1.7e-10 (rel)"
+    "detail": "n 32, max rel dev 1.7e-10"
    },
    {
-    "check": "lta diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "lta fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.0e-11, e_F(T) 1.2e-10 (rel)"
+    "detail": "n 32, max rel dev 6.7e-11"
    },
    {
-    "check": "lta linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "lta diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.8e-12, e_F(T) 8.8e-11 (rel)"
+    "detail": "n 32, max rel dev 1.2e-10"
    },
    {
-    "check": "lta fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "lta linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.1e-11, e_F(T) 6.7e-11 (rel)"
+    "detail": "n 32, max rel dev 8.8e-11"
    },
    {
-    "check": "lta smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "lta smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 2.4e-11, e_F(T) 6.8e-11 (rel)"
+    "detail": "n 32, max rel dev 6.8e-11"
    },
    {
-    "check": "lta fr vs ABF: median G from the CSVs = Table 1",
+    "check": "lta fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.788816 vs -0.788816 (|dev| 6.7e-12)"
+    "detail": "-0.788816 vs -0.788816; wins 32 vs 32"
    },
    {
-    "check": "lta linear vs ABF: median G from the CSVs = Table 1",
+    "check": "lta linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.779803 vs -0.779803 (|dev| 3.7e-12)"
+    "detail": "-0.779803 vs -0.779803; wins 32 vs 32"
    },
    {
-    "check": "lta diffusion vs ABF: median G from the CSVs = Table 1",
+    "check": "lta diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.714076 vs -0.714076 (|dev| 4.8e-13)"
+    "detail": "-0.714076 vs -0.714076; wins 32 vs 32"
    },
    {
-    "check": "lta smc_fr vs ABF: median G from the CSVs = Table 1",
+    "check": "lta smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.737132 vs -0.737132 (|dev| 2.0e-12)"
+    "detail": "-0.737132 vs -0.737132; wins 32 vs 32"
    },
    {
     "check": "lta: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
@@ -1780,54 +1780,54 @@
     "detail": "max rel dev 2.6e-10"
    },
    {
-    "check": "alanine_phi abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_phi abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.1e-11, e_F(T) 2.7e-11 (rel)"
+    "detail": "n 32, max rel dev 2.7e-11"
    },
    {
-    "check": "alanine_phi abf_w10: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_phi abf_w10: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.6e-11, e_F(T) 1.5e-10 (rel)"
+    "detail": "n 32, max rel dev 1.5e-10"
    },
    {
-    "check": "alanine_phi diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_phi fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.7e-11, e_F(T) 1.3e-10 (rel)"
+    "detail": "n 32, max rel dev 1.2e-10"
    },
    {
-    "check": "alanine_phi linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_phi diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 4.8e-12, e_F(T) 1.8e-10 (rel)"
+    "detail": "n 32, max rel dev 1.3e-10"
    },
    {
-    "check": "alanine_phi fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_phi linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 9.1e-12, e_F(T) 1.2e-10 (rel)"
+    "detail": "n 32, max rel dev 1.8e-10"
    },
    {
-    "check": "alanine_phi smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_phi smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 2.1e-11, e_F(T) 9.2e-11 (rel)"
+    "detail": "n 32, max rel dev 9.2e-11"
    },
    {
-    "check": "alanine_phi fr vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_phi fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.140235 vs -0.140235 (|dev| 1.2e-11)"
+    "detail": "-0.140235 vs -0.140235; wins 32 vs 32"
    },
    {
-    "check": "alanine_phi linear vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_phi linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.138860 vs -0.138860 (|dev| 2.6e-11)"
+    "detail": "-0.138860 vs -0.138860; wins 32 vs 32"
    },
    {
-    "check": "alanine_phi diffusion vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_phi diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.145172 vs -0.145172 (|dev| 1.0e-11)"
+    "detail": "-0.145172 vs -0.145172; wins 32 vs 32"
    },
    {
-    "check": "alanine_phi smc_fr vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_phi smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.147045 vs -0.147045 (|dev| 1.5e-11)"
+    "detail": "-0.147045 vs -0.147045; wins 32 vs 32"
    },
    {
     "check": "alanine_phi: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
@@ -2337,54 +2337,54 @@
     "detail": "max rel dev 2.3e-10"
    },
    {
-    "check": "alanine_psi abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_psi abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 2.2e-13, e_F(T) 1.6e-10 (rel)"
+    "detail": "n 32, max rel dev 1.6e-10"
    },
    {
-    "check": "alanine_psi abf_w10: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_psi abf_w10: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 8.6e-12, e_F(T) 1.7e-10 (rel)"
+    "detail": "n 32, max rel dev 1.7e-10"
    },
    {
-    "check": "alanine_psi diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_psi fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 9.9e-13, e_F(T) 1.2e-10 (rel)"
+    "detail": "n 32, max rel dev 5.8e-11"
    },
    {
-    "check": "alanine_psi linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_psi diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.8e-11, e_F(T) 1.8e-10 (rel)"
+    "detail": "n 32, max rel dev 1.2e-10"
    },
    {
-    "check": "alanine_psi fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_psi linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.2e-11, e_F(T) 5.8e-11 (rel)"
+    "detail": "n 32, max rel dev 1.8e-10"
    },
    {
-    "check": "alanine_psi smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_psi smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.4e-11, e_F(T) 1.3e-10 (rel)"
+    "detail": "n 32, max rel dev 1.3e-10"
    },
    {
-    "check": "alanine_psi fr vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_psi fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.000237 vs -0.000237 (|dev| 7.5e-12)"
+    "detail": "-0.000237 vs -0.000237; wins 17 vs 17"
    },
    {
-    "check": "alanine_psi linear vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_psi linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.000540 vs +0.000540 (|dev| 6.1e-12)"
+    "detail": "+0.000540 vs +0.000540; wins 13 vs 13"
    },
    {
-    "check": "alanine_psi diffusion vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_psi diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.000175 vs +0.000175 (|dev| 7.2e-12)"
+    "detail": "+0.000175 vs +0.000175; wins 14 vs 14"
    },
    {
-    "check": "alanine_psi smc_fr vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_psi smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.000031 vs +0.000031 (|dev| 3.0e-12)"
+    "detail": "+0.000031 vs +0.000031; wins 16 vs 16"
    },
    {
     "check": "alanine_psi: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
@@ -2894,54 +2894,54 @@
     "detail": "max rel dev 9.1e-11"
    },
    {
-    "check": "alanine_2d abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_2d abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.3e-11, e_F(T) 5.2e-11 (rel)"
+    "detail": "n 32, max rel dev 5.2e-11"
    },
    {
-    "check": "alanine_2d abf_w10: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_2d abf_w10: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.4e-11, e_F(T) 4.4e-11 (rel)"
+    "detail": "n 32, max rel dev 4.4e-11"
    },
    {
-    "check": "alanine_2d diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_2d fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.0e-11, e_F(T) 7.3e-11 (rel)"
+    "detail": "n 32, max rel dev 8.0e-11"
    },
    {
-    "check": "alanine_2d linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_2d diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 8.8e-12, e_F(T) 6.5e-11 (rel)"
+    "detail": "n 32, max rel dev 7.3e-11"
    },
    {
-    "check": "alanine_2d fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_2d linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 8.6e-12, e_F(T) 8.0e-11 (rel)"
+    "detail": "n 32, max rel dev 6.5e-11"
    },
    {
-    "check": "alanine_2d smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "alanine_2d smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.4e-11, e_F(T) 4.1e-11 (rel)"
+    "detail": "n 32, max rel dev 4.1e-11"
    },
    {
-    "check": "alanine_2d fr vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_2d fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.000893 vs -0.000893 (|dev| 2.3e-11)"
+    "detail": "-0.000893 vs -0.000893; wins 18 vs 18"
    },
    {
-    "check": "alanine_2d linear vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_2d linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "-0.021693 vs -0.021693 (|dev| 1.6e-11)"
+    "detail": "-0.021693 vs -0.021693; wins 29 vs 29"
    },
    {
-    "check": "alanine_2d diffusion vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_2d diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.003338 vs +0.003338 (|dev| 5.4e-12)"
+    "detail": "+0.003338 vs +0.003338; wins 14 vs 14"
    },
    {
-    "check": "alanine_2d smc_fr vs ABF: median G from the CSVs = Table 1",
+    "check": "alanine_2d smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.001402 vs +0.001402 (|dev| 3.5e-12)"
+    "detail": "+0.001402 vs +0.001402; wins 16 vs 16"
    },
    {
     "check": "alanine_2d: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
@@ -3251,49 +3251,49 @@
     "detail": "max rel dev 3.5e-10"
    },
    {
-    "check": "b2_leftwell abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "b2_leftwell abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 3.1e-12, e_F(T) 2.9e-10 (rel)"
+    "detail": "n 16, max rel dev 2.9e-10"
    },
    {
-    "check": "b2_leftwell diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "b2_leftwell fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.5e-11, e_F(T) 2.5e-10 (rel)"
+    "detail": "n 16, max rel dev 1.2e-10"
    },
    {
-    "check": "b2_leftwell linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "b2_leftwell diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.2e-11, e_F(T) 1.9e-10 (rel)"
+    "detail": "n 16, max rel dev 2.5e-10"
    },
    {
-    "check": "b2_leftwell fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "b2_leftwell linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.3e-11, e_F(T) 1.2e-10 (rel)"
+    "detail": "n 16, max rel dev 1.9e-10"
    },
    {
-    "check": "b2_leftwell smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "b2_leftwell smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.0e-11, e_F(T) 7.9e-11 (rel)"
+    "detail": "n 16, max rel dev 7.9e-11"
    },
    {
-    "check": "b2_leftwell fr vs ABF: median G from the CSVs = Table 1",
+    "check": "b2_leftwell fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.063123 vs +0.063123 (|dev| 2.1e-11)"
+    "detail": "+0.063123 vs +0.063123; wins 0 vs 0"
    },
    {
-    "check": "b2_leftwell linear vs ABF: median G from the CSVs = Table 1",
+    "check": "b2_leftwell linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.009735 vs +0.009735 (|dev| 1.2e-11)"
+    "detail": "+0.009735 vs +0.009735; wins 2 vs 2"
    },
    {
-    "check": "b2_leftwell diffusion vs ABF: median G from the CSVs = Table 1",
+    "check": "b2_leftwell diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.023018 vs +0.023018 (|dev| 3.4e-13)"
+    "detail": "+0.023018 vs +0.023018; wins 1 vs 1"
    },
    {
-    "check": "b2_leftwell smc_fr vs ABF: median G from the CSVs = Table 1",
+    "check": "b2_leftwell smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
     "status": "PASS",
-    "detail": "+0.168977 vs +0.168977 (|dev| 6.6e-12)"
+    "detail": "+0.168977 vs +0.168977; wins 0 vs 0"
    },
    {
     "check": "b2_leftwell: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
@@ -3588,24 +3588,24 @@
     "detail": "max rel dev 4.0e-10"
    },
    {
-    "check": "lta_r2 diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "lta_r2 fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.5e-11, e_F(T) 6.1e-11 (rel)"
+    "detail": "n 32, max rel dev 1.1e-10"
    },
    {
-    "check": "lta_r2 linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "lta_r2 diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 8.9e-12, e_F(T) 1.0e-10 (rel)"
+    "detail": "n 32, max rel dev 6.1e-11"
    },
    {
-    "check": "lta_r2 fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "lta_r2 linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 2.3e-11, e_F(T) 1.1e-10 (rel)"
+    "detail": "n 32, max rel dev 1.0e-10"
    },
    {
-    "check": "lta_r2 smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
+    "check": "lta_r2 smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms",
     "status": "PASS",
-    "detail": "I_F 1.6e-11, e_F(T) 1.2e-10 (rel)"
+    "detail": "n 32, max rel dev 1.2e-10"
    },
    {
     "check": "lta_r2: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",

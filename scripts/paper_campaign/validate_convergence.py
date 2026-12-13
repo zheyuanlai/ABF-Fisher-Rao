@@ -163,12 +163,14 @@ def validate_block(block, rows, data, per_seed_json, t1):
     t0, T = meta["time_grid"]["window"]["t0"], meta["time_grid"]["window"]["T"]
     PS = per_seed_json.get(block, {})
     dI, dE, nchk = 0.0, 0.0, 0
+    Iarm, Earm = {}, {}
     for aid in aids:
         k = C.ARM_KEY[aid]
         src = "lta" if (block == "lta_r2" and aid == "abf") else block
         t, X, seeds = C.read_seed_csv(os.path.join(seed_dir(src, "eF"), f"{src}_eF_{aid}.csv"))
         w = (t >= t0 - 1e-12) & (t <= T + 1e-12)
         I = np.trapezoid(X[w], t[w], axis=0) / (t[w][-1] - t[w][0])
+        Iarm[k], Earm[k] = dict(zip(seeds, I)), dict(zip(seeds, X[-1]))
         ps = per_seed_json.get(src, {}).get(k, {})
         for j, s in enumerate(seeds):
             v = ps.get(str(s))
@@ -181,15 +183,29 @@ def validate_block(block, rows, data, per_seed_json, t1):
           f"{block}: per-seed I_F (trapezoid of the per-seed e_F CSV over [{t0:g}, {T:g}]) = summaries/per_seed.json",
           f"{nchk} seed-arm pairs, max rel dev {dI:.1e}")
     check(rows, nchk > 0 and dE < 1e-8, f"{block}: per-seed e_F(T) = summaries/per_seed.json", f"max rel dev {dE:.1e}")
-    rep = meta["reproduced_statistics"]
-    for aid, r in rep["arms"].items():
-        if "table1_I_F_quartiles" in r:
-            check(rows, r["max_rel_dev_I_F"] < 1e-8 and r["max_rel_dev_e_F_T"] < 1e-8,
-                  f"{block} {aid}: arm quartiles of I_F and e_F(T) from the CSVs = Table 1",
-                  f"I_F {r['max_rel_dev_I_F']:.1e}, e_F(T) {r['max_rel_dev_e_F_T']:.1e} (rel)")
-    for r in rep["family1"]:
-        check(rows, r["abs_dev"] < 1e-8, f"{block} {r['method']} vs ABF: median G from the CSVs = Table 1",
-              f"{r['median_G_from_csv']:+.6f} vs {r['table1_median_G']:+.6f} (|dev| {r['abs_dev']:.1e})")
+    # Table 1, recomputed here from the per-seed CSVs (independent of the build's reproduced_statistics)
+    import stats as ST
+    q = lambda v: np.percentile(np.asarray(v, float), [25, 50, 75])  # noqa: E731
+    for row in t1["arms"]:
+        k = row["method"]
+        if row["block"] != block or k not in Iarm:
+            continue
+        sd = sorted(Iarm[k])
+        dq = max(float(np.max(np.abs(q([Iarm[k][x] for x in sd]) - row["I_F_quartiles"]) / np.abs(row["I_F_quartiles"]))),
+                 float(np.max(np.abs(q([Earm[k][x] for x in sd]) - row["e_F_T_quartiles"]) / np.abs(row["e_F_T_quartiles"]))))
+        check(rows, dq < 1e-8 and len(sd) == row["n"], f"{block} {C.ARM_ID[k]}: quartiles of I_F and e_F(T) recomputed from "
+              f"the per-seed CSV = table1.json arms", f"n {len(sd)}, max rel dev {dq:.1e}")
+    for row in t1["family1"] + t1.get("secondary", []):
+        blk = row.get("benchmark", row.get("block"))
+        if blk != block or row.get("ref") != "abf" or row.get("metric", "I_F") != "I_F" or row.get("method") not in Iarm \
+                or "abf" not in Iarm or "median_G" not in row:
+            continue
+        sd = sorted(Iarm["abf"])
+        G = ST.paired_G(np.array([Iarm[row["method"]][x] for x in sd]), np.array([Iarm["abf"][x] for x in sd]))
+        mg, wins = float(np.median(G)), int(np.sum(G < 0))
+        check(rows, abs(mg - row["median_G"]) < 1e-8 and wins == row["wins"],
+              f"{block} {C.ARM_ID[row['method']]} vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json",
+              f"{mg:+.6f} vs {row['median_G']:+.6f}; wins {wins} vs {row['wins']}")
     # floors
     fx = meta["floors"]["exi"][0]
     rec = C.multinomial_floor(fx["N"], fx["K"], fx["w"])

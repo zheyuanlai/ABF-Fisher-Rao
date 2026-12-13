@@ -112,7 +112,7 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
 * **b2 (B2, negative control)**
   * The initial fall is steep: e_F goes from 2.94 at t = 0 (flat initial estimate) to 1.22 at t = 0.5 and 0.15 at
     t = 20, identical across arms.
-  * (c) rises from 0.361 at t = 0 to 0.382 at t = 1.5 in every arm, then falls. The mixed initial ensemble relaxes
+  * (c) rises from 0.361 at t = 0 to 0.382 at t = 1.5 in every arm, then falls. A plausible reading (not checked against the records): the mixed initial ensemble relaxes
     into the wells before the bias builds up; selection cannot act yet because its rate is still about 7 % of γ at
     t = 1.5 (τ = 20).
   * ABF-Diffusion overlies ABF in every panel: its frozen Laplacian scale is 0.0018, so it does almost no selection.
@@ -134,14 +134,20 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
   * R2 block (supplementary): selection stops per seed at t = 5–15.5. The stops are spread over seeds, so the median
     curves show no kink at a stop; the selection arms simply continue from the flattened state.
 * **alanine_phi (B4)**
-  * At t = 0 the estimate is flat: every bin is below the 800-sample trust threshold (`abf_min_count`), so the mean
-    force is 0. This gives e_F = 1.96 kJ/mol and e_F′ = 10.8 kJ/mol/rad (the size of the reference force).
-  * e_F′ plateau at 3.5 kJ/mol/rad from 1 to 3 ps (ABF-w10: to 5 ps), then a drop at 4–5 ps (ABF-w10: 6–8 ps). By
-    1 ps the bins of the C7eq start are trusted; the remaining error sits in equilibrium-weighted bins that the
-    walkers have not yet populated. The drop tracks the end of the bias ramp in both ABF variants.
-  * **e_F rises during the ramp** to 6.6–6.7 kJ/mol at 4 ps (ABF-w10: 6.4 at 6 ps), then falls in all arms alike. The
-    PMF integrates a force that is non-zero only on the trusted bins, so its basin offsets are wrong until the barrier
-    bins are populated. This is the UROPS "alanine ramp rise".
+  * Trust rule, which drives the early curves. A bin contributes zero force until its adaptive box holds 800
+    samples (`abf_min_count`). Checked in the ABF record of seed 9930000 (`counts`, `mean_force`): the trusted bins
+    are 9 of 97 at t = 0, 47 at 1 ps, 55 at 3 ps, 86 at 4 ps and all 97 at 5 ps. For ψ (seed 9931000) the count is
+    0 at t = 0, then 72, 88 and 97 at 1, 3 and 4 ps.
+  * The t = 0 save already holds the first deposit (2048 samples), so a few bins are trusted. e_F at t = 0 varies by
+    seed: 1.73–2.11 kJ/mol, median 1.96. e_F′ is 10.2–11.1 kJ/mol/rad, close to the size of the reference force.
+    In ψ and 2-D no bin is trusted at t = 0, so every seed has the same value there (ψ 1.915, 2-D 3.113): the flat
+    estimate.
+  * e_F′ plateau at 3.5 kJ/mol/rad from 1 to 3 ps (ABF-w10: to 5 ps), then a drop at 4–5 ps (ABF-w10: 6–8 ps). This
+    matches the trusted region, stuck at 47–55 bins and then jumping to 86–97. The drop tracks the end of the bias
+    ramp in both ABF variants.
+  * **e_F rises during the ramp** to 6.6–6.7 kJ/mol at 4 ps (ABF-w10: 6.4 at 6 ps), then falls in all arms alike.
+    Over this time the PMF integrates a force that is zero on the untrusted bins (interpretation, consistent with the
+    counts above). This is the UROPS "alanine ramp rise".
   * e_ξ starts at 0.93 (every walker in C7eq). It dips at the ramp end (0.20–0.22 at 5 ps; ABF-w10 0.155 at 10 ps),
     rebounds to 0.57–0.60 at 9 ps (ABF-w10 0.47 at 14 ps), then decays to 0.09–0.10. Every arm shows this.
   * ABF shoulder: e_F stays at 0.71–0.76 kJ/mol between 25 and 35 ps while the selection arms keep falling. Between 40
@@ -157,9 +163,12 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
   * e_ξ dips to 0.118 at 7 ps, bumps to 0.14 at 13–16 ps (ABF-w10: dip 0.097 at 14 ps) and settles at 0.09–0.10,
     near the 0.086 floor.
 * **alanine_2d (B6)**
-  * e_F: 3.11 at t = 0, peak 6.65–6.95 at 4–5 ps (ABF-w10: 6.3 at 7 ps), then a smooth fall to 0.54–0.55 kJ/mol, at
-    or just below the 0.559 reference noise.
+  * e_F: 3.11 at t = 0 in every seed (flat estimate: the record's `trust_frac` is 0 at t = 0), peak 6.65–6.95 at
+    4–5 ps (ABF-w10: 6.3 at 7 ps), then a smooth fall to 0.54–0.55 kJ/mol, at or just below the 0.559 reference
+    noise.
   * e_F′: plateau at 4.1–4.7 kJ/mol/rad between 1 and 4 ps (ABF-w10: to 6 ps) and a drop at the ramp end, as in B4.
+    In the ABF record of seed 9932000, `trust_frac` is 0, 0.23, 0.34, 0.47, 0.79 and 1.0 at 0, 1, 3, 4, 5 and
+    6 ps.
   * e_ξ: 0.86 → dip 0.36 at 5 ps (ABF-w10: 0.35 at 10 ps) → bump 0.42–0.43 at 7–8 ps (ABF-w10: 0.40 at 12 ps) →
     the 0.341 floor from about 20 ps.
 

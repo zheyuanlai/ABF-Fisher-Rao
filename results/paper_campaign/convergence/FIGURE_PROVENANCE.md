@@ -89,8 +89,8 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
 
 ## 2. B2 three-well bi-channel (negative control) — `b2_*.csv`, `figures/b2`
 
-1. **Purpose.** A preregistered case in which flattening the ξ-marginal should not help: the barrier is in an
-   orthogonal channel (UROPS metastability toy).
+1. **Purpose.** The campaign's negative control (`docs/paper_campaign/RESULTS.md`): the UROPS energetic-metastability
+   toy (2-D, ξ = x, β = 4), preregistered 2026-10-20.
 2. **Runs.** `results/paper_campaign/prod/b2/{abf, laplacian_m0.000488281_s0.1, linear_m0.25_s2.25, fr_m0.125_s0.88,
    smc_m0.138809_s0.1}/s<seed>.npz`, 160 files.
 3. **Job.** PBS 26479307, as B1. Records at cb169dc5. Engine `src/threewell_numba.py`, sha256 ff7c16aad366….
@@ -181,8 +181,9 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
    * 2-D: cb169dc5 / 2f624382 / 573988d1 / 7bd91862.
 
    The main tree's HEAD moved while workers claimed stages. Engine parameter hash 6ffd00dc241f in every file;
-   float64 on CUDA. Per-batch config hashes are in the meta; they cover the knobs, not the method name, so φ FR and
-   SMC-FR, whose frozen knobs equal the defaults, share ABF's hash.
+   float64 on CUDA. Per-batch config hashes are in the meta. They hash the simulation config only (`config_hash()`
+   of `Ala1DSimConfig`); the method is a separate argument of the sampler. So φ FR and SMC-FR, whose frozen knobs
+   equal the defaults, share ABF's hash.
 5. **Seeds.** 32 paired per CV: φ 9930000–31, ψ 9931000–31, 2-D 9932000–31.
 6. **Configuration.**
    * N = 2048.
@@ -202,7 +203,12 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
        bandwidth 0.15; SMC-FR rate 0.05, 24 bins.
      * ψ: Diffusion rate 0.05, bandwidth 1.18, scale 0.248; Linear rate 0.00625, bandwidth 0.15; FR rate 0.00774,
        bandwidth 0.67; SMC-FR rate 0.00774.
-     * 2-D: Diffusion rate 0.05; Linear rate 0.198; FR rate 0.0248; SMC-FR rate 0.0248, 12 × 12 bins.
+     * 2-D: Diffusion rate 0.05, bandwidth 1.18, scale 0.496; Linear rate 0.198, bandwidth 1.18; FR rate 0.0248,
+       bandwidth 1.18; SMC-FR rate 0.0248, 12 × 12 bins. The 2-D records do not carry the bandwidth or scale in their
+       meta, so these values come from `results/paper_campaign/calibration/frozen.json`, the source of every frozen
+       knob and identical to the overrides in `configs/paper_campaign/alanine_prod_2d.yaml`.
+     * `meta/<bench>.json → frozen_selection` lists, for every benchmark, the frozen.json entry (rung, knobs) and the
+       effective engine knobs.
 9. **Reference.**
    * F: 2-D umbrella / MBAR, `results/alanine/reference/reference.npz` (sha256 1615eb28a49b…); 1-D is its marginal.
    * Mean force: `results/paper_campaign/alanine/reference/mean_force_ref.npz` (sha256 b5fb911ae27a…), from

@@ -87,15 +87,15 @@ Per-seed Table 1 values are not stored in `table1.json` (it holds arm quartiles 
 | gateway: every CSV row is a raw saved checkpoint (no fabricated / interpolated times) | PASS | 225 raw saves (results/paper_campaign/prod/gateway/abf/s9900000.npz) vs 225 rows |
 | gateway: per-seed I_F (trapezoid of the per-seed e_F CSV over [0.2, 40]) = summaries/per_seed.json | PASS | 160 seed-arm pairs, max rel dev 8.2e-11 |
 | gateway: per-seed e_F(T) = summaries/per_seed.json | PASS | max rel dev 4.1e-10 |
-| gateway abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.9e-11, e_F(T) 4.7e-11 (rel) |
-| gateway diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 3.8e-11, e_F(T) 2.0e-10 (rel) |
-| gateway linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 3.2e-11, e_F(T) 2.0e-10 (rel) |
-| gateway fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 2.1e-11, e_F(T) 3.6e-10 (rel) |
-| gateway smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 3.5e-11, e_F(T) 2.0e-10 (rel) |
-| gateway fr vs ABF: median G from the CSVs = Table 1 | PASS | -0.322202 vs -0.322202 (|dev| 1.4e-11) |
-| gateway linear vs ABF: median G from the CSVs = Table 1 | PASS | -0.349956 vs -0.349956 (|dev| 1.3e-11) |
-| gateway diffusion vs ABF: median G from the CSVs = Table 1 | PASS | -0.366346 vs -0.366346 (|dev| 8.1e-12) |
-| gateway smc_fr vs ABF: median G from the CSVs = Table 1 | PASS | -0.458489 vs -0.458489 (|dev| 3.4e-12) |
+| gateway abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 4.7e-11 |
+| gateway fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 3.6e-10 |
+| gateway diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 2.0e-10 |
+| gateway linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 2.0e-10 |
+| gateway smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 2.0e-10 |
+| gateway fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.322202 vs -0.322202; wins 32 vs 32 |
+| gateway linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.349956 vs -0.349956; wins 32 vs 32 |
+| gateway diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.366346 vs -0.366346; wins 31 vs 31 |
+| gateway smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.458489 vs -0.458489; wins 32 vs 32 |
 | gateway: e_xi finite-N floor = sqrt((1 - 1/K)/(N w)) | PASS | N 2048, K 180, w 0.02: 0.1558 |
 | gateway: e_xi floor sanity (UROPS / expected value) | PASS | 0.1558 vs 0.156 |
 | gateway: e_F' within-bin floor = 0.0323 | PASS | 0.03227 |
@@ -176,15 +176,15 @@ Per-seed Table 1 values are not stored in `table1.json` (it holds arm quartiles 
 | b2: every CSV row is a raw saved checkpoint (no fabricated / interpolated times) | PASS | 401 raw saves (results/paper_campaign/prod/b2/abf/s9910000.npz) vs 401 rows |
 | b2: per-seed I_F (trapezoid of the per-seed e_F CSV over [0, 200]) = summaries/per_seed.json | PASS | 160 seed-arm pairs, max rel dev 5.2e-11 |
 | b2: per-seed e_F(T) = summaries/per_seed.json | PASS | max rel dev 4.3e-10 |
-| b2 abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.4e-11, e_F(T) 2.9e-10 (rel) |
-| b2 diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 2.6e-11, e_F(T) 2.6e-10 (rel) |
-| b2 linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 2.9e-11, e_F(T) 2.1e-10 (rel) |
-| b2 fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.4e-11, e_F(T) 2.5e-10 (rel) |
-| b2 smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 2.7e-11, e_F(T) 2.6e-10 (rel) |
-| b2 fr vs ABF: median G from the CSVs = Table 1 | PASS | +0.031526 vs +0.031526 (|dev| 1.7e-11) |
-| b2 linear vs ABF: median G from the CSVs = Table 1 | PASS | +0.054112 vs +0.054112 (|dev| 8.8e-12) |
-| b2 diffusion vs ABF: median G from the CSVs = Table 1 | PASS | +0.011590 vs +0.011590 (|dev| 1.2e-11) |
-| b2 smc_fr vs ABF: median G from the CSVs = Table 1 | PASS | +0.071810 vs +0.071810 (|dev| 4.6e-12) |
+| b2 abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 2.9e-10 |
+| b2 fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 2.5e-10 |
+| b2 diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 2.6e-10 |
+| b2 linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 2.1e-10 |
+| b2 smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 2.6e-10 |
+| b2 fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.031526 vs +0.031526; wins 4 vs 4 |
+| b2 linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.054112 vs +0.054112; wins 3 vs 3 |
+| b2 diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.011590 vs +0.011590; wins 9 vs 9 |
+| b2 smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.071810 vs +0.071810; wins 0 vs 0 |
 | b2: e_xi finite-N floor = sqrt((1 - 1/K)/(N w)) | PASS | N 1000, K 120, w 0.05: 0.1408 |
 | b2: e_xi floor sanity (UROPS / expected value) | PASS | 0.1408 vs 0.141 |
 | b2: hist_inst rows sum to N (every run) | PASS |  |
@@ -263,15 +263,15 @@ Per-seed Table 1 values are not stored in `table1.json` (it holds arm quartiles 
 | lta: every CSV row is a raw saved checkpoint (no fabricated / interpolated times) | PASS | 225 raw saves (results/paper_campaign/prod/lta/abf/s9920000.npz) vs 225 rows |
 | lta: per-seed I_F (trapezoid of the per-seed e_F CSV over [4, 60]) = summaries/per_seed.json | PASS | 160 seed-arm pairs, max rel dev 5.0e-11 |
 | lta: per-seed e_F(T) = summaries/per_seed.json | PASS | max rel dev 4.0e-10 |
-| lta abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 3.9e-12, e_F(T) 1.7e-10 (rel) |
-| lta diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.0e-11, e_F(T) 1.2e-10 (rel) |
-| lta linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.8e-12, e_F(T) 8.8e-11 (rel) |
-| lta fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.1e-11, e_F(T) 6.7e-11 (rel) |
-| lta smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 2.4e-11, e_F(T) 6.8e-11 (rel) |
-| lta fr vs ABF: median G from the CSVs = Table 1 | PASS | -0.788816 vs -0.788816 (|dev| 6.7e-12) |
-| lta linear vs ABF: median G from the CSVs = Table 1 | PASS | -0.779803 vs -0.779803 (|dev| 3.7e-12) |
-| lta diffusion vs ABF: median G from the CSVs = Table 1 | PASS | -0.714076 vs -0.714076 (|dev| 4.8e-13) |
-| lta smc_fr vs ABF: median G from the CSVs = Table 1 | PASS | -0.737132 vs -0.737132 (|dev| 2.0e-12) |
+| lta abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.7e-10 |
+| lta fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 6.7e-11 |
+| lta diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.2e-10 |
+| lta linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 8.8e-11 |
+| lta smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 6.8e-11 |
+| lta fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.788816 vs -0.788816; wins 32 vs 32 |
+| lta linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.779803 vs -0.779803; wins 32 vs 32 |
+| lta diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.714076 vs -0.714076; wins 32 vs 32 |
+| lta smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.737132 vs -0.737132; wins 32 vs 32 |
 | lta: e_xi finite-N floor = sqrt((1 - 1/K)/(N w)) | PASS | N 1024, K 180, w 0.0349066: 0.1668 |
 | lta: e_xi floor sanity (UROPS / expected value) | PASS | 0.1668 vs 0.167 |
 | lta: hist_inst rows sum to N (every run) | PASS |  |
@@ -377,16 +377,16 @@ Per-seed Table 1 values are not stored in `table1.json` (it holds arm quartiles 
 | alanine_phi: raw checkpoint comparison | INFO | alanine: the export compared every batch file's `times` with the block grid (convergence.py export raises on any difference) |
 | alanine_phi: per-seed I_F (trapezoid of the per-seed e_F CSV over [1, 100]) = summaries/per_seed.json | PASS | 192 seed-arm pairs, max rel dev 3.8e-11 |
 | alanine_phi: per-seed e_F(T) = summaries/per_seed.json | PASS | max rel dev 2.6e-10 |
-| alanine_phi abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.1e-11, e_F(T) 2.7e-11 (rel) |
-| alanine_phi abf_w10: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.6e-11, e_F(T) 1.5e-10 (rel) |
-| alanine_phi diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.7e-11, e_F(T) 1.3e-10 (rel) |
-| alanine_phi linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 4.8e-12, e_F(T) 1.8e-10 (rel) |
-| alanine_phi fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 9.1e-12, e_F(T) 1.2e-10 (rel) |
-| alanine_phi smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 2.1e-11, e_F(T) 9.2e-11 (rel) |
-| alanine_phi fr vs ABF: median G from the CSVs = Table 1 | PASS | -0.140235 vs -0.140235 (|dev| 1.2e-11) |
-| alanine_phi linear vs ABF: median G from the CSVs = Table 1 | PASS | -0.138860 vs -0.138860 (|dev| 2.6e-11) |
-| alanine_phi diffusion vs ABF: median G from the CSVs = Table 1 | PASS | -0.145172 vs -0.145172 (|dev| 1.0e-11) |
-| alanine_phi smc_fr vs ABF: median G from the CSVs = Table 1 | PASS | -0.147045 vs -0.147045 (|dev| 1.5e-11) |
+| alanine_phi abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 2.7e-11 |
+| alanine_phi abf_w10: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.5e-10 |
+| alanine_phi fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.2e-10 |
+| alanine_phi diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.3e-10 |
+| alanine_phi linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.8e-10 |
+| alanine_phi smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 9.2e-11 |
+| alanine_phi fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.140235 vs -0.140235; wins 32 vs 32 |
+| alanine_phi linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.138860 vs -0.138860; wins 32 vs 32 |
+| alanine_phi diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.145172 vs -0.145172; wins 32 vs 32 |
+| alanine_phi smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.147045 vs -0.147045; wins 32 vs 32 |
 | alanine_phi: e_xi finite-N floor = sqrt((1 - 1/K)/(N w)) | PASS | N 2048, K 97, w 0.0647751: 0.0864 |
 | alanine_phi: e_xi floor sanity (UROPS / expected value) | PASS | 0.0864 vs 0.0864 |
 | alanine_phi: reference_1d.json F, mask and weight = the campaign e_F reference (floor applies) | PASS | F 0.0e+00, w 0.0e+00 |
@@ -493,16 +493,16 @@ Per-seed Table 1 values are not stored in `table1.json` (it holds arm quartiles 
 | alanine_psi: raw checkpoint comparison | INFO | alanine: the export compared every batch file's `times` with the block grid (convergence.py export raises on any difference) |
 | alanine_psi: per-seed I_F (trapezoid of the per-seed e_F CSV over [1, 100]) = summaries/per_seed.json | PASS | 192 seed-arm pairs, max rel dev 4.1e-11 |
 | alanine_psi: per-seed e_F(T) = summaries/per_seed.json | PASS | max rel dev 2.3e-10 |
-| alanine_psi abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 2.2e-13, e_F(T) 1.6e-10 (rel) |
-| alanine_psi abf_w10: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 8.6e-12, e_F(T) 1.7e-10 (rel) |
-| alanine_psi diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 9.9e-13, e_F(T) 1.2e-10 (rel) |
-| alanine_psi linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.8e-11, e_F(T) 1.8e-10 (rel) |
-| alanine_psi fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.2e-11, e_F(T) 5.8e-11 (rel) |
-| alanine_psi smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.4e-11, e_F(T) 1.3e-10 (rel) |
-| alanine_psi fr vs ABF: median G from the CSVs = Table 1 | PASS | -0.000237 vs -0.000237 (|dev| 7.5e-12) |
-| alanine_psi linear vs ABF: median G from the CSVs = Table 1 | PASS | +0.000540 vs +0.000540 (|dev| 6.1e-12) |
-| alanine_psi diffusion vs ABF: median G from the CSVs = Table 1 | PASS | +0.000175 vs +0.000175 (|dev| 7.2e-12) |
-| alanine_psi smc_fr vs ABF: median G from the CSVs = Table 1 | PASS | +0.000031 vs +0.000031 (|dev| 3.0e-12) |
+| alanine_psi abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.6e-10 |
+| alanine_psi abf_w10: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.7e-10 |
+| alanine_psi fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 5.8e-11 |
+| alanine_psi diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.2e-10 |
+| alanine_psi linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.8e-10 |
+| alanine_psi smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.3e-10 |
+| alanine_psi fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.000237 vs -0.000237; wins 17 vs 17 |
+| alanine_psi linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.000540 vs +0.000540; wins 13 vs 13 |
+| alanine_psi diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.000175 vs +0.000175; wins 14 vs 14 |
+| alanine_psi smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.000031 vs +0.000031; wins 16 vs 16 |
 | alanine_psi: e_xi finite-N floor = sqrt((1 - 1/K)/(N w)) | PASS | N 2048, K 97, w 0.0647751: 0.0864 |
 | alanine_psi: e_xi floor sanity (UROPS / expected value) | PASS | 0.0864 vs 0.0864 |
 | alanine_psi: reference_1d.json F, mask and weight = the campaign e_F reference (floor applies) | PASS | F 8.7e-16, w 6.9e-18 |
@@ -609,16 +609,16 @@ Per-seed Table 1 values are not stored in `table1.json` (it holds arm quartiles 
 | alanine_2d: raw checkpoint comparison | INFO | alanine: the export compared every batch file's `times` with the block grid (convergence.py export raises on any difference) |
 | alanine_2d: per-seed I_F (trapezoid of the per-seed e_F CSV over [1, 100]) = summaries/per_seed.json | PASS | 192 seed-arm pairs, max rel dev 3.0e-11 |
 | alanine_2d: per-seed e_F(T) = summaries/per_seed.json | PASS | max rel dev 9.1e-11 |
-| alanine_2d abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.3e-11, e_F(T) 5.2e-11 (rel) |
-| alanine_2d abf_w10: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.4e-11, e_F(T) 4.4e-11 (rel) |
-| alanine_2d diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.0e-11, e_F(T) 7.3e-11 (rel) |
-| alanine_2d linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 8.8e-12, e_F(T) 6.5e-11 (rel) |
-| alanine_2d fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 8.6e-12, e_F(T) 8.0e-11 (rel) |
-| alanine_2d smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.4e-11, e_F(T) 4.1e-11 (rel) |
-| alanine_2d fr vs ABF: median G from the CSVs = Table 1 | PASS | -0.000893 vs -0.000893 (|dev| 2.3e-11) |
-| alanine_2d linear vs ABF: median G from the CSVs = Table 1 | PASS | -0.021693 vs -0.021693 (|dev| 1.6e-11) |
-| alanine_2d diffusion vs ABF: median G from the CSVs = Table 1 | PASS | +0.003338 vs +0.003338 (|dev| 5.4e-12) |
-| alanine_2d smc_fr vs ABF: median G from the CSVs = Table 1 | PASS | +0.001402 vs +0.001402 (|dev| 3.5e-12) |
+| alanine_2d abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 5.2e-11 |
+| alanine_2d abf_w10: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 4.4e-11 |
+| alanine_2d fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 8.0e-11 |
+| alanine_2d diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 7.3e-11 |
+| alanine_2d linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 6.5e-11 |
+| alanine_2d smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 4.1e-11 |
+| alanine_2d fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.000893 vs -0.000893; wins 18 vs 18 |
+| alanine_2d linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | -0.021693 vs -0.021693; wins 29 vs 29 |
+| alanine_2d diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.003338 vs +0.003338; wins 14 vs 14 |
+| alanine_2d smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.001402 vs +0.001402; wins 16 vs 16 |
 | alanine_2d: e_xi finite-N floor = sqrt((1 - 1/K)/(N w)) | PASS | N 2048, K 9409, w 0.00419581: 0.3411 |
 | alanine_2d: e_xi floor sanity (UROPS / expected value) | PASS | 0.3411 vs 0.341 |
 | alanine_2d: e_F reference-noise floor recomputed from the bootstrap s.e. = documented 0.559 | PASS | 0.5593 |
@@ -685,15 +685,15 @@ Per-seed Table 1 values are not stored in `table1.json` (it holds arm quartiles 
 | b2_leftwell: every CSV row is a raw saved checkpoint (no fabricated / interpolated times) | PASS | 401 raw saves (results/paper_campaign/prod/b2_leftwell/abf/s9915000.npz) vs 401 rows |
 | b2_leftwell: per-seed I_F (trapezoid of the per-seed e_F CSV over [0, 200]) = summaries/per_seed.json | PASS | 80 seed-arm pairs, max rel dev 3.6e-11 |
 | b2_leftwell: per-seed e_F(T) = summaries/per_seed.json | PASS | max rel dev 3.5e-10 |
-| b2_leftwell abf: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 3.1e-12, e_F(T) 2.9e-10 (rel) |
-| b2_leftwell diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.5e-11, e_F(T) 2.5e-10 (rel) |
-| b2_leftwell linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.2e-11, e_F(T) 1.9e-10 (rel) |
-| b2_leftwell fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.3e-11, e_F(T) 1.2e-10 (rel) |
-| b2_leftwell smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.0e-11, e_F(T) 7.9e-11 (rel) |
-| b2_leftwell fr vs ABF: median G from the CSVs = Table 1 | PASS | +0.063123 vs +0.063123 (|dev| 2.1e-11) |
-| b2_leftwell linear vs ABF: median G from the CSVs = Table 1 | PASS | +0.009735 vs +0.009735 (|dev| 1.2e-11) |
-| b2_leftwell diffusion vs ABF: median G from the CSVs = Table 1 | PASS | +0.023018 vs +0.023018 (|dev| 3.4e-13) |
-| b2_leftwell smc_fr vs ABF: median G from the CSVs = Table 1 | PASS | +0.168977 vs +0.168977 (|dev| 6.6e-12) |
+| b2_leftwell abf: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 16, max rel dev 2.9e-10 |
+| b2_leftwell fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 16, max rel dev 1.2e-10 |
+| b2_leftwell diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 16, max rel dev 2.5e-10 |
+| b2_leftwell linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 16, max rel dev 1.9e-10 |
+| b2_leftwell smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 16, max rel dev 7.9e-11 |
+| b2_leftwell fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.063123 vs +0.063123; wins 0 vs 0 |
+| b2_leftwell linear vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.009735 vs +0.009735; wins 2 vs 2 |
+| b2_leftwell diffusion vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.023018 vs +0.023018; wins 1 vs 1 |
+| b2_leftwell smc_fr vs ABF: median G and wins recomputed from the per-seed CSVs = table1.json | PASS | +0.168977 vs +0.168977; wins 0 vs 0 |
 | b2_leftwell: e_xi finite-N floor = sqrt((1 - 1/K)/(N w)) | PASS | N 1000, K 120, w 0.05: 0.1408 |
 | b2_leftwell: hist_inst rows sum to N (every run) | PASS |  |
 | b2_leftwell: units recorded for t and the three errors | PASS |  |
@@ -757,10 +757,10 @@ Per-seed Table 1 values are not stored in `table1.json` (it holds arm quartiles 
 | lta_r2: every CSV row is a raw saved checkpoint (no fabricated / interpolated times) | PASS | 225 raw saves (results/paper_campaign/prod/lta_r2/fr_m8_s1.18/s9920000.npz) vs 225 rows |
 | lta_r2: per-seed I_F (trapezoid of the per-seed e_F CSV over [4, 60]) = summaries/per_seed.json | PASS | 160 seed-arm pairs, max rel dev 4.4e-11 |
 | lta_r2: per-seed e_F(T) = summaries/per_seed.json | PASS | max rel dev 4.0e-10 |
-| lta_r2 diffusion: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.5e-11, e_F(T) 6.1e-11 (rel) |
-| lta_r2 linear: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 8.9e-12, e_F(T) 1.0e-10 (rel) |
-| lta_r2 fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 2.3e-11, e_F(T) 1.1e-10 (rel) |
-| lta_r2 smc_fr: arm quartiles of I_F and e_F(T) from the CSVs = Table 1 | PASS | I_F 1.6e-11, e_F(T) 1.2e-10 (rel) |
+| lta_r2 fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.1e-10 |
+| lta_r2 diffusion: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 6.1e-11 |
+| lta_r2 linear: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.0e-10 |
+| lta_r2 smc_fr: quartiles of I_F and e_F(T) recomputed from the per-seed CSV = table1.json arms | PASS | n 32, max rel dev 1.2e-10 |
 | lta_r2: e_xi finite-N floor = sqrt((1 - 1/K)/(N w)) | PASS | N 1024, K 180, w 0.0349066: 0.1668 |
 | lta_r2: hist_inst rows sum to N (every run) | PASS |  |
 | lta_r2: units recorded for t and the three errors | PASS |  |

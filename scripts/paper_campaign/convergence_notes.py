@@ -38,9 +38,11 @@ NOTES = {
         "level 0.13. The R2 online-stop block (supplementary) shows the same ordering, with final e$_F$ "
         "0.024-0.032 kJ/mol for the selection arms."),
     "alanine_phi": (
-        "e$_F$ starts at 1.96 kJ/mol (the flat initial estimate) and rises during the ABF ramp to 6.6-6.7 kJ/mol "
-        "at t = 4 ps (ABF-w10: 6.4 at 6 ps), while the walkers still sit in the starting C7eq basin and only its bins "
-        "pass the 800-count trust threshold; it then falls in all arms alike to 0.86-0.88 at 20 ps (ABF-w10 1.04). From there ABF "
+        "e$_F$ is 1.96 kJ/mol at t = 0 (median; that save already holds the first deposit) and rises during the ABF "
+        "ramp to 6.6-6.7 kJ/mol at t = 4 ps (ABF-w10: 6.4 at 6 ps). This is consistent with the 800-sample trust "
+        "rule: bins below it contribute zero force, and in the ABF run of seed 9930000 the trusted region grows from "
+        "9 of 97 bins at t = 0 to 47 at 1 ps, 86 at 4 ps and all 97 at 5 ps. e$_F$ then falls in all arms alike to "
+        "0.86-0.88 at 20 ps (ABF-w10 1.04). From there ABF "
         "lags: it shows a shoulder at 0.71-0.76 kJ/mol between 25 and 35 ps and ends at 0.306, while the four "
         "selection arms end at 0.211-0.216 (confirmatory) and ABF-w10 at 0.233. The median crosses the strict level "
         "0.35 kJ/mol at 46-48 ps for the selection arms and ABF-w10, and at 86 ps for ABF. e$_\\xi$ dips at the ramp "
@@ -59,7 +61,8 @@ NOTES = {
         "3.43-3.44 kJ/mol/rad. The relative crossing levels are not informative here: e$_F$ starts at 1.92, below "
         "ABF's final 2.15, so every 'first' crossing is at t = 0."),
     "alanine_2d": (
-        "The 2-D estimate starts at 3.11 kJ/mol, peaks at 6.7-6.95 at 4-5 ps (ABF-w10 6.3 at 7 ps) and converges "
+        "e$_F$ is 3.11 kJ/mol at t = 0, the same in every seed (no cell trusted yet, so the estimate is flat), peaks "
+        "at 6.65-6.95 at 4-5 ps (ABF-w10 6.3 at 7 ps) and converges "
         "smoothly in every arm: 0.68-0.70 at 25 ps, then 0.54-0.55 kJ/mol at 100 ps, at or just below the "
         "reference's own RMS standard error 0.559 (an expected level, not a bound). The arms are almost "
         "indistinguishable. ABF-Linear is slightly lower from about 20 ps on (0.538 against 0.544-0.546 at T); it "
@@ -86,8 +89,8 @@ WC_NOTES = {
         "Linear and FR, and Diffusion and SMC-FR do not reach it within W$_{cap}$ = 60 s. Exploratory; Table 4 holds "
         "the preregistered statistics."),
     "alanine_phi": (
-        "PROVISIONAL (6-10 of 16 seeds per arm in the fixed view, 4-9 in the best-allocation view at the time of the "
-        "build); re-run `convergence.py wallclock` then `build` when the confirmation is complete. Fixed view "
+        "PROVISIONAL at this build ({counts}; {records}); re-run `convergence.py wallclock`, then `build`, when "
+        "the confirmation is complete, and update the numbers in this paragraph. Fixed view "
         "(N = 2048, A100): the selection arms and ABF-w10 reach the mid level 0.5 kJ/mol at 123-135 s and the strict "
         "level 0.35 at 189-221 s, against 231 s and 323 s for ABF. In the best-allocation view ABF runs at N = 16 and "
         "needs 40 times fewer force evaluations than the N = 1024 selection arms to reach the strict level (1.3e6 "

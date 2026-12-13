@@ -88,7 +88,15 @@ def schedule(block, ex):
                          "r(t) = gamma (1 - e^{-t/20}); never stopped. ABF: walker's own pre-move bin, no ramp.")
     if e == "lta":
         r2 = block == "lta_r2"
+        stops = {}
+        if r2:
+            for a, A in ex["arms"].items():
+                v = [float(x["r2_t_stop"]) for x in A["summary"].values()
+                     if x.get("r2_t_stop") is not None and math.isfinite(float(x["r2_t_stop"]))]
+                if v:
+                    stops[a] = dict(median=float(np.median(v)), min=float(min(v)), max=float(max(v)), n=len(v))
         return dict(selection_on_t=4.0, selection_every_t=0.001, selection_off_t=("per seed (R2 online stop)" if r2 else None),
+                    r2_stop_t=stops or None,
                     rate_ramp=None, abf_ramp=dict(t0=0.0, t1=4.0), estimator_switch_t=4.0,
                     markers=[dict(t=4.0, label="t = 4: ABF ramp ends, estimator switch, selection on", ls="--")],
                     text="ABF bias ramp over 0 <= t <= 4 (warm-up 20 000 steps); at t = 4 the reported estimator switches "
@@ -249,6 +257,9 @@ def draw_panel(ax, block, ex, m, arms, path, sched, show_markers=True, floors=Tr
             if abs(mk["t"] - t0) < 1e-9 and mk["ls"] == "-":
                 continue
             ax.axvline(mk["t"], color="#888888", lw=0.7, ls=mk["ls"], zorder=1)
+        for a, st in (sched.get("r2_stop_t") or {}).items():
+            ax.plot([st["median"]] * 2, [0.9, 1.0], transform=ax.get_xaxis_transform(), color=P.PALETTE[a], lw=1.6,
+                    solid_capstyle="butt", zorder=4)
     P._logy(ax)
     if lx:
         P._logy(ax, "x")
@@ -265,6 +276,8 @@ def legend(fig, arms, block, ex, sched, y=-0.02, floors=True, ncol=5):
         h.append(Patch(color="#EEEEEE", lw=0, label=f"before t₀ = {ex['window']['t0']:g} (outside the Ī$_F$ window)"))
     for mk in sched["markers"]:
         h.append(Line2D([], [], color="#888888", lw=0.7, ls=mk["ls"], label=mk["label"]))
+    if sched.get("r2_stop_t"):
+        h.append(Line2D([], [], color="#555555", lw=1.6, label="top ticks: median R2 stop time per arm"))
     if floors:
         h.append(Line2D([], [], color=P.INK2, lw=0.7, ls=":", label="floor (value printed)"))
     fig.legend(handles=h, loc="upper center", bbox_to_anchor=(0.5, y), ncol=min(len(h), ncol), frameon=False,
@@ -353,6 +366,30 @@ def provenance(ex, arms):
     return pv
 
 
+FROZEN = os.path.join(ROOT, "results", "paper_campaign", "calibration", "frozen.json")
+FROZEN_BENCH = dict(gateway="gateway", b2="b2", b2_leftwell="b2", lta="lta", lta_r2="lta", alanine_phi="alanine_phi",
+                    alanine_psi="alanine_psi", alanine_2d="alanine_2d")
+
+
+def frozen_selection(block, arms, cfg):
+    """Per arm: the frozen.json entry (rung, knobs) and the effective engine knobs = base config + frozen knobs.  The
+    2-D alanine records do not carry kde_bandwidth / laplacian_scale in their meta, so this is the source for them
+    (make_alanine.py writes exactly these overrides into configs/paper_campaign/alanine_prod_2d.yaml)."""
+    F = C.jload(FROZEN)["benchmarks"][FROZEN_BENCH[block]]["arms"]
+    base = dict(cfg.get("base") or cfg.get("engine_cfg") or {})
+    out = dict(source=os.path.relpath(FROZEN, ROOT), sha256=C.sha256_file(FROZEN), arms={})
+    for a in arms:
+        aid = C.ARM_ID[a]
+        if a == "abf":
+            out["arms"][aid] = dict(frozen_json=None, effective_knobs=dict(base, method="abf"))
+        elif a == "abf_w10":
+            out["arms"][aid] = dict(frozen_json=None, effective_knobs=dict(base, **cfg.get("strong_abf", {}), method="abf"))
+        else:
+            e = F[a]
+            out["arms"][aid] = dict(frozen_json=e, effective_knobs=dict(base, **e["knobs"], method=a))
+    return out
+
+
 def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck):
     import cells
     B = cells.benchmarks()
@@ -390,6 +427,7 @@ def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck):
         seeds={C.ARM_ID[a]: ex["arms"][a]["seeds"] for a in arms},
         config=cfg, schedule=sched,
         frozen_knobs_per_arm={k: v["knobs"] for k, v in provenance(ex, arms).items()},
+        frozen_selection=frozen_selection(block, arms, cfg),
         provenance=dict(runs=provenance(ex, arms), reference=ex["reference"],
                         exporter=ex["generator"], build=dict(script="scripts/paper_campaign/convergence.py build",
                                                              commit=C.git_commit(),
@@ -736,5 +774,9 @@ def write_summary(summary, wc, t1):
                 c = cr.get(view, {}).get(aid, {})
                 L.append(f"| {view} | {P.LABEL[a['method']]} | {'/'.join(map(str, a['N']))} | "
                          + " | ".join(f"{c[k]:.3g} s" if math.isfinite(c[k]) else "not within the grid" for k in th) + f" |")
-        L += ["", N.WC_NOTES.get(system, ""), ""]
+        cnt = "; ".join(f"{v} view {min(a['n'] for a in M['views'][v]['arms'].values())}-"
+                        f"{max(a['n'] for a in M['views'][v]['arms'].values())} of {len(M['info']['seeds'])} seeds per arm"
+                        for v in ("fixed", "chosen") if M["views"][v]["arms"])
+        L += ["", N.WC_NOTES.get(system, "").replace("{counts}", cnt).replace(
+            "{records}", f"{M['info'].get('n_records', '?')} of {M['info'].get('n_planned', '?')} planned records"), ""]
     open(os.path.join(C.OUTC, "CONVERGENCE_SUMMARY.md"), "w").write("\n".join(L) + "\n")
