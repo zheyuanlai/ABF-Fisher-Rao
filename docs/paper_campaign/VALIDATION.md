@@ -319,60 +319,71 @@ Commit b471f520. Node time 10 min 54 s (≈ 23 core-hours). **WC_CPU_SMOKE PASSE
   * Under 5 s the 1 Hz telemetry cannot resolve 0.10 either way. The net statistic still reaches 0.14 on the 3-s fixed
     windows (skew at t0 on the run's first core, which carries the main thread) and 0.68 on a 0.2-s bench window.
 
-  **Consequence for production**:
+  **Consequence for production had the expB rule been kept** (superseded by the decision below):
   * Fixed runs (30-49 s) are unaffected.
   * Bench windows at large N with 16 threads (about 3 s for gateway at N 2048) and short endpoint windows (W_loose)
     will be flagged at about the smoke's rate.
   * Bench is not repeated: it takes the median of 3 over all windows and records the uncontended count.
   * Pilot and confirmation runs are repeated up to twice. Here the repeats cleared 4 of 4.
 
-  **Decision (2026-12-13): the net rule** (`wc_cpu.net_contention`, config `contention.rule`):
+  **Decision (2026-12-13, final): the net rule with an 8-s minimum window** (`wc_cpu.net_contention` and
+  `window_verdicts`; config `contention`):
   * A window is contended iff, on any of the run's cpus (cores and their SMT siblings), the net foreign busy over the
     window exceeds 0.10: max(Σ(busy - own), 0) / Σ total. Summing over the window lets the own-tick skew between
     adjacent intervals cancel.
-  * The context-switch criterion (> 5 involuntary switches per thread-second) is unchanged.
-  * A window shorter than 5 s is **short**: not assessable at 1 Hz, so not contended and never a reason to repeat.
+  * The context-switch criterion (> 5 involuntary switches per thread-second) is unchanged for assessed windows.
+  * **Minimum window: 8 s.** A shorter window is never assessed on its own and never contended; a context-switch rate
+    above 5 is only recorded in its reasons.
+  * **Endpoint windows inherit.** Each window carries its source:
+    * The whole run is assessed over [t0, t0 + wall_total] (source *own*).
+    * An endpoint window [t0, t0 + W_eps] of 8 s or more gets its own verdict (*own*); a censored W_eps means the
+      whole run.
+    * A shorter endpoint window takes the whole run's verdict (*inherited*). Fixed, pilot and confirmation runs last
+      about 30 s or more, so their whole run is always assessable.
+    * If the whole run itself lasts under 8 s (bench windows, a pilot run that ends early), every window is *short*:
+      not contended and never repeated.
+    * Records store `contention_status` and `contention_source`.
+  * **Repeats:** a fixed, pilot or confirmation run is repeated (up to 2 times) if any window assessed on its own (the
+    whole run, or an endpoint window of 8 s or more) is contended or unknown (`needs_repeat`).
+  * **Replicate choice:** per seed and endpoint, the analysis takes the first replicate whose verdict (own or
+    inherited) is uncontended or short. If none is, it uses the last replicate and flags it; the seed is never
+    dropped. Every summary reports `flagged_seeds` (allocation, W\*, bench; law runs are untimed, so 0).
   * Every record keeps the expB per-interval verdict as the covariate `contention_expB`.
-  * Max repeats stays 2. The analysis takes, per seed and endpoint, the first replicate that is uncontended or short
-    for that endpoint's window; a seed with none is excluded for that endpoint and counted.
 
-  **Re-score of the smoke**, offline on the login node from the node's saved telemetry; the records are unchanged:
+  **Why 8 s.** The warm-up leaves an own-tick skew across the window's leading edge, which the window sum does not
+  cancel. On the 14 gateway fixed smoke windows (3 s) the largest per-cpu net foreign was median 20 and max 58
+  jiffies (1 jiffy = 0.01 s). Taking that skew as a fixed amount, the projected net would be:
+  * at 5 s: max 0.116, 3 of 14 runs above 0.10;
+  * at 6 s: max 0.097;
+  * at 8 s: max 0.072;
+  * at 10 s: max 0.058.
+
+  LTA (26-29 jiffies) stays ≤ 0.06 at 5 s.
+
+  **Re-score of the smoke with the final rule**, offline on the login node from the node's saved telemetry and the
+  records' stored endpoints. The records are unchanged.
   * output: `results/paper_campaign/wallclock/cpu_smoke/26478847/contention_rescore.json`;
   * command: `wc_cpu.py --out-root <smoke> rescore-contention`.
 
-  | 94 whole-run windows | net rule | expB covariate |
+  | 94 whole-run windows | final rule | expB covariate |
   |---|---|---|
   | contended | **0** | 22 |
   | unknown | 0 | 0 |
-  | short (< 5 s) | **64** | — |
-  | uncontended | 30 | 72 |
+  | short (< 8 s) | **74** | — |
+  | uncontended | 20 | 72 |
+  | repeats triggered | **0** | (22 under the old trigger) |
 
-  * All 64 windows under 5 s are short: the 14 gateway fixed, the 30 gateway bench and 20 of the LTA bench.
-  * All 30 windows of 5 s or more are uncontended: the 10 LTA fixed, 10 LTA bench and the 10 replays. Their largest
-    net foreign busy is 0.041 (LTA fixed, 6 s).
-  * Endpoint windows, net rule (expB covariate in brackets):
-    * W_loose: 11 uncontended, 23 short (5 contended);
-    * W_mid: 17 uncontended, 17 short (4 contended);
-    * W_strict: 20 uncontended, 14 short (5 contended).
-  * Production fixed runs (30-49 s) are assessable. Bench windows at large N with 16 threads (about 3 s for gateway at
-    N 2048) will be short, which is harmless: bench takes the median of its 3 repeats and records `n_uncontended` and
-    `n_short`.
-
-  **Caveat: the 5-s cut-off is untested on gateway counter-mode windows** (open; the coordinator decides
-  `min_window_s`). All 14 gateway fixed windows were short, so none was assessed.
-  * The warm-up leaves an own-tick skew across the window's leading edge, which the window sum does not cancel. On
-    those 3-s windows the largest per-cpu net foreign was median 20 and max 58 jiffies (1 jiffy = 0.01 s).
-  * If that skew is a fixed amount, the projected net at W = 5 s is max 0.116, with 3 of 14 runs above 0.10. At 6 s
-    the max is 0.097 (0 of 14); at 8 s it is 0.072; at 10 s, 0.058.
-  * LTA (6-s windows, 26-29 jiffies) stays ≤ 0.06 at 5 s.
-  * Summing from the process start instead of t0 includes the compensating warm-up intervals. It caps gateway at 25
-    jiffies (0.05 at 5 s).
-  * Gateway W_loose and W_mid are expected in the 3-30 s range, so a 5-8 s endpoint window could be flagged falsely.
-  * Options: raise `min_window_s` to 8 s, or sum from the process start.
-
-  **Per-endpoint exclusion is new behaviour.** A seed whose endpoint window is neither uncontended nor short is
-  dropped from that endpoint's pilot median. Repeats are triggered only by the whole-run verdict, so the seed has no
-  repeat to fall back on. The alternative is to also queue a repeat when an endpoint window is not acceptable.
+  * The 74 short windows are the 14 gateway fixed (3 s), 10 LTA fixed (6 s), 30 gateway bench and 20 of the LTA
+    bench windows: the smoke's fixed horizons are 10-13 % of the production ones.
+  * The 20 uncontended windows are the 10 LTA bench windows of 11 s and the 10 replays (89-353 s). Their largest net
+    foreign busy is 0.018.
+  * Endpoint windows (34 records with endpoints):
+    * W_loose: 7 own, 3 inherited and 24 short, giving 10 uncontended and 24 short;
+    * W_mid and W_strict: 10 own and 24 short each, giving 10 uncontended and 24 short;
+    * the expB covariate would have flagged 5, 4 and 5 of them.
+  * Production fixed runs (30-49 s) are assessable on their own. Bench windows at large N with 16 threads (about 3 s
+    for gateway at N 2048) are short, which is harmless: bench takes the median of its 3 repeats and records
+    `n_uncontended`, `n_short` and its count of not-acceptable windows.
 
 **Equality check (a)**. Each method at the frozen rung runs through the layer in replay mode (8 threads, one CCD):
 
@@ -409,7 +420,8 @@ extrapolated from 10 % (gateway) and 13 % (LTA) of the horizon, with two seeds. 
 
 **W\* (decided 2026-12-13: by rule, an analysis output, never an input)**. W\* is the smallest, over the five arms,
 of the median completion wall time of the 16 fixed-replica runs, floored to whole seconds. Per seed it uses the first
-replicate that is uncontended or short for the whole run.
+replicate that is uncontended or short for the whole run. If there is none, it uses the last replicate, flagged and
+counted in `flagged_seeds` (the smoke: 0 for both systems).
 * Command: `wc_cpu.py w-star --system <s>`, which writes `<out>/<system>/fixed/w_star.json` with every arm's walls,
   replicates and verdicts, the argmin arm, and Ibar_F^wall(W\*) of every fixed and confirmation run.
 * Expected from the throughput above: about 29 s (gateway) and 44 s (LTA).
@@ -429,8 +441,15 @@ stales a finished run (tests W9).
 
 Two guards keep this safe (tests W10):
 * Endpoints are computed at finalize with the thresholds of that time, and every record now stores them.
-  `decide-allocation` and `law-summary` refuse records scored with other thresholds; such records must be re-scored
-  first. A re-score command does not exist yet.
+  `decide-allocation` and `law-summary` refuse records scored with other thresholds. Such records are re-scored with
+  `wc_cpu.py rescore-endpoints --system <s> --kind <k>`, with no rerun (tests W12):
+  * it recomputes W, W_interp, force evaluations and censoring from each record's stored e_F and wall arrays
+    (`<base>.ef.npz`), keeping the threshold-independent keys;
+  * for timed records with telemetry it also recomputes the window verdicts;
+  * each rewritten record gets a `rescored` history entry.
+
+  Run dry with `--force` on the smoke's 34 records that have endpoints, it reproduced every stored endpoint exactly
+  (34/34) and wrote nothing.
 * `w-star` sets `problem` and exits nonzero unless every arm accounts for the whole fixed seed block at N_fixed and
   the fixed horizon. It still keeps the computed value.
 
@@ -443,12 +462,14 @@ resuming in that directory.
 A login-node end-to-end check exercised the new run-time code: 2 timed gateway runs (N 16, 3200 steps, 2 threads;
 AMD EPYC-Milan VM).
 * The child's signature matched the driver's.
-* In the first pass both windows were short, and no repeat was queued.
-* In a second pass the shared login node pushed one short window over the context-switch criterion (6.5 involuntary
-  switches per thread-second). It was contended, and its repeat came back short.
+* Under the 5-s rule, the shared login node once pushed a short window over the context-switch criterion (6.5
+  involuntary switches per thread-second), which queued a repeat.
+* Under the final 8-s rule, short windows are never contended. In the final pass both runs' windows were short, and
+  no repeat was queued.
 * `contention_expB` was recorded. The endpoints store their thresholds and no longer carry W\*.
 
-No PBS re-check was needed: the verdict change was re-scored on the node's own telemetry, and no engine code changed.
+No PBS re-check was needed: every verdict change was re-scored on the node's own telemetry, and no engine code
+changed.
 
 **Bench smoke** (one repeat, N 16 and 256; median µs per walker-step of the fastest implementation; AMD EPYC 7713):
 
@@ -479,7 +500,9 @@ Decided 2026-12-13, recorded in the config's doc fields:
 * the law check on ABF and FR only. Every method's selection path is already bitwise-validated in replay mode (job
   26477834 and equality check (a) above);
 * W\* by rule;
-* the net contention rule.
+* the net contention rule: an 8-s minimum window, endpoint windows inheriting the whole run's verdict, a repeat on any
+  contended window assessed on its own, and flagged (never dropped) seeds;
+* the threshold re-score command.
 
 Not run (config still DRAFT until the freeze): bench, pilot, fixed, confirm and law. The pilot → allocation → confirmation → law-summary chain was exercised only at toy sizes, on the login node
 (plumbing, no timing).
