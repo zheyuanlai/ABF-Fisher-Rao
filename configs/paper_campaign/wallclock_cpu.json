@@ -1,0 +1,128 @@
+{
+ "status": "DRAFT",
+ "_status": "DRAFT 2026-12-13, before the freeze: the CPU part of Experiment II (docs/paper_campaign/EXPERIMENT_PLAN.md section 6) for gateway and LTA 150 K. Values marked 'provisional' are proposals from the smoke throughput (VALIDATION section 11) awaiting the user's decision; nothing but the smoke runs before the freeze and that decision.",
+ "study": "paper_campaign_wallclock_cpu",
+ "version": "paper_campaign_wc_cpu/1",
+ "generator": "scripts/paper_campaign/wc_cpu.py",
+ "engine": "configs/paper_campaign/benchmarks.json <system>.engine_cfg (Experiment I) + the arm's knobs from results/paper_campaign/calibration/frozen.json (env WC_CPU_FROZEN overrides the path; abf: none; smc: the frozen FR rate) + T_K 150 for LTA; the knobs are carried to every N unchanged (no retuning per N). Per job only N, n_steps, the save grid, the thread count and the noise mode change. Every arm's knobs must equal the ones Experiment I's production builder uses (make_jobs.frozen_cells -> cells.build): checked at plan time.",
+ "methods": ["abf", "laplacian", "linear", "fr", "smc"],
+ "order_seed": 20261213,
+ "implementations": {
+  "parallel": "src/parallel/{gateway,lta}_parallel.py run_arm_parallel through scripts/final_campaign/expB_common.run_parallel (timers on, score_stats off); timed runs in counter noise (Philox; bitwise invariant in the thread count), the equality check in replay noise (bitwise the production engine)",
+  "serial": "the validated serial engine (src/gateway_ladder_numba.py / src/lta_ladder_numba.py run_arm, diagnostics off, its replay noise) through expB_common.run_serial (scripts/mechanism/parallel_benchmark.py SaveClock hooks, warm-up first)",
+  "production": "Experiment I's own code path (scripts/paper_campaign/cells.run, diagnostics on): the SMC-FR reference of the equality check only"
+ },
+ "hardware": {
+  "node": "one exclusive NSCC ASPIRE 2A CPU node, 2 x AMD EPYC 7713 (128 physical cores, SMT siblings c + 128), queue normal, select=1:ncpus=128",
+  "topology_expected": "16 L3 groups (CCDs) of 8 cores, CCD i = cores 8i..8i+7 (+ siblings 128 + 8i..); NPS4: NUMA node k = cores 16k..16k+15 = CCDs (2k, 2k+1); verified from sysfs at every driver start (timed runs refuse a mismatch)",
+  "record": "every run record stores the CPU model, online cpu count, hostname, the pinned cpu list, the OpenMP team cpus and the PBS job id"
+ },
+ "allocation": {
+  "rule": "a run with t <= 8 threads (or the serial engine) gets one CCD to itself; 8 < t <= 16 gets the CCD pair (2k, 2k+1) = one NPS4 NUMA node; pinned (taskset) to the first t cores of its unit, the other cores and every SMT sibling of the unit stay idle; lock files in the run root's registry (expB_alloc.Registry, O_EXCL); before launch every cpu of the unit must be <= 10 % busy over a 2 s /proc/stat sample (poll 30 s, after 600 s launch anyway and flag)",
+  "ccd_size": 8,
+  "n_ccds": 16,
+  "smt_offset": 128,
+  "reserved_ccds": [15],
+  "reserved_doc": "CCD 15 (cores 120-127 + siblings) hosts the driver and the telemetry monitor (expB rule: never on an allocation), so at most 7 sixteen-thread runs (pairs 0-13) or 15 single-CCD runs run at once; set [] to use the eighth pair (the monitor then floats onto run cores)",
+  "dispatch": "first fit in plan order (head of line for a plan of one unit type: fixed, confirm); lookahead 64 jobs",
+  "lookahead": 64,
+  "idle_threshold": 0.10,
+  "idle_sample_s": 2.0,
+  "idle_poll_s": 30.0,
+  "idle_max_wait_s": 600.0
+ },
+ "contention": {
+  "rule": "expB_alloc.contention (scope own: the run's cores + their SMT siblings): contended iff foreign busy > 0.10 on any of them or > 5 involuntary context switches per thread-second over the endpoint's wall window ([t0, t0 + W_eps]; the whole run for censored W and for Ibar_F^wall); missing / unsound telemetry = unknown (treated as contended)",
+  "max_repeats": 2,
+  "repeat_rule": "a timed run (fixed, pilot, confirm) whose whole-run verdict is not 'uncontended' is repeated (same job, replicate k + 1, queued next) up to max_repeats times; counter mode is deterministic, so a repeat must reproduce the science bitwise (sha256 checked) and only its timing is new; the analysis uses per endpoint the first replicate uncontended for it",
+  "monitor_interval_s": 1.0
+ },
+ "endpoints": {
+  "W_eps": "wall time (engine timed clock, seconds since the timed start; compile / JIT, warm-up and initialisation are reported separately and excluded) of the first save after which e_F <= eps at EVERY later save (expB_common.persistent_index); never reached persistently -> censored, W = inf, never imputed",
+  "W_interp": "expB_common.w_interp: log-linear in e_F between the last failing save and the first persistent one",
+  "force_evals": "N x completed steps at the W_eps save (gateway; LTA counts N (k + 1) evaluations, recorded as engine_force_evals)",
+  "Ibar_F_wall": "expB_common.ibar_wall: (1 / W*) int_0^W* e_F(w) dw, e_F(w) the error of the latest save at or before w (e_flat before the first save, the final error after the last)",
+  "Ibar_F_exp1": "fixed-replica runs (Experiment I horizon): metrics.integrated on the Experiment I subset of the save grid over Experiment I's window (gateway [0.2, 40], LTA [step 20000, step 300000])",
+  "Ibar_F_u": "mean e_F over the 200 uniform saves u = k / 200 (expB_common.ibar_uniform)",
+  "e_F": "Experiment I's scorer (scripts/paper_campaign/metrics.scorer: gateway eqb_metrics.GatewayScorer(benchmarks.json engine_cfg), LTA eqb_metrics.LTAScorer(150)), applied by the driver after the run (never inside the timed process)",
+  "median": "eqb_metrics.quantile_inf (a median hidden by censoring is +inf = 'not identifiable', never imputed)"
+ },
+ "save_grid": "union of Experiment I's grid at the run's n_steps (gateway gateway_ladder_numba.prereg_save_grid = budget grid + physical checkpoints + profile snapshots; LTA lta_ladder_numba.budget_save_grid + step 20000) and the Experiment B u-grid (expB_common.expb_save_grid: u = k / 200 union 1e-4 x 1.02^j); bench windows add their burn-in end",
+ "systems": {
+  "gateway": {
+   "benchmark": "gateway",
+   "expB_system": "gateway",
+   "N_fixed": 2048,
+   "n_steps_fixed": 1600000,
+   "threads_fixed": 16,
+   "B_walker_steps": 3276800000,
+   "thresholds": {"loose": 0.02, "mid": 0.0055, "strict": 0.002},
+   "W_star_s": 60.0,
+   "W_star_doc": "provisional: the common wall-clock budget of Ibar_F^wall; proposal = the smallest median fixed-replica completion wall over the five arms (the expB rule), rounded down, from the smoke throughput; frozen before any fixed run",
+   "bench": {"N": [16, 32, 64, 128, 256, 512, 1024, 2048], "threads": [1, 2, 4, 8, 16], "serial": true,
+             "walker_steps": 327680000, "n_pre": 0, "repeats": 3,
+             "doc": "provisional window: n_steps = n_pre + ceil(walker_steps / N) (selection runs from the first opportunity, every 160 steps); throughput over [n_pre, n_steps] from the wall stamps; repeats in rotated order (expB_bench.rotated_order), repeat r with seed bench[r]"},
+   "pilot": {"W_cap_s": 120.0, "horizon_factor": 1.15, "cap_at_B": true, "min_n_steps": 1000,
+             "doc": "provisional: every pilot run (and the chosen arm in the confirmation) runs n_steps(m, N) = max(min_n_steps, min(ceil(B / N), ceil(horizon_factor x W_cap / (N c*(m, N))))) with c*(m, N) the bench's median wall per walker-step of the fastest implementation of (m, N): the force-evaluation budget B / N of Experiment I's fixed arm (= its horizon at N_fixed) with a wall cap; W_eps > W_cap is censored for every (m, N) alike (a common wall-clock censor)"},
+   "seeds": {"fixed": [9941000, 9941015], "bench": [9941100, 9941102], "pilot": [9941200, 9941207],
+             "confirm": [9941300, 9941331], "law_counter": [9941400, 9941463], "law_production": [9941500, 9941563],
+             "smoke": [9941900, 9941903]},
+   "equal_check": {"seed": 9800000, "doc": "the existing pilot record results/paper_campaign/pilot/gateway/<cell>/s9800000.npz of each tuned method's frozen rung and of ABF (cell abf), its horizon and save grid read from the record; SMC-FR has no pilot cell: a fresh Experiment I run (cells.run, diagnostics on, serial) at the frozen SMC knobs and seed 9800000, horizon smc_ref_n_steps (= the Experiment I horizon), is the reference; the layer runs replay mode at 8 threads on one CCD"},
+   "smc_ref_n_steps": 1600000
+  },
+  "lta": {
+   "benchmark": "lta",
+   "expB_system": "lta150",
+   "N_fixed": 1024,
+   "n_steps_fixed": 300000,
+   "threads_fixed": 16,
+   "B_walker_steps": 307200000,
+   "thresholds": {"loose": 0.5, "mid": 0.13, "strict": 0.03},
+   "W_star_s": 60.0,
+   "W_star_doc": "provisional (see gateway)",
+   "bench": {"N": [16, 32, 64, 128, 256, 512, 1024, 2048], "threads": [1, 2, 4, 8, 16], "serial": true,
+             "walker_steps": 30720000, "n_pre": 20000, "repeats": 3,
+             "doc": "provisional window: Experiment I's schedule unchanged (no selection before step 20000), so n_steps = 20000 + ceil(walker_steps / N) and the throughput is measured over [20000, n_steps] only (selection active)"},
+   "pilot": {"W_cap_s": 120.0, "horizon_factor": 1.15, "cap_at_B": true, "min_n_steps": 25000,
+             "doc": "provisional (see gateway); min_n_steps keeps the selection on for >= 5000 steps"},
+   "seeds": {"fixed": [9942000, 9942015], "bench": [9942100, 9942102], "pilot": [9942200, 9942207],
+             "confirm": [9942300, 9942331], "law_counter": [9942400, 9942463], "law_production": [9942500, 9942563],
+             "smoke": [9942900, 9942903]},
+   "equal_check": {"seed": 9820000, "doc": "as gateway, results/paper_campaign/pilot/lta/<cell>/s9820000.npz"},
+   "smc_ref_n_steps": 300000
+  }
+ },
+ "seeds_doc": "Experiment II CPU seeds (PREREGISTRATION section 4: wall-clock seeds start at 9940000; alanine uses 9940000-15, 9940100-02, 9940190-91): gateway 9941xxx, LTA 9942xxx, disjoint blocks per kind (fixed +000, bench +100, pilot +200, confirm +300, law counter +400, law production +500, smoke +900); checked unused with git grep on 2026-12-13 (matches are substrings of hashes / floats only). Within a system every arm of a seed shares the initial ensemble and the noise stream.",
+ "allocation_rule": {
+  "candidates": "every method x N in bench.N, each at its fastest implementation (summarize-bench: the smallest median wall per walker-step over serial and parallel t in {1, 2, 4, 8, 16}, t <= N; within 3 % of the best counts as tied and the tie goes to fewer cores, the serial engine counting as 1 core and winning a tie with parallel t = 1)",
+  "pilot": "8 pilot seeds per (method, N), horizon B / N capped at the common wall cap W_cap (systems.<s>.pilot)",
+  "objective": "each method picks the N minimising the median over seeds of W_mid (censored = +inf, eqb_metrics.quantile_inf; W_mid > W_cap is censored)",
+  "tie": "N whose median W_mid is within 3 % of the method's smallest are tied; among them the largest number of seeds reaching mid wins, then the smaller median force evaluations to mid, then the smaller N",
+  "censoring": "an N whose median W_mid is +inf (at least half the seeds censored) is not identifiable and never chosen; if no N of a method is identifiable, the method's allocation is reported as 'not identifiable at mid' and its confirmation arm is the N with the most seeds reaching mid (ties: smaller median W_loose, then smaller N), flagged",
+  "confirmation": "each method's chosen (N, implementation, n_steps) plus the five fixed-replica arms (N_fixed, 16 threads, Experiment I horizon), 32 fresh seeds; an arm listed twice runs once; per seed the arm order is default_rng(order_seed + seed).permutation"
+ },
+ "law": {
+  "methods": ["abf", "fr"],
+  "methods_doc": "the noise path (Langevin increments) is the same code for every method; ABF and FR as in the historical V-B4 check; adding a method adds 128 runs per system",
+  "counter": "parallel engine, counter noise, 1 thread per process (bitwise equal to any thread count), law_counter seeds",
+  "production": "the validated serial engine (run_arm, replay noise, diagnostics off), law_production seeds",
+  "N": "N_fixed", "n_steps": "n_steps_fixed",
+  "execution": "packed: one single-thread process per core, untimed (the law check is about the error curves, not time)",
+  "metrics": ["Ibar_F_exp1", "final_e_F", "W_mid"],
+  "margin": 0.10,
+  "rule": "descriptive, never a gate: per method the ratio of medians counter / production of Ibar_F_exp1 and of e_F(T) with a 95 % bootstrap CI (10 000 resamples of each sample, numpy default_rng(20261213)); 'consistent' if the CI lies inside [0.90, 1.10], else 'not shown'; plus the two-sample Kolmogorov-Smirnov statistic and the fraction reaching mid"
+ },
+ "timeouts": {"fixed_s": 1800.0, "bench_s": 900.0, "pilot_extra_s": 600.0, "law_s": 3600.0, "equal_s": 1800.0},
+ "smoke": {
+  "doc": "tiny versions of every kind for the layer's own smoke (output root results/paper_campaign/wallclock/cpu_smoke, provisional frozen file there)",
+  "fixed_n_steps": {"gateway": 160000, "lta": 40000},
+  "bench_N": [16, 256],
+  "bench_threads": [1, 16],
+  "bench_walker_steps": {"gateway": 16000000, "lta": 2000000},
+  "pilot_N": [16, 256],
+  "pilot_W_s": 8.0,
+  "W_star_s": 3.0,
+  "law_n_steps": {"gateway": 40000, "lta": 25000},
+  "law_seeds": 2
+ }
+}
