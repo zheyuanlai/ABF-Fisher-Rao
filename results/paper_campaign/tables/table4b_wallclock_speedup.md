@@ -22,20 +22,19 @@
 |  |  | ABF-Linear | 256 | EPYC 7713, 16 cores | 32/32 | 1.11 [1.02, 1.21] | 3.46 [2.42, 5.21] | 57.9 [34.7, ∞] (17/32) | 1.160 [0.834, 1.646] | 0.862 [0.418, 1.330] | 0‡ [n.i., n.i.] |
 |  |  | ABF-FR | 128 | EPYC 7713, 16 cores | 32/32 | 0.68 [0.613, 0.802] | 3.34 [2.08, 5.56] | 57.4 [42.1, ∞] (18/32) | 0.711 [0.491, 1.038] | 0.832 [0.428, 1.071] | 0‡ [n.i., n.i.] |
 |  |  | ABF-SMC-FR | 128 | EPYC 7713, 16 cores | 32/32 | 0.617 [0.578, 0.729] | 4.34 [2.47, 6.87] | ∞ [56.1, ∞] (9/32) | 0.646 [0.462, 0.945] | 1.081 [0.551, 1.552] | n.i. [n.i., n.i.] |
-| B4 alanine dipeptide, $\xi=\phi$ (ε 1 / 0.5 / 0.35 kJ/mol) | fixed replica | ABF | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 3/16 | 74 [72.6, 75] | 229 [215, 230] | 322 [305, 327] | 1 (reference) | 1 (reference) | 1 (reference) |
-|  |  | ABF-w10 | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 83.5 [82.5, 84.9] | 121 [117, 123] | 197 [170, 220] | incomplete | incomplete | incomplete |
-|  |  | ABF-Diffusion | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 74.3 [72.6, 75.9] | 126 [123, 129] | 184 [181, 185] | incomplete | incomplete | incomplete |
-|  |  | ABF-Linear | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 75.5 [75.3, 76] | 127 [123, 132] | 188 [185, 200] | incomplete | incomplete | incomplete |
-|  |  | ABF-FR | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 75.1 [74.1, 75.6] | 132 [130, 134] | 198 [196, 203] | incomplete | incomplete | incomplete |
-|  |  | ABF-SMC-FR | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 77.2 [76.3, 78.7] | 132 [129, 133] | 188 [183, 195] | incomplete | incomplete | incomplete |
-|  | best allocation | ABF | 16 | A100-SXM4-40GB + 2 EPYC 7713 cores | 5/16 | 58.1 [53.7, 80.7] | 133 [114, 134] | 277 [178, 284] (4/5) | 1 (reference) | 1 (reference) | 1 (reference) |
-|  |  | ABF-w10 | 128 | A100-SXM4-40GB + 2 EPYC 7713 cores | 3/16 | 66.3 [64.7, 75.5] | 85.2 [85.1, 102] | 123 [112, 137] | incomplete | incomplete | incomplete |
-|  |  | ABF-Diffusion | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 69.6 [68.1, 70.6] | 110 [108, 111] | 152 [151, 155] | incomplete | incomplete | incomplete |
-|  |  | ABF-Linear | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 1/16 | 69.1 [69.1, 69.1] | 116 [116, 116] | 160 [160, 160] | incomplete | incomplete | incomplete |
-|  |  | ABF-FR | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 3/16 | 72.5 [70.3, 72.7] | 122 [111, 130] | 191 [167, 216] | incomplete | incomplete | incomplete |
-|  |  | ABF-SMC-FR | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 1/16 | 71.9 [71.9, 71.9] | 121 [121, 121] | 178 [178, 178] | incomplete | incomplete | incomplete |
+| B4 alanine dipeptide, $\xi=\phi$ (ε 1 / 0.5 / 0.35 kJ/mol) | fixed replica | ABF | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 75.6 [74.7, 76.1] | 229 [218, 241] | 324 [314, 361] (15/16) | 1 (reference) | 1 (reference) | 1 (reference) |
+|  |  | ABF-w10 | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 85.9 [83.6, 87.3] | 121 [119, 124] | 203 [166, 233] | 1.136 [1.105, 1.162] | 0.527 [0.504, 0.560] | 0.628 [0.492, 0.727] |
+|  |  | ABF-Diffusion | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 75.9 [74.6, 79.1] | 126 [123, 129] | 185 [180, 191] | 1.003 [0.987, 1.050] | 0.551 [0.528, 0.586] | 0.573 [0.517, 0.597] |
+|  |  | ABF-Linear | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 76.3 [75.5, 79] | 130 [123, 135] | 192 [185, 202] | 1.008 [0.997, 1.043] | 0.567 [0.536, 0.601] | 0.593 [0.535, 0.623] |
+|  |  | ABF-FR | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 75.9 [75.1, 76.6] | 128 [125, 132] | 195 [184, 201] | 1.003 [0.992, 1.019] | 0.561 [0.541, 0.586] | 0.602 [0.545, 0.622] |
+|  |  | ABF-SMC-FR | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 76 [75.6, 77.1] | 129 [126, 133] | 193 [184, 201] | 1.005 [0.999, 1.024] | 0.565 [0.538, 0.602] | 0.596 [0.524, 0.623] |
+|  | best allocation | ABF | 16 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 82.1 [65.6, 117] | 188 [153, 358] (15/16) | 281 [234, ∞] (12/16) | 1 (reference) | 1 (reference) | 1 (reference) |
+|  |  | ABF-w10 | 128 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 69.5 [65.5, 74.2] | 98.7 [88.4, 108] | 186 [167, 255] | 0.846 [0.597, 1.045] | 0.525 [0.279, 0.653] | 0.662 [n.i., 0.913] |
+|  |  | ABF-Diffusion | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 68.8 [65.6, 69.5] | 113 [109, 117] | 167 [153, 176] | 0.838 [0.612, 1.031] | 0.599 [0.322, 0.732] | 0.597 [n.i., 0.720] |
+|  |  | ABF-Linear | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 68.7 [67.9, 72.1] | 117 [111, 124] | 176 [159, 193] | 0.837 [0.612, 1.031] | 0.625 [0.333, 0.776] | 0.627 [n.i., 0.789] |
+|  |  | ABF-FR | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 69.1 [68.3, 72.3] | 120 [114, 127] | 182 [172, 192] | 0.841 [0.614, 1.037] | 0.637 [0.335, 0.797] | 0.649 [n.i., 0.785] |
+|  |  | ABF-SMC-FR | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 71.1 [68.7, 72.4] | 122 [116, 130] | 182 [172, 199] | 0.866 [0.624, 1.050] | 0.646 [0.342, 0.796] | 0.647 [n.i., 0.788] |
 
 * $W_\epsilon$: timed wall-clock seconds at the first save after which $e_F$ ≤ ε at every later save (process start-up and the initial ensemble excluded); median [IQR] over seeds by quantile_inf (censored seeds = +∞; (reached/n) when some are censored).  Fixed replica: censored at the end of the horizon; best allocation: censored at $W_{cap}$.
 * S = median $W_\epsilon$(method) / median $W_\epsilon$(ABF) over the paired confirmation seeds (< 1: the method reaches ε sooner), 95 % percentile CI from a paired bootstrap (10 000 resamples, numpy default_rng(20261213)); PREREGISTRATION §6.1.  Copied as written by wc_cpu.speedup_paired / wc_alanine.speedups in the layers' confirm/summary.json; n.i. = not identifiable (a censored median in the ratio or in the bootstrap); ‡ ratio 0: the method's median is finite and ABF's is +∞; 'incomplete': seeds still missing (the layer computes no speed-up then).
 * Hardware as in Table 4a: AMD EPYC 7713 (B1, B3; cores per run in Table 4a), NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 per run (B4).
-* B4 provisional: fixed 3–4/16, best 1–5/16 seeds: still running; speed-ups not yet computed by the layer.

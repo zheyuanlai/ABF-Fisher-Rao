@@ -187,8 +187,10 @@ only, through the layers' own functions:
   for confirm runs that `fixed/w_star.json` does not cover.
 * Alanine (`wc_alanine.py`): `plan_confirm`, `_records`, `alloc_view` and `fixed_view`.
 
-Each W_ε quartile is checked against the layer's confirm summary; the run stops on any mismatch (`verify` per
-system in `wallclock.json`). If `confirm/summary.json` is not yet written, the reduction calls the layer's
+Each W_ε and force-evaluation quartile is checked against the layer's confirm summary, and so is the median
+Ī_F^wall (alanine: its quartiles, reached count and n as well); the run stops on any mismatch (`verify` per system in
+`wallclock.json`). At the final run (2026-12-13 21:39 SGT, commit 29c8508e) every check passed: gateway 460, LTA 460,
+alanine 600. If `confirm/summary.json` is not yet written, the reduction calls the layer's
 `summarize_confirm(write=False)` itself; the source is stored as `speedup_source`. Speed-ups are never recomputed:
 they are copied from that summary as given.
 
@@ -227,13 +229,13 @@ A row whose confirmation is incomplete is stamped "provisional: k/n seeds".
 best allocation), and B4 alanine dipeptide φ on one NVIDIA A100-SXM4-40GB with 2 pinned host cores of AMD EPYC 7713
 per run. (a, e, i) Free-energy error e_F against measured wall-clock time for the fixed replica (N 2048, 1024, 2048
 walkers; median and IQR over 32, 32 and 16 seeds); dotted lines mark the loose, mid and strict thresholds, the dashed
-line W*. (b, f, j) The same with each method at its pilot-chosen N, censored at W_cap. (c, g, k) Time to mid accuracy,
+line W* (29, 43 and 400 s). (b, f, j) The same with each method at its pilot-chosen N, censored at W_cap. (c, g, k) Time to mid accuracy,
 W_mid: median and IQR, open for the fixed replica and filled for the best allocation; light ticks give the W_loose
 and W_strict medians; triangles and arrows in the grey band mark censored medians and quartiles, and the counts give
 the seeds reaching mid. (d, h, l) Computational overhead: bench wall time per walker-step relative to ABF at the same
 N and cores; large dots mark the chosen N.*
 
-What the figure shows (B1 and B3 final, 32/32 seeds; alanine provisional, see "Data state" below):
+What the figure shows (all rows final: B1 and B3 32/32 seeds, B4 16/16; see "Data state" below):
 * **B1, fixed replica (N 2048, 16 cores per run).** Every selection method reaches mid 3.4–4.2 times sooner than ABF.
   * Median W_mid: ABF 28.9 s (IQR 27.7 to ∞; 20 of 32 seeds reach mid), Diffusion 7.04 s, Linear 8.57 s,
     FR 6.95 s, SMC-FR 7.46 s.
@@ -281,38 +283,68 @@ What the figure shows (B1 and B3 final, 32/32 seeds; alanine provisional, see "D
   * At N 1024 with 16 cores, the share of the bench window spent in KDE scoring and selection is 5.8–7.1 % for
     Diffusion, Linear and FR, and 1.5 % for SMC-FR.
   * Measured fixed-replica completion is 1.04–1.11 × ABF.
-* **B4 alanine φ (A100; provisional).** The 16-seed confirmation (gdev jobs 26483116–31) was still running when this
-  figure was made.
-  * Panels (i–k) show the seeds that had finished at 16:53 SGT: 3–4 of 16 per arm in the fixed view and 1–5 of 16
-    in the best allocation. These are a few unpaired seeds per arm, so the alanine W_ε medians in the figure and in
-    Table 4 are not findings.
-  * W* and Ī_F^wall need all 16 seeds and are pending. Every speed-up is "incomplete", because the layer computes
-    none with seeds missing.
-  * The bench (l) is complete: no arm differs from ABF by more than 3.1 % at any N.
+* **B4 alanine φ, fixed replica (N 2048 × 100 ps, A100; final, 16/16 seeds, gdev jobs 26483116–31).** Thresholds
+  loose / mid / strict = 1 / 0.5 / 0.35 kJ/mol.
+  * Loose: every arm reaches it at 76–86 s, and no selection method is faster than ABF (S_loose 1.003–1.008, every
+    CI contains 1). ABF-w10's longer ramp costs it time here: 85.9 s, S 1.136 [1.105, 1.162].
+  * Mid: ABF 229 s against 126–130 s for the four selection methods and 121 s for ABF-w10. S_mid: Diffusion
+    0.551 [0.528, 0.586], Linear 0.567 [0.536, 0.601], FR 0.561 [0.541, 0.586], SMC-FR 0.565 [0.538, 0.602];
+    ABF-w10 0.527 [0.504, 0.560].
+  * Strict: ABF 324 s (15 of 16 seeds reach it) against 185–195 s for the selection methods and 203 s for ABF-w10.
+    S_strict 0.573–0.602, every upper bound ≤ 0.623; ABF-w10 0.628 [0.492, 0.727].
+  * Force evaluations to mid: 1.2e8 for ABF against 6.1e7–6.6e7 for every other arm.
+  * Ī_F^wall(400 s): ABF 0.985 [0.967, 1.03] and ABF-w10 0.980 kJ/mol against 0.858–0.870 for the selection methods.
+    W* = 400 s is the floor of ABF's median completion (400.35 s), so 4–8 runs per arm end before W* and keep their
+    final error.
+  * Against ABF-w10 (Table 4c, secondary): the selection methods are faster at loose (S 0.883–0.888, CIs below 1),
+    slower at mid (1.046–1.075, CIs above 1) and not distinguishable at strict (0.911–0.958, CIs contain 1).
+* **B4, best allocation (A100, W_cap 480 s).** Chosen N: ABF 16, ABF-w10 128, Diffusion / Linear / FR / SMC-FR 1024.
+  * ABF at N 16 is slow and variable: median W_mid 188 s (IQR 153–358; 15 of 16 seeds) and W_strict 281 s (12 of 16).
+  * The selection methods reach mid at 113–122 s and strict at 167–182 s, all 16 seeds. S_mid 0.599–0.646 (CIs
+    0.32–0.34 to 0.73–0.80); S_strict 0.597–0.649, upper bounds 0.72–0.79, lower bounds not identifiable (ABF's
+    resampled median is censored in some resamples). S_loose 0.837–0.866, every CI contains 1.
+  * ABF-w10 at N 128: W_mid 98.7 s, the fastest; S_mid 0.525 [0.279, 0.653], S_strict 0.662 [n.i., 0.913].
+  * Force evaluations to mid: ABF 9.5e5, ABF-w10 3.9e6, selection 3.1e7–3.3e7. ABF needs 32–35 times fewer force
+    evaluations than the selection methods and is still slower in wall clock: at N 16 the A100 run is limited by the
+    host, at 206 µs per walker-step against 3.7 µs at N 1024.
+  * Ī_F^wall(400 s): ABF 0.826 [0.757, 0.926], ABF-w10 0.796, selection 0.795–0.825 kJ/mol.
+  * Against ABF-w10: loose 0.989–1.023 (CIs contain 1), mid 1.142–1.231 (CIs above 1: ABF-w10 is faster), strict
+    0.902 [0.640, 0.998] for Diffusion and 0.947–0.981 with CIs containing 1 for the others.
+* **B4 hardware and bench.** 192 of 192 runs, 0 flagged seeds, on 10 distinct A100-SXM4-40GB GPUs (9 hosts), each
+  run with 2 host cores of AMD EPYC 7713. The bench (l): no arm differs from ABF by more than 3.1 % at any N; fixed
+  completion 1.000–1.020 × ABF.
 
 **Data state and re-run.**
-* B1 and B3 are final. LTA's `confirm/summary.json` and `fixed/w_star.json` (fixed and confirm runs) were written
-  by job 26482414.
-* The B3 law check, job 26482415, was running at 16:53 SGT. A re-run picks up `lta/law/summary.json`.
-* When the alanine confirmation completes, `wc_alanine.py w-star` and `summarize-confirm` write
-  `alanine/confirm/{w_star,summary}.json`. After that, re-run on the login node (under a minute):
+* **All three systems are final.**
+  * B1 and B3: `confirm/summary.json` and `fixed/w_star.json` (fixed and confirm runs) from jobs 26480860 and
+    26482414. The B3 law check (job 26482415) is in `lta/law/summary.json`.
+  * B4: the confirmation (gdev jobs 26483116–31, 16:15–19:31 SGT, all exit 0) wrote 192 of 192 records. Then
+    `wc_alanine.py w-star` and `summarize-confirm` wrote `alanine/confirm/{w_star,summary}.json` (committed
+    88ad41cd; W* = 400 s, argmin ABF).
+* The final reduction and plots ran on the login node on 2026-12-13 at 21:38:57–21:39:37 SGT
+  (`analyze.py --wallclock --commit 29c8508e`, 40 s) and 21:39:42 SGT (`plot.py --only fig5,table4`, 14 s):
 
   ```
-  PYTHONPATH=src python -s scripts/paper_campaign/analyze.py --wallclock
-  python -s scripts/paper_campaign/plot.py --only fig5,table4
+  PYTHONPATH=src python -s scripts/paper_campaign/analyze.py --wallclock --data /scratch/users/nus/e1297740/ABF-Fisher-Rao --commit <sha>
+  PYTHONPATH=src python -s scripts/paper_campaign/plot.py --only fig5,table4
   ```
 
-  The reduction then takes the frozen summary instead of its own `write=False` call, and the provisional stamps
-  disappear by themselves.
-* **Not yet exercised:** the alanine-complete path. That means reading the frozen `w_star.json` and `summary.json`,
-  taking Ī_F^wall from `w_star.json`, and filling Table 4c with numbers.
-* A seed declared failed in `alanine/confirm/failures.json` would keep the provisional stamp, even though the layer
-  then computes speed-ups. None is declared.
+  It read the frozen summaries, not its own `write=False` call (`speedup_source` = `confirm/summary.json` for all
+  three systems), and took Ī_F^wall from `w_star.json`. The provisional stamps are gone and Table 4c has numbers.
+* Gateway's entry in `wallclock.json` is identical to the earlier run's. LTA's differs only in the law check, now
+  complete.
 
 **Law check (B1, `law/summary.json`; descriptive, counter noise against production noise, 64 + 64 seeds).**
 * ABF: consistent on Ī_F (ratio 0.974 [0.949, 1.012]) and on e_F(T).
 * FR: consistent on Ī_F (1.015 [0.972, 1.051]) but not on e_F(T), where the CI [0.908, 1.247] leaves the ±10 %
   margin. The point ratio is 1.035 and the KS statistic is 0.11, so this is a wide CI, not a shift.
+
+**Law check (B3, `lta/law/summary.json`, job 26482415; same rule, 64 + 64 seeds).**
+* ABF: consistent on Ī_F (1.035 [0.992, 1.073]); e_F(T) 1.014 [0.935, 1.102] is not shown, its CI just leaving the
+  margin.
+* FR: not consistent. Ī_F 0.898 [0.839, 0.982] and e_F(T) 0.770 [0.669, 0.903], KS 0.30 and 0.33. A post hoc,
+  not preregistered pooled comparison (`law_pooled_posthoc.py`) reads this as block-to-block spread rather than a
+  settled engine difference; see RESULTS 2.1 and LIMITATIONS.
 
 ## Figure 6: selection sensitivity (`fig6_sensitivity`)
 The source is `summaries/calibration.json`: the decision files of the calibration pilots, with 8 seeds per rung and

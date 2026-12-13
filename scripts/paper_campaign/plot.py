@@ -974,7 +974,8 @@ def _wc_thr(ax, S, show_text=True):
         ax.axhline(eps, color=INK2, lw=0.6 if n == "mid" else 0.45, ls=(0, (1, 1.5)), zorder=1)
         if show_text:
             ax.text(0.985 if right else 0.015, eps * 1.06, f"{n} {eps:g}", transform=ax.get_yaxis_transform(),
-                    ha="right" if right else "left", va="bottom", fontsize=5.3, color=INK2)
+                    ha="right" if right else "left", va="bottom", fontsize=5.3, color=INK2, zorder=6,
+                    bbox=dict(fc="white", ec="none", pad=0.3) if right else None)   # alanine: masks the W* line
 
 
 def _wc_tta(ax, S, arms):
@@ -1512,7 +1513,8 @@ def table4(d, out):
         + "; B3 ".join(f"{_g(_wv(W['systems'][s]['W_star']['W_star_s']))} s (argmin {W['systems'][s]['W_star']['argmin_arm']})"
                        if math.isfinite(_wv(W["systems"][s]["W_star"]["W_star_s"])) else "pending"
                        for s in ("gateway", "lta"))
-        + "; B4 " + (f"{_g(_wv(W['systems']['alanine_phi']['W_star']['W_star_s']))} s"
+        + "; B4 " + (f"{_g(_wv(W['systems']['alanine_phi']['W_star']['W_star_s']))} s "
+                     f"(argmin {W['systems']['alanine_phi']['W_star']['argmin_arm']})"
                      if math.isfinite(_wv(W["systems"]["alanine_phi"]["W_star"]["W_star_s"])) else
                      "pending (all 16 confirmation seeds needed)") + ".",
     ]

@@ -22,23 +22,22 @@
 |  |  | ABF-Linear | 256 | EPYC 7713, 16 cores | 32/32 | 60.4 [58.3, 62.6] | – | 0.188 | +12.9 % | 10.8 % | 1.9e7 | 0.134 [0.121, 0.147] |
 |  |  | ABF-FR | 128 | EPYC 7713, 16 cores | 32/32 | 68.5 [66.9, 70.2] | – | 0.214 | +13.0 % | 10.5 % | 1.5e7 | 0.11 [0.1, 0.117] |
 |  |  | ABF-SMC-FR | 128 | EPYC 7713, 16 cores | 32/32 | 61.9 [60.2, 63.8] | – | 0.195 | +2.6 % | 3.3 % | 2.2e7 | 0.117 [0.107, 0.138] |
-| B4 alanine dipeptide, $\xi=\phi$ | fixed replica | ABF | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 3/16 | 398 [397, 404] | 1.000 | 2.04 | +0.0 % | – | 1.2e8 | pending ($W^*$) |
-|  |  | ABF-w10 | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 398 [398, 404] | 1.002 | 2.06 | +1.0 % | – | 6e7 | pending ($W^*$) |
-|  |  | ABF-Diffusion | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 399 [398, 400] | 1.004 | 2.04 | -0.1 % | – | 6.5e7 | pending ($W^*$) |
-|  |  | ABF-Linear | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 403 [401, 408] | 1.015 | 2.05 | +0.6 % | – | 6.5e7 | pending ($W^*$) |
-|  |  | ABF-FR | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 399 [398, 403] | 1.004 | 2.03 | -0.4 % | – | 6.7e7 | pending ($W^*$) |
-|  |  | ABF-SMC-FR | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 404 [398, 412] | 1.016 | 2.05 | +0.3 % | – | 6.6e7 | pending ($W^*$) |
-|  | best allocation | ABF | 16 | A100-SXM4-40GB + 2 EPYC 7713 cores | 5/16 | 482 [482, 483] | – | 206 | +0.0 % | – | 6.4e5 | pending ($W^*$) |
-|  |  | ABF-w10 | 128 | A100-SXM4-40GB + 2 EPYC 7713 cores | 3/16 | 481 [481, 482] | – | 26 | -1.9 % | – | 3.5e6 | pending ($W^*$) |
-|  |  | ABF-Diffusion | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 4/16 | 483 [483, 483] | – | 3.72 | +0.7 % | – | 3.1e7 | pending ($W^*$) |
-|  |  | ABF-Linear | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 1/16 | 481 [481, 481] | – | 3.71 | +0.3 % | – | 3.3e7 | pending ($W^*$) |
-|  |  | ABF-FR | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 3/16 | 483 [482, 483] | – | 3.71 | +0.3 % | – | 3.3e7 | pending ($W^*$) |
-|  |  | ABF-SMC-FR | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 1/16 | 481 [481, 481] | – | 3.73 | +0.9 % | – | 3.3e7 | pending ($W^*$) |
+| B4 alanine dipeptide, $\xi=\phi$ | fixed replica | ABF | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 400 [398, 416] | 1.000 | 2.04 | +0.0 % | – | 1.2e8 | 0.985 [0.967, 1.03] (8 runs ended before $W^*$) |
+|  |  | ABF-w10 | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 408 [398, 416] | 1.020 | 2.06 | +1.0 % | – | 6.1e7 | 0.98 [0.956, 1.01] (7 runs ended before $W^*$) |
+|  |  | ABF-Diffusion | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 400 [399, 417] | 1.000 | 2.04 | -0.1 % | – | 6.3e7 | 0.858 [0.847, 0.875] (6 runs ended before $W^*$) |
+|  |  | ABF-Linear | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 404 [400, 417] | 1.010 | 2.05 | +0.6 % | – | 6.6e7 | 0.87 [0.851, 0.88] (4 runs ended before $W^*$) |
+|  |  | ABF-FR | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 404 [399, 417] | 1.008 | 2.03 | -0.4 % | – | 6.5e7 | 0.864 [0.855, 0.883] (5 runs ended before $W^*$) |
+|  |  | ABF-SMC-FR | 2048 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 405 [399, 418] | 1.011 | 2.05 | +0.3 % | – | 6.6e7 | 0.867 [0.854, 0.881] (5 runs ended before $W^*$) |
+|  | best allocation | ABF | 16 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 481 [481, 482] | – | 206 | +0.0 % | – | 9.5e5 | 0.826 [0.757, 0.926] |
+|  |  | ABF-w10 | 128 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 482 [481, 483] | – | 26 | -1.9 % | – | 3.9e6 | 0.796 [0.74, 0.864] |
+|  |  | ABF-Diffusion | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 482 [481, 483] | – | 3.72 | +0.7 % | – | 3.1e7 | 0.795 [0.776, 0.814] |
+|  |  | ABF-Linear | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 482 [480, 483] | – | 3.71 | +0.3 % | – | 3.3e7 | 0.808 [0.778, 0.84] |
+|  |  | ABF-FR | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 483 [482, 483] | – | 3.71 | +0.3 % | – | 3.3e7 | 0.814 [0.79, 0.833] |
+|  |  | ABF-SMC-FR | 1024 | A100-SXM4-40GB + 2 EPYC 7713 cores | 16/16 | 482 [481, 483] | – | 3.73 | +0.9 % | – | 3.3e7 | 0.825 [0.806, 0.837] |
 
 * Hardware (from the run records): B1, B3: one NSCC ASPIRE 2A CPU node, 2 × AMD EPYC 7713 64-Core Processor, each run pinned to whole 8-core CCDs, parallel (OpenMP, counter-noise) engine on every confirmation run (cores per run as listed; best allocation: the bench's fastest implementation and thread count at the chosen N); B4: NVIDIA A100-SXM4-40GB + 2 host cores of AMD EPYC 7713 (16-core PBS job) per run (NVIDIA A100-SXM4-40GB, torch 2.6.0+cu124, CUDA 12.4, driver 580.178.04, env deca26).
 * Fixed replica: $N_{fixed}$ walkers over the Experiment I horizon (B1 N 2048 × 1.6e6 steps, B3 N 1024 × 3e5 steps, B4 N 2048 × 100 ps); best allocation: each method at its pilot-chosen N (smallest pilot median $W_{mid}$) for B / N walker-steps or about 1.15 × $W_{cap}$, whichever is shorter, $W_\epsilon$ above $W_{cap}$ censored ($W_{cap}$ 60 s CPU, 480 s A100).  Completion wall: timed wall at the run's last save; ÷ ABF: ratio of median completion walls in the fixed view (same N and horizon).
 * Bench: median wall per walker-step of the method at the run's (N, cores) over 3 bench repeats (CPU) or 3 bench seeds (A100); overhead vs ABF: that ÷ ABF's at the same N and cores, minus 1; selection share: KDE scoring + selection time over the bench window's total (CPU timer split).  On the A100 the arms differ by at most 3.1 % at any bench N (3 seeds): no measurable overhead.
 * Force evals to mid: N × steps at the $W_{mid}$ save, median over seeds (∞: the median is censored).
-* $\bar I_F^{wall}(W^*)$ = $(1/W^*)\int_0^{W^*} e_F(w)\,dw$ ($e_{flat}$ before the first save), $W^*$ = floor(min over methods of the median fixed-replica completion wall): B1 29 s (argmin abf); B3 43 s (argmin abf); B4 pending (all 16 confirmation seeds needed).
-* B4 provisional: fixed 3–4/16, best 1–5/16 seeds: the confirmation was still running when this table was made (summary source: wc_alanine.summarize_confirm(write=False): confirm/summary.json not written yet).
+* $\bar I_F^{wall}(W^*)$ = $(1/W^*)\int_0^{W^*} e_F(w)\,dw$ ($e_{flat}$ before the first save), $W^*$ = floor(min over methods of the median fixed-replica completion wall): B1 29 s (argmin abf); B3 43 s (argmin abf); B4 400 s (argmin abf).
 * A run that ended before $W^*$ holds its final error up to $W^*$ (expB_common.ibar_wall).
