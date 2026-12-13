@@ -378,7 +378,9 @@ exceeded in production) are reported next to the result they qualify.
   checked against frozen.json (knobs, ABF-w10 warm-up, RNG bases of §4, shared seed list per batch).
 * Experiment II (Phase 5) configurations, `configs/paper_campaign/wallclock_{cpu,alanine}.json`: frozen by the Phase 5
   freeze commit (2026-12-13 13:48 SGT), which also makes §6.1–§6.5 and §8 items 1–2 binding. Only smokes ran before
-  it (CPU 26478847, alanine 26479616). Its hash and the configurations' sha256 are recorded in the commit after it.
+  it (CPU 26478847, alanine 26479616). Phase 5 freeze commit **e641434b46494b7b97f2091252a8e67285be4bac**; sha256 `wallclock_cpu.json`
+  136686e2e888d5f596746a4aa525a75f72c9affc236e80e7e767c169540c4a18, `wallclock_alanine.json`
+  81585b9e28378db62ff0eaa254694865f44804dd0a3fd6db2450765c4cc29eea.
 * analysis code: `scripts/paper_campaign/` at the freeze commit; the §5 statistics are `scripts/paper_campaign/stats.py`
   (tests `tests/test_paper_campaign_stats.py`)
 * calibration decisions: `results/paper_campaign/calibration/*/decision.json` (sha256 recorded at freeze)
