@@ -146,7 +146,15 @@ None yet.
 
 ## 9. Freeze record
 
-* freeze commit: (pending)
+* freeze commit: **2cbc77e7e6d08c2d9f8082bc4dff6e2eade01d61** (2026-12-13 11:20 SGT), adding
+  `results/paper_campaign/calibration/frozen.json` (sha256 f4d659f252d37436f8818708da03745892218b8a5517c7b930c9f55007b8c447)
+  and the §3 table. Every tuned method of all six benchmarks was final with a frozen rung (safe, active).
+* production job files, generated from frozen.json after the freeze commit and before any production run:
+  `configs/paper_campaign/jobs_prod.json` (688 CPU runs, `make_jobs.py prod`) and
+  `configs/paper_campaign/alanine_prod_{1d,2d}.yaml` (48 stages, `make_alanine.py prod`); every alanine stage was
+  checked against frozen.json (knobs, ABF-w10 warm-up, RNG bases of §4, shared seed list per batch).
+* Experiment II (Phase 5) configurations, `configs/paper_campaign/wallclock_{cpu,alanine}.json`, are still DRAFT;
+  they are frozen in their own commit, recorded here, before any Phase 5 timed run.
 * analysis code: `scripts/paper_campaign/` at the freeze commit; the §5 statistics are `scripts/paper_campaign/stats.py`
   (tests `tests/test_paper_campaign_stats.py`)
 * calibration decisions: `results/paper_campaign/calibration/*/decision.json` (sha256 recorded at freeze)
