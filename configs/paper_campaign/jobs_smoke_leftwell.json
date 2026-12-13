@@ -1,0 +1,30 @@
+{
+ "stage": "smoke_leftwell",
+ "generator": "by hand 2026-12-13 (gate of prod_cpu.sh: the B2 left-well path never ran before production)",
+ "jobs": [
+  {
+   "bench": "b2",
+   "method": "abf",
+   "seed": 9715000,
+   "mult": 1.0,
+   "sigma": 0.1,
+   "stage": "smoke_leftwell",
+   "cfg_overrides": {
+    "init": "left_well"
+   },
+   "out": "results/paper_campaign/smoke/b2_leftwell/abf/s9715000.npz"
+  },
+  {
+   "bench": "b2",
+   "method": "fr",
+   "seed": 9715000,
+   "mult": 0.125,
+   "sigma": 0.88,
+   "stage": "smoke_leftwell",
+   "cfg_overrides": {
+    "init": "left_well"
+   },
+   "out": "results/paper_campaign/smoke/b2_leftwell/fr_m0.125_s0.88/s9715000.npz"
+  }
+ ]
+}

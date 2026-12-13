@@ -9,6 +9,10 @@
 set -u
 cd "$LB_ROOT"
 export NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1
+# gate: the B2 left-well start (cfg_overrides init=left_well) had no smoke run; two smoke-seed runs first
+python scripts/paper_campaign/run_cpu.py configs/paper_campaign/jobs_smoke_leftwell.json --procs 2 \
+    --ledger results/paper_campaign/smoke/ledger_leftwell.jsonl || { echo "LEFTWELL_SMOKE FAILED: no production run started"; exit 2; }
+echo "LEFTWELL_SMOKE PASSED"
 for pass in 1 2; do
   echo "=== pass $pass $(date -u +%FT%TZ)"
   if python scripts/paper_campaign/run_cpu.py configs/paper_campaign/jobs_prod.json --procs "${NPROCS:-128}"; then
