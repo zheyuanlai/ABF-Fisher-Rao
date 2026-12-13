@@ -1,6 +1,6 @@
 # Table 3b. Experiment I: direct contrasts and SMC-FR vs FR equivalence
 
-| benchmark | contrast | median G [95 % CI] | wins | p (Holm) | verdict | SMC-FR vs FR: Ī_F median D [CI], ±10 % | e_F(T) median D [CI], ±25 % |
+| benchmark | contrast | median G [95 % CI] | wins | p (Holm) | verdict | SMC-FR vs FR: $\bar I_F$ median D [CI], ±10 % | $e_F(T)$ median D [CI], ±25 % |
 |---|---|---|---|---|---|---|---|
 | B1 entropic gateway | ABF-FR vs ABF-Diffusion | +0.029 [-0.036, +0.057] | 13/32 | 1 | unresolved |  |  |
 | B1 entropic gateway | ABF-FR vs ABF-Linear | +0.092 [-0.027, +0.117] | 12/32 | 1 | unresolved |  |  |

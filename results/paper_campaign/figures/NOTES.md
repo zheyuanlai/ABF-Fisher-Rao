@@ -105,7 +105,8 @@ Representative seeds:
 | B6 | 9932022 | 9932030 | 9932013 | 9932021 | 9932024 |
 
 What the panels show:
-* **B1 at t = 2.** The ABF estimate is flat for x > 1, because the right well has not been visited yet.
+* **B1 at t = 2.** Only the SMC-FR representative seed has covered the outer right well (x > 1) yet. The ABF,
+  Diffusion, Linear and FR estimates are flat there: empty bins carry zero mean force.
 * **B3.** ABF's error is a ±0.6 kJ/mol step across the window at t = 12, and ±0.17 at t = 60. Every selection arm
   stays within about ±0.07 at t = 60.
 * **B5.** The ψ estimate overestimates F by up to about 17 kJ/mol around ψ ≈ −80°, both at 10 ps and at 100 ps, for
@@ -208,6 +209,8 @@ What the figure shows:
   * B4 ratios range from 0.85 to 1.5; the large values come from the largest Linear and FR doses.
 
 ## Tables (`results/paper_campaign/tables/`, Markdown + LaTeX booktabs)
+The LaTeX needs `booktabs` and `graphicx`. It was not compiled, because no TeX installation is available on NSCC.
+Table 1 is transposed, with settings as rows and benchmarks as columns. The long columns use `p{}`.
 * **Table 1** (`table1_settings`) is generated from `configs/paper_campaign/benchmarks.json`. The descriptive physics
   strings were checked against the engine docstrings: `gateway_ladder_numba`, `threewell_numba`,
   `lta_ladder_numba` and `alanine/dynamics.py`.
@@ -239,8 +242,9 @@ Every other (benchmark, method) pair has median ESS ≥ 0.22 and no violations. 
 
 ## Not made here
 * **Figure 5 and Table 4 (Experiment II, wall clock)** belong to another task. `plot.py fig5_stub` only lists the
-  `wallclock/**/summary.json` files it finds, excluding smoke runs. On 2026-12-13 it found `cpu/gateway/bench`,
-  `cpu/gateway/confirm`, `cpu/lta/bench` and `alanine/bench`.
+  `wallclock/**/summary.json` files it finds (`json.load`, keyed by path relative to `results/paper_campaign`,
+  excluding smoke runs) and returns them. On 2026-12-13 it read `cpu/gateway/bench`, `cpu/gateway/confirm`,
+  `cpu/lta/bench` and `alanine/bench`.
 * **Not available:**
   * a per-channel transition-matrix figure for B2 (`trans_matrix` is unusable, see above);
   * genealogy trees (no per-walker ancestry is stored in the summaries).

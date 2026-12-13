@@ -1,6 +1,6 @@
 # Table 3. Experiment I: main convergence results
 
-| benchmark | method | n | Ī_F median [IQR] | Ī_F / Ī_F(ABF): median [95 % CI] | wins | p (Holm) | verdict | e_F(T) median [IQR] | Ī_F^u / Ī_F^u(ABF) [95 % CI] | R | ESS min / max family |
+| benchmark | method | n | $\bar I_F$ median [IQR] | $\bar I_F/\bar I_F$(ABF): median [95 % CI] | wins | p (Holm) | verdict | $e_F(T)$ median [IQR] | $\bar I_F^u/\bar I_F^u$(ABF) [95 % CI] | R | ESS min / max family |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | B1 entropic gateway (reduced) | ABF | 32 | 0.0219 [0.0208, 0.0234] | 1 | – | – | reference | 0.00558 [0.00514, 0.00586] |  | – | – |
 | B1 entropic gateway (reduced) | ABF-Diffusion | 32 | 0.0143 [0.0134, 0.016] | 0.634 [0.614, 0.690] | 31/32 | 1.7e-08 | better | 0.00175 [0.0013, 0.00213] |  | 1.97 | 0.163 / 0.021 (8/32 seeds ESS < 0.15) |
@@ -36,8 +36,8 @@
 | B6 alanine dipeptide, $\xi=(\phi,\psi)$ (kJ/mol) | ABF-FR | 32 | 0.962 [0.951, 0.971] | 0.999 [0.997, 1.006] | 18/32 | 1 | unresolved | 0.546 [0.54, 0.549] | 0.999 [0.992, 1.014] | 0.0884 | 0.968 / 0.001 |
 | B6 alanine dipeptide, $\xi=(\phi,\psi)$ (kJ/mol) | ABF-SMC-FR | 32 | 0.962 [0.95, 0.97] | 1.001 [0.990, 1.009] | 16/32 | 1 | unresolved | 0.544 [0.54, 0.547] | 1.010 [1.004, 1.016] | 0.364 | 0.912 / 0.002 |
 
-* Ī_F: time-averaged free-energy error over the primary window (Table 1); e_F(T): final error.  Medians and IQRs over the 32 paired production seeds (analyze.py; identical to collect.py's arm quartiles).
+* $\bar I_F$: time-averaged free-energy error over the primary window (Table 1); $e_F(T)$: final error.  Medians and IQRs over the 32 paired production seeds (analyze.py; identical to collect.py's arm quartiles).
 * Ratio, 95 % CI (paired bootstrap of the median G, 10 000 resamples), wins (seeds with G < 0), Holm-adjusted two-sided Wilcoxon p (family of 24) and verdict: copied from results/paper_campaign/analysis/prod/table1.json (PREREGISTRATION §5), ratio = 1 + median G.  ABF-w10 vs ABF: secondary, descriptive (no test).
-* Ī_F^u: the alanine uniform-weight Ī_F (co-reported; secondary, descriptive).
+* $\bar I_F^u$: the alanine uniform-weight $\bar I_F$ (co-reported; secondary, descriptive).
 * R: median realised turnover (replacements / N, final save); ESS min / max family: medians of the minimum windowed ancestor ESS/N and maximum windowed family share (safety thresholds 0.15 / 0.10).
 * Production safety (PREREGISTRATION §7, reported next to the result): B1 ABF-Diffusion: 8/32 seeds with min windowed ESS/N < 0.15, 0 with max family share > 0.10 (median ESS 0.163); B1 ABF-FR: 1/32 seeds with min windowed ESS/N < 0.15, 0 with max family share > 0.10 (median ESS 0.266); B1 ABF-SMC-FR: 32/32 seeds with min windowed ESS/N < 0.15, 3 with max family share > 0.10 (median ESS 0.052); B3 ABF-SMC-FR: 15/32 seeds with min windowed ESS/N < 0.15, 0 with max family share > 0.10 (median ESS 0.151).

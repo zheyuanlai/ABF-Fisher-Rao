@@ -28,6 +28,6 @@
 | B6 alanine dipeptide, $\xi=(\phi,\psi)$ | ABF-SMC-FR | – | – | γ 0.0248 (= ABF-FR) | – | none | none | 0.5 ps | t ≥ 0, no ramp; 12 × 12 cells, systematic resampling | – | – | – | – |
 
 * Source: results/paper_campaign/calibration/frozen.json (freeze commit 2cbc77e7) and the decision files; κ/κ₀ is the dose on the common first-mode axis (plan §4.1; κ₀ = the accepted FR rate at σ₀), κ = γ m(σ) (FR, Linear) or γ a λ₁ m(σ) (Diffusion), m(σ) = exp(−λ₁σ²/2).
-* ABF-SMC-FR is not tuned: it runs at the frozen nominal FR rate γ_FR with fixed cells and no KDE, clip or cap.
-* Pilot columns: medians over 8 pilot seeds of Ī_F(rung)/Ī_F(ABF), turnover R = replacements / N, the minimum windowed ancestor ESS/N and the maximum windowed family share (safety: ESS ≥ 0.15, family ≤ 0.10).
+* ABF-SMC-FR is not tuned: it runs at the frozen nominal FR rate $\gamma_{\rm FR}$ with fixed cells and no KDE, clip or cap.
+* Pilot columns: medians over 8 pilot seeds of $\bar I_F$(rung) / $\bar I_F$(ABF), turnover R = replacements / N, the minimum windowed ancestor ESS/N and the maximum windowed family share (safety: ESS ≥ 0.15, family ≤ 0.10).
 * KDE: image kernel (exact heat kernel) on every benchmark; scores centred as in plan §1 (gateway and B2 FR/Linear KL-centred, not recentred).

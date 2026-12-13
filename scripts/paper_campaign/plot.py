@@ -19,6 +19,7 @@ import glob
 import json
 import math
 import os
+import re
 import sys
 
 import numpy as np
@@ -263,7 +264,7 @@ def fig1(d, out):
     top.tick_params(length=0, pad=1)
     top.spines["top"].set_visible(False)
     ax.grid(False)
-    ax.legend(loc="center", bbox_to_anchor=(0.77, 0.72), fontsize=5.5, handletextpad=0.1, borderpad=0.1,
+    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=5.5, handletextpad=0.1, borderpad=0.1,
               markerscale=1.2, labelspacing=0.2)
     _letter(ax, k, y=1.09); k += 1
     # (d) alanine dipeptide schematic: backbone and the two torsions
@@ -320,7 +321,10 @@ def fig1(d, out):
     ax.contour(gr, gr, np.minimum(F2, 40).T, levels=lv, colors="white", linewidths=0.25)
     for nm, (p, s) in d.mech["alanine"]["basins"].items():
         ax.plot(p, s, "o", ms=3, color="white", mec=INK, mew=0.5)
-        ax.text(p + 8, s + (8 if s < 120 else -30), nm, fontsize=6, color="white")
+        if s > 120:
+            ax.text(p + 12, s - 6, nm, fontsize=6, color="white", va="center")
+        else:
+            ax.text(p + 8, s + 8, nm, fontsize=6, color="white")
     ax.set_xlabel(r"$\phi$ (deg)")
     ax.set_ylabel(r"$\psi$ (deg)")
     ax.set_xticks([-180, -90, 0, 90, 180])
@@ -664,8 +668,8 @@ def _strip(ax, d, b, keys, arms, ylog=True):
 
 def fig4(d, out):
     M = d.mech
-    fig, axes = plt.subplots(2, 4, figsize=(7.4, 4.5), gridspec_kw=dict(hspace=0.62, wspace=0.5))
-    fig.subplots_adjust(top=0.86)
+    fig, axes = plt.subplots(2, 4, figsize=(7.4, 4.6), gridspec_kw=dict(hspace=0.62, wspace=0.5))
+    fig.subplots_adjust(top=0.85)
     k = 0
     # (a) B1: right-well population relative to its uniform-marginal target
     ax = axes[0, 0]
@@ -790,9 +794,9 @@ def fig4(d, out):
               loc="upper right", handlelength=2.2, borderaxespad=0.1)
     ax.text(97, 0.2, "ABF and ABF-FR only", fontsize=5.5, color=INK2, ha="right", va="bottom")
     _letter(ax, k); k += 1
-    fig.legend(handles=_legend_handles(ORDER), loc="upper center", ncol=6, bbox_to_anchor=(0.5, 0.985),
+    fig.legend(handles=_legend_handles(ORDER), loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.0),
                handlelength=2.2, columnspacing=1.2)
-    fig.text(0.5, 0.928, "seed medians and interquartile bands over 32 paired seeds; dotted: reference or target values; "
+    fig.text(0.5, 0.925, "seed medians and interquartile bands over 32 paired seeds; dotted: reference or target values; "
              "(b) one dot per seed, bar = median", ha="center", fontsize=6.2, color=INK2)
     _save(fig, out, "fig4_mechanism")
 
@@ -800,7 +804,7 @@ def fig4(d, out):
 # ---------------------------------------------------------------------------------------- Figure 6 sensitivity
 def fig6(d, out):
     blocks = BLOCKS
-    fig, axes = plt.subplots(4, 6, figsize=(7.6, 7.2), gridspec_kw=dict(hspace=0.5, wspace=0.4))
+    fig, axes = plt.subplots(4, 6, figsize=(7.8, 7.2), gridspec_kw=dict(hspace=0.5, wspace=0.52))
     fig.subplots_adjust(top=0.85)
     k = 0
     for j, b in enumerate(blocks):
@@ -895,30 +899,39 @@ def _rung_marker(ax, r, y, colr, x=None):
 
 
 def _cal_axes(ax, j, ylabel):
+    from matplotlib.ticker import MaxNLocator
     if j == 0:
         ax.set_ylabel(ylabel)
     ax.tick_params(axis="x", labelsize=5.5)
+    if ax.get_yscale() == "linear":
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
 
 
 # ---------------------------------------------------------------------------- Figure 5 (Experiment II, stub)
 def fig5_stub(d, out, data_root=None):
-    """Experiment II (wall clock) is not part of this deliverable.  This stub lists the wall-clock summaries that
-    exist (results/paper_campaign/wallclock/<system>/<stage>/summary.json) so that the Experiment II figure can be
-    added here; it draws nothing."""
-    roots = [ROOT] + ([data_root] if data_root else [])
-    found = []
-    for r in roots:
-        found += sorted(glob.glob(os.path.join(r, "results", "paper_campaign", "wallclock", "*", "*", "summary.json")))
-        found += sorted(glob.glob(os.path.join(r, "results", "paper_campaign", "wallclock", "*", "*", "*", "summary.json")))
-    found = [f for f in found if "smoke" not in f]
-    print(f"fig5 (Experiment II): not drawn here; {len(found)} wall-clock summary.json found")
-    for f in found:
-        print("   ", os.path.relpath(f, data_root or ROOT))
+    """Experiment II (wall clock) is not part of this deliverable.  This stub reads the wall-clock summaries that exist
+    (results/paper_campaign/wallclock/<system>/<stage>/summary.json, smoke runs excluded; the data root wins over this
+    tree's tracked copy of the same relative path) and returns them as {relative path: dict}, so that the Experiment II
+    figure can be added here; it draws nothing."""
+    found = {}
+    for r in [ROOT] + ([data_root] if data_root else []):
+        base = os.path.join(r, "results", "paper_campaign", "wallclock")
+        for f in sorted(glob.glob(os.path.join(base, "**", "summary.json"), recursive=True)):
+            rel = os.path.relpath(f, os.path.join(r, "results", "paper_campaign"))
+            if "smoke" in rel:
+                continue
+            try:
+                found[rel] = json.load(open(f))
+            except (OSError, ValueError) as e:
+                print(f"    {rel}: unreadable ({e})")
+    print(f"fig5 (Experiment II): not drawn here; {len(found)} wall-clock summary.json read")
+    for rel in sorted(found):
+        print("   ", rel)
     return found
 
 
 # --------------------------------------------------------------------------------------------------------- tables
-def _write_table(out, name, title, header, rows, notes, tex_cols=None, tex_size="\\footnotesize"):
+def _write_table(out, name, title, header, rows, notes, tex_cols=None, tex_size="\\footnotesize", group_rules=True):
     """Markdown and LaTeX (booktabs) versions of one table.  Cells may contain $...$ math; the Markdown keeps it."""
     os.makedirs(out, exist_ok=True)
     md = [f"# {title}", "", "| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
@@ -928,11 +941,12 @@ def _write_table(out, name, title, header, rows, notes, tex_cols=None, tex_size=
         f.write("\n".join(md) + "\n")
     cols = tex_cols or ("l" * len(header))
     tex = ["% generated by scripts/paper_campaign/plot.py; do not edit", "\\begin{table*}[t]", "\\centering",
-           tex_size, f"\\caption{{{_tex(title)}}}", f"\\label{{tab:{name}}}", "\\resizebox{\\textwidth}{!}{%",
+           tex_size, f"\\caption{{{_tex(re.sub(r'^Table [0-9a-z]+[.] *', '', title))}}}", f"\\label{{tab:{name}}}",
+           "\\resizebox{\\textwidth}{!}{%",
            f"\\begin{{tabular}}{{{cols}}}", "\\toprule", " & ".join(_tex(h) for h in header) + " \\\\", "\\midrule"]
     prev = None
     for r in rows:
-        if prev is not None and r[0] and r[0] != prev:
+        if group_rules and prev is not None and r[0] and r[0] != prev:
             tex.append("\\midrule")
         tex.append(" & ".join(_tex(c) for c in r) + " \\\\")
         if r[0]:
@@ -988,22 +1002,22 @@ def table1(d, out):
          f"budget grid (200 uniform + 24 log) ∪ t ∈ {{{', '.join(f'{v:g}' for v in g['save']['physical_checkpoints_t'])}}}",
          f"histogram, {ge['nb']} bins, min count {ge['min_count']:g}",
          f"every {ge['fr_interval_t']:g} t.u. from t = 0, rate $\\gamma(1-e^{{-t/{ge['ramp_t']:g}}})$",
-         "analytic", f"e_F RMS on [−1.5, 1.5]; Ī_F over [{g['primary_window'][0]:g}, {g['primary_window'][1]:g}]"],
+         "analytic", f"$e_F$ RMS on [−1.5, 1.5]; $\\bar I_F$ over [{g['primary_window'][0]:g}, {g['primary_window'][1]:g}]"],
         ["B2", "three-well bi-channel, ξ = x ∈ [−3, 3] (box [−3, 3] × [−2.5, 3.5], reflecting)",
          f"MSVE three-hole potential, β = {be['beta']:g}", f"overdamped Euler–Maruyama, h = {be['h']:g}",
          f"{b2['N']}", f"T = {b2['T']:g} ({int(round(b2['T'] / be['h'])):,} steps)",
          f"every {be['save_dt']:g} t.u.", f"histogram, {be['nb']} bins, min count {be['min_count']:g}, no ramp",
          f"every {be['fr_interval_t']:g} t.u. from t = 0, ramp τ = {be['ramp_t']:g}",
-         "y quadrature", f"centred e_F RMS on [−2.5, 2.5]; Ī_F over [{b2['primary_window'][0]:g}, {b2['primary_window'][1]:g}]; "
+         "y quadrature", f"centred $e_F$ RMS on [−2.5, 2.5]; $\\bar I_F$ over [{b2['primary_window'][0]:g}, {b2['primary_window'][1]:g}]; "
          f"start '{be['init']}' (secondary block: left well, 16 seeds)"],
-        ["B3", "ethane in all-silica LTA at 150 K, ξ = 2π x_COM / a (circle)",
+        ["B3", "ethane in all-silica LTA at 150 K, $\\xi = 2\\pi x_{\\rm COM}/a$ (circle)",
          "ethane as two beads (harmonic bond k 400, r₀ 1.54 Å); 384 rigid framework O, bead–O shifted LJ "
-         "(ε/k_B 93 K, σ 3.48 Å, r_c 10 Å); a = 11.919 Å",
+         "($\\epsilon/k_B$ 93 K, σ 3.48 Å, $r_c$ 10 Å); a = 11.919 Å",
          f"overdamped Euler–Maruyama, h = {h_lt:g}", f"{lt['N']}",
          f"{lt['n_steps']:,} steps (t = {lt['n_steps'] * h_lt:g})", "budget grid (200 uniform + 24 log) ∪ {step 20 000}",
          f"histogram, {le['n_grid']} bins, warm-up and burn-in {le['warmup_steps']:,} steps, force clip {le['abf_force_clip']:g}",
          f"every {le['fr_every']} steps from step {le['fr_start_steps']:,} to the end (secondary block: R2 online stop)",
-         "exact Monte Carlo", f"e_F RMS over {le['n_grid']} bins (kJ/mol); Ī_F over steps "
+         "exact Monte Carlo", f"$e_F$ RMS over {le['n_grid']} bins (kJ/mol); $\\bar I_F$ over steps "
          f"[{lt['primary_window_steps'][0]:,}, {lt['primary_window_steps'][1]:,}]"],
     ]
     for tag, cv, base in (("B4", "φ", a1), ("B5", "ψ", a1), ("B6", "(φ, ψ)", a2)):
@@ -1012,19 +1026,22 @@ def table1(d, out):
                      f"Langevin BAOAB, Δt = {base['dt'] * 1000:g} fs, friction {base['gamma']:g} ps⁻¹",
                      f"{base['n_replicas']}", f"{base['n_steps'] * base['dt']:g} ps", f"every {base['save_every'] * base['dt']:g} ps",
                      f"adaptive histogram, {base['n_grid']}" + (" × " + str(base['n_grid']) if tag == "B6" else "")
-                     + f" bins, {base['abf_hist_levels']} levels, c_min {base['abf_min_count']:g}, ramp "
+                     + f" bins, {base['abf_hist_levels']} levels, $c_{{\\min}}$ {base['abf_min_count']:g}, ramp "
                      f"{base['abf_warmup_steps'] * base['dt']:g} ps (ABF-w10: {al['strong_abf']['abf_warmup_steps'] * base['dt']:g} ps)"
                      + (", Poisson projection" if tag == "B6" else ", periodic projection"),
                      f"every {base['fr_every'] * base['dt']:g} ps from t = 0, no rate ramp",
                      "MBAR (2-D)" + (" marginal" if tag != "B6" else ", 8 kT mask"),
-                     f"aligned L2 e_F (kJ/mol), equilibrium weight (uniform co-reported); Ī_F over "
+                     f"aligned L2 $e_F$ (kJ/mol), equilibrium weight (uniform co-reported); $\\bar I_F$ over "
                      f"[{al['primary_window_ps'][0]:g}, {al['primary_window_ps'][1]:g}] ps"])
     notes = ["Source: configs/paper_campaign/benchmarks.json (validated settings, copied from the cited frozen configs); "
              "32 paired production seeds per benchmark (PREREGISTRATION §4).",
-             "Mean-force references: B1 analytic F′; B2 y quadrature; B3 exact-MC γ_ref; B4–B6 campaign frozen-bias runs "
+             "Mean-force references: B1 analytic F′; B2 y quadrature; B3 exact-MC $\\gamma_{\\rm ref}$; B4–B6 campaign frozen-bias runs "
              "(results/paper_campaign/alanine/reference/mean_force_ref.npz, window [10, 100] ps).",
              "Reduced units for B1 and B2 (energy, time); B3 time in the engine's reduced unit (h = 2e-4 per step)."]
-    _write_table(out, "table1_settings", "Table 1. Benchmarks: physical and numerical settings", header, rows, notes)
+    cols = [r[0] for r in rows]
+    trows = [[header[i]] + [r[i] for r in rows] for i in range(1, len(header))]
+    _write_table(out, "table1_settings", "Table 1. Benchmarks: physical and numerical settings", [""] + cols, trows,
+                 notes, tex_cols="p{2.0cm}" + "p{2.6cm}" * len(cols), group_rules=False)
 
 
 def table2(d, out):
@@ -1069,12 +1086,13 @@ def table2(d, out):
     notes = ["Source: results/paper_campaign/calibration/frozen.json (freeze commit 2cbc77e7) and the decision files; "
              "κ/κ₀ is the dose on the common first-mode axis (plan §4.1; κ₀ = the accepted FR rate at σ₀), "
              "κ = γ m(σ) (FR, Linear) or γ a λ₁ m(σ) (Diffusion), m(σ) = exp(−λ₁σ²/2).",
-             "ABF-SMC-FR is not tuned: it runs at the frozen nominal FR rate γ_FR with fixed cells and no KDE, clip or cap.",
-             "Pilot columns: medians over 8 pilot seeds of Ī_F(rung)/Ī_F(ABF), turnover R = replacements / N, the minimum "
+             "ABF-SMC-FR is not tuned: it runs at the frozen nominal FR rate $\\gamma_{\\rm FR}$ with fixed cells and no KDE, clip or cap.",
+             "Pilot columns: medians over 8 pilot seeds of $\\bar I_F$(rung) / $\\bar I_F$(ABF), turnover R = replacements / N, the minimum "
              "windowed ancestor ESS/N and the maximum windowed family share (safety: ESS ≥ 0.15, family ≤ 0.10).",
              "KDE: image kernel (exact heat kernel) on every benchmark; scores centred as in plan §1 (gateway and B2 "
              "FR/Linear KL-centred, not recentred)."]
-    _write_table(out, "table2_hyperparameters", "Table 2. Frozen selection hyperparameters", header, rows, notes)
+    _write_table(out, "table2_hyperparameters", "Table 2. Frozen selection hyperparameters", header, rows, notes,
+                 tex_cols="p{2.2cm}lrrp{2.4cm}rrrlp{2.6cm}rrrr")
 
 
 def _knob(k):
@@ -1089,8 +1107,8 @@ def table3(d, out):
     sec = {(r["block"], r["method"], r["ref"]): r for r in T["secondary"]}
     unit = {"gateway": "reduced", "b2": "reduced", "lta": "kJ/mol", "alanine_phi": "kJ/mol", "alanine_psi": "kJ/mol",
             "alanine_2d": "kJ/mol"}
-    header = ["benchmark", "method", "n", "Ī_F median [IQR]", "Ī_F / Ī_F(ABF): median [95 % CI]", "wins",
-              "p (Holm)", "verdict", "e_F(T) median [IQR]", "Ī_F^u / Ī_F^u(ABF) [95 % CI]", "R", "ESS min / max family"]
+    header = ["benchmark", "method", "n", "$\\bar I_F$ median [IQR]", "$\\bar I_F/\\bar I_F$(ABF): median [95 % CI]", "wins",
+              "p (Holm)", "verdict", "$e_F(T)$ median [IQR]", "$\\bar I_F^u/\\bar I_F^u$(ABF) [95 % CI]", "R", "ESS min / max family"]
     rows = []
     flags = []
     for b in BLOCKS:
@@ -1133,20 +1151,21 @@ def table3(d, out):
                          f"{_g(q[1])} [{_g(q[0])}, {_g(q[2])}]", rel, wins, p, v,
                          f"{_g(qe[1])} [{_g(qe[0])}, {_g(qe[2])}]", u, "–" if m in ("abf", "abf_w10") else _g(np.median(R), 3),
                          safety])
-    notes = ["Ī_F: time-averaged free-energy error over the primary window (Table 1); e_F(T): final error.  Medians and "
+    notes = ["$\\bar I_F$: time-averaged free-energy error over the primary window (Table 1); $e_F(T)$: final error.  Medians and "
              "IQRs over the 32 paired production seeds (analyze.py; identical to collect.py's arm quartiles).",
              "Ratio, 95 % CI (paired bootstrap of the median G, 10 000 resamples), wins (seeds with G < 0), Holm-adjusted "
              "two-sided Wilcoxon p (family of 24) and verdict: copied from results/paper_campaign/analysis/prod/table1.json "
              "(PREREGISTRATION §5), ratio = 1 + median G.  ABF-w10 vs ABF: secondary, descriptive (no test).",
-             "Ī_F^u: the alanine uniform-weight Ī_F (co-reported; secondary, descriptive).",
+             "$\\bar I_F^u$: the alanine uniform-weight $\\bar I_F$ (co-reported; secondary, descriptive).",
              "R: median realised turnover (replacements / N, final save); ESS min / max family: medians of the minimum "
              "windowed ancestor ESS/N and maximum windowed family share (safety thresholds 0.15 / 0.10)."]
     if flags:
         notes.append("Production safety (PREREGISTRATION §7, reported next to the result): " + "; ".join(flags) + ".")
-    _write_table(out, "table3_results", "Table 3. Experiment I: main convergence results", header, rows, notes)
+    _write_table(out, "table3_results", "Table 3. Experiment I: main convergence results", header, rows, notes,
+                 tex_cols="p{2.4cm}lrllrrllllrp{3.0cm}")
     # Table 3b: the direct contrasts (family 2) and the SMC-FR vs FR equivalence, from table1.json
     header = ["benchmark", "contrast", "median G [95 % CI]", "wins", "p (Holm)", "verdict",
-              "SMC-FR vs FR: Ī_F median D [CI], ±10 %", "e_F(T) median D [CI], ±25 %"]
+              "SMC-FR vs FR: $\\bar I_F$ median D [CI], ±10 %", "$e_F(T)$ median D [CI], ±25 %"]
     eqv = {r["benchmark"]: r for r in T["equivalence"]}
     rows = []
     for b in BLOCKS:
@@ -1164,7 +1183,7 @@ def table3(d, out):
              "SMC-FR vs FR with the predeclared margins (95 % CI of median D inside the margin).  All numbers from "
              "results/paper_campaign/analysis/prod/table1.json."]
     _write_table(out, "table3b_contrasts", "Table 3b. Experiment I: direct contrasts and SMC-FR vs FR equivalence",
-                 header, rows, notes)
+                 header, rows, notes, tex_cols="p{2.4cm}llrrlp{3.4cm}p{3.4cm}")
 
 
 # ----------------------------------------------------------------------------------------------------------- main

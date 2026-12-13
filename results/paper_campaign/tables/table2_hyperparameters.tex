@@ -2,10 +2,10 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Table 2. Frozen selection hyperparameters}
+\caption{Frozen selection hyperparameters}
 \label{tab:table2_hyperparameters}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{llllllllllllll}
+\begin{tabular}{p{2.2cm}lrrp{2.4cm}rrrlp{2.6cm}rrrr}
 \toprule
 benchmark & method & $\kappa$/$\kappa$$_0$ & $\sigma$ & engine knobs & $\kappa$ (first-mode rate) & clip & cap / opportunity & interval & schedule & pilot median ratio & pilot R & pilot ESS min & pilot max family \\
 \midrule
@@ -42,7 +42,7 @@ B6 alanine dipeptide, $\xi=(\phi,\psi)$ & ABF-SMC-FR & -- & -- & $\gamma$ 0.0248
 \end{tabular}}
 \par\smallskip\raggedright\scriptsize
 Source: results/paper\_campaign/calibration/frozen.json (freeze commit 2cbc77e7) and the decision files; $\kappa$/$\kappa$$_0$ is the dose on the common first-mode axis (plan \S{}4.1; $\kappa$$_0$ = the accepted FR rate at $\sigma$$_0$), $\kappa$ = $\gamma$ m($\sigma$) (FR, Linear) or $\gamma$ a $\lambda$$_1$ m($\sigma$) (Diffusion), m($\sigma$) = exp($-$$\lambda$$_1$$\sigma$$^{2}$/2).\\
-ABF-SMC-FR is not tuned: it runs at the frozen nominal FR rate $\gamma$\_FR with fixed cells and no KDE, clip or cap.\\
-Pilot columns: medians over 8 pilot seeds of $\bar I$\_F(rung)/$\bar I$\_F(ABF), turnover R = replacements / N, the minimum windowed ancestor ESS/N and the maximum windowed family share (safety: ESS $\ge$ 0.15, family $\le$ 0.10).\\
+ABF-SMC-FR is not tuned: it runs at the frozen nominal FR rate $\gamma_{\rm FR}$ with fixed cells and no KDE, clip or cap.\\
+Pilot columns: medians over 8 pilot seeds of $\bar I_F$(rung) / $\bar I_F$(ABF), turnover R = replacements / N, the minimum windowed ancestor ESS/N and the maximum windowed family share (safety: ESS $\ge$ 0.15, family $\le$ 0.10).\\
 KDE: image kernel (exact heat kernel) on every benchmark; scores centred as in plan \S{}1 (gateway and B2 FR/Linear KL-centred, not recentred).\\
 \end{table*}
