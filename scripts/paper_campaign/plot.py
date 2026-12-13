@@ -8,8 +8,9 @@ Inputs (all small, all in git):
   results/paper_campaign/analysis/prod/table1.json     the preregistered statistics (never recomputed here)
   configs/paper_campaign/benchmarks.json, results/paper_campaign/calibration/frozen.json
 Outputs: results/paper_campaign/figures/fig*.{pdf,png} (vector PDF + 200 dpi PNG) and
-results/paper_campaign/tables/table{1,2,3}.{md,tex}.  Figure 5 / Table 4 (Experiment II) are not made here: fig5_wallclock
-only lists the wall-clock summaries it finds.  Login node, seconds.
+results/paper_campaign/tables/table{1,2,3,3b}_*.{md,tex}.  Figure 5 / Table 4 (Experiment II) are not made here:
+fig5_stub only lists the wall-clock summaries it finds.  Login node, about a minute.  Per-panel sources and caveats:
+results/paper_campaign/figures/NOTES.md.
 """
 from __future__ import annotations
 
@@ -39,6 +40,7 @@ PALETTE = {"abf": "#333333", "abf_w10": "#ABABAB", "laplacian": "#D55E00", "line
 LABEL = {"abf": "ABF", "abf_w10": "ABF-w10", "laplacian": "ABF-Diffusion", "linear": "ABF-Linear", "fr": "ABF-FR",
          "smc": "ABF-SMC-FR"}
 LS = {"abf_w10": (0, (4, 2))}
+SHORT = {"abf": "ABF", "abf_w10": "w10", "laplacian": "Diff.", "linear": "Lin.", "fr": "FR", "smc": "SMC"}
 ORDER = ("abf", "abf_w10", "laplacian", "linear", "fr", "smc")
 METHODS5 = ("abf", "laplacian", "linear", "fr", "smc")
 SEL = ("laplacian", "linear", "fr", "smc")
@@ -47,6 +49,8 @@ BENCH = {"gateway": ("B1", "entropic gateway"), "b2": ("B2", "three-well bi-chan
          "alanine_psi": ("B5", r"alanine dipeptide, $\xi=\psi$"),
          "alanine_2d": ("B6", r"alanine dipeptide, $\xi=(\phi,\psi)$")}
 BLOCKS = ("gateway", "b2", "lta", "alanine_phi", "alanine_psi", "alanine_2d")
+CAL_TITLE = {"gateway": "gateway", "b2": "three-well", "lta": "LTA", "alanine_phi": r"$\phi$", "alanine_psi": r"$\psi$",
+             "alanine_2d": r"$(\phi,\psi)$"}
 CAL_NAME = {"gateway": "gateway", "b2": "b2", "lta": "lta", "alanine_phi": "alanine_phi", "alanine_psi": "alanine_psi",
             "alanine_2d": "alanine_2d"}
 TIME_LABEL = {"gateway": "time $t$ (reduced units)", "b2": "time $t$ (reduced units)", "lta": "time $t$ (reduced units)",
@@ -153,19 +157,49 @@ def _window(ax, d, b):
         ax.axvspan(lo, t0, color="#F2F2F2", lw=0, zorder=0)
 
 
-def _floor(ax, y, text, loc="right"):
+def _floor(ax, y, text, loc="left", va="top"):
     if y is None or not np.isfinite(y) or y <= 0:
         return
     ax.axhline(y, color=INK2, lw=0.7, ls=":", zorder=1)
-    ax.text(0.99 if loc == "right" else 0.01, y, text, transform=ax.get_yaxis_transform(), ha=loc, va="bottom",
-            fontsize=6, color=INK2)
+    lo, hi = ax.get_ylim()
+    if ax.get_yscale() == "log" and lo > 0.6 * y:
+        ax.set_ylim(0.6 * y, hi)
+    ax.text(0.98 if loc == "right" else 0.03, y * (0.93 if va == "top" else 1.04), text,
+            transform=ax.get_yaxis_transform(), ha=loc, va=va, fontsize=5.8, color=INK2)
+
+
+def _tick(v, _pos=None):
+    if v <= 0:
+        return ""
+    e = math.floor(math.log10(v) + 1e-9)
+    if -3 <= e <= 3:
+        return f"{v:g}"
+    m = v / 10 ** e
+    return f"$10^{{{e}}}$" if abs(m - 1) < 1e-6 else f"${m:g}\\times10^{{{e}}}$"
+
+
+def _logy(ax, axis="y"):
+    """Compact log-axis labels (0.01, 0.1, 1, ...); minor labels only when the axis spans less than ~1.5 decades, and a
+    linear axis when it spans less than a factor 3 (a log axis would then show a single tick)."""
+    from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+    a = ax.yaxis if axis == "y" else ax.xaxis
+    lo, hi = ax.get_ylim() if axis == "y" else ax.get_xlim()
+    if lo > 0 and hi / lo < 3:
+        (ax.set_yscale if axis == "y" else ax.set_xscale)("linear")
+        return
+    a.set_major_formatter(FuncFormatter(_tick))
+    if lo > 0 and hi / lo < 100:
+        a.set_minor_locator(LogLocator(base=10, subs=(2, 5)))
+        a.set_minor_formatter(FuncFormatter(_tick))
+    else:
+        a.set_minor_formatter(NullFormatter())
 
 
 # ---------------------------------------------------------------------------------------------- Figure 1 geometry
 def fig1(d, out):
     g = d.geo
-    fig = plt.figure(figsize=(7.2, 4.3))
-    gs = fig.add_gridspec(2, 4, hspace=0.55, wspace=0.42, height_ratios=[1, 1])
+    fig = plt.figure(figsize=(7.4, 4.4))
+    gs = fig.add_gridspec(2, 4, hspace=0.6, wspace=0.62, height_ratios=[1, 1])
     k = 0
     # (a) gateway potential
     ax = fig.add_subplot(gs[0, 0])
@@ -174,10 +208,11 @@ def fig1(d, out):
     ax.contour(x, y, np.minimum(V, 2.5), levels=np.linspace(0, 2.5, 11), colors="white", linewidths=0.3)
     ax.set_xlabel("$x$ (reaction coordinate)")
     ax.set_ylabel("$y$ (hidden)")
-    ax.set_title("B1 gateway: $V(x,y)$", loc="left")
+    ax.set_title("B1: $V(x,y)$", loc="left")
     ax.grid(False)
-    ax.annotate("gate\n$\\omega$ = 32", xy=(0.0, 0.05), xytext=(0.45, 0.62), fontsize=6, color=INK,
-                arrowprops=dict(arrowstyle="-", color=INK2, lw=0.5))
+    ax.annotate("gate, $\\omega$ = 32", xy=(0.0, 0.06), xytext=(0.12, 0.8), fontsize=6, color=INK,
+                bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85),
+                arrowprops=dict(arrowstyle="-", color=INK, lw=0.5))
     cb = fig.colorbar(cs, ax=ax, fraction=0.05, pad=0.02)
     cb.ax.tick_params(labelsize=5.5)
     _letter(ax, k); k += 1
@@ -191,11 +226,12 @@ def fig1(d, out):
     ax.plot(st[:3, 0], st[:3, 1], "o", ms=3, color="white", mec=INK, mew=0.5)
     ax.plot(st[3:6, 0], st[3:6, 1], "x", ms=3.5, color=INK, mew=0.8)
     ax.axvspan(-0.5, 0.5, ymin=0, ymax=1, color="white", alpha=0.12, lw=0)
-    ax.text(0, 2.75, "upper channel", ha="center", fontsize=6, color="white")
-    ax.text(0, -1.05, "lower channel", ha="center", fontsize=6, color="white")
+    ax.text(0, 2.75, "upper channel", ha="center", fontsize=6, color=INK)
+    ax.text(0, -1.25, "lower channel", ha="center", va="top", fontsize=6, color=INK,
+            bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.75))
     ax.set_xlabel("$x$ (reaction coordinate)")
     ax.set_ylabel("$y$ (hidden)")
-    ax.set_title("B2 three-well: $V(x,y)$", loc="left")
+    ax.set_title("B2: $V(x,y)$", loc="left")
     ax.set_ylim(-2, 3.2)
     ax.grid(False)
     cb = fig.colorbar(cs, ax=ax, fraction=0.05, pad=0.02)
@@ -209,29 +245,31 @@ def fig1(d, out):
     for kk, col, ms in (("Si", "#999999", 3.0), ("O", "#D55E00", 2.0)):
         m = sl & np.char.startswith(kind.astype(str), kk)
         ax.plot(pos[m, 0], pos[m, 2], "o", ms=ms, color=col, mew=0, alpha=0.8, label=kk)
-    ax.axhline(yc, color=PALETTE["fr"], lw=0.8, ls="--")
+    ax.axhline(yc, color=PALETTE["fr"], lw=0.7, ls="--")
     for xw in (0.0, a, 2 * a):
         ax.axvline(xw, color=INK2, lw=0.4, ls=":")
-    # ethane (two united atoms, 1.54 A) in a cage, and the reaction coordinate arrow
-    ax.plot([a / 2 - 0.77, a / 2 + 0.77], [yc + 0.8, yc + 0.8], "-o", color=INK, ms=3.5, lw=1.5)
-    ax.annotate("", xy=(1.5 * a, yc - 1.4), xytext=(0.5 * a, yc - 1.4),
-                arrowprops=dict(arrowstyle="->", color=PALETTE["fr"], lw=0.8))
-    ax.text(a, yc - 2.9, "COM $x$ along the channel", ha="center", fontsize=5.8, color=PALETTE["fr"])
-    ax.text(a, pos[:, 2].max() + 0.6, "window", ha="center", fontsize=5.8, color=INK2)
-    ax.text(0.5 * a, pos[:, 2].max() + 0.6, "cage", ha="center", fontsize=5.8, color=INK2)
-    ax.text(1.5 * a, pos[:, 2].max() + 0.6, "cage", ha="center", fontsize=5.8, color=INK2)
-    ax.set_xlim(-1, 2 * a + 1)
+    # ethane (two united atoms, 1.54 A) in a cage, and the direction of the reaction coordinate
+    ax.plot([a / 2 - 0.77, a / 2 + 0.77], [yc + 0.9, yc + 0.9], "-o", color=INK, ms=3.5, lw=1.5)
+    ax.annotate("", xy=(1.5 * a, yc - 0.9), xytext=(0.5 * a, yc - 0.9),
+                arrowprops=dict(arrowstyle="->", color=PALETTE["fr"], lw=0.9))
+    ax.set_xlim(-1.5, 2 * a + 1.5)
+    ax.set_ylim(-1.5, a + 1.5)
     ax.set_aspect("equal")
-    ax.set_xlabel("$x$ (Å)")
+    ax.set_xlabel("$x$ along the channel (Å)")
     ax.set_ylabel("$z$ (Å)")
-    ax.set_title("B3 LTA: slab through the cages", loc="left")
+    ax.set_title("B3: LTA, W = window", loc="left", pad=11)
+    top = ax.secondary_xaxis("top")
+    top.set_xticks([0.0, 0.5 * a, a, 1.5 * a, 2 * a], ["W", "cage", "W", "cage", "W"], fontsize=5.6, color=INK2)
+    top.tick_params(length=0, pad=1)
+    top.spines["top"].set_visible(False)
     ax.grid(False)
-    ax.legend(loc="lower right", fontsize=5.5, handletextpad=0.1, borderpad=0.1, markerscale=1.2)
-    _letter(ax, k); k += 1
+    ax.legend(loc="center", bbox_to_anchor=(0.77, 0.72), fontsize=5.5, handletextpad=0.1, borderpad=0.1,
+              markerscale=1.2, labelspacing=0.2)
+    _letter(ax, k, y=1.09); k += 1
     # (d) alanine dipeptide schematic: backbone and the two torsions
     ax = fig.add_subplot(gs[0, 3])
     _alanine_schematic(ax)
-    ax.set_title("B4–B6 alanine dipeptide", loc="left")
+    ax.set_title("B4–B6: Ace-Ala-Nme", loc="left")
     _letter(ax, k); k += 1
     # (e) gateway F(x)
     ax = fig.add_subplot(gs[1, 0])
@@ -240,10 +278,11 @@ def fig1(d, out):
     ax.axvspan(-1.8, -1.5, color="#F2F2F2", lw=0)
     ax.axvspan(1.5, 1.8, color="#F2F2F2", lw=0)
     ax.axvspan(0.5, 1.8, color=PALETTE["fr"], alpha=0.08, lw=0)
-    ax.text(1.15, 0.92, "right well\n$x>0.5$", transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=6)
+    ax.text(1.0, 0.95, "right well\n$x>0.5$", transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=5.8,
+            zorder=5)
     ax.set_xlabel("$x$")
     ax.set_ylabel("$F(x)$ (reduced energy)")
-    ax.set_title("B1: free energy (analytic)", loc="left")
+    ax.set_title("B1: $F(x)$, analytic", loc="left")
     ax.set_xlim(-1.8, 1.8)
     _letter(ax, k); k += 1
     # (f) B2 F(x)
@@ -256,7 +295,7 @@ def fig1(d, out):
     ax.text(0, 0.92, "gate\n$|x|\\leq0.5$", transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=6)
     ax.set_xlabel("$x$")
     ax.set_ylabel("$F(x)$ (reduced energy)")
-    ax.set_title(r"B2: free energy ($y$ quadrature)", loc="left")
+    ax.set_title("B2: $F(x)$, quadrature", loc="left")
     ax.set_xlim(-3, 3)
     _letter(ax, k); k += 1
     # (g) LTA F(phi)
@@ -266,9 +305,9 @@ def fig1(d, out):
     wh = 1.5 * 2 * np.pi / a
     ax.axvspan(-wh, wh, color=PALETTE["fr"], alpha=0.08, lw=0)
     ax.text(0, 0.06, "window\n$|z|<1.5$ Å", transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=6)
-    ax.set_xlabel(r"$\xi = 2\pi x_{\rm COM}/a$ (rad, window at 0)")
+    ax.set_xlabel(r"$\xi=2\pi x_{\rm COM}/a$ (rad)")
     ax.set_ylabel(r"$F(\xi)$ (kJ/mol)")
-    ax.set_title("B3: free energy (exact MC), 150 K", loc="left")
+    ax.set_title(r"B3: $F(\xi)$, exact MC", loc="left")
     ax.set_xlim(-np.pi, np.pi)
     _letter(ax, k); k += 1
     # (h) alanine (phi, psi) MBAR surface with the basins
@@ -281,16 +320,17 @@ def fig1(d, out):
     ax.contour(gr, gr, np.minimum(F2, 40).T, levels=lv, colors="white", linewidths=0.25)
     for nm, (p, s) in d.mech["alanine"]["basins"].items():
         ax.plot(p, s, "o", ms=3, color="white", mec=INK, mew=0.5)
-        ax.text(p + 8, s + 8, nm, fontsize=6, color="white")
+        ax.text(p + 8, s + (8 if s < 120 else -30), nm, fontsize=6, color="white")
     ax.set_xlabel(r"$\phi$ (deg)")
     ax.set_ylabel(r"$\psi$ (deg)")
     ax.set_xticks([-180, -90, 0, 90, 180])
     ax.set_yticks([-180, -90, 0, 90, 180])
     ax.set_aspect("equal")
     ax.grid(False)
-    ax.set_title(r"B4–B6: $F(\phi,\psi)$ (MBAR), kJ/mol", loc="left")
+    ax.set_title(r"B4–B6: $F(\phi,\psi)$, MBAR", loc="left")
     cb = fig.colorbar(cs, ax=ax, fraction=0.046, pad=0.02)
     cb.ax.tick_params(labelsize=5.5)
+    cb.set_label("kJ/mol", fontsize=6)
     _letter(ax, k); k += 1
     _save(fig, out, "fig1_geometry")
 
@@ -324,10 +364,16 @@ def _alanine_schematic(ax):
 
 
 # ------------------------------------------------------------------------------------------ Figure 2 convergence
+ROW = {"gateway": "B1  gateway", "b2": "B2  three-well", "lta": "B3  ethane / LTA",
+       "alanine_phi": r"B4  alanine, $\xi=\phi$", "alanine_psi": r"B5  alanine, $\xi=\psi$",
+       "alanine_2d": r"B6  alanine, $\xi=(\phi,\psi)$"}
+
+
 def fig2(d, out):
     cols = (("e_F", r"free-energy error $e_F$"), ("e_Fp", r"mean-force error $e_{F'}$"),
             ("tv", r"marginal TV to uniform"))
-    fig, axes = plt.subplots(6, 3, figsize=(7.2, 10.6), gridspec_kw=dict(hspace=0.42, wspace=0.32))
+    fig, axes = plt.subplots(6, 3, figsize=(7.2, 10.6), gridspec_kw=dict(hspace=0.45, wspace=0.34))
+    fig.subplots_adjust(top=0.9)
     k = 0
     for i, b in enumerate(BLOCKS):
         c = d.curves[b]
@@ -344,10 +390,10 @@ def fig2(d, out):
             fl = c["floors"]
             if key == "tv":
                 _floor(ax, _f(fl.get("tv", "nan")), "finite-$N$ floor")
-                ax.set_ylabel("TV" if j == 0 else "")
+                ax.set_ylabel("TV")
             elif key == "e_Fp":
                 if b == "gateway":
-                    ax.set_ylabel(r"$e_{F'}$, within-bin floor removed" + EFP_UNIT[b])
+                    ax.set_ylabel(r"$e_{F'}$ (bin floor removed)")
                 elif b in ("b2",):
                     _floor(ax, _f(fl.get("e_Fp", "nan")), "piecewise-constant floor")
                     ax.set_ylabel(r"$e_{F'}$" + EFP_UNIT[b])
@@ -358,16 +404,20 @@ def fig2(d, out):
                     ax.set_ylabel(r"$e_{F'}$" + EFP_UNIT[b])
             else:
                 ax.set_ylabel(r"$e_F$" + EF_UNIT[b])
+            _logy(ax)
+            if LOGX[b]:
+                _logy(ax, "x")
             if i == 0:
-                ax.set_title(title, fontsize=8, pad=8)
+                ax.set_title(title, fontsize=8, pad=10)
             _letter(ax, k)
             k += 1
-        tag, name = BENCH[b]
-        axes[i, 0].text(-0.42, 0.5, f"{tag}  {name}", transform=axes[i, 0].transAxes, rotation=90, ha="center",
+        axes[i, 0].text(-0.43, 0.5, ROW[b], transform=axes[i, 0].transAxes, rotation=90, ha="center",
                         va="center", fontsize=7.5, fontweight="bold")
-    fig.legend(handles=_legend_handles(ORDER), loc="upper center", ncol=6, bbox_to_anchor=(0.5, 0.935),
+    for j in range(3):
+        fig.align_ylabels(axes[:, j])
+    fig.legend(handles=_legend_handles(ORDER), loc="upper center", ncol=6, bbox_to_anchor=(0.5, 0.965),
                handlelength=2.2, columnspacing=1.2)
-    fig.text(0.5, 0.918, "seed medians over 32 paired seeds, bands = interquartile range; gray: before the primary "
+    fig.text(0.5, 0.937, "seed medians over 32 paired seeds, bands = interquartile range; gray: before the primary "
              "window $t_0$ (not integrated in $\\bar I_F$)", ha="center", fontsize=6.5, color=INK2)
     _save(fig, out, "fig2_convergence")
 
@@ -377,6 +427,8 @@ F_UNIT = {"gateway": "reduced", "b2": "reduced", "lta": "kJ/mol", "alanine_phi":
 X_LAB = {"gateway": "$x$", "b2": "$x$", "lta": r"$\xi$ (rad)", "alanine_phi": r"$\phi$ (deg)",
          "alanine_psi": r"$\psi$ (deg)"}
 T_MID = {"gateway": 2.0, "b2": 25.0, "lta": 12.0, "alanine_phi": 10.0, "alanine_psi": 10.0}
+COL3A = {"gateway": "gateway", "b2": "three-well", "lta": "LTA", "alanine_phi": r"$\xi=\phi$",
+         "alanine_psi": r"$\xi=\psi$"}
 
 
 def _prof_x(d, b):
@@ -389,7 +441,8 @@ def _prof_x(d, b):
 
 def fig3a(d, out):
     blocks = ("gateway", "b2", "lta", "alanine_phi", "alanine_psi")
-    fig, axes = plt.subplots(3, 5, figsize=(7.4, 5.4), gridspec_kw=dict(hspace=0.55, wspace=0.42))
+    fig, axes = plt.subplots(3, 5, figsize=(7.4, 5.6), gridspec_kw=dict(hspace=0.5, wspace=0.36))
+    fig.subplots_adjust(top=0.84)
     P = d.prof
     k = 0
     for j, b in enumerate(blocks):
@@ -415,10 +468,10 @@ def fig3a(d, out):
             if b.startswith("alanine"):
                 F = np.where(np.isfinite(P[f"{b}/F_ref"]), F, np.nan)
             ax.plot(x, F - off, color=PALETTE[m], lw=0.9, zorder=2)
-        unit = "s" if not b.startswith("alanine") else " ps"
         tu = "" if not b.startswith("alanine") else " ps"
-        ax.set_title(f"{BENCH[b][0]}: estimate at $t$ = {tt[im]:g}{tu}", loc="left")
-        ax.set_ylabel(f"$F$ ({F_UNIT[b]})")
+        ax.set_title(f"$\\bf{{{BENCH[b][0]}}}$ {COL3A[b]}\n$t$ = {tt[im]:g}{tu}", loc="left")
+        if j == 0:
+            ax.set_ylabel(r"estimate $\hat F$ (one seed)")
         if b.startswith("alanine"):
             ax.set_ylim(-2, 45)
         _letter(ax, k); k += 1
@@ -432,22 +485,24 @@ def fig3a(d, out):
                     Dq = np.where(em[None], Dq, np.nan)
                 ax.fill_between(x, Dq[0], Dq[2], color=PALETTE[m], alpha=0.13, lw=0)
                 ax.plot(x, Dq[1], color=PALETTE[m], lw=0.9)
-            ax.set_title(f"aligned error, $t$ = {tt[ii]:g}{tu}", loc="left")
-            ax.set_ylabel(r"$\hat F - F_{\rm ref}$" + f" ({F_UNIT[b]})")
+            ax.set_title(f"$t$ = {tt[ii]:g}{tu}", loc="left")
+            if j == 0:
+                ax.set_ylabel(r"aligned error $\hat F - F_{\rm ref}$")
             if r == 1:
                 ax.set_xlabel(X_LAB[b])
             _letter(ax, k); k += 1
         for ax in axes[:, j]:
             if b.startswith("alanine"):
                 ax.set_xlim(-180, 180)
-                ax.set_xticks([-180, -90, 0, 90, 180])
+                ax.set_xticks([-180, -90, 0, 90, 180], ["−180", "", "0", "", "180"])
             else:
                 ax.set_xlim(x.min(), x.max())
     hs = [Line2D([], [], color="#BBBBBB", lw=3.2, label="reference")] + _legend_handles(METHODS5)
-    fig.legend(handles=hs, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.005), handlelength=2.0)
-    fig.text(0.5, 0.955, "top: the representative seed of each method (lower median of $\\bar I_F$); middle and bottom: "
-             "pointwise seed median and interquartile band of the aligned error (32 seeds)", ha="center", fontsize=6.3,
-             color=INK2)
+    fig.legend(handles=hs, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 0.985), handlelength=2.0)
+    fig.text(0.5, 0.95, "top: one representative seed per method (lower median of $\\bar I_F$) at an early time; middle, "
+             "bottom: seed median and IQR (32 seeds) of the aligned error\nat that time and at the horizon.  $F$ in reduced "
+             "units (B1, B2) and kJ/mol (B3–B5); B4, B5 errors on the 8 kT mask of the reference",
+             ha="center", va="top", fontsize=6.0, color=INK2)
     _save(fig, out, "fig3a_reconstruction_1d")
 
 
@@ -465,11 +520,11 @@ def fig3b(d, out):
     fig, axes = plt.subplots(2, 4, figsize=(7.4, 3.9), gridspec_kw=dict(hspace=0.45, wspace=0.12))
     lv = np.arange(0, 22, 2)
     ref = Fr - np.nanmin(Fr[mask])
-    panels = [("reference (MBAR, 8 kT mask)", np.where(mask, ref, np.nan))]
+    panels = [("reference (MBAR)", np.where(mask, ref, np.nan))]
     for m in ("abf", "fr", "linear"):
         F = np.asarray(P[f"{b}/{m}/rep_F"][iT], float)
         F = F - np.nanmin(Fr[mask])
-        panels.append((f"{LABEL[m]}, seed {int(P[f'{b}/{m}/rep_seed'])}, 100 ps", np.where(mask, F, np.nan)))
+        panels.append((f"{LABEL[m]}, 100 ps", np.where(mask, F, np.nan)))
     k = 0
     for j, (title, Z) in enumerate(panels):
         ax = axes[0, j]
@@ -479,7 +534,7 @@ def fig3b(d, out):
         _sq(ax, j == 0, False)
         _letter(ax, k); k += 1
     cb = fig.colorbar(cs, ax=axes[0, :], fraction=0.015, pad=0.01)
-    cb.set_label("$F$ (kJ/mol)", fontsize=6.5)
+    cb.set_label("$F$, one seed (kJ/mol)", fontsize=6.5)
     cb.ax.tick_params(labelsize=5.5)
     vmax = 1.5
     err = [("abf", iT), ("fr", iT), ("linear", iT), ("abf", i10)]
@@ -489,11 +544,11 @@ def fig3b(d, out):
         pc = ax.pcolormesh(gr, gr, np.where(mask, Z, np.nan).T, cmap="Oranges", vmin=0, vmax=vmax, shading="nearest",
                            rasterized=True)
         ax.contour(gr, gr, np.where(mask, ref, 25).T, levels=[4, 8, 12], colors=INK2, linewidths=0.3)
-        ax.set_title(f"{LABEL[m]}: median $|\\hat F-F_{{\\rm ref}}|$, {tt[ii]:g} ps", loc="left", fontsize=6.5)
+        ax.set_title(f"{LABEL[m]}, {tt[ii]:g} ps", loc="left", fontsize=6.5)
         _sq(ax, j == 0, True)
         _letter(ax, k); k += 1
     cb = fig.colorbar(pc, ax=axes[1, :], fraction=0.015, pad=0.01, extend="max")
-    cb.set_label("kJ/mol", fontsize=6.5)
+    cb.set_label(r"seed median $|\hat F-F_{\rm ref}|$ (kJ/mol)", fontsize=6.5)
     cb.ax.tick_params(labelsize=5.5)
     _save(fig, out, "fig3b_alanine_2d")
 
@@ -539,9 +594,10 @@ def fig3c(d, out):
     ax.set_yticklabels(yl, fontsize=5.6)
     ax.set_xlabel(r"median $G$ vs ABF (%), 95 % bootstrap CI")
     ax.grid(axis="y", visible=False)
-    ax.legend(handles=[Line2D([], [], marker="o", ls="", color=INK, ms=3.8, label="equilibrium weight (primary)"),
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", color=INK, ms=3.8, label="equilibrium weight"),
                        Line2D([], [], marker="s", ls="", color="white", mec=INK, ms=3.8, label="uniform weight")],
-              loc="lower right", fontsize=5.6, handletextpad=0.2)
+              loc="upper center", bbox_to_anchor=(0.5, 1.13), ncol=2, fontsize=5.6, handletextpad=0.2,
+              columnspacing=0.8)
     _letter(ax, 0, x=-0.55)
     # (b) phi: e_F and e_F_u seed-median curves, ABF and FR
     ax = axes[1]
@@ -552,6 +608,7 @@ def fig3c(d, out):
             ax.fill_between(t[1:], lo[1:], hi[1:], color=PALETTE[m], alpha=0.12, lw=0)
             ax.plot(t[1:], md[1:], color=PALETTE[m], ls=ls, lw=1.2)
     ax.set_yscale("log")
+    _logy(ax)
     ax.set_xlabel("time (ps)")
     ax.set_ylabel(r"$e_F$ (kJ/mol)")
     ax.set_title(r"B4 ($\xi=\phi$): two weightings", loc="left")
@@ -572,15 +629,15 @@ def fig3c(d, out):
     ax.axhline(0, color=INK2, lw=0.5)
     w = P[f"{b}/w_eq"]
     ylim = ax.get_ylim()
-    ax.fill_between(x, ylim[0], ylim[0] + (ylim[1] - ylim[0]) * 0.25 * w / w.max(), color="#CCCCCC", alpha=0.6, lw=0,
-                    label="equilibrium weight (shape)")
+    ax.fill_between(x, ylim[0], ylim[0] + (ylim[1] - ylim[0]) * 0.25 * w / w.max(), color="#CCCCCC", alpha=0.6, lw=0)
+    ax.text(-20, ylim[0] + 0.08 * (ylim[1] - ylim[0]), "gray: equilibrium\nweight (shape)", fontsize=5.6, color=INK2,
+            va="bottom")
     ax.set_ylim(ylim)
     ax.set_xlim(-180, 180)
     ax.set_xticks([-180, -90, 0, 90, 180])
     ax.set_xlabel(r"$\phi$ (deg)")
     ax.set_ylabel(r"$\hat F - F_{\rm ref}$ (kJ/mol)")
     ax.set_title("B4: aligned error at 100 ps", loc="left")
-    ax.legend(fontsize=5.6, loc="upper left")
     _letter(ax, 2)
     _save(fig, out, "fig3c_alanine_weighting")
 
@@ -599,7 +656,7 @@ def _strip(ax, d, b, keys, arms, ylog=True):
                 md = np.median(v)
                 ax.plot([i + (j - 0.5) * 0.36 - 0.15, i + (j - 0.5) * 0.36 + 0.15], [md, md], color=INK, lw=1.2)
     ax.set_xticks(range(len(arms)))
-    ax.set_xticklabels([LABEL[m].replace("ABF-", "") for m in arms], fontsize=6)
+    ax.set_xticklabels([SHORT[m] for m in arms], fontsize=6)
     ax.grid(axis="x", visible=False)
     if ylog:
         ax.set_yscale("log")
@@ -607,7 +664,8 @@ def _strip(ax, d, b, keys, arms, ylog=True):
 
 def fig4(d, out):
     M = d.mech
-    fig, axes = plt.subplots(2, 4, figsize=(7.4, 4.3), gridspec_kw=dict(hspace=0.62, wspace=0.42))
+    fig, axes = plt.subplots(2, 4, figsize=(7.4, 4.5), gridspec_kw=dict(hspace=0.62, wspace=0.5))
+    fig.subplots_adjust(top=0.86)
     k = 0
     # (a) B1: right-well population relative to its uniform-marginal target
     ax = axes[0, 0]
@@ -616,19 +674,24 @@ def fig4(d, out):
         _plot_band(ax, d, "gateway", m, "far", tmin=0.3, scale=1 / tgt)
     ax.axhline(1, color=INK2, lw=0.6, ls=":")
     ax.axhline(0.5, color=INK2, lw=0.5, ls=(0, (1, 2)))
-    ax.text(0.31, 0.52, "establishment\n(half target)", fontsize=5.5, color=INK2, va="bottom")
+    ax.text(0.31, 0.55, "establishment\n(half target)", fontsize=5.5, color=INK2, va="bottom")
     ax.set_xscale("log")
     ax.set_xlim(0.3, 40)
     ax.set_ylim(0, 1.15)
     ax.set_xlabel(TIME_LABEL["gateway"])
-    ax.set_ylabel("right-well fraction / target 0.361")
-    ax.set_title("B1: population of the far well", loc="left")
+    ax.set_ylabel("right-well fraction / target")
+    ax.set_title("B1: far-well population", loc="left")
+    _logy(ax, "x")
     _letter(ax, k); k += 1
     # (b) B1: per-seed first arrival and establishment
     ax = axes[0, 1]
     _strip(ax, d, "gateway", (("first_arrival_t", False), ("t_establish", True)), METHODS5)
-    ax.set_ylabel(TIME_LABEL["gateway"])
-    ax.set_title("B1: discovery (o) and establishment (•)", loc="left")
+    ax.set_ylabel("time $t$ (reduced)")
+    ax.set_title("B1: discovery times", loc="left")
+    _logy(ax)
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", color="white", mec=INK2, ms=3, label="first arrival"),
+                       Line2D([], [], marker="o", ls="", color=INK2, ms=3, label="establishment")],
+              loc="upper right", fontsize=5.5, handletextpad=0.1, borderaxespad=0.1)
     _letter(ax, k); k += 1
     # (c) B2: upper-channel share of the gate walkers
     ax = axes[0, 2]
@@ -636,13 +699,13 @@ def fig4(d, out):
         _plot_band(ax, d, "b2", m, "upper_share", tmin=2.0)
     ref = M["b2"]["channel_given_gate_flat"]["share"]
     ax.axhline(ref, color=INK2, lw=0.7, ls=":")
-    ax.text(198, ref - 0.01, "equilibrium given $x$,\nflat $x$ marginal", ha="right", va="top", fontsize=5.5,
+    ax.text(198, ref - 0.03, "equilibrium given $x$,\nflat $x$ marginal", ha="right", va="top", fontsize=5.5,
             color=INK2)
     ax.set_xlim(0, 200)
     ax.set_ylim(0.2, 0.85)
     ax.set_xlabel(TIME_LABEL["b2"])
-    ax.set_ylabel("upper / (upper + lower) in the gate")
-    ax.set_title("B2: channel populations", loc="left")
+    ax.set_ylabel("upper-channel share in the gate")
+    ax.set_title("B2: channel share", loc="left")
     _letter(ax, k); k += 1
     # (d) B2: true transitions through each channel (clones never count)
     ax = axes[0, 3]
@@ -656,8 +719,9 @@ def fig4(d, out):
     t, _, md, _ = d.band("b2", "abf", "trans_upper")
     ax.text(120, md[np.argmin(np.abs(t - 120))] * 0.38, "upper channel", fontsize=6, color=INK2)
     ax.set_xlabel(TIME_LABEL["b2"])
-    ax.set_ylabel("cumulative true well-to-well transitions")
-    ax.set_title("B2: physical transport", loc="left")
+    ax.set_ylabel("cumulative transitions")
+    ax.set_title("B2: transitions by channel", loc="left")
+    _logy(ax)
     _letter(ax, k); k += 1
     # (e) B3: window occupancy relative to target
     ax = axes[1, 0]
@@ -670,8 +734,9 @@ def fig4(d, out):
     ax.set_xscale("log")
     ax.set_xlim(0.5, 60)
     ax.set_xlabel(TIME_LABEL["lta"])
-    ax.set_ylabel("window fraction / target 0.252")
-    ax.set_title("B3: window establishment", loc="left")
+    ax.set_ylabel("window fraction / target")
+    ax.set_title("B3: window population", loc="left")
+    _logy(ax, "x")
     ax.text(0.55, 1.03, "selection\nstarts $t$ = 4", fontsize=5.5, color=INK2, va="bottom")
     _letter(ax, k); k += 1
     # (f) B3: barrier estimate
@@ -685,7 +750,7 @@ def fig4(d, out):
     ax.set_xlim(4, 60)
     ax.set_ylim(16.0, 19.0)
     ax.set_xlabel(TIME_LABEL["lta"])
-    ax.set_ylabel(r"barrier $\max\hat F-\min\hat F$ (kJ/mol)")
+    ax.set_ylabel(r"$\max\hat F-\min\hat F$ (kJ/mol)")
     ax.set_title("B3: barrier estimate", loc="left")
     _letter(ax, k); k += 1
     # (g) B5: hidden phi > 0 population in the psi runs
@@ -702,8 +767,9 @@ def fig4(d, out):
     ax.set_ylim(5e-4, 0.6)
     ax.set_xlim(0, 100)
     ax.set_xlabel("time (ps)")
-    ax.set_ylabel(r"walker fraction with $\phi>0$")
-    ax.set_title(r"B5 ($\xi=\psi$): hidden $\phi$ relaxation", loc="left")
+    ax.set_ylabel(r"fraction with $\phi>0$")
+    ax.set_title(r"B5: hidden $\phi$ ($\xi=\psi$)", loc="left")
+    _logy(ax)
     _letter(ax, k); k += 1
     # (h) CV dependence: phi > 0 population for the three CVs, ABF and ABF-FR
     ax = axes[1, 3]
@@ -713,29 +779,29 @@ def fig4(d, out):
             _plot_band(ax, d, b, m, "phi_pos", tmin=1.0, alpha=0.10,
                        ls={"alanine_phi": "-", "alanine_2d": (0, (4, 1.5)), "alanine_psi": (0, (1, 1.2))}[b])
     ax.axhline(A["phi_pos_flat_phi"], color=INK2, lw=0.6, ls=":")
-    ax.text(97, 0.97, "B4", fontsize=6, ha="right", va="top")
-    t, _, md, _ = d.band("alanine_2d", "abf", "phi_pos")
-    ax.text(14, 0.62, "B6", fontsize=6)
-    ax.text(97, 0.12, "B5", fontsize=6, ha="right")
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 1.0)
     ax.set_xlabel("time (ps)")
-    ax.set_ylabel(r"walker fraction with $\phi>0$")
-    ax.set_title(r"B4–B6: $\phi>0$ population by CV", loc="left")
-    ax.legend(handles=[Line2D([], [], color=INK2, ls="-", label=r"$\xi=\phi$"),
-                       Line2D([], [], color=INK2, ls=(0, (4, 1.5)), label=r"$\xi=(\phi,\psi)$"),
-                       Line2D([], [], color=INK2, ls=(0, (1, 1.2)), label=r"$\xi=\psi$")], fontsize=5.5,
-              loc="center right", handlelength=2.2)
+    ax.set_ylabel(r"fraction with $\phi>0$")
+    ax.set_title(r"B4–B6: $\phi>0$ by CV", loc="left")
+    ax.legend(handles=[Line2D([], [], color=INK2, ls="-", label=r"B4 $\xi=\phi$"),
+                       Line2D([], [], color=INK2, ls=(0, (4, 1.5)), label=r"B6 $\xi=(\phi,\psi)$"),
+                       Line2D([], [], color=INK2, ls=(0, (1, 1.2)), label=r"B5 $\xi=\psi$")], fontsize=5.5,
+              loc="upper right", handlelength=2.2, borderaxespad=0.1)
+    ax.text(97, 0.2, "ABF and ABF-FR only", fontsize=5.5, color=INK2, ha="right", va="bottom")
     _letter(ax, k); k += 1
-    fig.legend(handles=_legend_handles(ORDER), loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.0),
+    fig.legend(handles=_legend_handles(ORDER), loc="upper center", ncol=6, bbox_to_anchor=(0.5, 0.985),
                handlelength=2.2, columnspacing=1.2)
+    fig.text(0.5, 0.928, "seed medians and interquartile bands over 32 paired seeds; dotted: reference or target values; "
+             "(b) one dot per seed, bar = median", ha="center", fontsize=6.2, color=INK2)
     _save(fig, out, "fig4_mechanism")
 
 
 # ---------------------------------------------------------------------------------------- Figure 6 sensitivity
 def fig6(d, out):
     blocks = BLOCKS
-    fig, axes = plt.subplots(4, 6, figsize=(7.6, 6.9), gridspec_kw=dict(hspace=0.5, wspace=0.38))
+    fig, axes = plt.subplots(4, 6, figsize=(7.6, 7.2), gridspec_kw=dict(hspace=0.5, wspace=0.4))
+    fig.subplots_adjust(top=0.85)
     k = 0
     for j, b in enumerate(blocks):
         C = d.calib[CAL_NAME[b]]
@@ -756,9 +822,10 @@ def fig6(d, out):
         ax.axhline(1, color=INK2, lw=0.6, ls=":")
         ax.set_xscale("log", base=2)
         _cal_axes(ax, j, r"median $\bar I_F$ ratio to ABF" + "\n(Diffusion)")
-        ax.set_title(f"{BENCH[b][0]}", loc="left", fontweight="bold")
-        ax.legend(fontsize=5, loc="best", handlelength=1.2, borderaxespad=0.2)
-        _letter(ax, k); k += 1
+        ax.set_title(f"{BENCH[b][0]}  {CAL_TITLE[b]}", loc="left", fontweight="bold", pad=21)
+        ax.legend(fontsize=5, loc="lower left", bbox_to_anchor=(-0.04, 1.0), ncol=2, handlelength=1.0,
+                  columnspacing=0.6, handletextpad=0.3, labelspacing=0.15, borderaxespad=0.1)
+        _letter(ax, k, y=1.22); k += 1
         # row 1: the three KDE methods at their frozen bandwidth
         ax = axes[1, j]
         for m in ("laplacian", "linear", "fr"):
@@ -783,6 +850,7 @@ def fig6(d, out):
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
         _cal_axes(ax, j, "realised turnover $R$\n(replacements / $N$)")
+        _logy(ax)
         ax.set_xlabel(r"$\kappa/\kappa_0$")
         _letter(ax, k); k += 1
         # row 3: genealogical ESS vs turnover, every rung of every method
@@ -796,6 +864,7 @@ def fig6(d, out):
         ax.set_xscale("log")
         ax.set_ylim(0, 1.03)
         ax.set_xlabel("turnover $R$")
+        _logy(ax, "x")
         if j == 0:
             ax.set_ylabel("min windowed ESS / $N$")
         _letter(ax, k); k += 1
@@ -806,9 +875,10 @@ def fig6(d, out):
         Line2D([], [], marker="*", ls="", color=INK2, ms=7, label="frozen rung")]
     fig.legend(handles=hs, loc="upper center", ncol=7, bbox_to_anchor=(0.5, 0.995), fontsize=6, handlelength=1.8,
                columnspacing=0.9)
-    fig.text(0.5, 0.955, r"calibration pilots: 8 seeds per rung, medians over seeds; $\kappa_0$ = the accepted FR "
-             "rate; dotted lines: ABF (ratio 1), the activity floor (10 % of FR's anchor R), the ESS floor 0.15",
-             ha="center", fontsize=6.2, color=INK2)
+    fig.text(0.5, 0.965, "calibration pilots (8 seeds per rung, medians over seeds); $\\kappa_0$ = the accepted FR rate "
+             "of the anchor.\nRow 1: ABF-Diffusion at each bandwidth $\\sigma$ (light to dark = small to large); rows 2, 3: "
+             "each method at its frozen $\\sigma$; row 4: every rung.\nDotted lines: ratio 1 (ABF), the activity floor "
+             "of $R$, the ESS safety floor 0.15.", ha="center", va="top", fontsize=6.2, color=INK2, linespacing=1.3)
     _save(fig, out, "fig6_sensitivity")
 
 
@@ -883,7 +953,9 @@ def _tex(s):
            "×": "$\\times$", "–": "--", "−": "$-$", "≤": "$\\le$", "≥": "$\\ge$", "Å": "\\AA{}", "Ī": "$\\bar I$",
            "₀": "$_0$", "λ": "$\\lambda$", "τ": "$\\tau$", "→": "$\\to$", "∞": "$\\infty$", "‖": "$\\|$",
            "ε": "$\\epsilon$", "Δ": "$\\Delta$", "·": "$\\cdot$", "′": "$'$", "≈": "$\\approx$", "~": "$\\sim$",
-           "°": "$^\\circ$", "µ": "$\\mu$"}
+           "°": "$^\\circ$", "µ": "$\\mu$", "§": "\\S{}", "⁻": "$^{-}$", "¹": "$^{1}$", "²": "$^{2}$", "∈": "$\\in$",
+           "∪": "$\\cup$", "π": "$\\pi$", "₁": "$_1$", "{": "\\{", "}": "\\}",
+           "^": "\\^{}", "<": "$<$", ">": "$>$"}
     out = []
     for i, p in enumerate(parts):
         if i % 2 == 1:
@@ -915,7 +987,7 @@ def table1(d, out):
          f"T = {g['T']:g} ({int(round(g['T'] / ge['h'])):,} steps)",
          f"budget grid (200 uniform + 24 log) ∪ t ∈ {{{', '.join(f'{v:g}' for v in g['save']['physical_checkpoints_t'])}}}",
          f"histogram, {ge['nb']} bins, min count {ge['min_count']:g}",
-         f"every {ge['fr_interval_t']:g} t.u. from t = 0, rate γ(1 − e^{{−t/{ge['ramp_t']:g}}})",
+         f"every {ge['fr_interval_t']:g} t.u. from t = 0, rate $\\gamma(1-e^{{-t/{ge['ramp_t']:g}}})$",
          "analytic", f"e_F RMS on [−1.5, 1.5]; Ī_F over [{g['primary_window'][0]:g}, {g['primary_window'][1]:g}]"],
         ["B2", "three-well bi-channel, ξ = x ∈ [−3, 3] (box [−3, 3] × [−2.5, 3.5], reflecting)",
          f"MSVE three-hole potential, β = {be['beta']:g}", f"overdamped Euler–Maruyama, h = {be['h']:g}",
@@ -925,7 +997,8 @@ def table1(d, out):
          "y quadrature", f"centred e_F RMS on [−2.5, 2.5]; Ī_F over [{b2['primary_window'][0]:g}, {b2['primary_window'][1]:g}]; "
          f"start '{be['init']}' (secondary block: left well, 16 seeds)"],
         ["B3", "ethane in all-silica LTA at 150 K, ξ = 2π x_COM / a (circle)",
-         "TraPPE-UA ethane, rigid framework (384 O; LJ ε/k_B 93 K, σ 3.48 Å, r_c 10 Å), a = 11.919 Å",
+         "ethane as two beads (harmonic bond k 400, r₀ 1.54 Å); 384 rigid framework O, bead–O shifted LJ "
+         "(ε/k_B 93 K, σ 3.48 Å, r_c 10 Å); a = 11.919 Å",
          f"overdamped Euler–Maruyama, h = {h_lt:g}", f"{lt['N']}",
          f"{lt['n_steps']:,} steps (t = {lt['n_steps'] * h_lt:g})", "budget grid (200 uniform + 24 log) ∪ {step 20 000}",
          f"histogram, {le['n_grid']} bins, warm-up and burn-in {le['warmup_steps']:,} steps, force clip {le['abf_force_clip']:g}",
@@ -986,7 +1059,7 @@ def table2(d, out):
             a = fz[m]
             kn = ", ".join(f"{_knob(k)} {_g(v, 4)}" for k, v in a["knobs"].items() if k not in ("eta", "kde_bandwidth"))
             if m == "smc":
-                rows.append([f"{BENCH[b][0]} {BENCH[b][1]}", LABEL[m], f"{_g(a['mult'], 4)} (γ_FR)", "–", kn, "–", "none",
+                rows.append([f"{BENCH[b][0]} {BENCH[b][1]}", LABEL[m], "–", "–", kn + " (= ABF-FR)", "–", "none",
                              "none", itv, sched + f"; {cells_n} cells, systematic resampling", "–", "–", "–", "–"])
                 continue
             kap = cells.kappa_of(Bb, m, a["knobs"])

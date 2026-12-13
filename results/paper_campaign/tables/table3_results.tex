@@ -7,13 +7,13 @@
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llllllllllll}
 \toprule
-benchmark & method & n & $\bar I$\_F median [IQR] & $\bar I$\_F / $\bar I$\_F(ABF): median [95 \% CI] & wins & p (Holm) & verdict & e\_F(T) median [IQR] & $\bar I$\_F^u / $\bar I$\_F^u(ABF) [95 \% CI] & R & ESS min / max family \\
+benchmark & method & n & $\bar I$\_F median [IQR] & $\bar I$\_F / $\bar I$\_F(ABF): median [95 \% CI] & wins & p (Holm) & verdict & e\_F(T) median [IQR] & $\bar I$\_F\^{}u / $\bar I$\_F\^{}u(ABF) [95 \% CI] & R & ESS min / max family \\
 \midrule
 B1 entropic gateway (reduced) & ABF & 32 & 0.0219 [0.0208, 0.0234] & 1 & -- & -- & reference & 0.00558 [0.00514, 0.00586] &  & -- & -- \\
-B1 entropic gateway (reduced) & ABF-Diffusion & 32 & 0.0143 [0.0134, 0.016] & 0.634 [0.614, 0.690] & 31/32 & 1.7e-08 & better & 0.00175 [0.0013, 0.00213] &  & 1.97 & 0.163 / 0.021 (8/32 seeds ESS < 0.15) \\
+B1 entropic gateway (reduced) & ABF-Diffusion & 32 & 0.0143 [0.0134, 0.016] & 0.634 [0.614, 0.690] & 31/32 & 1.7e-08 & better & 0.00175 [0.0013, 0.00213] &  & 1.97 & 0.163 / 0.021 (8/32 seeds ESS $<$ 0.15) \\
 B1 entropic gateway (reduced) & ABF-Linear & 32 & 0.0143 [0.0131, 0.0156] & 0.650 [0.610, 0.688] & 32/32 & 1.1e-08 & better & 0.00223 [0.00171, 0.00264] &  & 4.2 & 0.267 / 0.017 \\
-B1 entropic gateway (reduced) & ABF-FR & 32 & 0.0148 [0.0141, 0.0157] & 0.678 [0.622, 0.722] & 32/32 & 1.1e-08 & better & 0.00176 [0.0011, 0.00211] &  & 2.04 & 0.266 / 0.013 (1/32 seeds ESS < 0.15) \\
-B1 entropic gateway (reduced) & ABF-SMC-FR & 32 & 0.0118 [0.0108, 0.0131] & 0.542 [0.515, 0.559] & 32/32 & 1.1e-08 & better & 0.00165 [0.00141, 0.00218] &  & 11 & 0.052 / 0.074 (32/32 seeds ESS < 0.15, 3 family > 0.10) \\
+B1 entropic gateway (reduced) & ABF-FR & 32 & 0.0148 [0.0141, 0.0157] & 0.678 [0.622, 0.722] & 32/32 & 1.1e-08 & better & 0.00176 [0.0011, 0.00211] &  & 2.04 & 0.266 / 0.013 (1/32 seeds ESS $<$ 0.15) \\
+B1 entropic gateway (reduced) & ABF-SMC-FR & 32 & 0.0118 [0.0108, 0.0131] & 0.542 [0.515, 0.559] & 32/32 & 1.1e-08 & better & 0.00165 [0.00141, 0.00218] &  & 11 & 0.052 / 0.074 (32/32 seeds ESS $<$ 0.15, 3 family $>$ 0.10) \\
 \midrule
 B2 three-well bi-channel (reduced) & ABF & 32 & 0.0815 [0.0794, 0.0853] & 1 & -- & -- & reference & 0.0132 [0.011, 0.0149] &  & -- & -- \\
 B2 three-well bi-channel (reduced) & ABF-Diffusion & 32 & 0.0827 [0.08, 0.0872] & 1.012 [1.002, 1.020] & 9/32 & 0.0012 & worse & 0.0142 [0.0127, 0.0169] &  & 0.283 & 0.958 / 0.003 \\
@@ -25,7 +25,7 @@ B3 ethane / LTA 150 K (kJ/mol) & ABF & 32 & 0.312 [0.294, 0.326] & 1 & -- & -- &
 B3 ethane / LTA 150 K (kJ/mol) & ABF-Diffusion & 32 & 0.0881 [0.0785, 0.0999] & 0.286 [0.265, 0.315] & 32/32 & 1.1e-08 & better & 0.031 [0.0257, 0.0362] &  & 0.893 & 0.360 / 0.013 \\
 B3 ethane / LTA 150 K (kJ/mol) & ABF-Linear & 32 & 0.0687 [0.0575, 0.0799] & 0.220 [0.193, 0.236] & 32/32 & 1.1e-08 & better & 0.0372 [0.0246, 0.0499] &  & 0.927 & 0.235 / 0.022 \\
 B3 ethane / LTA 150 K (kJ/mol) & ABF-FR & 32 & 0.0682 [0.0583, 0.0759] & 0.211 [0.197, 0.238] & 32/32 & 1.1e-08 & better & 0.0331 [0.0229, 0.0526] &  & 0.915 & 0.228 / 0.023 \\
-B3 ethane / LTA 150 K (kJ/mol) & ABF-SMC-FR & 32 & 0.081 [0.0754, 0.0882] & 0.263 [0.247, 0.281] & 32/32 & 1.1e-08 & better & 0.0474 [0.0422, 0.0543] &  & 13.1 & 0.151 / 0.036 (15/32 seeds ESS < 0.15) \\
+B3 ethane / LTA 150 K (kJ/mol) & ABF-SMC-FR & 32 & 0.081 [0.0754, 0.0882] & 0.263 [0.247, 0.281] & 32/32 & 1.1e-08 & better & 0.0474 [0.0422, 0.0543] &  & 13.1 & 0.151 / 0.036 (15/32 seeds ESS $<$ 0.15) \\
 \midrule
 B4 alanine dipeptide, $\xi=\phi$ (kJ/mol) & ABF & 32 & 0.977 [0.952, 0.991] & 1 & -- & -- & reference & 0.306 [0.292, 0.319] & 1 & -- & -- \\
 B4 alanine dipeptide, $\xi=\phi$ (kJ/mol) & ABF-w10 & 32 & 0.939 [0.923, 0.953] & 0.961 [0.951, 0.983] & 27/32 & -- & descriptive & 0.233 [0.223, 0.241] &  & -- & -- \\
@@ -51,8 +51,8 @@ B6 alanine dipeptide, $\xi=(\phi,\psi)$ (kJ/mol) & ABF-SMC-FR & 32 & 0.962 [0.95
 \end{tabular}}
 \par\smallskip\raggedright\scriptsize
 $\bar I$\_F: time-averaged free-energy error over the primary window (Table 1); e\_F(T): final error.  Medians and IQRs over the 32 paired production seeds (analyze.py; identical to collect.py's arm quartiles).\\
-Ratio, 95 \% CI (paired bootstrap of the median G, 10 000 resamples), wins (seeds with G < 0), Holm-adjusted two-sided Wilcoxon p (family of 24) and verdict: copied from results/paper\_campaign/analysis/prod/table1.json (PREREGISTRATION §5), ratio = 1 + median G.  ABF-w10 vs ABF: secondary, descriptive (no test).\\
-$\bar I$\_F^u: the alanine uniform-weight $\bar I$\_F (co-reported; secondary, descriptive).\\
+Ratio, 95 \% CI (paired bootstrap of the median G, 10 000 resamples), wins (seeds with G $<$ 0), Holm-adjusted two-sided Wilcoxon p (family of 24) and verdict: copied from results/paper\_campaign/analysis/prod/table1.json (PREREGISTRATION \S{}5), ratio = 1 + median G.  ABF-w10 vs ABF: secondary, descriptive (no test).\\
+$\bar I$\_F\^{}u: the alanine uniform-weight $\bar I$\_F (co-reported; secondary, descriptive).\\
 R: median realised turnover (replacements / N, final save); ESS min / max family: medians of the minimum windowed ancestor ESS/N and maximum windowed family share (safety thresholds 0.15 / 0.10).\\
-Production safety (PREREGISTRATION §7, reported next to the result): B1 ABF-Diffusion: 8/32 seeds with min windowed ESS/N < 0.15, 0 with max family share > 0.10 (median ESS 0.163); B1 ABF-FR: 1/32 seeds with min windowed ESS/N < 0.15, 0 with max family share > 0.10 (median ESS 0.266); B1 ABF-SMC-FR: 32/32 seeds with min windowed ESS/N < 0.15, 3 with max family share > 0.10 (median ESS 0.052); B3 ABF-SMC-FR: 15/32 seeds with min windowed ESS/N < 0.15, 0 with max family share > 0.10 (median ESS 0.151).\\
+Production safety (PREREGISTRATION \S{}7, reported next to the result): B1 ABF-Diffusion: 8/32 seeds with min windowed ESS/N $<$ 0.15, 0 with max family share $>$ 0.10 (median ESS 0.163); B1 ABF-FR: 1/32 seeds with min windowed ESS/N $<$ 0.15, 0 with max family share $>$ 0.10 (median ESS 0.266); B1 ABF-SMC-FR: 32/32 seeds with min windowed ESS/N $<$ 0.15, 3 with max family share $>$ 0.10 (median ESS 0.052); B3 ABF-SMC-FR: 15/32 seeds with min windowed ESS/N $<$ 0.15, 0 with max family share $>$ 0.10 (median ESS 0.151).\\
 \end{table*}
