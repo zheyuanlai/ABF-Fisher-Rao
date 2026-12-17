@@ -383,7 +383,8 @@ exceeded in production) are reported next to the result they qualify.
 4. **Reporting: the reaction-coordinate marginal error is read out with a KDE** (2026-12-17, after every run and
    every analysis was complete; exploratory metric, no confirmatory statistic involved). The user decided to use a
    KDE. The bandwidth rule below (h = σ₀ for every benchmark, hence h = 0.1 on B1–B3) was chosen by the analyst
-   (Claude) and awaits the user's confirmation.
+   (Claude). After the B4 diagnosis (`docs/paper_campaign/B4_MARGINAL.md`) the user decided to keep the read-out as it
+   is ("we keep as it", 2026-12-17).
    * **Change.** Convergence panel (c) and Figure 2 column 3 show e_ξ(t) = ‖p̂_t − u‖_{L²}, where p̂_t is the binned
      Gaussian KDE of the walkers' instantaneous histogram (exact heat kernel of the domain at the cell centres:
      periodic images on the circle, their product on the torus, Neumann images on the reflecting intervals). The

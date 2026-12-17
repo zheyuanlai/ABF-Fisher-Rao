@@ -122,7 +122,11 @@ Why the bias differs is the 2026-12-09 study's account (`docs/ALANINE_PHI_MARGIN
 * The campaign data do not separate this step: the cross term 2⟨r, b⟩ over 25–50 ps is −0.0035 (ABF) and −0.0042
   (FR).
 
-## 3. What this means for the paper (options; the user decides)
+## 3. What this means for the paper
+
+**User decision (2026-12-17):** keep panel (c) and Figure 2 as they are (KDE at σ₀ for every arm; histogram and
+24-cell read-outs supplementary). The B4 reversal is reported as it stands, with this diagnosis as its explanation.
+The options below are kept for reference.
 
 * **What the panel shows.**
   * Panel (c) on B4 measures the uniform-weighted quality of the ABF bias, not what selection does to the walkers.
