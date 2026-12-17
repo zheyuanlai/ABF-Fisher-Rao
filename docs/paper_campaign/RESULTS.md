@@ -133,6 +133,12 @@ discovered. It does not pay off when the bottleneck is a slow coordinate orthogo
     selection estimator here. The selection arms' lower Ī_F therefore does not come from a flatter marginal.
     `docs/ALANINE_PHI_MARGINAL.md` §9 traces the reversal to the bias history the selected walkers teach the
     cumulative ABF estimator; under a fixed bias, FR flattens the marginal at every stage.
+    `docs/paper_campaign/B4_MARGINAL.md` (2026-12-17) confirms this on the campaign seeds and rules out the read-out:
+    * the gap grows with the read-out bandwidth and sits in Fourier modes 1–3;
+    * it is a shape shared by all seeds, not noise, and SMC-FR's own 24 cells show it too;
+    * the selection arms' walkers are half as far from their bias's equilibrium as ABF's (25–50 ps, 32/32), but that
+      equilibrium is 56 % further from uniform;
+    * e_ξ tracks the uniform-weighted free-energy error (r = 0.99), not the equilibrium-weighted one (r = −0.71).
   * **B5, B6:** within ±6 % of ABF in every window. The 2-D marginal stays within 25 % of the iid-uniform level (0.041)
     from 26–28 ps in every arm.
   * **Estimator.** The KDE at (2/3)σ₀ and (4/3)σ₀ gives the same sign as σ₀ in every window where the σ₀ change

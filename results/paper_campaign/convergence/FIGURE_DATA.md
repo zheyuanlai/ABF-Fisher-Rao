@@ -169,7 +169,8 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
     seeds below ABF; 50–100 ps +13 to +18 %, 2–6 of 32 below ABF). At 100 ps FR is back at ABF's level (0.041
     against 0.040); Linear, SMC-FR and Diffusion are still above it (0.045–0.048). The raw histogram shows the same reversal at a smaller amplitude
     (+9 to +13 %). Mechanism: `docs/ALANINE_PHI_MARGINAL.md` §9 (the bias history the selected walkers teach the
-    cumulative estimator; under a fixed bias FR flattens the marginal).
+    cumulative estimator; under a fixed bias FR flattens the marginal). It is not a read-out effect: the gap grows
+    with the KDE bandwidth and sits in Fourier modes 1–3 (`docs/paper_campaign/B4_MARGINAL.md`).
   * Weighting reversal (supplementary `alanine_eF_uniform_weight`): with uniform weight, ABF (0.329) ends below the
     selection arms (0.396–0.408 kJ/mol). With the preregistered equilibrium weight it is the other way round.
 * **alanine_psi (B5)**
