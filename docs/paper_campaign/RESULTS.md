@@ -122,17 +122,19 @@ discovered. It does not pay off when the bottleneck is a slow coordinate orthogo
   same h for every arm; PREREGISTRATION §8 item 4). Paired window means against ABF, median over seeds
   (`convergence/CONVERGENCE_SUMMARY.md`, estimator-sensitivity tables):
   * **B1, B3: selection flattens the marginal much sooner.** Over the primary window, −62 to −79 % on B1 and −41 to
-    −62 % on B3, every arm 32/32 seeds. Selection reaches the iid-uniform level at t ≈ 3–9 (B1) and 5–14 (B3); ABF
-    does not reach it on B1 within the horizon and reaches it only at t ≈ 55 on B3.
+    −62 % on B3, every arm 32/32 seeds. The selection arms' median stays within 25 % of the iid-uniform level from
+    t ≈ 3–9 (B1) and 5–14 (B3); ABF's does so only from t ≈ 55 on B3 and not at all on B1 (0.063 at T against
+    0.036).
   * **B2:** Linear, FR and SMC-FR −9 to −12 % (32/32), Diffusion 0 % (its frozen scale does almost no selection).
   * **B4: the order reverses after the ramp transient.** Up to 25 ps the selection arms' marginal is 6–7 % flatter
     (32/32). From about 30 ps ABF's is the flattest: +17 to +23 % over 25–50 ps (0–1 of 32 seeds below ABF) and +13 to
-    +18 % over 50–100 ps; the arms meet at 100 ps. FR, whose selection bandwidth equals σ₀, is read out with its own
+    +18 % over 50–100 ps (2–6 of 32 seeds below ABF). At 100 ps FR is back at ABF's level (0.041 against 0.040);
+    Linear, SMC-FR and Diffusion are still above it (0.045–0.048). FR, whose selection bandwidth equals σ₀, is read out with its own
     selection estimator here. The selection arms' lower Ī_F therefore does not come from a flatter marginal.
     `docs/ALANINE_PHI_MARGINAL.md` §9 traces the reversal to the bias history the selected walkers teach the
     cumulative ABF estimator; under a fixed bias, FR flattens the marginal at every stage.
-  * **B5, B6:** within ±6 % of ABF in every window. The 2-D marginal reaches the iid-uniform level (0.041) at about
-    30 ps in every arm.
+  * **B5, B6:** within ±6 % of ABF in every window. The 2-D marginal stays within 25 % of the iid-uniform level (0.041)
+    from 26–28 ps in every arm.
   * **Estimator.** The KDE at (2/3)σ₀ and (4/3)σ₀ gives the same sign as σ₀ in every window where the σ₀ change
     exceeds 2 %. So does the raw histogram used before (L² on 97 bins; Figure 2 had coarse-cell TV), with one
     exception: B4's whole-run window 1–100 ps, which averages the early gain and the later loss (Linear, SMC-FR

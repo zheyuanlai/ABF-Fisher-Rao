@@ -37,8 +37,8 @@ YLAB = {"eF": "e$_F$", "eFp": "e$_{F^{\\prime}}$", "exi": "e$_\\xi$ = ‖p̂$_t$
 PTITLE = {"eF": "(a) free-energy error", "eFp": "(b) mean-force error", "exi": "(c) RC-marginal error vs uniform (KDE)"}
 EXI_ALL = ("exi_hist", "exi_kde_lo", "exi", "exi_kde_hi")          # panel (c) and its estimator sensitivity
 EXI_NAME = {"exi_hist": "raw histogram", "exi_kde_lo": "KDE (2/3)σ₀", "exi": "KDE σ₀ (panel c)", "exi_kde_hi": "KDE (4/3)σ₀"}
-# windows of the estimator-sensitivity table: [t0, T/4], [T/4, T/2], [T/2, T] and [t0, T], from CHECK_FRAC (fixed
-# before the curves were read)
+# windows of the estimator-sensitivity table: [t0, T/4], [T/4, T/2], [T/2, T] and [t0, T], from CHECK_FRAC (which
+# predates the KDE change); chosen after the B4 / B5 peek of 2026-12-17, as PREREGISTRATION §8 item 4 discloses
 LOGX = {"gateway": True, "lta": True, "lta_r2": True}
 # crossing levels for the benchmarks without Experiment II thresholds: multiples of ABF's Table 1 median e_F(T),
 # fixed in code before the curves were read

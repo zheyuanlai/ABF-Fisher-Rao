@@ -86,7 +86,8 @@ The figure has 6 rows (B1–B6) × 3 columns, with n = 32 per arm.
   * **B3.** SMC-FR reaches the flattest marginal (e_ξ 0.036 at T, against 0.045–0.049 for the other selection
     arms), but its e_F at T (0.047) is higher than FR's (0.033).
   * **B4.** The selection arms' marginal is the flatter one up to about 25 ps; from about 30 ps ABF's is (window
-    25–50 ps: +17 to +23 %, 0–1 of 32 seeds below ABF), and the arms meet at 100 ps. Their lower e_F therefore does
+    25–50 ps: +17 to +23 %, 0–1 of 32 seeds below ABF; 50–100 ps +13 to +18 %). At 100 ps only FR is back at
+    ABF's level (0.041 against 0.040; the others 0.045–0.048). Their lower e_F therefore does
     not come with a flatter marginal (`docs/ALANINE_PHI_MARGINAL.md` §9).
 * A strong-ABF configuration with a 10 ps ramp (ABF-w10) is reported in the supplementary material.
 

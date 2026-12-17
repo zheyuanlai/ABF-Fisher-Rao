@@ -380,8 +380,10 @@ exceeded in production) are reported next to the result they qualify.
      * ABF-w10 still enters the alanine wall-clock allocation as before.
    * **Reason.** ABF is the baseline the campaign's questions name. ABF-w10 changes the ramp as well as the method,
      so its contrasts with the selection methods are not matched.
-4. **Reporting: the reaction-coordinate marginal error is read out with a KDE** (user decision, 2026-12-17, after
-   every run and every analysis was complete; exploratory metric, no confirmatory statistic involved).
+4. **Reporting: the reaction-coordinate marginal error is read out with a KDE** (2026-12-17, after every run and
+   every analysis was complete; exploratory metric, no confirmatory statistic involved). The user decided to use a
+   KDE. The bandwidth rule below (h = σ₀ for every benchmark, hence h = 0.1 on B1–B3) was chosen by the analyst
+   (Claude) and awaits the user's confirmation.
    * **Change.** Convergence panel (c) and Figure 2 column 3 show e_ξ(t) = ‖p̂_t − u‖_{L²}, where p̂_t is the binned
      Gaussian KDE of the walkers' instantaneous histogram (exact heat kernel of the domain at the cell centres:
      periodic images on the circle, their product on the torus, Neumann images on the reflecting intervals). The
@@ -400,9 +402,14 @@ exceeded in production) are reported next to the result they qualify.
      final medians of 0.09–0.10 and 0.341. The KDE's iid-uniform level at σ₀ is 0.029 (1-D) and 0.041 (2-D). The FR,
      Linear and Diffusion arms also act on a binned KDE; on B4 the FR arm's own selection bandwidth is σ₀, so there
      its selection estimator and the read-out coincide.
-   * **Order of decisions (disclosed).** The KDE was proposed by the user. Before the rule was fixed, B4 and B5 were
-     looked at under h ∈ {0.10, 0.15, 0.20, 0.67} rad: the sign of every comparison with ABF was the same at every h.
-     The σ₀ rule was then fixed, before B1–B3, B6 and the supplementary blocks were computed under any KDE.
+   * **Order of decisions (disclosed).** The KDE was proposed by the user. Before the bandwidth rule was fixed, the
+     analyst looked at B4 under h ∈ {0.10, 0.15, 0.20, 0.67} rad and at B5 under h ∈ {0.15, 0.67} rad, each also
+     with the raw histogram, in the windows 1–10, 10–30, 30–60, 60–100 and 1–100 ps. On B4 every sub-window
+     comparison with ABF had the same sign at every h; B5's differences were within noise, so its signs carry no
+     information. The σ₀ rule was then fixed, before B1–B3, B6 and the supplementary blocks were computed under any
+     KDE. The windows of the reported sensitivity tables ([t₀, T/4], [T/4, T/2], [T/2, T], [t₀, T]; on alanine
+     1–25, 25–50, 50–100, 1–100 ps) were set after that peek; they follow the campaign's existing check fractions
+     rather than the peek's windows.
    * **Reference level.** The dotted line is the exact RMS of e_ξ for N independent uniform walkers under the same
      estimator (`marginal.iid_level`). It is not a bound: walkers that share ancestry after selection are not
      independent.

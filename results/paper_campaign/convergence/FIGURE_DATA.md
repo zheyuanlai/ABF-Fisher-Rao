@@ -118,7 +118,7 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
     (`summaries/per_seed.json`). The drop comes first for SMC-FR (e_F′ < 0.1 at t = 2.0), then Linear (2.6),
     Diffusion and FR (3.0), and last for ABF (3.8).
   * (b): after the drop every arm approaches the hard floor 0.0323. ABF gets there last (0.0345 at T).
-  * (c): the selection arms fall to the iid-uniform level 0.036 at t ≈ 3–9 and stay near or below it (0.018–0.035 at
+  * (c): the selection arms' medians stay within 25 % of the iid-uniform level 0.036 from t ≈ 3–9, near or below it (0.018–0.035 at
     T; occupancy more even than independent sampling, see above). ABF is at 0.33 at t = 10 and 0.063 at T.
   * The τ = 4 marker is the selection-rate ramp time constant (g reaches 63 % of γ). It is not a switch, and the
     curves have no kink there.
@@ -162,11 +162,12 @@ Every feature below is in the per-seed data. A feature present in the ABF arm as
     Over this time the PMF integrates a force that is zero on the untrusted bins (interpretation, consistent with the
     counts above). This is the UROPS "alanine ramp rise".
   * e_ξ starts at 0.78 (every walker in C7eq). It dips at the ramp end (0.18–0.19 at 5 ps), rebounds to 0.54–0.57
-    at 9 ps, then decays to 0.040–0.048 at 100 ps. Every arm shows this.
+    at 9 ps, then decays to 0.040–0.048 at 100 ps (ABF 0.040, FR 0.041). Every arm shows the dip and rebound.
   * ABF shoulder: e_F stays at 0.71–0.76 kJ/mol between 25 and 35 ps while the selection arms keep falling. In the
     same period the order of e_ξ reverses: up to 25 ps the selection arms' marginal is 6–7 % flatter (32/32 seeds),
     from about 30 ps ABF's is the flattest (0.070 at 40 ps against 0.098–0.103; +17 to +23 % over 25–50 ps, 0–1 of 32
-    seeds below ABF), and the arms meet at 100 ps. The raw histogram shows the same reversal at a smaller amplitude
+    seeds below ABF; 50–100 ps +13 to +18 %, 2–6 of 32 below ABF). At 100 ps FR is back at ABF's level (0.041
+    against 0.040); Linear, SMC-FR and Diffusion are still above it (0.045–0.048). The raw histogram shows the same reversal at a smaller amplitude
     (+9 to +13 %). Mechanism: `docs/ALANINE_PHI_MARGINAL.md` §9 (the bias history the selected walkers teach the
     cumulative estimator; under a fixed bias FR flattens the marginal).
   * Weighting reversal (supplementary `alanine_eF_uniform_weight`): with uniform weight, ABF (0.329) ends below the
