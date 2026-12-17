@@ -35,7 +35,10 @@ T_FINAL = dict(gateway=40.0, b2=200.0, lta=60.0, alanine_phi=100.0, alanine_psi=
 # saves before selection can act (paired arms must be identical there): B2 first opportunity t = 0.01, LTA t = 4,
 # alanine first opportunity 0.5 ps (t = 0 only); the gateway's first save is its first selection opportunity
 PRE_SELECTION = dict(b2=0.01, b2_leftwell=0.01, lta=4.0, lta_r2=4.0, alanine_phi=0.5, alanine_psi=0.5, alanine_2d=0.5)
+# raw-histogram (exi_hist) multinomial floors, and the KDE (panel c, h = sigma0) iid-uniform levels: 1-D periodic from
+# the continuous Fourier sum sqrt(sum_{k != 0} e^{-h^2 k^2} / (2 pi N)), the others from a 4000-draw (2-D: 400) Monte Carlo
 KNOWN_FLOORS = dict(gateway=0.156, b2=0.141, lta=0.167, alanine_phi=0.0864, alanine_psi=0.0864, alanine_2d=0.341)
+KNOWN_KDE_LEVELS = dict(gateway=0.0362, b2=0.0523, alanine_phi=0.0290, alanine_psi=0.0290, alanine_2d=0.0414)
 RAW_T = dict(gateway=("results/paper_campaign/prod/gateway/abf/s9900000.npz", "save_t"),
              b2=("results/paper_campaign/prod/b2/abf/s9910000.npz", "save_t"),
              lta=("results/paper_campaign/prod/lta/abf/s9920000.npz", "save_t"),
@@ -229,14 +232,41 @@ def validate_block(block, rows, data, per_seed_json, t1):
           and nk > 0 and not bad, f"{block}: frozen.json selection knobs = the knobs stored in the records",
           f"{nk} knob values agree" + (f"; mismatches {bad}" if bad else "")
           + (f"; not stored in the records (taken from frozen.json): {', '.join(sorted(set(absent)))}" if absent else ""))
-    # floors
+    # floors / reference levels of the e_xi read-outs (marginal.py)
+    import marginal as MG
+    eng = C.BLOCKS[block][1]
+    s0 = MG.sigma0(eng)
     fx = meta["floors"]["exi"][0]
-    rec = C.multinomial_floor(fx["N"], fx["K"], fx["w"])
-    check(rows, abs(rec - fx["value"]) < 1e-12, f"{block}: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
-          f"N {fx['N']}, K {fx['K']}, w {fx['w']:.6g}: {rec:.4f}")
+    check(rows, abs(fx["h"] - s0) < 1e-15 and abs(meta["marginal"]["bandwidth"] - s0) < 1e-15,
+          f"{block}: panel (c) bandwidth = the calibration anchor sigma0 (benchmarks.json)", f"h {fx['h']:g}")
+    rec = MG.iid_level(eng, s0, fx["N"])
+    check(rows, abs(rec - fx["value"]) < 1e-12, f"{block}: e_xi (KDE) iid-uniform level recomputed", f"{rec:.4f}")
+    if block in KNOWN_KDE_LEVELS:
+        check(rows, abs(rec - KNOWN_KDE_LEVELS[block]) < 3e-4, f"{block}: e_xi (KDE) level sanity (Fourier / Monte "
+              "Carlo value)", f"{rec:.4f} vs {KNOWN_KDE_LEVELS[block]}")
+    fh = meta["floors"]["exi_hist"][0]
+    dim = 2 if eng == "2d" else 1
+    rec = C.multinomial_floor(fh["N"], fh["K"] ** dim, fh["w"] ** dim)
+    check(rows, abs(rec - fh["value"]) < 1e-12, f"{block}: e_xi raw-histogram floor = sqrt((1 - 1/K)/(N w))",
+          f"N {fh['N']}, {fh['K']} cells per axis: {rec:.4f}")
     if block in KNOWN_FLOORS:
-        check(rows, abs(rec - KNOWN_FLOORS[block]) < 6e-4, f"{block}: e_xi floor sanity (UROPS / expected value)",
+        check(rows, abs(rec - KNOWN_FLOORS[block]) < 6e-4, f"{block}: e_xi raw-histogram floor sanity (UROPS value)",
               f"{rec:.4f} vs {KNOWN_FLOORS[block]}")
+    for k in ("exi_vs_analyze_max_abs_dev", "exi_hist_vs_l2_uniform_max_rel_dev"):
+        check(rows, k in meta["checks"] and meta["checks"][k] < (1e-12 if "abs" in k else 1e-9),
+              f"{block}: export check {k}", f"{meta['checks'].get(k)}")
+    # smoothing never increases the error: per seed and save, KDE 4/3 sigma0 <= sigma0 <= 2/3 sigma0 <= raw histogram
+    worst, nchk = 0.0, 0
+    for aid in meta["arms"]:
+        if block == "lta_r2" and aid == "abf":
+            continue
+        X = [C.read_seed_csv(os.path.join(seed_dir(block, m, aid), f"{block}_{m}_{aid}.csv"))[1]
+             for m in ("exi_kde_hi", "exi", "exi_kde_lo", "exi_hist")]
+        for lo_, hi_ in zip(X[:-1], X[1:]):
+            worst = max(worst, float(np.max((lo_ - hi_) / hi_)))
+            nchk += lo_.size
+    check(rows, worst < 1e-9, f"{block}: e_xi read-outs ordered per seed (KDE 4/3 sigma0 <= sigma0 <= 2/3 sigma0 <= histogram)",
+          f"{nchk} comparisons, max relative excess {worst:.1e}")
     if block == "gateway":
         f = [x for x in meta["floors"]["eFp"] if x["drawn"]][0]["value"]
         check(rows, abs(f - 0.0323) < 5e-5, "gateway: e_F' within-bin floor = 0.0323", f"{f:.5f}")

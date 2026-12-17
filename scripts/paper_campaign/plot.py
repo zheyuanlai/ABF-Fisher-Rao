@@ -379,13 +379,19 @@ ROW = {"gateway": "B1  gateway", "b2": "B2  three-well", "lta": "B3  ethane / LT
        "alanine_2d": r"B6  alanine, $\xi=(\phi,\psi)$"}
 
 
-FIG2_COLS = (("e_F", r"free-energy error $e_F$"), ("e_Fp", r"mean-force error $e_{F'}$"), ("tv", r"marginal TV to uniform"))
+# column 3: the marginal error e_xi = ||p_hat - u||_L2 of the binned Gaussian KDE at the benchmark's calibration anchor
+# sigma0 (the same h for every arm; scripts/paper_campaign/marginal.py).  Until 2026-12-17 it was the coarse-cell TV of
+# the raw histogram (still in summaries/curves.json as "tv"; PREREGISTRATION §8 item 4).
+FIG2_COLS = (("e_F", r"free-energy error $e_F$"), ("e_Fp", r"mean-force error $e_{F'}$"),
+             ("exi", r"marginal error $e_\xi$ (KDE)"))
+EXI_UNIT = {"gateway": "", "b2": "", "lta": r" (rad$^{-1/2}$)", "alanine_phi": r" (rad$^{-1/2}$)",
+            "alanine_psi": r" (rad$^{-1/2}$)", "alanine_2d": r" (rad$^{-1}$)"}
 W10_NOTE = ("Supplementary: strong-ABF configuration ABF-w10 (secondary, descriptive; an ABF hyperparameter, not a "
             "method; every selection method uses the 5 ps ramp, so a comparison with ABF-w10 changes two things at once)")
 
 
 def _fig2_row(d, b, axs, k, title_row):
-    """One benchmark row of Figure 2 (e_F, e_F', TV); the arms are d.arms(b) (ABF-w10 only when SHOW_W10)."""
+    """One benchmark row of Figure 2 (e_F, e_F', e_xi); the arms are d.arms(b) (ABF-w10 only when SHOW_W10)."""
     c = d.curves[b]
     for j, (key, title) in enumerate(FIG2_COLS):
         ax = axs[j]
@@ -398,9 +404,9 @@ def _fig2_row(d, b, axs, k, title_row):
         ax.set_yscale("log")
         _xaxis(ax, b, label=True)
         fl = c["floors"]
-        if key == "tv":
-            _floor(ax, _f(fl.get("tv", "nan")), "finite-$N$ floor")
-            ax.set_ylabel("TV")
+        if key == "exi":
+            _floor(ax, _f(fl.get("exi", "nan")), "iid-uniform level")
+            ax.set_ylabel(r"$e_\xi$" + EXI_UNIT[b])
         elif key == "e_Fp":
             if b == "gateway":
                 ax.set_ylabel(r"$e_{F'}$ (bin floor removed)")

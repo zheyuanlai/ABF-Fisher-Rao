@@ -89,6 +89,10 @@ DEFINITIONS = {
           "of 10 ABF bins, B2 12 cells of 10 bins (eqb_metrics.coarse_bins / tv_to_uniform; floor = exact E[TV] of "
           "N iid uniform draws, eqb_metrics.tv_floor); alanine 24 cells of ~15 deg (1-D) and 12 x 12 cells (2-D) "
           "(analyze_alanine_burnin.tv_uniform, floor by its normal approximation)",
+    "exi": ("marginal error e_xi = ||p_hat_t - u||_L2 of the binned Gaussian KDE of the instantaneous walker histogram "
+            "against the uniform target, evaluation bandwidth = the benchmark's calibration anchor sigma0 (gateway, B2, "
+            "LTA 0.1; alanine 0.15 rad), the same for every arm; floor = its exact iid-uniform RMS "
+            "(scripts/paper_campaign/marginal.py; reporting change of 2026-12-17, PREREGISTRATION §8 item 4)"),
     "representative seed": "per (block, arm) the seed whose I_F is the lower median (rank (n - 1) // 2 of n)",
     "aligned error profile D": "estimate minus reference after removing the scorer's own offset: gateway mean over "
                                "the eval nodes, LTA mean over bins, B2 domain mean, alanine equilibrium-weighted mean "
@@ -267,7 +271,9 @@ def _cpu_task(args):
     N = int(c["N"])
     K = TV_K[bench]
     tv = E.tv_to_uniform(E.coarse_bins(np.asarray(res["hist_inst"], float), K))
-    curves = dict(e_F=e["e_F"], e_Fp=e["e_Fp"], tv=tv)
+    import marginal as MG
+    exi = MG.l2_uniform(bench, np.asarray(res["hist_inst"], float), MG.sigma0(bench))
+    curves = dict(e_F=e["e_F"], e_Fp=e["e_Fp"], tv=tv, exi=exi)
     sc = dict(s)
     idx = _nearest(t, PROFILE_T[bench])
     prof = {}
@@ -408,6 +414,8 @@ def _ala_task(args):
     two = cv == "2d"
     mh = np.asarray(d["marg_hist"], float)
     tv, tv_floor = AB.tv_uniform(mh, two, N)
+    import marginal as MG
+    exi = MG.l2_uniform(cv, np.rint(mh * N), MG.sigma0(cv))          # marg_hist = counts / N (float32)
     grid = np.asarray(d["grid"], float)
     pos = grid > 0
     if cv == "phi":
@@ -419,7 +427,7 @@ def _ala_task(args):
     else:
         hid = mh[:, :, pos, :].sum((-1, -2)) / mh.sum((-1, -2))
     bf = np.asarray(d["basin_frac"], float)
-    curves = dict(e_F=eE, e_F_u=eU, e_Fp=eFp, tv=tv, phi_pos=hid, c7ax=bf[..., 2], c5=bf[..., 1], c7eq=bf[..., 0],
+    curves = dict(e_F=eE, e_F_u=eU, e_Fp=eFp, tv=tv, exi=exi, phi_pos=hid, c7ax=bf[..., 2], c5=bf[..., 1], c7eq=bf[..., 0],
                   ess_age=np.asarray(d["ess_age"], float), wmax_age=np.asarray(d["wmax_age"], float),
                   turnover=np.asarray(d["events_cum"], float) / N, kl_uniform=np.asarray(d["kl_uniform"], float))
     idx = _nearest(t, PROFILE_T["alanine"])
@@ -429,7 +437,8 @@ def _ala_task(args):
     out = dict(kind="ala", block=f"alanine_{cv}", bench=f"alanine_{cv}", arm=arm, seeds=seeds, N=N, t=t,
                curves={k: np.asarray(v, float) for k, v in curves.items()},
                prof=dict(F=Fa.astype(np.float32 if two else float), D=D.astype(np.float32 if two else float)),
-               prof_t=t[idx], floors=dict(tv=tv_floor, e_Fp=mf_floor), summary={})
+               prof_t=t[idx], floors=dict(tv=tv_floor, e_Fp=mf_floor, exi=MG.iid_level(cv, MG.sigma0(cv), N)),
+               summary={})
     for r, s in enumerate(seeds):
         v = dict(per[s])
         v.update(I_Fp=float(np.trapezoid(eFp[mwin, r], t[mwin]) / (t[mwin][-1] - t[mwin][0])), e_Fp_T=float(eFp[-1, r]),
@@ -637,7 +646,8 @@ def write_outputs(runs, tgrid, floors, prof_t, geo, mref, calib, meta, mini):
         if bench in ("gateway", "lta", "b2"):
             t0, T = metrics.window(bench)
             N = int(B[bench]["N"])
-            fl = dict(tv=E.tv_floor(N, TV_K[bench])[0])
+            import marginal as MG
+            fl = dict(tv=E.tv_floor(N, TV_K[bench])[0], exi=MG.iid_level(bench, MG.sigma0(bench), N))
             sc = metrics.scorer(bench)
             if bench == "gateway":
                 fl.update(e_Fp=sc.reference_info["zero_noise_floor"]["e_Fp"], e_F=sc.reference_info["zero_noise_floor"]["e_F"])

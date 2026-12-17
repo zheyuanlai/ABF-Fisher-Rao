@@ -31,9 +31,14 @@ TITLE = {"gateway": "B1 entropic gateway", "b2": "B2 three-well bi-channel (nega
          "alanine_psi": "B5 alanine dipeptide, ξ = ψ", "alanine_2d": "B6 alanine dipeptide, ξ = (φ, ψ)",
          "b2_leftwell": "B2 left-well start (sensitivity block)", "lta_r2": "B3 LTA, R2 online-stop schedule (secondary block)"}
 TLAB = {"cpu_red": "t (reduced time)", "lta": "t (engine time units; h = 2e-4 per step)", "ala": "t (ps)"}
-YLAB = {"eF": "e$_F$", "eFp": "e$_{F^{\\prime}}$", "exi": "e$_\\xi$ = ‖p$_t$ − u‖$_{L^2}$", "eF_u": "e$_F^{\\,u}$ (uniform weight)",
+YLAB = {"eF": "e$_F$", "eFp": "e$_{F^{\\prime}}$", "exi": "e$_\\xi$ = ‖p̂$_t$ − u‖$_{L^2}$", "eF_u": "e$_F^{\\,u}$ (uniform weight)",
+        "exi_hist": "e$_\\xi$ (raw histogram)", "exi_kde_lo": "e$_\\xi$ (KDE, (2/3)σ$_0$)", "exi_kde_hi": "e$_\\xi$ (KDE, (4/3)σ$_0$)",
         "tv": "TV(p$_t$, u)", "phi_pos": "fraction of walkers with φ > 0", "eFp_stat": "e$_{F^{\\prime}}^{stat}$"}
-PTITLE = {"eF": "(a) free-energy error", "eFp": "(b) mean-force error", "exi": "(c) RC-marginal error vs uniform"}
+PTITLE = {"eF": "(a) free-energy error", "eFp": "(b) mean-force error", "exi": "(c) RC-marginal error vs uniform (KDE)"}
+EXI_ALL = ("exi_hist", "exi_kde_lo", "exi", "exi_kde_hi")          # panel (c) and its estimator sensitivity
+EXI_NAME = {"exi_hist": "raw histogram", "exi_kde_lo": "KDE (2/3)σ₀", "exi": "KDE σ₀ (panel c)", "exi_kde_hi": "KDE (4/3)σ₀"}
+# windows of the estimator-sensitivity table: [t0, T/4], [T/4, T/2], [T/2, T] and [t0, T], from CHECK_FRAC (fixed
+# before the curves were read)
 LOGX = {"gateway": True, "lta": True, "lta_r2": True}
 # crossing levels for the benchmarks without Experiment II thresholds: multiples of ABF's Table 1 median e_F(T),
 # fixed in code before the curves were read
@@ -66,8 +71,8 @@ def unit(block, m, ex):
 
 
 def _unit(block, m, ex):
-    return ex["units"]["exi" if m == "exi" else ("eFp" if m in ("eFp", "eFp_stat") else "eF")] if m in (
-        "eF", "eFp", "exi", "eF_u", "eFp_stat") else ("1" if m in ("tv", "phi_pos") else "")
+    return ex["units"]["exi" if m.startswith("exi") else ("eFp" if m in ("eFp", "eFp_stat") else "eF")] if m in (
+        "eF", "eFp", "eF_u", "eFp_stat") + EXI_ALL else ("1" if m in ("tv", "phi_pos") else "")
 
 
 def schedule(block, ex, w10=False):
@@ -317,22 +322,25 @@ def figure(block, ex, arms, paths, out_dir, name, title, metrics=C.PANEL, ptitle
 
 def panel_c_text(block, ex):
     e = engine(block)
+    import marginal as MG
     K = C.GEOM[e][0]
-    return (f"(c): instantaneous replica histogram, {'97 x 97 cells' if e == '2d' else f'{K} bins'}, "
-            f"N = {ex['N']}")
+    return (f"(c): binned Gaussian KDE of the instantaneous replica histogram ({'97 x 97 cells' if e == '2d' else f'{K} bins'}), "
+            f"h = σ$_0$ = {MG.sigma0(e):g}{' rad' if e in ('lta', 'phi', 'psi', '2d') else ''} for every arm, N = {ex['N']}")
 
 
 # ------------------------------------------------------------------------------------------------------------ meta
-DEF_EXI = ("e_xi(t) = ||p_t - u||_{L2(domain)} = sqrt(sum_k (c_k / (N w) - 1/|D|)^2 w), from the walkers' "
-           "INSTANTANEOUS histogram c_k at the save (counts of the N current replicas on the K equal cells of width "
-           "[area] w covering the domain D of measure |D|), against the UNIFORM density u = 1/|D| (the selection "
-           "target of every method); the UROPS 2026 definition (deliverables/UROPS_2026/scripts/common.l2_to_uniform). "
-           "Raw counts, no smoothing; ABF arms included (they do not select).")
+DEF_EXI_HIST = ("exi_hist (supplementary; panel (c) until 2026-12-17): ||c / (N w) - u||_{L2} = sqrt(sum_k (c_k / (N w) "
+                "- 1/|D|)^2 w) of the raw INSTANTANEOUS histogram c_k (counts of the N current replicas on the K equal "
+                "cells of width [area] w covering the domain D of measure |D|); the UROPS 2026 definition "
+                "(deliverables/UROPS_2026/scripts/common.l2_to_uniform). Its sampling term (1 - 1/K)/(N w) is as large "
+                "as the signal at the campaign's N and K, which is why panel (c) now uses the KDE.")
 
 
 def definitions(block):
     import analyze as A
-    d = dict(e_F=A.DEFINITIONS["e_F"], e_Fp=A.DEFINITIONS["e_Fp"], e_xi=DEF_EXI, I_F=A.DEFINITIONS["I_F"],
+    import marginal as MG
+    d = dict(e_F=A.DEFINITIONS["e_F"], e_Fp=A.DEFINITIONS["e_Fp"], e_xi=MG.DEF_EXI, e_xi_hist=DEF_EXI_HIST,
+             e_xi_level=MG.DEF_LEVEL, I_F=A.DEFINITIONS["I_F"],
              statistics="median and 25th / 75th percentiles ACROSS SEEDS of the per-seed error at every saved checkpoint "
                         "(numpy percentile, linear interpolation); not confidence bounds",
              tv=A.DEFINITIONS["tv"])
@@ -408,8 +416,41 @@ def nrange(M, view):
     return f"{min(n)}" if min(n) == max(n) else f"{min(n)}-{max(n)}"
 
 
-def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck, supp=False):
+def window_mean(t, x, lo, hi):
+    """Trapezoid mean of x (T, S) over the saves with lo <= t <= hi, divided by (last - first save in that set)."""
+    m = (t >= lo - 1e-9) & (t <= hi + 1e-9)
+    tt, z = t[m], x[m]
+    return (np.diff(tt)[:, None] * (z[:-1] + z[1:]) / 2.0).sum(0) / (tt[-1] - tt[0])
+
+
+def exi_sensitivity(block, ex, arms):
+    """Panel (c) estimator sensitivity (exploratory): per window and read-out, ABF's median window-mean e_xi and, per
+    selection arm, the median over seeds of the PAIRED change 100 (e_arm / e_ABF - 1) and the number of seeds below ABF."""
+    t0, T = ex["window"]["t0"], ex["window"]["T"]
+    wins = [(t0, CHECK_FRAC[1] * T), (CHECK_FRAC[1] * T, CHECK_FRAC[2] * T), (CHECK_FRAC[2] * T, T), (t0, T)]
+    out = dict(windows=[list(w) for w in wins], rule="[t0, T/4], [T/4, T/2], [T/2, T], [t0, T] (CHECK_FRAC)", rows=[])
+    for m in EXI_ALL:
+        t, xa, sa = per_seed(block, m, "abf")
+        for lo, hi in wins:
+            a = window_mean(t, xa, lo, hi)
+            row = dict(metric=m, window=[lo, hi], abf_median=float(np.median(a)), arms={})
+            for arm in arms:
+                if arm == "abf":
+                    continue
+                t2, x, s2 = per_seed(block, m, arm)
+                if s2 != sa or not np.array_equal(t2, t):
+                    raise SystemExit(f"{block} {m} {arm}: seeds or saves not paired with ABF")
+                v = window_mean(t, x, lo, hi)
+                row["arms"][C.ARM_ID[arm]] = dict(median=float(np.median(v)),
+                                                  median_paired_change_pct=float(np.median(100.0 * (v / a - 1.0))),
+                                                  below_abf=int(np.sum(v < a)), n=int(a.size))
+            out["rows"].append(row)
+    return out
+
+
+def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck, supp=False, sens=None):
     import cells
+    import marginal as MG
     B = cells.benchmarks()
     e = engine(block)
     K, w, L, dom, uexi = C.GEOM[e]
@@ -438,6 +479,7 @@ def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck, supp=False):
         if supp:
             cfg["strong_abf"] = bb["strong_abf"]
     t = np.asarray(ex["t"])
+    fsel = frozen_selection(block, arms, cfg)
     meta = dict(
         benchmark=C.BID.get(block, block), block=block, title=TITLE[block],
         status=(SUPP_LABEL + "; final (Experiment I production, all seeds)") if supp else
@@ -448,7 +490,7 @@ def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck, supp=False):
         seeds={C.ARM_ID[a]: ex["arms"][a]["seeds"] for a in arms},
         config=cfg, schedule=sched,
         frozen_knobs_per_arm={k: v["knobs"] for k, v in provenance(ex, arms).items()},
-        frozen_selection=frozen_selection(block, arms, cfg),
+        frozen_selection=fsel,
         provenance=dict(runs=provenance(ex, arms), reference=ex["reference"],
                         exporter=ex["generator"], build=dict(script="scripts/paper_campaign/convergence.py build",
                                                              commit=C.git_commit(),
@@ -456,8 +498,18 @@ def write_meta(block, ex, arms, files, rep, sched, figs, lv, ck, supp=False):
                         table1=os.path.relpath(TABLE1, ROOT), table1_sha256=C.sha256_file(TABLE1)),
         definitions=definitions(block), units=dict(t=ex["units"]["t"], eF=ex["units"]["eF"], eFp=ex["units"]["eFp"],
                                                    exi=uexi),
-        marginal=dict(type="instantaneous replica histogram (raw counts of the N current walkers at the save; no "
-                           "smoothing, not interval-averaged)",
+        marginal=dict(type="binned Gaussian KDE of the instantaneous replica histogram (counts of the N current walkers "
+                           "at the save, not interval-averaged), exact heat kernel of the domain at the cell centres",
+                      estimator="scripts/paper_campaign/marginal.py (l2_uniform, iid_level)",
+                      kernel=MG.GEOM[e][3], bandwidth_rule=("h = sigma0 = benchmarks.json selection_anchor.sigma0 of "
+                                                            f"'{MG.ANCHOR[e]}' (the calibration anchor, fixed at the "
+                                                            "freeze), the same for every arm"),
+                      bandwidth=MG.sigma0(e), sensitivity_bandwidths={m: MG.bandwidths(e)[m] for m in ("exi_kde_lo", "exi_kde_hi")},
+                      raw_histogram_metric="exi_hist", sensitivity=sens,
+                      selection_bandwidths_of_the_arms={
+                          C.ARM_ID[a]: fsel["arms"][C.ARM_ID[a]]["frozen_json"]["sigma"]
+                          for a in arms if a in ("fr", "linear", "laplacian")},
+                      selection_note="SMC-FR selects on coarse histogram cells (smc_bins), ABF does not select",
                       cells=K, cell_width=w, domain=dom, domain_measure=L, u=1.0 / L, N=ex["N"],
                       source=("hist_inst (engine, int64 / float64 counts summing to N; checked)" if kind(block) == "cpu"
                               else "marg_hist (engine: counts / N stored as float32; reconstructed counts rint(p N) are "
@@ -615,8 +667,9 @@ def build():
                 for k, v in lv:
                     f1, f2 = crossing(_t, q[C.ARM_ID[a]]["median"], v)
                     cross[C.ARM_ID[a]][k] = dict(level=v, first_t=f1, persistent_t=f2)
+        sens = exi_sensitivity(block, ex, arms) if block in C.MAIN else None
         meta = write_meta(block, ex, arms, files, rep, sched, figs, dict(levels=lv, rule=lv_rule, crossings=cross),
-                          dict(indices=ck, values=cps))
+                          dict(indices=ck, values=cps), sens=sens)
         summary[block] = meta
         print(f"build {block}: {len(arms)} arms, figures {figs[0]}", flush=True)
         if block in C.MAIN and C.W10 in ex["arms"]:
@@ -628,9 +681,52 @@ def build():
     print(f"CONVERGENCE_BUILD_DONE {time.time() - t_start:.1f} s")
 
 
+def exi_estimator_figure(summary, out):
+    """SUPPLEMENTARY: panel (c) under four read-outs of the same walkers (rows: the six main benchmarks; columns: raw
+    histogram, KDE at 2/3, 1 and 4/3 sigma0), each with its own iid-uniform level."""
+    import marginal as MG
+    have = [b for b in C.MAIN if b in summary]
+    if not have:
+        return []
+    fig, axes = plt.subplots(len(have), len(EXI_ALL), figsize=(2.2 * len(EXI_ALL), 1.9 * len(have)), squeeze=False)
+    for i, b in enumerate(have):
+        ex, arms = load_block(b)
+        sched = schedule(b, ex)
+        e = engine(b)
+        hs = dict(MG.bandwidths(e), exi_hist=0.0)
+        for j, m in enumerate(EXI_ALL):
+            ax = axes[i, j]
+            src = os.path.join(C.D_DATA if m == "exi" else C.D_SUPP, f"{b}_{m}.csv")
+            draw_panel(ax, b, ex, m, arms, src, sched, show_markers=False)
+            ax.set_ylabel(f"{C.BID[b]}  e$_\\xi$" if j == 0 else "")
+            if i < len(have) - 1:
+                ax.set_xlabel("")
+            if i == 0:
+                ax.set_title(EXI_NAME[m], fontsize=7.5, loc="left")
+            ax.text(0.98, 0.97, ("h → 0" if m == "exi_hist" else f"h = {hs[m]:.3g}"), transform=ax.transAxes,
+                    ha="right", va="top", fontsize=6)
+    fig.suptitle("SUPPLEMENTARY: the RC-marginal error e$_\\xi$ = ‖p̂$_t$ − u‖$_{L^2}$ of the same walkers under four "
+                 "estimators (rows B1–B6; panel (c) of the main figures is the σ$_0$ column).\nDotted: the estimator's "
+                 "exact RMS for N independent uniform walkers. 32 paired seeds, median and IQR.", fontsize=8, x=0.01,
+                 ha="left", y=1.0)
+    fig.tight_layout(rect=(0, 0, 1, 0.975), h_pad=0.6, w_pad=0.6)
+    ex, arms = load_block(have[0])
+    legend(fig, arms, have[0], ex, dict(markers=[]), y=0.0)
+    paths = []
+    for ext in ("pdf", "png"):
+        p = os.path.join(out, f"exi_estimators.{ext}")
+        fig.savefig(p, bbox_inches="tight", pad_inches=0.03, **({"metadata": {"CreationDate": None}} if ext == "pdf" else {}))
+        paths.append(os.path.relpath(p, ROOT))
+    plt.close(fig)
+    return paths
+
+
 def supp_figures(summary):
-    """Floor-removed gateway e_F' and the alanine uniform-weight e_F (clearly labelled supplementary figures)."""
+    """Floor-removed gateway e_F', the alanine uniform-weight e_F and the panel-(c) estimator comparison (clearly
+    labelled supplementary figures)."""
     out = os.path.join(C.D_FIG, "supplementary")
+    os.makedirs(out, exist_ok=True)
+    exi_estimator_figure(summary, out)
     if "gateway" in summary:
         ex, arms = load_block("gateway")
         p1 = os.path.join(C.D_DATA, "gateway_eFp.csv")
@@ -876,6 +972,19 @@ def write_summary(summary, wc, t1, w10s=None, wcs=None):
                 c = lv["crossings"][aid]
                 L.append(f"| {M['arms'][aid]['label']} | " + " | ".join(f"{ft(c[k]['first_t'])} / {ft(c[k]['persistent_t'])}"
                                                                      for k, _ in lv["levels"]) + " |")
+            L.append("")
+        se = M["marginal"].get("sensitivity")
+        if se:
+            L += [f"**Panel (c) estimator sensitivity (exploratory).** Median over seeds of the paired change of the "
+                  f"window-mean e$_\\xi$ against ABF (seeds below ABF / n); windows {se['rule']}. Read-outs: raw histogram, "
+                  f"KDE at (2/3)σ$_0$, σ$_0$ = {M['marginal']['bandwidth']:g} (panel c) and (4/3)σ$_0$; iid-uniform levels "
+                  + ", ".join(f"{EXI_NAME[m]} {M['floors'][m][0]['value']:.3g}" for m in EXI_ALL) + ".", "",
+                  "| read-out | window | ABF median | " + " | ".join(M["arms"][a]["label"] for a in arms if a != "abf") + " |",
+                  "|---|---|---|" + "---|" * (len(arms) - 1)]
+            for r in se["rows"]:
+                L.append(f"| {EXI_NAME[r['metric']]} | [{r['window'][0]:g}, {r['window'][1]:g}] | {r['abf_median']:.3g} | "
+                         + " | ".join(f"{r['arms'][a]['median_paired_change_pct']:+.1f} % ({r['arms'][a]['below_abf']}/"
+                                      f"{r['arms'][a]['n']})" for a in arms if a != "abf") + " |")
             L.append("")
         L += ["**What the curves show.** " + N.NOTES.get(block, "(notes pending)"), ""]
     L += ["## Experiment II: e$_F$ against wall clock (exploratory curves)", "",

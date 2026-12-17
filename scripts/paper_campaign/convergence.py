@@ -6,7 +6,10 @@ the unit of inference, meta JSON, automated validation).
 Stages (all write under results/paper_campaign/convergence/ of THIS tree; raw data are read, never written):
   export     PBS CPU job: reads the Experiment I production records (688 CPU npz, 48 alanine batch files) through the
              same scorers as Table 1 (analyze._cpu_task / analyze._ala_task -> metrics.run_summary,
-             calibrate_alanine.summarise) and adds e_xi = ||p_t - u||_L2 from the stored instantaneous histograms.
+             calibrate_alanine.summarise) and adds e_xi = ||p_hat_t - u||_L2 from the stored instantaneous histograms:
+             panel (c) = binned Gaussian KDE at the benchmark's calibration anchor sigma0 (marginal.py, the same h
+             for every arm); supplementary exi_hist (raw histogram, the definition until 2026-12-17) and
+             exi_kde_lo / exi_kde_hi (2/3 and 4/3 sigma0).
              -> per_seed/, per_seed_supplementary/, meta/_export/<block>.json
   wallclock  Experiment II (light, re-runnable while the alanine confirmation runs): e_F against the timed wall clock
              and against force evaluations, per system and view.  -> wallclock/{per_seed,data,meta}/
@@ -72,10 +75,13 @@ MAIN = ("gateway", "b2", "lta", "alanine_phi", "alanine_psi", "alanine_2d")
 SUPP_BLOCKS = ("b2_leftwell", "lta_r2")
 BID = {"gateway": "B1", "b2": "B2", "lta": "B3", "alanine_phi": "B4", "alanine_psi": "B5", "alanine_2d": "B6"}
 PANEL = ("eF", "eFp", "exi")
-SUPP_METRICS = {"gateway": ("tv", "eFp_stat"), "b2": ("tv",), "lta": ("tv",), "b2_leftwell": ("tv",), "lta_r2": ("tv",),
-                "alanine_phi": ("eF_u", "tv", "phi_pos"), "alanine_psi": ("eF_u", "tv", "phi_pos"),
-                "alanine_2d": ("eF_u", "tv", "phi_pos")}
-ERROR_METRICS = ("eF", "eFp", "exi", "eF_u", "tv", "eFp_stat")       # must be > 0 (log axes); phi_pos is a fraction
+# e_xi read-outs besides panel (c) (KDE at sigma0): the raw histogram and the KDE at 2/3 and 4/3 sigma0 (marginal.py)
+EXI_SUPP = ("exi_hist", "exi_kde_lo", "exi_kde_hi")
+SUPP_METRICS = {"gateway": ("tv", "eFp_stat") + EXI_SUPP, "b2": ("tv",) + EXI_SUPP, "lta": ("tv",) + EXI_SUPP,
+                "b2_leftwell": ("tv",) + EXI_SUPP, "lta_r2": ("tv",) + EXI_SUPP,
+                "alanine_phi": ("eF_u", "tv", "phi_pos") + EXI_SUPP, "alanine_psi": ("eF_u", "tv", "phi_pos") + EXI_SUPP,
+                "alanine_2d": ("eF_u", "tv", "phi_pos") + EXI_SUPP}
+ERROR_METRICS = ("eF", "eFp", "exi", "eF_u", "tv", "eFp_stat") + EXI_SUPP   # must be > 0 (log axes); phi_pos is a fraction
 TWO_PI = 2.0 * math.pi
 # panel (c) geometry per engine: (cells, cell width [area], |domain|, domain text, unit of e_xi)
 GEOM = {"gateway": (180, 3.6 / 180, 3.6, "x in [-1.8, 1.8] (reflecting walls), 180 equal bins", "x^-1/2"),
@@ -140,6 +146,22 @@ def l2_uniform(counts, N, width, L):
     """||p - u||_{L2} per row: p = counts / (N width) (density on the full domain), u = 1 / L.  counts (..., K)."""
     p = np.asarray(counts, float) / (N * width)
     return np.sqrt((((p - 1.0 / L) ** 2) * width).sum(-1))
+
+
+def exi_curves(engine, counts, exi_analyze, N, width, L):
+    """Every e_xi read-out of one run (marginal.curves), checked against analyze.py's panel-(c) curve (same function)
+    and against the independent raw-histogram formula l2_uniform (the pre-2026-12-17 definition)."""
+    import marginal as MG
+    out = MG.curves(engine, counts)
+    d = float(np.max(np.abs(out["exi"] - np.asarray(exi_analyze, float))))
+    if d > 1e-12:
+        raise SystemExit(f"{engine}: e_xi (KDE) differs from analyze.py's by {d:.2e}")
+    flat = counts.reshape(counts.shape[:-2] + (-1,)) if engine == "2d" else counts
+    ref = l2_uniform(flat, N, width, L)
+    dh = float(np.max(np.abs(out["exi_hist"] - ref) / ref))
+    if dh > 1e-9:
+        raise SystemExit(f"{engine}: e_xi histogram read-out differs from l2_uniform by {dh:.2e} (relative)")
+    return out, dict(exi_vs_analyze_max_abs_dev=d, exi_hist_vs_l2_uniform_max_rel_dev=dh)
 
 
 def multinomial_floor(N, K, width):
@@ -227,7 +249,8 @@ def _cpu_job(args):
         raise SystemExit(f"{npz}: hist_inst {h.shape} / sums {np.unique(tot)} != ({K} bins, N {N})")
     if not np.array_equal(save_t, np.asarray(r["t"], float)):
         raise SystemExit(f"{npz}: save_t differs from the scorer's t")
-    cur = dict(eF=r["curves"]["e_F"], eFp=r["curves"]["e_Fp"], exi=l2_uniform(h, N, w, L), tv=r["curves"]["tv"])
+    ex_, chk = exi_curves(bench, h, r["curves"]["exi"], N, w, L)
+    cur = dict(eF=r["curves"]["e_F"], eFp=r["curves"]["e_Fp"], tv=r["curves"]["tv"], **ex_)
     if bench == "gateway":
         cur["eFp_stat"] = r["curves"]["e_Fp_stat"]
     rec = json.load(open(rp))
@@ -236,7 +259,7 @@ def _cpu_job(args):
                 record=os.path.relpath(rp, data))
     return dict(kind="cpu", block=block, bench=bench, arm=r["arm"], seeds=[int(r["seed"])], N=N, t=np.asarray(r["t"]),
                 curves={k: np.asarray(v, float)[:, None] for k, v in cur.items()},
-                summary={int(r["seed"]): r["summary"]}, prov=[prov], checks=dict(hist_sum_equals_N=True))
+                summary={int(r["seed"]): r["summary"]}, prov=[prov], checks=dict(hist_sum_equals_N=True, **chk))
 
 
 def _ala_job(args):
@@ -255,8 +278,9 @@ def _ala_job(args):
     K, w, L = GEOM[cv][:3]
     if flat.shape[-1] != K or dev > 0.05 or np.any(flat.sum(-1) != N):
         raise SystemExit(f"{path}: marg_hist is not N-walker counts / N (max dev {dev}, cells {flat.shape[-1]})")
-    cur = dict(eF=r["curves"]["e_F"], eFp=r["curves"]["e_Fp"], exi=l2_uniform(flat, N, w, L), eF_u=r["curves"]["e_F_u"],
-               tv=r["curves"]["tv"], phi_pos=r["curves"]["phi_pos"])
+    ex_, chk = exi_curves(cv, c, r["curves"]["exi"], N, w, L)
+    cur = dict(eF=r["curves"]["e_F"], eFp=r["curves"]["e_Fp"], eF_u=r["curves"]["e_F_u"], tv=r["curves"]["tv"],
+               phi_pos=r["curves"]["phi_pos"], **ex_)
     prov = dict(npz=os.path.relpath(path, data), npz_sha256=sha256_file(path), run_id=meta.get("run_id"),
                 stage=meta.get("stage"), seeds=[int(s) for s in r["seeds"]], git=meta.get("git"),
                 knobs={k: meta.get(k) for k in ALA_KNOBS if k in meta}, reference=meta.get("reference"),
@@ -265,7 +289,7 @@ def _ala_job(args):
     return dict(kind="ala", block=block, bench=block, arm=arm, seeds=[int(s) for s in r["seeds"]], N=N,
                 t=np.asarray(r["t"]), curves={k: np.asarray(v, float) for k, v in cur.items()},
                 summary={int(s): v for s, v in r["summary"].items()}, prov=[prov], floors=r["floors"],
-                checks=dict(marg_hist_count_max_dev=dev))
+                checks=dict(marg_hist_count_max_dev=dev, **chk))
 
 
 def _expected(data, mini):
@@ -280,11 +304,10 @@ def _floors(block, N, data):
     kind, cv = BLOCKS[block]
     eng = cv if kind == "ala" else cv
     K, w, L = GEOM[eng][:3]
-    fl = {"exi": [dict(value=multinomial_floor(N, K, w), label="finite-N floor",
-                       kind="finite-N multinomial floor: sqrt((1 - 1/K) / (N w)) = RMS of ||p_hat - u|| for N "
-                            "independent exactly-uniform walkers on the K equal cells (not a hard bound: a selection "
-                            "method that equalises occupancy can sit slightly below it)",
-                       N=N, K=K, w=w, drawn=True)], "eF": [], "eFp": []}
+    import marginal as MG
+    fl = {m: [dict(v, label="iid-uniform level", kind=MG.DEF_LEVEL, drawn=True)] for m, v in MG.levels(eng, N).items()}
+    fl["exi_hist"][0]["check_multinomial"] = multinomial_floor(N, K, w)
+    fl["eF"], fl["eFp"] = [], []
     ref = {}
     if kind == "cpu":
         sc = metrics.scorer(cv)
@@ -417,7 +440,7 @@ def export(data, procs, commit, mini, only=None, ala_per_cv=0):
         if "floors" in r:
             b["floors"].update(r["floors"])
         for k, v in r["checks"].items():
-            if k == "marg_hist_count_max_dev":
+            if k in ("marg_hist_count_max_dev", "exi_vs_analyze_max_abs_dev", "exi_hist_vs_l2_uniform_max_rel_dev"):
                 b["checks"][k] = max(b["checks"].get(k, 0.0), v)
             else:
                 b["checks"][k] = v
