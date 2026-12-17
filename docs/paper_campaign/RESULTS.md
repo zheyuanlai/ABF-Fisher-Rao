@@ -117,9 +117,31 @@ discovered. It does not pay off when the bottleneck is a slow coordinate orthogo
   * B2: 0.014–0.021 vs 0.013.
 * **Mean-force error e_F′** separates the arms like e_F on B1, B3 and B4, and stays flat (≈ 3.4 kJ/mol/rad) for every
   arm on B5.
-* **Marginal TV to uniform (claim a):** selection reaches the finite-N floor sooner on B1 and B3. SMC-FR gives the
-  lowest TV on B3 (0.036) but not the lowest e_F(T) (0.047 vs FR 0.033). A faster marginal is therefore not by
-  itself a better free energy.
+* **Marginal error e_ξ to uniform (claim a).** Figure 2 column 3 and convergence panel (c): L² distance of the binned
+  Gaussian KDE of the walker histogram at the benchmark's calibration anchor σ₀ (B1–B3 0.1, alanine 0.15 rad; the
+  same h for every arm; PREREGISTRATION §8 item 4). Paired window means against ABF, median over seeds
+  (`convergence/CONVERGENCE_SUMMARY.md`, estimator-sensitivity tables):
+  * **B1, B3: selection flattens the marginal much sooner.** Over the primary window, −62 to −79 % on B1 and −41 to
+    −62 % on B3, every arm 32/32 seeds. Selection reaches the iid-uniform level at t ≈ 3–9 (B1) and 5–14 (B3); ABF
+    does not reach it on B1 within the horizon and reaches it only at t ≈ 55 on B3.
+  * **B2:** Linear, FR and SMC-FR −9 to −12 % (32/32), Diffusion 0 % (its frozen scale does almost no selection).
+  * **B4: the order reverses after the ramp transient.** Up to 25 ps the selection arms' marginal is 6–7 % flatter
+    (32/32). From about 30 ps ABF's is the flattest: +17 to +23 % over 25–50 ps (0–1 of 32 seeds below ABF) and +13 to
+    +18 % over 50–100 ps; the arms meet at 100 ps. FR, whose selection bandwidth equals σ₀, is read out with its own
+    selection estimator here. The selection arms' lower Ī_F therefore does not come from a flatter marginal.
+    `docs/ALANINE_PHI_MARGINAL.md` §9 traces the reversal to the bias history the selected walkers teach the
+    cumulative ABF estimator; under a fixed bias, FR flattens the marginal at every stage.
+  * **B5, B6:** within ±6 % of ABF in every window. The 2-D marginal reaches the iid-uniform level (0.041) at about
+    30 ps in every arm.
+  * **Estimator.** The KDE at (2/3)σ₀ and (4/3)σ₀ gives the same sign as σ₀ in every window where the σ₀ change
+    exceeds 2 %. So does the raw histogram used before (L² on 97 bins; Figure 2 had coarse-cell TV), with one
+    exception: B4's whole-run window 1–100 ps, which averages the early gain and the later loss (Linear, SMC-FR
+    +2.1 / +2.2 % under σ₀, −0.0 / −0.5 % under the histogram; quote B4 only by sub-window). The histogram's sampling
+    term (0.086 on B4, 0.341 on the 97 × 97 grid) is as large as the signal, so it shrank every difference: B4
+    25–50 ps +9 to +13 %, B1 −33 to −41 %, B6 flat at 0.341.
+  * SMC-FR gives the flattest marginal on B3 (e_ξ 0.036 at T against 0.045–0.049) but not the lowest e_F(T) (0.047
+    vs FR 0.033). A faster marginal is therefore not by itself a better free energy, and on B4 a better free energy
+    comes with a slower marginal.
 
 ### 1.6 Weighting of the alanine error (exploratory; Figure 3c)
 

@@ -239,15 +239,69 @@
   "rule": "I_F = trapezoid of e_F over the saves with t0 <= t <= T, divided by (last - first save in that set) (metrics.integrated / calibrate_alanine._integ)"
  },
  "floors": {
-  "exi": [
+  "exi_kde_lo": [
    {
-    "value": 0.16679637313580606,
-    "label": "finite-N floor",
-    "kind": "finite-N multinomial floor: sqrt((1 - 1/K) / (N w)) = RMS of ||p_hat - u|| for N independent exactly-uniform walkers on the K equal cells (not a hard bound: a selection method that equalises occupancy can sit slightly below it)",
+    "value": 0.06306205814324484,
+    "h": 0.06666666666666667,
     "N": 1024,
     "K": 180,
     "w": 0.03490658503988659,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
     "drawn": true
+   }
+  ],
+  "exi": [
+   {
+    "value": 0.05098438193999805,
+    "h": 0.1,
+    "N": 1024,
+    "K": 180,
+    "w": 0.03490658503988659,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
+    "drawn": true
+   }
+  ],
+  "exi_kde_hi": [
+   {
+    "value": 0.043711545546621926,
+    "h": 0.13333333333333333,
+    "N": 1024,
+    "K": 180,
+    "w": 0.03490658503988659,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
+    "drawn": true
+   }
+  ],
+  "exi_hist": [
+   {
+    "value": 0.16679637313580606,
+    "h": 0.0,
+    "N": 1024,
+    "K": 180,
+    "w": 0.03490658503988659,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
+    "drawn": true,
+    "check_multinomial": 0.16679637313580606
    }
   ],
   "eF": [
@@ -285,7 +339,9 @@
   "exi": "rad^-1/2"
  },
  "checks": {
-  "hist_sum_equals_N": true
+  "hist_sum_equals_N": true,
+  "exi_vs_analyze_max_abs_dev": 0.0,
+  "exi_hist_vs_l2_uniform_max_rel_dev": 3.777126856778175e-16
  },
  "arms": {
   "abf": {
@@ -8075,16 +8131,16 @@
  },
  "generator": {
   "script": "scripts/paper_campaign/convergence.py export",
-  "commit": "92c56f04",
+  "commit": "dde8eb6d",
   "data_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao",
-  "host": "x1001c0s0b0n0",
+  "host": "x1001c2s2b0n1",
   "cpu": "AMD EPYC 7713 64-Core Processor",
   "procs": 16,
-  "pbs_job": "26484933.pbs101",
+  "pbs_job": "26568412.pbs101",
   "python": "3.12.15",
   "numpy": "2.5.4",
   "mini": false,
-  "pool_wall_s": 53.73616147041321,
-  "started_utc": "2026-12-13T09:26:24Z"
+  "pool_wall_s": 26.66819477081299,
+  "started_utc": "2026-12-17T04:29:41Z"
  }
 }

@@ -1,5 +1,5 @@
 {
- "n_pass": 987,
+ "n_pass": 1320,
  "n_fail": 0,
  "checks": {
   "gateway": [
@@ -216,7 +216,7 @@
    {
     "check": "gateway_exi.csv = quartiles of the per-seed files (every arm)",
     "status": "PASS",
-    "detail": "max rel dev 4.2e-10"
+    "detail": "max rel dev 5.0e-10"
    },
    {
     "check": "gateway_exi per-seed values finite (no missing seed record)",
@@ -379,6 +379,216 @@
     "detail": ""
    },
    {
+    "check": "gateway_exi_hist.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/gateway_exi_hist.csv"
+   },
+   {
+    "check": "gateway_exi_hist.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "gateway_exi_hist.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(225, 16)"
+   },
+   {
+    "check": "gateway_exi_hist.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "gateway_exi_hist.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "gateway_exi_hist.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_hist.csv final t",
+    "status": "PASS",
+    "detail": "40 (expected 40)"
+   },
+   {
+    "check": "gateway_exi_hist.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "225 rows"
+   },
+   {
+    "check": "gateway_exi_hist.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_hist.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 4.2e-10"
+   },
+   {
+    "check": "gateway_exi_hist per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_hist per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_hist seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9900000..9900031"
+   },
+   {
+    "check": "gateway_exi_hist same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_kde_lo.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/gateway_exi_kde_lo.csv"
+   },
+   {
+    "check": "gateway_exi_kde_lo.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "gateway_exi_kde_lo.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(225, 16)"
+   },
+   {
+    "check": "gateway_exi_kde_lo.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "gateway_exi_kde_lo.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "gateway_exi_kde_lo.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_kde_lo.csv final t",
+    "status": "PASS",
+    "detail": "40 (expected 40)"
+   },
+   {
+    "check": "gateway_exi_kde_lo.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "225 rows"
+   },
+   {
+    "check": "gateway_exi_kde_lo.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_kde_lo.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 4.9e-10"
+   },
+   {
+    "check": "gateway_exi_kde_lo per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_kde_lo per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_kde_lo seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9900000..9900031"
+   },
+   {
+    "check": "gateway_exi_kde_lo same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_kde_hi.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/gateway_exi_kde_hi.csv"
+   },
+   {
+    "check": "gateway_exi_kde_hi.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "gateway_exi_kde_hi.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(225, 16)"
+   },
+   {
+    "check": "gateway_exi_kde_hi.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "gateway_exi_kde_hi.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "gateway_exi_kde_hi.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_kde_hi.csv final t",
+    "status": "PASS",
+    "detail": "40 (expected 40)"
+   },
+   {
+    "check": "gateway_exi_kde_hi.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "225 rows"
+   },
+   {
+    "check": "gateway_exi_kde_hi.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_kde_hi.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 4.9e-10"
+   },
+   {
+    "check": "gateway_exi_kde_hi per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_kde_hi per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "gateway_exi_kde_hi seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9900000..9900031"
+   },
+   {
+    "check": "gateway_exi_kde_hi same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
     "check": "gateway: the panels (and supplementary curves) share one time grid",
     "status": "PASS",
     "detail": ""
@@ -449,14 +659,44 @@
     "detail": "8 knob values agree"
    },
    {
-    "check": "gateway: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
+    "check": "gateway: panel (c) bandwidth = the calibration anchor sigma0 (benchmarks.json)",
     "status": "PASS",
-    "detail": "N 2048, K 180, w 0.02: 0.1558"
+    "detail": "h 0.1"
    },
    {
-    "check": "gateway: e_xi floor sanity (UROPS / expected value)",
+    "check": "gateway: e_xi (KDE) iid-uniform level recomputed",
+    "status": "PASS",
+    "detail": "0.0362"
+   },
+   {
+    "check": "gateway: e_xi (KDE) level sanity (Fourier / Monte Carlo value)",
+    "status": "PASS",
+    "detail": "0.0362 vs 0.0362"
+   },
+   {
+    "check": "gateway: e_xi raw-histogram floor = sqrt((1 - 1/K)/(N w))",
+    "status": "PASS",
+    "detail": "N 2048, 180 cells per axis: 0.1558"
+   },
+   {
+    "check": "gateway: e_xi raw-histogram floor sanity (UROPS value)",
     "status": "PASS",
     "detail": "0.1558 vs 0.156"
+   },
+   {
+    "check": "gateway: export check exi_vs_analyze_max_abs_dev",
+    "status": "PASS",
+    "detail": "0.0"
+   },
+   {
+    "check": "gateway: export check exi_hist_vs_l2_uniform_max_rel_dev",
+    "status": "PASS",
+    "detail": "0.0"
+   },
+   {
+    "check": "gateway: e_xi read-outs ordered per seed (KDE 4/3 sigma0 <= sigma0 <= 2/3 sigma0 <= histogram)",
+    "status": "PASS",
+    "detail": "108000 comparisons, max relative excess 0.0e+00"
    },
    {
     "check": "gateway: e_F' within-bin floor = 0.0323",
@@ -708,7 +948,7 @@
    {
     "check": "b2_exi.csv = quartiles of the per-seed files (every arm)",
     "status": "PASS",
-    "detail": "max rel dev 3.8e-10"
+    "detail": "max rel dev 5.0e-10"
    },
    {
     "check": "b2_exi per-seed values finite (no missing seed record)",
@@ -806,6 +1046,216 @@
     "detail": ""
    },
    {
+    "check": "b2_exi_hist.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/b2_exi_hist.csv"
+   },
+   {
+    "check": "b2_exi_hist.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "b2_exi_hist.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(401, 16)"
+   },
+   {
+    "check": "b2_exi_hist.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "b2_exi_hist.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "b2_exi_hist.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_hist.csv final t",
+    "status": "PASS",
+    "detail": "200 (expected 200)"
+   },
+   {
+    "check": "b2_exi_hist.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "401 rows"
+   },
+   {
+    "check": "b2_exi_hist.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_hist.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 3.8e-10"
+   },
+   {
+    "check": "b2_exi_hist per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_hist per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_hist seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9910000..9910031"
+   },
+   {
+    "check": "b2_exi_hist same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_kde_lo.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/b2_exi_kde_lo.csv"
+   },
+   {
+    "check": "b2_exi_kde_lo.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "b2_exi_kde_lo.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(401, 16)"
+   },
+   {
+    "check": "b2_exi_kde_lo.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "b2_exi_kde_lo.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "b2_exi_kde_lo.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_kde_lo.csv final t",
+    "status": "PASS",
+    "detail": "200 (expected 200)"
+   },
+   {
+    "check": "b2_exi_kde_lo.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "401 rows"
+   },
+   {
+    "check": "b2_exi_kde_lo.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_kde_lo.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "b2_exi_kde_lo per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_kde_lo per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_kde_lo seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9910000..9910031"
+   },
+   {
+    "check": "b2_exi_kde_lo same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_kde_hi.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/b2_exi_kde_hi.csv"
+   },
+   {
+    "check": "b2_exi_kde_hi.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "b2_exi_kde_hi.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(401, 16)"
+   },
+   {
+    "check": "b2_exi_kde_hi.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "b2_exi_kde_hi.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "b2_exi_kde_hi.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_kde_hi.csv final t",
+    "status": "PASS",
+    "detail": "200 (expected 200)"
+   },
+   {
+    "check": "b2_exi_kde_hi.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "401 rows"
+   },
+   {
+    "check": "b2_exi_kde_hi.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_kde_hi.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "b2_exi_kde_hi per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_kde_hi per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "b2_exi_kde_hi seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9910000..9910031"
+   },
+   {
+    "check": "b2_exi_kde_hi same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
     "check": "b2: the panels (and supplementary curves) share one time grid",
     "status": "PASS",
     "detail": ""
@@ -876,14 +1326,44 @@
     "detail": "8 knob values agree"
    },
    {
-    "check": "b2: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
+    "check": "b2: panel (c) bandwidth = the calibration anchor sigma0 (benchmarks.json)",
     "status": "PASS",
-    "detail": "N 1000, K 120, w 0.05: 0.1408"
+    "detail": "h 0.1"
    },
    {
-    "check": "b2: e_xi floor sanity (UROPS / expected value)",
+    "check": "b2: e_xi (KDE) iid-uniform level recomputed",
+    "status": "PASS",
+    "detail": "0.0523"
+   },
+   {
+    "check": "b2: e_xi (KDE) level sanity (Fourier / Monte Carlo value)",
+    "status": "PASS",
+    "detail": "0.0523 vs 0.0523"
+   },
+   {
+    "check": "b2: e_xi raw-histogram floor = sqrt((1 - 1/K)/(N w))",
+    "status": "PASS",
+    "detail": "N 1000, 120 cells per axis: 0.1408"
+   },
+   {
+    "check": "b2: e_xi raw-histogram floor sanity (UROPS value)",
     "status": "PASS",
     "detail": "0.1408 vs 0.141"
+   },
+   {
+    "check": "b2: export check exi_vs_analyze_max_abs_dev",
+    "status": "PASS",
+    "detail": "0.0"
+   },
+   {
+    "check": "b2: export check exi_hist_vs_l2_uniform_max_rel_dev",
+    "status": "PASS",
+    "detail": "3.25225915725136e-16"
+   },
+   {
+    "check": "b2: e_xi read-outs ordered per seed (KDE 4/3 sigma0 <= sigma0 <= 2/3 sigma0 <= histogram)",
+    "status": "PASS",
+    "detail": "192480 comparisons, max relative excess 0.0e+00"
    },
    {
     "check": "b2: hist_inst rows sum to N (every run)",
@@ -1125,7 +1605,7 @@
    {
     "check": "lta_exi.csv = quartiles of the per-seed files (every arm)",
     "status": "PASS",
-    "detail": "max rel dev 3.3e-10"
+    "detail": "max rel dev 4.9e-10"
    },
    {
     "check": "lta_exi per-seed values finite (no missing seed record)",
@@ -1223,6 +1703,216 @@
     "detail": ""
    },
    {
+    "check": "lta_exi_hist.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/lta_exi_hist.csv"
+   },
+   {
+    "check": "lta_exi_hist.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "lta_exi_hist.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(225, 16)"
+   },
+   {
+    "check": "lta_exi_hist.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "lta_exi_hist.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "lta_exi_hist.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_hist.csv final t",
+    "status": "PASS",
+    "detail": "60 (expected 60)"
+   },
+   {
+    "check": "lta_exi_hist.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "225 rows"
+   },
+   {
+    "check": "lta_exi_hist.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_hist.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 3.3e-10"
+   },
+   {
+    "check": "lta_exi_hist per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_hist per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_hist seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9920000..9920031"
+   },
+   {
+    "check": "lta_exi_hist same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_kde_lo.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/lta_exi_kde_lo.csv"
+   },
+   {
+    "check": "lta_exi_kde_lo.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "lta_exi_kde_lo.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(225, 16)"
+   },
+   {
+    "check": "lta_exi_kde_lo.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "lta_exi_kde_lo.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "lta_exi_kde_lo.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_kde_lo.csv final t",
+    "status": "PASS",
+    "detail": "60 (expected 60)"
+   },
+   {
+    "check": "lta_exi_kde_lo.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "225 rows"
+   },
+   {
+    "check": "lta_exi_kde_lo.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_kde_lo.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 4.9e-10"
+   },
+   {
+    "check": "lta_exi_kde_lo per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_kde_lo per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_kde_lo seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9920000..9920031"
+   },
+   {
+    "check": "lta_exi_kde_lo same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_kde_hi.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/lta_exi_kde_hi.csv"
+   },
+   {
+    "check": "lta_exi_kde_hi.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "lta_exi_kde_hi.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(225, 16)"
+   },
+   {
+    "check": "lta_exi_kde_hi.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "lta_exi_kde_hi.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "lta_exi_kde_hi.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_kde_hi.csv final t",
+    "status": "PASS",
+    "detail": "60 (expected 60)"
+   },
+   {
+    "check": "lta_exi_kde_hi.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "225 rows"
+   },
+   {
+    "check": "lta_exi_kde_hi.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_kde_hi.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 4.9e-10"
+   },
+   {
+    "check": "lta_exi_kde_hi per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_kde_hi per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "lta_exi_kde_hi seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9920000..9920031"
+   },
+   {
+    "check": "lta_exi_kde_hi same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
     "check": "lta: the panels (and supplementary curves) share one time grid",
     "status": "PASS",
     "detail": ""
@@ -1293,14 +1983,39 @@
     "detail": "8 knob values agree"
    },
    {
-    "check": "lta: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
+    "check": "lta: panel (c) bandwidth = the calibration anchor sigma0 (benchmarks.json)",
     "status": "PASS",
-    "detail": "N 1024, K 180, w 0.0349066: 0.1668"
+    "detail": "h 0.1"
    },
    {
-    "check": "lta: e_xi floor sanity (UROPS / expected value)",
+    "check": "lta: e_xi (KDE) iid-uniform level recomputed",
+    "status": "PASS",
+    "detail": "0.0510"
+   },
+   {
+    "check": "lta: e_xi raw-histogram floor = sqrt((1 - 1/K)/(N w))",
+    "status": "PASS",
+    "detail": "N 1024, 180 cells per axis: 0.1668"
+   },
+   {
+    "check": "lta: e_xi raw-histogram floor sanity (UROPS value)",
     "status": "PASS",
     "detail": "0.1668 vs 0.167"
+   },
+   {
+    "check": "lta: export check exi_vs_analyze_max_abs_dev",
+    "status": "PASS",
+    "detail": "0.0"
+   },
+   {
+    "check": "lta: export check exi_hist_vs_l2_uniform_max_rel_dev",
+    "status": "PASS",
+    "detail": "3.777126856778175e-16"
+   },
+   {
+    "check": "lta: e_xi read-outs ordered per seed (KDE 4/3 sigma0 <= sigma0 <= 2/3 sigma0 <= histogram)",
+    "status": "PASS",
+    "detail": "108000 comparisons, max relative excess 0.0e+00"
    },
    {
     "check": "lta: hist_inst rows sum to N (every run)",
@@ -1542,7 +2257,7 @@
    {
     "check": "alanine_phi_exi.csv = quartiles of the per-seed files (every arm)",
     "status": "PASS",
-    "detail": "max rel dev 5.0e-10"
+    "detail": "max rel dev 4.9e-10"
    },
    {
     "check": "alanine_phi_exi per-seed values finite (no missing seed record)",
@@ -1775,6 +2490,216 @@
     "detail": ""
    },
    {
+    "check": "alanine_phi_exi_hist.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/alanine_phi_exi_hist.csv"
+   },
+   {
+    "check": "alanine_phi_exi_hist.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "alanine_phi_exi_hist.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(101, 16)"
+   },
+   {
+    "check": "alanine_phi_exi_hist.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "alanine_phi_exi_hist.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "alanine_phi_exi_hist.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_hist.csv final t",
+    "status": "PASS",
+    "detail": "100 (expected 100)"
+   },
+   {
+    "check": "alanine_phi_exi_hist.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi_exi_hist.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_hist.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_phi_exi_hist per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_hist per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_hist seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9930000..9930031"
+   },
+   {
+    "check": "alanine_phi_exi_hist same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/alanine_phi_exi_kde_lo.csv"
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(101, 16)"
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo.csv final t",
+    "status": "PASS",
+    "detail": "100 (expected 100)"
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9930000..9930031"
+   },
+   {
+    "check": "alanine_phi_exi_kde_lo same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/alanine_phi_exi_kde_hi.csv"
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(101, 16)"
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi.csv final t",
+    "status": "PASS",
+    "detail": "100 (expected 100)"
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9930000..9930031"
+   },
+   {
+    "check": "alanine_phi_exi_kde_hi same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
     "check": "alanine_phi: the panels (and supplementary curves) share one time grid",
     "status": "PASS",
     "detail": ""
@@ -1845,14 +2770,44 @@
     "detail": "8 knob values agree"
    },
    {
-    "check": "alanine_phi: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
+    "check": "alanine_phi: panel (c) bandwidth = the calibration anchor sigma0 (benchmarks.json)",
     "status": "PASS",
-    "detail": "N 2048, K 97, w 0.0647751: 0.0864"
+    "detail": "h 0.15"
    },
    {
-    "check": "alanine_phi: e_xi floor sanity (UROPS / expected value)",
+    "check": "alanine_phi: e_xi (KDE) iid-uniform level recomputed",
+    "status": "PASS",
+    "detail": "0.0290"
+   },
+   {
+    "check": "alanine_phi: e_xi (KDE) level sanity (Fourier / Monte Carlo value)",
+    "status": "PASS",
+    "detail": "0.0290 vs 0.029"
+   },
+   {
+    "check": "alanine_phi: e_xi raw-histogram floor = sqrt((1 - 1/K)/(N w))",
+    "status": "PASS",
+    "detail": "N 2048, 97 cells per axis: 0.0864"
+   },
+   {
+    "check": "alanine_phi: e_xi raw-histogram floor sanity (UROPS value)",
     "status": "PASS",
     "detail": "0.0864 vs 0.0864"
+   },
+   {
+    "check": "alanine_phi: export check exi_vs_analyze_max_abs_dev",
+    "status": "PASS",
+    "detail": "0.0"
+   },
+   {
+    "check": "alanine_phi: export check exi_hist_vs_l2_uniform_max_rel_dev",
+    "status": "PASS",
+    "detail": "3.327988253028369e-16"
+   },
+   {
+    "check": "alanine_phi: e_xi read-outs ordered per seed (KDE 4/3 sigma0 <= sigma0 <= 2/3 sigma0 <= histogram)",
+    "status": "PASS",
+    "detail": "48480 comparisons, max relative excess 0.0e+00"
    },
    {
     "check": "alanine_phi: reference_1d.json F, mask and weight = the campaign e_F reference (floor applies)",
@@ -2332,6 +3287,216 @@
     "detail": ""
    },
    {
+    "check": "alanine_psi_exi_hist.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/alanine_psi_exi_hist.csv"
+   },
+   {
+    "check": "alanine_psi_exi_hist.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "alanine_psi_exi_hist.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(101, 16)"
+   },
+   {
+    "check": "alanine_psi_exi_hist.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "alanine_psi_exi_hist.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "alanine_psi_exi_hist.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_hist.csv final t",
+    "status": "PASS",
+    "detail": "100 (expected 100)"
+   },
+   {
+    "check": "alanine_psi_exi_hist.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi_exi_hist.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_hist.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_psi_exi_hist per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_hist per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_hist seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9931000..9931031"
+   },
+   {
+    "check": "alanine_psi_exi_hist same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/alanine_psi_exi_kde_lo.csv"
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(101, 16)"
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo.csv final t",
+    "status": "PASS",
+    "detail": "100 (expected 100)"
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9931000..9931031"
+   },
+   {
+    "check": "alanine_psi_exi_kde_lo same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/alanine_psi_exi_kde_hi.csv"
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(101, 16)"
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi.csv final t",
+    "status": "PASS",
+    "detail": "100 (expected 100)"
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 4.9e-10"
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9931000..9931031"
+   },
+   {
+    "check": "alanine_psi_exi_kde_hi same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
     "check": "alanine_psi: the panels (and supplementary curves) share one time grid",
     "status": "PASS",
     "detail": ""
@@ -2402,14 +3567,44 @@
     "detail": "8 knob values agree"
    },
    {
-    "check": "alanine_psi: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
+    "check": "alanine_psi: panel (c) bandwidth = the calibration anchor sigma0 (benchmarks.json)",
     "status": "PASS",
-    "detail": "N 2048, K 97, w 0.0647751: 0.0864"
+    "detail": "h 0.15"
    },
    {
-    "check": "alanine_psi: e_xi floor sanity (UROPS / expected value)",
+    "check": "alanine_psi: e_xi (KDE) iid-uniform level recomputed",
+    "status": "PASS",
+    "detail": "0.0290"
+   },
+   {
+    "check": "alanine_psi: e_xi (KDE) level sanity (Fourier / Monte Carlo value)",
+    "status": "PASS",
+    "detail": "0.0290 vs 0.029"
+   },
+   {
+    "check": "alanine_psi: e_xi raw-histogram floor = sqrt((1 - 1/K)/(N w))",
+    "status": "PASS",
+    "detail": "N 2048, 97 cells per axis: 0.0864"
+   },
+   {
+    "check": "alanine_psi: e_xi raw-histogram floor sanity (UROPS value)",
     "status": "PASS",
     "detail": "0.0864 vs 0.0864"
+   },
+   {
+    "check": "alanine_psi: export check exi_vs_analyze_max_abs_dev",
+    "status": "PASS",
+    "detail": "0.0"
+   },
+   {
+    "check": "alanine_psi: export check exi_hist_vs_l2_uniform_max_rel_dev",
+    "status": "PASS",
+    "detail": "3.335054981516034e-16"
+   },
+   {
+    "check": "alanine_psi: e_xi read-outs ordered per seed (KDE 4/3 sigma0 <= sigma0 <= 2/3 sigma0 <= histogram)",
+    "status": "PASS",
+    "detail": "48480 comparisons, max relative excess 0.0e+00"
    },
    {
     "check": "alanine_psi: reference_1d.json F, mask and weight = the campaign e_F reference (floor applies)",
@@ -2656,7 +3851,7 @@
    {
     "check": "alanine_2d_exi.csv = quartiles of the per-seed files (every arm)",
     "status": "PASS",
-    "detail": "max rel dev 1.5e-10"
+    "detail": "max rel dev 5.0e-10"
    },
    {
     "check": "alanine_2d_exi per-seed values finite (no missing seed record)",
@@ -2889,6 +4084,216 @@
     "detail": ""
    },
    {
+    "check": "alanine_2d_exi_hist.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/alanine_2d_exi_hist.csv"
+   },
+   {
+    "check": "alanine_2d_exi_hist.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "alanine_2d_exi_hist.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(101, 16)"
+   },
+   {
+    "check": "alanine_2d_exi_hist.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "alanine_2d_exi_hist.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "alanine_2d_exi_hist.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_hist.csv final t",
+    "status": "PASS",
+    "detail": "100 (expected 100)"
+   },
+   {
+    "check": "alanine_2d_exi_hist.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d_exi_hist.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_hist.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 1.5e-10"
+   },
+   {
+    "check": "alanine_2d_exi_hist per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_hist per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_hist seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9932000..9932031"
+   },
+   {
+    "check": "alanine_2d_exi_hist same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/alanine_2d_exi_kde_lo.csv"
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(101, 16)"
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo.csv final t",
+    "status": "PASS",
+    "detail": "100 (expected 100)"
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9932000..9932031"
+   },
+   {
+    "check": "alanine_2d_exi_kde_lo same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi.csv present",
+    "status": "PASS",
+    "detail": "results/paper_campaign/convergence/data_supplementary/alanine_2d_exi_kde_hi.csv"
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi.csv header",
+    "status": "PASS",
+    "detail": "t,abf_median,abf_q25,abf_q75,..."
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi.csv 16 numeric columns",
+    "status": "PASS",
+    "detail": "(101, 16)"
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi.csv all values finite",
+    "status": "PASS",
+    "detail": "0 non-finite"
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi.csv strictly positive (log axis)",
+    "status": "PASS",
+    "detail": "0 non-positive"
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi.csv t strictly increasing",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi.csv final t",
+    "status": "PASS",
+    "detail": "100 (expected 100)"
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi.csv t = the saved grid of the runs (export)",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi.csv q25 <= median <= q75 (every arm)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi.csv = quartiles of the per-seed files (every arm)",
+    "status": "PASS",
+    "detail": "max rel dev 4.9e-10"
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi per-seed values finite (no missing seed record)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi per-seed values strictly positive",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi seeds matched across arms, unique, n = 32",
+    "status": "PASS",
+    "detail": "9932000..9932031"
+   },
+   {
+    "check": "alanine_2d_exi_kde_hi same seed set as the other panels and the meta",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
     "check": "alanine_2d: the panels (and supplementary curves) share one time grid",
     "status": "PASS",
     "detail": ""
@@ -2959,14 +4364,44 @@
     "detail": "4 knob values agree; not stored in the records (taken from frozen.json): diffusion.kde_bandwidth, diffusion.laplacian_scale, fr.kde_bandwidth, linear.kde_bandwidth"
    },
    {
-    "check": "alanine_2d: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
+    "check": "alanine_2d: panel (c) bandwidth = the calibration anchor sigma0 (benchmarks.json)",
     "status": "PASS",
-    "detail": "N 2048, K 9409, w 0.00419581: 0.3411"
+    "detail": "h 0.15"
    },
    {
-    "check": "alanine_2d: e_xi floor sanity (UROPS / expected value)",
+    "check": "alanine_2d: e_xi (KDE) iid-uniform level recomputed",
+    "status": "PASS",
+    "detail": "0.0414"
+   },
+   {
+    "check": "alanine_2d: e_xi (KDE) level sanity (Fourier / Monte Carlo value)",
+    "status": "PASS",
+    "detail": "0.0414 vs 0.0414"
+   },
+   {
+    "check": "alanine_2d: e_xi raw-histogram floor = sqrt((1 - 1/K)/(N w))",
+    "status": "PASS",
+    "detail": "N 2048, 97 cells per axis: 0.3411"
+   },
+   {
+    "check": "alanine_2d: e_xi raw-histogram floor sanity (UROPS value)",
     "status": "PASS",
     "detail": "0.3411 vs 0.341"
+   },
+   {
+    "check": "alanine_2d: export check exi_vs_analyze_max_abs_dev",
+    "status": "PASS",
+    "detail": "0.0"
+   },
+   {
+    "check": "alanine_2d: export check exi_hist_vs_l2_uniform_max_rel_dev",
+    "status": "PASS",
+    "detail": "3.345531691433193e-16"
+   },
+   {
+    "check": "alanine_2d: e_xi read-outs ordered per seed (KDE 4/3 sigma0 <= sigma0 <= 2/3 sigma0 <= histogram)",
+    "status": "PASS",
+    "detail": "48480 comparisons, max relative excess 0.0e+00"
    },
    {
     "check": "alanine_2d: e_F reference-noise floor recomputed from the bootstrap s.e. = documented 0.559",
@@ -3218,7 +4653,7 @@
    {
     "check": "b2_leftwell_exi.csv = quartiles of the per-seed files (every arm)",
     "status": "PASS",
-    "detail": "max rel dev 3.8e-10"
+    "detail": "max rel dev 5.0e-10"
    },
    {
     "check": "b2_leftwell_exi per-seed values finite (no missing seed record)",
@@ -3316,9 +4751,34 @@
     "detail": "8 knob values agree"
    },
    {
-    "check": "b2_leftwell: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
+    "check": "b2_leftwell: panel (c) bandwidth = the calibration anchor sigma0 (benchmarks.json)",
     "status": "PASS",
-    "detail": "N 1000, K 120, w 0.05: 0.1408"
+    "detail": "h 0.1"
+   },
+   {
+    "check": "b2_leftwell: e_xi (KDE) iid-uniform level recomputed",
+    "status": "PASS",
+    "detail": "0.0523"
+   },
+   {
+    "check": "b2_leftwell: e_xi raw-histogram floor = sqrt((1 - 1/K)/(N w))",
+    "status": "PASS",
+    "detail": "N 1000, 120 cells per axis: 0.1408"
+   },
+   {
+    "check": "b2_leftwell: export check exi_vs_analyze_max_abs_dev",
+    "status": "PASS",
+    "detail": "0.0"
+   },
+   {
+    "check": "b2_leftwell: export check exi_hist_vs_l2_uniform_max_rel_dev",
+    "status": "PASS",
+    "detail": "3.588216503829552e-16"
+   },
+   {
+    "check": "b2_leftwell: e_xi read-outs ordered per seed (KDE 4/3 sigma0 <= sigma0 <= 2/3 sigma0 <= histogram)",
+    "status": "PASS",
+    "detail": "96240 comparisons, max relative excess 0.0e+00"
    },
    {
     "check": "b2_leftwell: hist_inst rows sum to N (every run)",
@@ -3560,7 +5020,7 @@
    {
     "check": "lta_r2_exi.csv = quartiles of the per-seed files (every arm)",
     "status": "PASS",
-    "detail": "max rel dev 3.2e-10"
+    "detail": "max rel dev 4.9e-10"
    },
    {
     "check": "lta_r2_exi per-seed values finite (no missing seed record)",
@@ -3633,9 +5093,34 @@
     "detail": "8 knob values agree"
    },
    {
-    "check": "lta_r2: e_xi finite-N floor = sqrt((1 - 1/K)/(N w))",
+    "check": "lta_r2: panel (c) bandwidth = the calibration anchor sigma0 (benchmarks.json)",
     "status": "PASS",
-    "detail": "N 1024, K 180, w 0.0349066: 0.1668"
+    "detail": "h 0.1"
+   },
+   {
+    "check": "lta_r2: e_xi (KDE) iid-uniform level recomputed",
+    "status": "PASS",
+    "detail": "0.0510"
+   },
+   {
+    "check": "lta_r2: e_xi raw-histogram floor = sqrt((1 - 1/K)/(N w))",
+    "status": "PASS",
+    "detail": "N 1024, 180 cells per axis: 0.1668"
+   },
+   {
+    "check": "lta_r2: export check exi_vs_analyze_max_abs_dev",
+    "status": "PASS",
+    "detail": "0.0"
+   },
+   {
+    "check": "lta_r2: export check exi_hist_vs_l2_uniform_max_rel_dev",
+    "status": "PASS",
+    "detail": "3.5829748957083436e-16"
+   },
+   {
+    "check": "lta_r2: e_xi read-outs ordered per seed (KDE 4/3 sigma0 <= sigma0 <= 2/3 sigma0 <= histogram)",
+    "status": "PASS",
+    "detail": "86400 comparisons, max relative excess 0.0e+00"
    },
    {
     "check": "lta_r2: hist_inst rows sum to N (every run)",
@@ -4299,7 +5784,7 @@
    {
     "check": "main package free of ABF-w10: data_supplementary/*.csv headers except *_abf_w10.csv",
     "status": "PASS",
-    "detail": "37 files"
+    "detail": "64 files"
    },
    {
     "check": "main package free of ABF-w10: per_seed/ file names",
@@ -4314,7 +5799,7 @@
    {
     "check": "main package free of ABF-w10: figures/supplementary/ file names except *_with_abf_w10",
     "status": "PASS",
-    "detail": "14 files"
+    "detail": "16 files"
    },
    {
     "check": "main package free of ABF-w10: meta/<block>.json (figure metas; full text)",
@@ -4434,7 +5919,7 @@
    {
     "check": "alanine_phi ABF-w10 exi: CSV = quartiles of its per-seed file (paired seeds)",
     "status": "PASS",
-    "detail": "max rel dev 5.0e-10"
+    "detail": "max rel dev 4.8e-10"
    },
    {
     "check": "alanine_phi ABF-w10 exi: == ABF before selection can act (t < 0.5)",
@@ -4500,6 +5985,66 @@
     "check": "alanine_phi ABF-w10 phi_pos: CSV = quartiles of its per-seed file (paired seeds)",
     "status": "PASS",
     "detail": "max rel dev 2.7e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10: data_supplementary/alanine_phi_exi_hist_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi_hist: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi_hist: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_phi_exi_hist_abf_w10.csv"
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi_hist: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10: data_supplementary/alanine_phi_exi_kde_lo_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi_kde_lo: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi_kde_lo: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_phi_exi_kde_lo_abf_w10.csv"
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi_kde_lo: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.5e-10"
+   },
+   {
+    "check": "alanine_phi ABF-w10: data_supplementary/alanine_phi_exi_kde_hi_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi_kde_hi: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi_kde_hi: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_phi_exi_kde_hi_abf_w10.csv"
+   },
+   {
+    "check": "alanine_phi ABF-w10 exi_kde_hi: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.8e-10"
    },
    {
     "check": "alanine_phi ABF-w10: per-seed e_F file present",
@@ -4649,7 +6194,7 @@
    {
     "check": "alanine_psi ABF-w10 exi: CSV = quartiles of its per-seed file (paired seeds)",
     "status": "PASS",
-    "detail": "max rel dev 5.0e-10"
+    "detail": "max rel dev 2.8e-10"
    },
    {
     "check": "alanine_psi ABF-w10 exi: == ABF before selection can act (t < 0.5)",
@@ -4715,6 +6260,66 @@
     "check": "alanine_psi ABF-w10 phi_pos: CSV = quartiles of its per-seed file (paired seeds)",
     "status": "PASS",
     "detail": "max rel dev 4.0e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10: data_supplementary/alanine_psi_exi_hist_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi_hist: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi_hist: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_psi_exi_hist_abf_w10.csv"
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi_hist: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 5.0e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10: data_supplementary/alanine_psi_exi_kde_lo_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi_kde_lo: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi_kde_lo: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_psi_exi_kde_lo_abf_w10.csv"
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi_kde_lo: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 2.9e-10"
+   },
+   {
+    "check": "alanine_psi ABF-w10: data_supplementary/alanine_psi_exi_kde_hi_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi_kde_hi: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi_kde_hi: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_psi_exi_kde_hi_abf_w10.csv"
+   },
+   {
+    "check": "alanine_psi ABF-w10 exi_kde_hi: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 2.8e-10"
    },
    {
     "check": "alanine_psi ABF-w10: per-seed e_F file present",
@@ -4864,7 +6469,7 @@
    {
     "check": "alanine_2d ABF-w10 exi: CSV = quartiles of its per-seed file (paired seeds)",
     "status": "PASS",
-    "detail": "max rel dev 1.5e-10"
+    "detail": "max rel dev 3.8e-10"
    },
    {
     "check": "alanine_2d ABF-w10 exi: == ABF before selection can act (t < 0.5)",
@@ -4930,6 +6535,66 @@
     "check": "alanine_2d ABF-w10 phi_pos: CSV = quartiles of its per-seed file (paired seeds)",
     "status": "PASS",
     "detail": "max rel dev 3.0e-10"
+   },
+   {
+    "check": "alanine_2d ABF-w10: data_supplementary/alanine_2d_exi_hist_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi_hist: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi_hist: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_2d_exi_hist_abf_w10.csv"
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi_hist: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 1.5e-10"
+   },
+   {
+    "check": "alanine_2d ABF-w10: data_supplementary/alanine_2d_exi_kde_lo_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi_kde_lo: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi_kde_lo: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_2d_exi_kde_lo_abf_w10.csv"
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi_kde_lo: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.9e-10"
+   },
+   {
+    "check": "alanine_2d ABF-w10: data_supplementary/alanine_2d_exi_kde_hi_abf_w10.csv present (and in its meta)",
+    "status": "PASS",
+    "detail": ""
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi_kde_hi: 4-column schema, finite, q25 <= median <= q75, t = the saved grid",
+    "status": "PASS",
+    "detail": "101 rows"
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi_kde_hi: per-seed file in per_seed_supplementary/",
+    "status": "PASS",
+    "detail": "per_seed_supplementary/alanine_2d_exi_kde_hi_abf_w10.csv"
+   },
+   {
+    "check": "alanine_2d ABF-w10 exi_kde_hi: CSV = quartiles of its per-seed file (paired seeds)",
+    "status": "PASS",
+    "detail": "max rel dev 4.7e-10"
    },
    {
     "check": "alanine_2d ABF-w10: per-seed e_F file present",

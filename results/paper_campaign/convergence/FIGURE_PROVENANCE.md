@@ -13,7 +13,11 @@
   It is reproduced here from the per-seed CSVs (`meta/<bench>.json → reproduced_statistics`).
 * Scoring code: the campaign's own reducers and scorers, imported unchanged from `scripts/paper_campaign/analyze.py`
   (and through it `metrics.py`, `scripts/equal_budget/eqb_metrics.py`, `src/threewell_numba.py`,
-  `calibrate_alanine.py`). The convergence exporter adds only e_ξ (L² against uniform) and the bookkeeping.
+  `calibrate_alanine.py`). The convergence exporter adds only e_ξ (L² against uniform) and the bookkeeping. Since 2026-12-17 (PREREGISTRATION
+  §8 item 4) e_ξ is the binned Gaussian KDE of the saved instantaneous histogram at the benchmark's calibration anchor
+  σ₀, the same for every arm (`scripts/paper_campaign/marginal.py`, also used by `analyze.py` for Figure 2); the raw
+  histogram read-out is kept as `exi_hist`. Re-export: PBS job 26568412 (`nscc/tasks/kde_reexport.sh`, commit
+  dde8eb6d), which changed only the e_ξ files.
 * Raw data: read-only from the main checkout `/scratch/users/nus/e1297740/ABF-Fisher-Rao`. Every raw file used is
   listed with its sha256 in `meta/<bench>.json → provenance.runs.<arm>.files`.
 * Export job: PBS **26484933** (`pc_conv`, `scripts/paper_campaign/nscc/tasks/conv_export.sh` at commit 92c56f04;
@@ -90,7 +94,7 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
 10. **Errors.**
     * e_F: centred RMS on the 151 nodes of [−1.5, 1.5].
     * e_F′: function-space RMS with the hard within-bin floor 0.0323.
-    * e_ξ: L² against u = 1/3.6 from `hist_inst`.
+    * e_ξ: L² against u = 1/3.6 of the binned KDE (Neumann images, h = 0.1) of `hist_inst`.
     * Window [0.2, 40].
 11. **Reproduced statistics.** Table 1 arm quartiles of Ī_F and e_F(T) reproduced exactly (relative deviation 0).
     Family-1 median G reproduced to < 2 × 10⁻¹¹: Diffusion −0.366 (31/32), Linear −0.350 (32/32), FR −0.322 (32/32),
@@ -135,7 +139,7 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
 9. **Errors.**
    * e_F: centred domain RMS on [−2.5, 2.5].
    * e_F′: domain RMS of Γ − F′_ref including the piecewise-constant floor 0.139.
-   * e_ξ: L² against u = 1/6.
+   * e_ξ: L² against u = 1/6 of the binned KDE (Neumann images, h = 0.1) of `hist_inst`.
    * Window [0, 200].
 10. **Reproduced statistics.** Quartiles exact. Median G: Diffusion +0.012 (9/32), Linear +0.054 (3/32), FR +0.032
     (4/32), SMC-FR +0.072 (0/32), all worse, as Table 1.
@@ -172,12 +176,14 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
 8. **Errors.**
    * e_F: RMS over the 180 bins after removing the mean difference.
    * e_F′: RMS of Γ − γ_ref.
-   * e_ξ: L² against u = 1/(2π) from `hist_inst` (float64 counts summing to N).
+   * e_ξ: L² against u = 1/(2π) of the binned KDE (periodic images, h = 0.1 rad) of `hist_inst` (float64 counts
+     summing to N).
    * Window [4, 60].
 9. **Reproduced statistics.** Quartiles exact. Median G: Diffusion −0.714, Linear −0.780, FR −0.789, SMC-FR −0.737,
    all 32/32 better.
 10. **Caveats.**
-    * Panel (c) is a histogram here; it was a KDE in UROPS.
+    * Panel (c) is a KDE (h = 0.1 rad, the same for every arm), as in UROPS; from 2026-12-13 to 2026-12-17 it was the
+      raw histogram (now `exi_hist`).
     * The t = 4 spike is the estimator switch (FIGURE_DATA.md).
     * ABF-SMC-FR's genealogy-window ESS falls below 0.15 on 15/32 seeds (minimum 0.088).
 
@@ -242,7 +248,9 @@ bandwidth s, frozen from the Phase 3 tuning. The frozen knobs are listed below a
       supplementary.
     * e_F′: 1-D bin mean force, centred, against the reference mean force; 2-D spectral gradient of the PMF, vector
       RMS. Both use the equilibrium weight.
-    * e_ξ: L² against uniform from `marg_hist` × N (integer counts, checked).
+    * e_ξ: L² against uniform of the binned KDE (periodic images, h = 0.15 rad; on the torus the product kernel) of
+      `marg_hist` × N (integer counts, checked). For B4 FR (selection bandwidth 0.15) this is the arm's own selection
+      estimator.
     * Window [1, 100] ps.
 11. **Reproduced statistics.** Quartiles exact for all five methods. Median G:
     * B4: Diffusion −0.145, Linear −0.139, FR −0.140, SMC-FR −0.147, all 32/32 better.

@@ -1182,22 +1182,22 @@
   },
   "exporter": {
    "script": "scripts/paper_campaign/convergence.py export",
-   "commit": "92c56f04",
+   "commit": "dde8eb6d",
    "data_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao",
-   "host": "x1001c0s0b0n0",
+   "host": "x1001c2s2b0n1",
    "cpu": "AMD EPYC 7713 64-Core Processor",
    "procs": 16,
-   "pbs_job": "26484933.pbs101",
+   "pbs_job": "26568412.pbs101",
    "python": "3.12.15",
    "numpy": "2.5.4",
    "mini": false,
-   "pool_wall_s": 53.73616147041321,
-   "started_utc": "2026-12-13T09:26:24Z"
+   "pool_wall_s": 26.66819477081299,
+   "started_utc": "2026-12-17T04:29:41Z"
   },
   "build": {
    "script": "scripts/paper_campaign/convergence.py build",
-   "commit": "9cb15126951902a480b9c925df6f26a6ce79846e",
-   "utc": "2026-12-13T14:19:37Z"
+   "commit": "dde8eb6d7bc8460449a71a5406fd34cc31ad907d",
+   "utc": "2026-12-17T04:43:39Z"
   },
   "table1": "results/paper_campaign/analysis/prod/table1.json",
   "table1_sha256": "db44f7628e92a2cf20fea4793c6473b9525425582a76a059dcd324c3a774727a"
@@ -1205,7 +1205,9 @@
  "definitions": {
   "e_F": "free-energy error per save: gateway / LTA / B2 the accepted scorers of metrics.errors (gateway RMS on the 151 eval nodes of [-1.5, 1.5] after centring; LTA RMS over 180 bins after removing the mean difference; B2 centred domain-RMS on [-2.5, 2.5]); alanine aligned L2 against the MBAR reference (calibrate_alanine._refs / summarise), equilibrium weight (8 kT mask) and, as e_F_u, uniform weight",
   "e_Fp": "mean-force error per save: gateway / LTA / B2 the scorers' e_F' (gateway function-space RMS with the hard within-bin floor 0.0323; LTA RMS of Gamma - gamma_ref over 180 bins; B2 domain-RMS of Gamma - F'_ref including the piecewise-constant floor); alanine 1-D: the engine's bin mean force (= cumulative acc_fs / acc_cs), centred, against the centred campaign reference mean force (mean_force_ref.npz, frozen-bias runs, window [10, 100] ps), RMS with the normalised equilibrium weight; alanine 2-D: the spectral gradient of the PMF estimate (the applied, projected field) against the campaign 2-D reference bin mean force, vector RMS with the normalised equilibrium weight on the 8 kT mask (analyze_alanine_burnin.errors, with the campaign references)",
-  "e_xi": "e_xi(t) = ||p_t - u||_{L2(domain)} = sqrt(sum_k (c_k / (N w) - 1/|D|)^2 w), from the walkers' INSTANTANEOUS histogram c_k at the save (counts of the N current replicas on the K equal cells of width [area] w covering the domain D of measure |D|), against the UNIFORM density u = 1/|D| (the selection target of every method); the UROPS 2026 definition (deliverables/UROPS_2026/scripts/common.l2_to_uniform). Raw counts, no smoothing; ABF arms included (they do not select).",
+  "e_xi": "e_xi(t) = ||p_hat_t - u||_{L2(D)}: p_hat_t is the binned Gaussian KDE of the N walkers' INSTANTANEOUS histogram at the save (engine counts on the K equal cells; exact heat kernel of the domain evaluated at the cell centres: periodic image sum on the circle, its product on the torus, Neumann images on a reflecting interval; each cell's kernel normalised to unit mass), u = 1/|D| the UNIFORM density (the selection target of every method). Evaluation bandwidth h = sigma0, the benchmark's calibration anchor (benchmarks.json selection_anchor.sigma0: gateway / B2 / LTA 0.1, alanine 0.15 rad), the same for every arm (scripts/paper_campaign/marginal.py). Sensitivity: exi_kde_lo / exi_kde_hi at 2/3 and 4/3 sigma0; exi_hist = the raw histogram (no smoothing; the definition used until 2026-12-17).",
+  "e_xi_hist": "exi_hist (supplementary; panel (c) until 2026-12-17): ||c / (N w) - u||_{L2} = sqrt(sum_k (c_k / (N w) - 1/|D|)^2 w) of the raw INSTANTANEOUS histogram c_k (counts of the N current replicas on the K equal cells of width [area] w covering the domain D of measure |D|); the UROPS 2026 definition (deliverables/UROPS_2026/scripts/common.l2_to_uniform). Its sampling term (1 - 1/K)/(N w) is as large as the signal at the campaign's N and K, which is why panel (c) now uses the KDE.",
+  "e_xi_level": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
   "I_F": "(T - t0)^-1 int_t0^T e_F dt, trapezoid over the saves in the primary window (metrics.integrated / calibrate_alanine._integ): exactly the Table 1 statistic",
   "statistics": "median and 25th / 75th percentiles ACROSS SEEDS of the per-seed error at every saved checkpoint (numpy percentile, linear interpolation); not confidence bounds",
   "tv": "marginal diagnostic: total variation 0.5 sum_k |p_k - q_k| of the instantaneous walker histogram of xi on coarse cells against the uniform target (the selection target of every method): gateway, LTA 18 cells of 10 ABF bins, B2 12 cells of 10 bins (eqb_metrics.coarse_bins / tv_to_uniform; floor = exact E[TV] of N iid uniform draws, eqb_metrics.tv_floor); alanine 24 cells of ~15 deg (1-D) and 12 x 12 cells (2-D) (analyze_alanine_burnin.tv_uniform, floor by its normal approximation)",
@@ -1219,7 +1221,589 @@
   "exi": "rad^-1"
  },
  "marginal": {
-  "type": "instantaneous replica histogram (raw counts of the N current walkers at the save; no smoothing, not interval-averaged)",
+  "type": "binned Gaussian KDE of the instantaneous replica histogram (counts of the N current walkers at the save, not interval-averaged), exact heat kernel of the domain at the cell centres",
+  "estimator": "scripts/paper_campaign/marginal.py (l2_uniform, iid_level)",
+  "kernel": "torus",
+  "bandwidth_rule": "h = sigma0 = benchmarks.json selection_anchor.sigma0 of 'alanine' (the calibration anchor, fixed at the freeze), the same for every arm",
+  "bandwidth": 0.15,
+  "sensitivity_bandwidths": {
+   "exi_kde_lo": 0.09999999999999999,
+   "exi_kde_hi": 0.19999999999999998
+  },
+  "raw_histogram_metric": "exi_hist",
+  "sensitivity": {
+   "windows": [
+    [
+     1.0,
+     25.0
+    ],
+    [
+     25.0,
+     50.0
+    ],
+    [
+     50.0,
+     100.0
+    ],
+    [
+     1.0,
+     100.0
+    ]
+   ],
+   "rule": "[t0, T/4], [T/4, T/2], [T/2, T], [t0, T] (CHECK_FRAC)",
+   "rows": [
+    {
+     "metric": "exi_hist",
+     "window": [
+      1.0,
+      25.0
+     ],
+     "abf_median": 0.39940512081875,
+     "arms": {
+      "diffusion": {
+       "median": 0.4000239943625001,
+       "median_paired_change_pct": 0.09760872228261608,
+       "below_abf": 13,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.3983655885781249,
+       "median_paired_change_pct": -0.22219975790719326,
+       "below_abf": 23,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.39908693198541667,
+       "median_paired_change_pct": -0.05565924050790483,
+       "below_abf": 17,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.3988950549593751,
+       "median_paired_change_pct": -0.09346603798521258,
+       "below_abf": 20,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_hist",
+     "window": [
+      25.0,
+      50.0
+     ],
+     "abf_median": 0.34173746471,
+     "arms": {
+      "diffusion": {
+       "median": 0.34221122338,
+       "median_paired_change_pct": 0.12119551018927588,
+       "below_abf": 9,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.34299653034300004,
+       "median_paired_change_pct": 0.3815144331197118,
+       "below_abf": 4,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.3417933087849999,
+       "median_paired_change_pct": 0.08987414245316128,
+       "below_abf": 15,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.342316667043,
+       "median_paired_change_pct": 0.1515812671312955,
+       "below_abf": 9,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_hist",
+     "window": [
+      50.0,
+      100.0
+     ],
+     "abf_median": 0.34107491386,
+     "arms": {
+      "diffusion": {
+       "median": 0.34135299010450004,
+       "median_paired_change_pct": 0.041892373616181366,
+       "below_abf": 11,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.34186822324300004,
+       "median_paired_change_pct": 0.19785809304886381,
+       "below_abf": 4,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.341239876765,
+       "median_paired_change_pct": 0.03242316935396783,
+       "below_abf": 13,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.34157246206950004,
+       "median_paired_change_pct": 0.11994141690865323,
+       "below_abf": 8,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_hist",
+     "window": [
+      1.0,
+      100.0
+     ],
+     "abf_median": 0.35551315491590907,
+     "arms": {
+      "diffusion": {
+       "median": 0.35574186576338407,
+       "median_paired_change_pct": 0.07731355578581844,
+       "below_abf": 6,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.35586864032853527,
+       "median_paired_change_pct": 0.09372900435387077,
+       "below_abf": 7,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.3554645852431817,
+       "median_paired_change_pct": -0.01303988740222195,
+       "below_abf": 17,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.3556885148919193,
+       "median_paired_change_pct": 0.0636078932119366,
+       "below_abf": 8,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_kde_lo",
+     "window": [
+      1.0,
+      25.0
+     ],
+     "abf_median": 0.18020183837760417,
+     "arms": {
+      "diffusion": {
+       "median": 0.1809212147505208,
+       "median_paired_change_pct": 0.12582586784681826,
+       "below_abf": 15,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.17484560835031246,
+       "median_paired_change_pct": -2.97706958182114,
+       "below_abf": 29,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.17926732924020836,
+       "median_paired_change_pct": -0.37576359442507146,
+       "below_abf": 19,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.17926406573927084,
+       "median_paired_change_pct": -0.2434822943233328,
+       "below_abf": 20,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_kde_lo",
+     "window": [
+      25.0,
+      50.0
+     ],
+     "abf_median": 0.0658124443336,
+     "arms": {
+      "diffusion": {
+       "median": 0.0658856411198,
+       "median_paired_change_pct": 0.420829867919581,
+       "below_abf": 11,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.0666092882889,
+       "median_paired_change_pct": 1.445449654670028,
+       "below_abf": 3,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.0658714525279,
+       "median_paired_change_pct": 0.18668657571646596,
+       "below_abf": 14,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.06593680439150001,
+       "median_paired_change_pct": 0.16230020083384256,
+       "below_abf": 14,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_kde_lo",
+     "window": [
+      50.0,
+      100.0
+     ],
+     "abf_median": 0.06314796093745001,
+     "arms": {
+      "diffusion": {
+       "median": 0.06313746516765001,
+       "median_paired_change_pct": -0.00629031344379638,
+       "below_abf": 16,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.06334336008764999,
+       "median_paired_change_pct": 0.29388515719188657,
+       "below_abf": 11,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.0631320460082,
+       "median_paired_change_pct": 0.04499569177118801,
+       "below_abf": 15,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.06296631409415,
+       "median_paired_change_pct": -0.16250937444550195,
+       "below_abf": 19,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_kde_lo",
+     "window": [
+      1.0,
+      100.0
+     ],
+     "abf_median": 0.0921466814168434,
+     "arms": {
+      "diffusion": {
+       "median": 0.0924449501869192,
+       "median_paired_change_pct": 0.12223540298335056,
+       "below_abf": 14,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.09109698325103535,
+       "median_paired_change_pct": -1.3329571524769657,
+       "below_abf": 27,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.09199953999095961,
+       "median_paired_change_pct": -0.11868629193749758,
+       "below_abf": 18,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.09194975137146467,
+       "median_paired_change_pct": -0.2320464418538115,
+       "below_abf": 17,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi",
+     "window": [
+      1.0,
+      25.0
+     ],
+     "abf_median": 0.1654494538278125,
+     "arms": {
+      "diffusion": {
+       "median": 0.16627198430364584,
+       "median_paired_change_pct": 0.08304594349842764,
+       "below_abf": 16,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.1602052732475,
+       "median_paired_change_pct": -3.303792479068396,
+       "below_abf": 29,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.16446885480666668,
+       "median_paired_change_pct": -0.45374615856788036,
+       "below_abf": 19,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.1645229323996875,
+       "median_paired_change_pct": -0.2175573818866794,
+       "below_abf": 19,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi",
+     "window": [
+      25.0,
+      50.0
+     ],
+     "abf_median": 0.046360925756100006,
+     "arms": {
+      "diffusion": {
+       "median": 0.046496582263099995,
+       "median_paired_change_pct": 0.0430120017700375,
+       "below_abf": 16,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.04735318927130001,
+       "median_paired_change_pct": 2.424533549444785,
+       "below_abf": 2,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.046495205726200015,
+       "median_paired_change_pct": 0.1590202387432127,
+       "below_abf": 15,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.0465567289188,
+       "median_paired_change_pct": 0.26136844703535944,
+       "below_abf": 12,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi",
+     "window": [
+      50.0,
+      100.0
+     ],
+     "abf_median": 0.04266971482925,
+     "arms": {
+      "diffusion": {
+       "median": 0.04263847279545,
+       "median_paired_change_pct": 0.07749087521676801,
+       "below_abf": 15,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.04283707423405,
+       "median_paired_change_pct": 0.5088723532166606,
+       "below_abf": 9,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.0426353312327,
+       "median_paired_change_pct": 0.14347392779309187,
+       "below_abf": 12,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.04245521246710001,
+       "median_paired_change_pct": -0.26814827592476775,
+       "below_abf": 20,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi",
+     "window": [
+      1.0,
+      100.0
+     ],
+     "abf_median": 0.07333775445305553,
+     "arms": {
+      "diffusion": {
+       "median": 0.07368774584247474,
+       "median_paired_change_pct": 0.06833242946128193,
+       "below_abf": 16,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.07230946555828283,
+       "median_paired_change_pct": -1.681436614181614,
+       "below_abf": 25,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.07320981330641418,
+       "median_paired_change_pct": -0.0371194988640855,
+       "below_abf": 17,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.07312670157550502,
+       "median_paired_change_pct": -0.20540662716723168,
+       "below_abf": 17,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_kde_hi",
+     "window": [
+      1.0,
+      25.0
+     ],
+     "abf_median": 0.15578254297687505,
+     "arms": {
+      "diffusion": {
+       "median": 0.1566626864010417,
+       "median_paired_change_pct": 0.06980950597744173,
+       "below_abf": 16,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.15080048965239584,
+       "median_paired_change_pct": -3.448184305513291,
+       "below_abf": 29,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.15480139102322915,
+       "median_paired_change_pct": -0.47387007769109646,
+       "below_abf": 19,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.15515678910010416,
+       "median_paired_change_pct": -0.17522730227988448,
+       "below_abf": 17,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_kde_hi",
+     "window": [
+      25.0,
+      50.0
+     ],
+     "abf_median": 0.03709444751549999,
+     "arms": {
+      "diffusion": {
+       "median": 0.0372122971323,
+       "median_paired_change_pct": -0.004219815717954045,
+       "below_abf": 16,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.0382005820399,
+       "median_paired_change_pct": 3.371217522002956,
+       "below_abf": 3,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.037296736328800005,
+       "median_paired_change_pct": 0.22947390184595573,
+       "below_abf": 15,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.03738090634710001,
+       "median_paired_change_pct": 0.31807920384594457,
+       "below_abf": 13,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_kde_hi",
+     "window": [
+      50.0,
+      100.0
+     ],
+     "abf_median": 0.03246264621725,
+     "arms": {
+      "diffusion": {
+       "median": 0.032505801570099996,
+       "median_paired_change_pct": 0.25951573732265754,
+       "below_abf": 11,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.03270271138505,
+       "median_paired_change_pct": 0.7756132078848177,
+       "below_abf": 9,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.032478553345049996,
+       "median_paired_change_pct": 0.4144420677441918,
+       "below_abf": 12,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.03236188588165,
+       "median_paired_change_pct": -0.45817698269804974,
+       "below_abf": 20,
+       "n": 32
+      }
+     }
+    },
+    {
+     "metric": "exi_kde_hi",
+     "window": [
+      1.0,
+      100.0
+     ],
+     "abf_median": 0.06353481256989901,
+     "arms": {
+      "diffusion": {
+       "median": 0.06392062532416667,
+       "median_paired_change_pct": 0.017461128960122307,
+       "below_abf": 16,
+       "n": 32
+      },
+      "linear": {
+       "median": 0.06260638145621211,
+       "median_paired_change_pct": -1.7062463314425458,
+       "below_abf": 23,
+       "n": 32
+      },
+      "fr": {
+       "median": 0.06343565207166668,
+       "median_paired_change_pct": 0.08630017015075486,
+       "below_abf": 15,
+       "n": 32
+      },
+      "smc_fr": {
+       "median": 0.06337483446752523,
+       "median_paired_change_pct": -0.12077485111444686,
+       "below_abf": 17,
+       "n": 32
+      }
+     }
+    }
+   ]
+  },
+  "selection_bandwidths_of_the_arms": {
+   "diffusion": 1.18,
+   "linear": 1.18,
+   "fr": 1.18
+  },
+  "selection_note": "SMC-FR selects on coarse histogram cells (smc_bins), ABF does not select",
   "cells": 9409,
   "cell_width": 0.0041958143909403165,
   "domain": "(phi, psi) on the torus [-pi, pi)^2, 97 x 97 equal cells",
@@ -1229,15 +1813,69 @@
   "source": "marg_hist (engine: counts / N stored as float32; reconstructed counts rint(p N) are integers to 0.0e+00 and sum to N)"
  },
  "floors": {
+  "exi_kde_lo": [
+   {
+    "value": 0.06223544344041622,
+    "h": 0.09999999999999999,
+    "N": 2048,
+    "K": 97,
+    "w": 0.06477510625958337,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
+    "drawn": true
+   }
+  ],
   "exi": [
    {
-    "value": 0.3411173505397333,
-    "label": "finite-N floor",
-    "kind": "finite-N multinomial floor: sqrt((1 - 1/K) / (N w)) = RMS of ||p_hat - u|| for N independent exactly-uniform walkers on the K equal cells (not a hard bound: a selection method that equalises occupancy can sit slightly below it)",
+    "value": 0.04140740692512644,
+    "h": 0.15,
     "N": 2048,
-    "K": 9409,
-    "w": 0.0041958143909403165,
+    "K": 97,
+    "w": 0.06477510625958337,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
     "drawn": true
+   }
+  ],
+  "exi_kde_hi": [
+   {
+    "value": 0.030968312408125805,
+    "h": 0.19999999999999998,
+    "N": 2048,
+    "K": 97,
+    "w": 0.06477510625958337,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
+    "drawn": true
+   }
+  ],
+  "exi_hist": [
+   {
+    "value": 0.34111735053973335,
+    "h": 0.0,
+    "N": 2048,
+    "K": 97,
+    "w": 0.06477510625958337,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
+    "drawn": true,
+    "check_multinomial": 0.3411173505397333
    }
   ],
   "eF": [
@@ -1260,6 +1898,8 @@
  },
  "checks": {
   "marg_hist_count_max_dev": 0.0,
+  "exi_vs_analyze_max_abs_dev": 0.0,
+  "exi_hist_vs_l2_uniform_max_rel_dev": 3.345531691433193e-16,
   "reference_F2_csv_max_dev_after_shift": 0.0,
   "eF_floor_2d_recomputed": 0.5593138523027867,
   "eF_floor_2d_documented": 0.559
@@ -1284,7 +1924,10 @@
   "exi": "results/paper_campaign/convergence/data/alanine_2d_exi.csv",
   "eF_u": "results/paper_campaign/convergence/data_supplementary/alanine_2d_eF_u.csv",
   "tv": "results/paper_campaign/convergence/data_supplementary/alanine_2d_tv.csv",
-  "phi_pos": "results/paper_campaign/convergence/data_supplementary/alanine_2d_phi_pos.csv"
+  "phi_pos": "results/paper_campaign/convergence/data_supplementary/alanine_2d_phi_pos.csv",
+  "exi_hist": "results/paper_campaign/convergence/data_supplementary/alanine_2d_exi_hist.csv",
+  "exi_kde_lo": "results/paper_campaign/convergence/data_supplementary/alanine_2d_exi_kde_lo.csv",
+  "exi_kde_hi": "results/paper_campaign/convergence/data_supplementary/alanine_2d_exi_kde_hi.csv"
  },
  "figures": [
   "results/paper_campaign/convergence/figures/alanine_2d.pdf",
@@ -1914,161 +2557,161 @@
     "abf": [
      {
       "t": 1.0,
-      "median": 0.7865391881,
-      "q25": 0.7766154389,
-      "q75": 0.7911672847
+      "median": 0.593545137,
+      "q25": 0.5878301779,
+      "q75": 0.5954950437
      },
      {
       "t": 10.0,
-      "median": 0.4018043274,
-      "q25": 0.3974311278,
-      "q75": 0.4050088929
+      "median": 0.2119690047,
+      "q25": 0.2073183593,
+      "q75": 0.217355405
      },
      {
       "t": 25.0,
-      "median": 0.342566988,
-      "q25": 0.3409458832,
-      "q75": 0.343519263
+      "median": 0.05241247192,
+      "q25": 0.05078153516,
+      "q75": 0.05418787038
      },
      {
       "t": 50.0,
-      "median": 0.3406541063,
-      "q25": 0.3395681091,
-      "q75": 0.3423594044
+      "median": 0.04450872768,
+      "q25": 0.04210376193,
+      "q75": 0.04532495819
      },
      {
       "t": 100.0,
-      "median": 0.3405706831,
-      "q25": 0.3389400305,
-      "q75": 0.3418611175
+      "median": 0.04224526061,
+      "q25": 0.04078905602,
+      "q75": 0.04337827195
      }
     ],
     "diffusion": [
      {
       "t": 1.0,
-      "median": 0.7840067803,
-      "q25": 0.7756453534,
-      "q75": 0.7893698474
+      "median": 0.5919100975,
+      "q25": 0.5867401293,
+      "q75": 0.5941931409
      },
      {
       "t": 10.0,
-      "median": 0.4032160918,
-      "q25": 0.3974319399,
-      "q75": 0.406933385
+      "median": 0.2138039062,
+      "q25": 0.2060257452,
+      "q75": 0.2189617738
      },
      {
       "t": 25.0,
-      "median": 0.3436434876,
-      "q25": 0.3421105329,
-      "q75": 0.3443453415
+      "median": 0.05308973391,
+      "q25": 0.05085210884,
+      "q75": 0.0544556127
      },
      {
       "t": 50.0,
-      "median": 0.3414870744,
-      "q25": 0.3401115489,
-      "q75": 0.3431055976
+      "median": 0.04354318275,
+      "q25": 0.04235264002,
+      "q75": 0.04472563767
      },
      {
       "t": 100.0,
-      "median": 0.340236745,
-      "q25": 0.3389400305,
-      "q75": 0.3429399439
+      "median": 0.04184016693,
+      "q25": 0.04097527021,
+      "q75": 0.04277024678
      }
     ],
     "linear": [
      {
       "t": 1.0,
-      "median": 0.7658582473,
-      "q25": 0.7587959813,
-      "q75": 0.769208428
+      "median": 0.5733680678,
+      "q25": 0.566854628,
+      "q75": 0.5752789325
      },
      {
       "t": 10.0,
-      "median": 0.4027224619,
-      "q25": 0.3973602139,
-      "q75": 0.404657953
+      "median": 0.201846337,
+      "q25": 0.1924750222,
+      "q75": 0.2067287416
      },
      {
       "t": 25.0,
-      "median": 0.3448814059,
-      "q25": 0.3436021391,
-      "q75": 0.346443108
+      "median": 0.05453560748,
+      "q25": 0.05253780331,
+      "q75": 0.05569654739
      },
      {
       "t": 50.0,
-      "median": 0.3407374886,
-      "q25": 0.33877234,
-      "q75": 0.3428569671
+      "median": 0.04464633486,
+      "q25": 0.04320628642,
+      "q75": 0.04593136405
      },
      {
       "t": 100.0,
-      "median": 0.3423180966,
-      "q25": 0.3406123947,
-      "q75": 0.343767414
+      "median": 0.04218496207,
+      "q25": 0.04074496064,
+      "q75": 0.04289292848
      }
     ],
     "fr": [
      {
       "t": 1.0,
-      "median": 0.7846225357,
-      "q25": 0.7753522987,
-      "q75": 0.7898555522
+      "median": 0.5919614508,
+      "q25": 0.586932605,
+      "q75": 0.5943202142
      },
      {
       "t": 10.0,
-      "median": 0.4037793466,
-      "q25": 0.3975391424,
-      "q75": 0.4066890142
+      "median": 0.2113693917,
+      "q25": 0.2070945164,
+      "q75": 0.2170001352
      },
      {
       "t": 25.0,
-      "median": 0.3427327417,
-      "q25": 0.3402368064,
-      "q75": 0.3442217118
+      "median": 0.05233086113,
+      "q25": 0.05085033656,
+      "q75": 0.05285697629
      },
      {
       "t": 50.0,
-      "median": 0.3408208709,
-      "q25": 0.338730381,
-      "q75": 0.342484051
+      "median": 0.04387255401,
+      "q25": 0.04286415406,
+      "q75": 0.04533046865
      },
      {
       "t": 100.0,
-      "median": 0.3418197501,
-      "q25": 0.3399444363,
-      "q75": 0.3440151481
+      "median": 0.04330986056,
+      "q25": 0.04199836782,
+      "q75": 0.04429387297
      }
     ],
     "smc_fr": [
      {
       "t": 1.0,
-      "median": 0.7796092325,
-      "q25": 0.7709425766,
-      "q75": 0.7844233862
+      "median": 0.5870993796,
+      "q25": 0.5824876352,
+      "q75": 0.5891858142
      },
      {
       "t": 10.0,
-      "median": 0.4035682549,
-      "q25": 0.399855133,
-      "q75": 0.4054645996
+      "median": 0.2109356936,
+      "q25": 0.2085445887,
+      "q75": 0.2171849445
      },
      {
       "t": 25.0,
-      "median": 0.3440566153,
-      "q25": 0.3424010537,
-      "q75": 0.3452107508
+      "median": 0.05352667266,
+      "q25": 0.05223507256,
+      "q75": 0.05568362289
      },
      {
       "t": 50.0,
-      "median": 0.3414870744,
-      "q25": 0.3396517992,
-      "q75": 0.342649925
+      "median": 0.04371509884,
+      "q25": 0.04228674651,
+      "q75": 0.04500131769
      },
      {
       "t": 100.0,
-      "median": 0.3409042125,
-      "q25": 0.3391495348,
-      "q75": 0.3425255195
+      "median": 0.04209460358,
+      "q25": 0.04113382143,
+      "q75": 0.04287730402
      }
     ]
    }

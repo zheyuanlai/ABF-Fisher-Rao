@@ -56,9 +56,16 @@ Recorded as they are found, before the results they qualify. Each entry names it
 * **The B1 mean-force error has a within-bin floor.** Raw e_F′ flattens at 0.0326–0.0345 for every arm, a
   discretisation floor of 0.0323. Figure 2b draws e_F′ with the floor removed. The primary metric (e_F) has no such
   floor.
-* **A faster marginal is not a better estimate.** On B3, SMC-FR reaches the lowest marginal TV (0.036) but a worse
-  e_F(T) than FR (0.047 vs 0.033). Claim (a) (faster marginal) and claim (c) (better free energy) are reported
-  separately and do not imply each other.
+* **A faster marginal is not a better estimate, nor the reverse.** On B3, SMC-FR reaches the flattest marginal (e_ξ
+  0.036 at T) but a worse e_F(T) than FR (0.047 vs 0.033). On B4 the selection arms have the lower free-energy error
+  and, from about 30 ps, the less flat marginal (+17 to +23 % over 25–50 ps; `docs/ALANINE_PHI_MARGINAL.md` §9).
+  Claim (a) (faster marginal) and claim (c) (better free energy) are reported separately and do not imply each other.
+* **The marginal error is an exploratory read-out with a chosen bandwidth.** e_ξ uses a KDE at the calibration anchor
+  σ₀, chosen after every run and after B4 / B5 had been looked at under several bandwidths (PREREGISTRATION §8
+  item 4). The KDE at (2/3)σ₀ and (4/3)σ₀ and the raw histogram give the same signs wherever the σ₀ difference
+  exceeds 2 %, except B4's whole-run average (1–100 ps, ±2 %, which mixes an early gain and a later loss); the sizes
+  depend on h. The reference level assumes independent walkers; walkers that share
+  ancestry after selection are not.
 
 ## Experiment II (wall-clock)
 

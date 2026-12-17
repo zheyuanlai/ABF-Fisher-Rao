@@ -46,11 +46,11 @@ e$_\xi$ (x^-1/2)
 
 | arm | t = 0.2 | t = 4 | t = 10 | t = 20 | t = 40 |
 |---|---|---|---|---|---|
-| ABF | 1.2 [1.2, 1.21] | 0.495 [0.491, 0.497] | 0.366 [0.362, 0.372] | 0.244 [0.24, 0.258] | 0.163 [0.156, 0.17] |
-| ABF-Diffusion | 1.2 [1.2, 1.21] | 0.184 [0.175, 0.197] | 0.153 [0.15, 0.156] | 0.155 [0.149, 0.158] | 0.157 [0.151, 0.162] |
-| ABF-Linear | 1.19 [1.19, 1.2] | 0.205 [0.198, 0.216] | 0.152 [0.145, 0.158] | 0.152 [0.147, 0.157] | 0.15 [0.145, 0.155] |
-| ABF-FR | 1.2 [1.19, 1.21] | 0.296 [0.273, 0.31] | 0.158 [0.153, 0.16] | 0.159 [0.152, 0.165] | 0.159 [0.151, 0.165] |
-| ABF-SMC-FR | 1.2 [1.19, 1.21] | 0.152 [0.147, 0.156] | 0.15 [0.145, 0.154] | 0.151 [0.148, 0.157] | 0.149 [0.144, 0.157] |
+| ABF | 1.09 [1.08, 1.09] | 0.471 [0.466, 0.473] | 0.333 [0.326, 0.338] | 0.192 [0.183, 0.203] | 0.0634 [0.0568, 0.0684] |
+| ABF-Diffusion | 1.09 [1.08, 1.09] | 0.0962 [0.0875, 0.117] | 0.0319 [0.0271, 0.0357] | 0.0315 [0.0266, 0.0339] | 0.0293 [0.0269, 0.0339] |
+| ABF-Linear | 1.08 [1.07, 1.08] | 0.135 [0.13, 0.149] | 0.0227 [0.0207, 0.0256] | 0.0238 [0.0203, 0.0272] | 0.0214 [0.0198, 0.0234] |
+| ABF-FR | 1.09 [1.08, 1.09] | 0.248 [0.224, 0.264] | 0.0403 [0.0336, 0.046] | 0.0328 [0.0288, 0.0404] | 0.0346 [0.03, 0.0389] |
+| ABF-SMC-FR | 1.08 [1.08, 1.09] | 0.0208 [0.0177, 0.0252] | 0.0197 [0.0176, 0.0219] | 0.0188 [0.0159, 0.0206] | 0.0183 [0.0159, 0.0209] |
 
 **Crossing times of the median e$_F$ (exploratory).** Levels: Experiment II thresholds (configs/paper_campaign/wallclock_*.json): loose 0.02, mid 0.0055, strict 0.002.
 
@@ -62,7 +62,28 @@ e$_\xi$ (x^-1/2)
 | ABF-FR | 3.4 / 3.4 | 10.4 / 10.4 | 35.6 / 35.6 |
 | ABF-SMC-FR | 2.4 / 2.4 | 10.2 / 10.2 | 30.8 / 31.4 |
 
-**What the curves show.** All five arms share the pre-crossing transient: e$_F$ is 0.193 at t$_0$ = 0.2, peaks at 0.30-0.33 at t = 0.5 and sits on a plateau near 0.12 until the walkers cross the entropic gate. The selection arms leave the plateau first: the median e$_{F'}$ falls below 0.1 at t = 2.0 (SMC-FR), 2.6 (Linear), 3.0 (Diffusion, FR) and 3.8 (ABF). After the crossing the selection arms stay 2.2-3.4 times below ABF in e$_F$ (t = 10: 0.0055-0.0062 against 0.0139; t = 40: 0.0017-0.0022 against 0.0056, the confirmatory e$_F$(T)). Panel (c) shows the mechanism: the selection arms hold the replica histogram at the finite-N floor 0.156 from early on (the median stays below 0.17 from t = 3.0 for SMC-FR, 4.4 Diffusion, 4.6 Linear, 7.2 FR), while ABF gets there only at t = 37. Every arm's e$_{F'}$ converges onto the within-bin floor 0.0323 (0.0326-0.0327 at T for the selection arms, 0.0345 for ABF); the floor-removed supplementary figure shows that the statistical part is still falling at T.
+**Panel (c) estimator sensitivity (exploratory).** Median over seeds of the paired change of the window-mean e$_\xi$ against ABF (seeds below ABF / n); windows [t0, T/4], [T/4, T/2], [T/2, T], [t0, T] (CHECK_FRAC). Read-outs: raw histogram, KDE at (2/3)σ$_0$, σ$_0$ = 0.1 (panel c) and (4/3)σ$_0$; iid-uniform levels raw histogram 0.156, KDE (2/3)σ₀ 0.0447, KDE σ₀ (panel c) 0.0362, KDE (4/3)σ₀ 0.0311.
+
+| read-out | window | ABF median | ABF-Diffusion | ABF-Linear | ABF-FR | ABF-SMC-FR |
+|---|---|---|---|---|---|---|
+| raw histogram | [0.2, 10] | 0.51 | -41.6 % (32/32) | -43.5 % (32/32) | -33.5 % (32/32) | -50.7 % (32/32) |
+| raw histogram | [10, 20] | 0.298 | -48.4 % (32/32) | -48.9 % (32/32) | -47.7 % (32/32) | -49.6 % (32/32) |
+| raw histogram | [20, 40] | 0.193 | -20.1 % (32/32) | -21.3 % (32/32) | -20.0 % (32/32) | -22.3 % (32/32) |
+| raw histogram | [0.2, 40] | 0.296 | -36.5 % (32/32) | -37.4 % (32/32) | -32.9 % (32/32) | -40.8 % (32/32) |
+| KDE (2/3)σ₀ | [0.2, 10] | 0.483 | -55.4 % (32/32) | -57.3 % (32/32) | -42.6 % (32/32) | -68.1 % (32/32) |
+| KDE (2/3)σ₀ | [10, 20] | 0.256 | -84.8 % (32/32) | -86.9 % (32/32) | -83.4 % (32/32) | -88.9 % (32/32) |
+| KDE (2/3)σ₀ | [20, 40] | 0.118 | -66.9 % (32/32) | -72.2 % (32/32) | -64.7 % (32/32) | -76.0 % (32/32) |
+| KDE (2/3)σ₀ | [0.2, 40] | 0.242 | -66.3 % (32/32) | -69.0 % (32/32) | -58.8 % (32/32) | -75.6 % (32/32) |
+| KDE σ₀ (panel c) | [0.2, 10] | 0.479 | -56.8 % (32/32) | -58.6 % (32/32) | -43.6 % (32/32) | -69.7 % (32/32) |
+| KDE σ₀ (panel c) | [10, 20] | 0.255 | -88.5 % (32/32) | -90.8 % (32/32) | -86.7 % (32/32) | -92.5 % (32/32) |
+| KDE σ₀ (panel c) | [20, 40] | 0.115 | -74.8 % (32/32) | -79.8 % (32/32) | -71.4 % (32/32) | -83.5 % (32/32) |
+| KDE σ₀ (panel c) | [0.2, 40] | 0.239 | -69.8 % (32/32) | -72.5 % (32/32) | -61.9 % (32/32) | -79.2 % (32/32) |
+| KDE (4/3)σ₀ | [0.2, 10] | 0.474 | -57.9 % (32/32) | -59.5 % (32/32) | -44.3 % (32/32) | -70.7 % (32/32) |
+| KDE (4/3)σ₀ | [10, 20] | 0.253 | -91.0 % (32/32) | -93.0 % (32/32) | -88.8 % (32/32) | -94.6 % (32/32) |
+| KDE (4/3)σ₀ | [20, 40] | 0.112 | -79.7 % (32/32) | -84.5 % (32/32) | -76.1 % (32/32) | -87.8 % (32/32) |
+| KDE (4/3)σ₀ | [0.2, 40] | 0.236 | -72.2 % (32/32) | -74.7 % (32/32) | -63.9 % (32/32) | -81.3 % (32/32) |
+
+**What the curves show.** All five arms share the pre-crossing transient: e$_F$ is 0.193 at t$_0$ = 0.2, peaks at 0.30-0.33 at t = 0.5 and sits on a plateau near 0.12 until the walkers cross the entropic gate. The selection arms leave the plateau first: the median e$_{F'}$ falls below 0.1 at t = 2.0 (SMC-FR), 2.6 (Linear), 3.0 (Diffusion, FR) and 3.8 (ABF). After the crossing the selection arms stay 2.2-3.4 times below ABF in e$_F$ (t = 10: 0.0055-0.0062 against 0.0139; t = 40: 0.0017-0.0022 against 0.0056, the confirmatory e$_F$(T)). Panel (c) shows the mechanism: the selection arms flatten the marginal to the KDE read-out's iid-uniform level 0.036 early on (the median stays below 1.25 times that level from t = 3.2 for SMC-FR, 4.8 Diffusion and Linear, 9.2 FR) and end at 0.018-0.035, SMC-FR and Linear below the level (occupancy more even than independent sampling). ABF is at 0.33 at t = 10 and still at 0.063 at T. Every arm's e$_{F'}$ converges onto the within-bin floor 0.0323 (0.0326-0.0327 at T for the selection arms, 0.0345 for ABF); the floor-removed supplementary figure shows that the statistical part is still falling at T.
 
 ## B2 three-well bi-channel (negative control)
 
@@ -104,11 +125,11 @@ e$_\xi$ (x^-1/2)
 
 | arm | t = 0 | t = 20 | t = 50 | t = 100 | t = 200 |
 |---|---|---|---|---|---|
-| ABF | 0.361 [0.359, 0.365] | 0.24 [0.228, 0.249] | 0.177 [0.167, 0.195] | 0.152 [0.148, 0.159] | 0.144 [0.138, 0.151] |
-| ABF-Diffusion | 0.361 [0.359, 0.365] | 0.241 [0.227, 0.25] | 0.174 [0.167, 0.19] | 0.154 [0.147, 0.157] | 0.146 [0.139, 0.152] |
-| ABF-Linear | 0.361 [0.359, 0.365] | 0.216 [0.203, 0.223] | 0.155 [0.148, 0.159] | 0.151 [0.147, 0.154] | 0.143 [0.138, 0.149] |
-| ABF-FR | 0.361 [0.359, 0.365] | 0.226 [0.215, 0.234] | 0.16 [0.156, 0.164] | 0.151 [0.144, 0.155] | 0.14 [0.136, 0.148] |
-| ABF-SMC-FR | 0.361 [0.359, 0.365] | 0.225 [0.216, 0.232] | 0.162 [0.154, 0.166] | 0.144 [0.138, 0.151] | 0.14 [0.134, 0.146] |
+| ABF | 0.309 [0.306, 0.312] | 0.203 [0.186, 0.21] | 0.119 [0.11, 0.135] | 0.0766 [0.0696, 0.0811] | 0.057 [0.0508, 0.0642] |
+| ABF-Diffusion | 0.309 [0.306, 0.312] | 0.204 [0.188, 0.212] | 0.12 [0.11, 0.132] | 0.0745 [0.0658, 0.081] | 0.058 [0.0537, 0.063] |
+| ABF-Linear | 0.309 [0.306, 0.312] | 0.171 [0.159, 0.182] | 0.0806 [0.0763, 0.0853] | 0.071 [0.0639, 0.079] | 0.055 [0.0506, 0.0593] |
+| ABF-FR | 0.309 [0.306, 0.312] | 0.185 [0.169, 0.195] | 0.0931 [0.0876, 0.101] | 0.0692 [0.062, 0.0765] | 0.0556 [0.0493, 0.0587] |
+| ABF-SMC-FR | 0.309 [0.306, 0.312] | 0.183 [0.173, 0.191] | 0.0953 [0.0838, 0.103] | 0.062 [0.0588, 0.0679] | 0.0555 [0.048, 0.0587] |
 
 **Crossing times of the median e$_F$ (exploratory).** Levels: multiples 2, 1.25, 1 of ABF's Table 1 median e_F(T) = 0.01316 (rule fixed before reading the curves): loose 0.02632, mid 0.01645, strict 0.01316.
 
@@ -120,7 +141,28 @@ e$_\xi$ (x^-1/2)
 | ABF-FR | 117 / 117 | 189 / 189 | never / never |
 | ABF-SMC-FR | 145 / 145 | never / never | never / never |
 
-**What the curves show.** Negative control. The arms coincide up to t ≈ 20 (e$_F$ 0.15) and separate only slightly afterwards. ABF stays lowest to the end (e$_F$(T) 0.0132 against 0.0142-0.0156 for Diffusion, Linear and FR, and 0.021 for SMC-FR), matching the confirmatory 'worse' verdicts. Selection does act on the marginal: Linear, FR and SMC-FR keep e$_\xi$ below 0.16 from t = 45-64, against 80-84 for ABF and Diffusion, but every arm ends at the 0.141 floor (0.140-0.146 at T). A faster-flattened marginal does not lower the free-energy error here, which is the point of the control. ABF-Diffusion tracks ABF in every panel because its frozen Laplacian scale is 0.0018 (the tuning chose almost no diffusion selection). e$_{F'}$ approaches its piecewise-constant floor 0.139 (0.147-0.158 at T).
+**Panel (c) estimator sensitivity (exploratory).** Median over seeds of the paired change of the window-mean e$_\xi$ against ABF (seeds below ABF / n); windows [t0, T/4], [T/4, T/2], [T/2, T], [t0, T] (CHECK_FRAC). Read-outs: raw histogram, KDE at (2/3)σ$_0$, σ$_0$ = 0.1 (panel c) and (4/3)σ$_0$; iid-uniform levels raw histogram 0.141, KDE (2/3)σ₀ 0.0644, KDE σ₀ (panel c) 0.0523, KDE (4/3)σ₀ 0.0451.
+
+| read-out | window | ABF median | ABF-Diffusion | ABF-Linear | ABF-FR | ABF-SMC-FR |
+|---|---|---|---|---|---|---|
+| raw histogram | [0, 50] | 0.243 | +0.3 % (6/32) | -9.0 % (32/32) | -5.5 % (32/32) | -6.1 % (32/32) |
+| raw histogram | [50, 100] | 0.162 | -0.3 % (21/32) | -6.0 % (32/32) | -5.0 % (32/32) | -7.0 % (32/32) |
+| raw histogram | [100, 200] | 0.145 | -0.1 % (17/32) | -0.4 % (23/32) | -1.0 % (30/32) | -1.7 % (31/32) |
+| raw histogram | [0, 200] | 0.174 | -0.1 % (20/32) | -4.7 % (32/32) | -3.6 % (32/32) | -4.8 % (32/32) |
+| KDE (2/3)σ₀ | [0, 50] | 0.206 | +0.3 % (7/32) | -14.2 % (32/32) | -8.5 % (32/32) | -9.1 % (32/32) |
+| KDE (2/3)σ₀ | [50, 100] | 0.102 | -0.7 % (20/32) | -15.8 % (32/32) | -12.6 % (32/32) | -17.9 % (32/32) |
+| KDE (2/3)σ₀ | [100, 200] | 0.0724 | +0.3 % (15/32) | -1.8 % (26/32) | -3.4 % (31/32) | -7.0 % (32/32) |
+| KDE (2/3)σ₀ | [0, 200] | 0.113 | -0.2 % (18/32) | -10.5 % (32/32) | -8.2 % (32/32) | -10.8 % (32/32) |
+| KDE σ₀ (panel c) | [0, 50] | 0.2 | +0.4 % (7/32) | -15.2 % (32/32) | -9.1 % (32/32) | -9.7 % (32/32) |
+| KDE σ₀ (panel c) | [50, 100] | 0.0932 | -0.7 % (20/32) | -18.8 % (32/32) | -14.8 % (32/32) | -21.0 % (32/32) |
+| KDE σ₀ (panel c) | [100, 200] | 0.0613 | +0.3 % (15/32) | -2.5 % (26/32) | -4.4 % (31/32) | -9.4 % (32/32) |
+| KDE σ₀ (panel c) | [0, 200] | 0.104 | -0.1 % (17/32) | -12.3 % (32/32) | -9.3 % (32/32) | -12.4 % (32/32) |
+| KDE (4/3)σ₀ | [0, 50] | 0.197 | +0.4 % (7/32) | -15.9 % (32/32) | -9.5 % (32/32) | -10.1 % (32/32) |
+| KDE (4/3)σ₀ | [50, 100] | 0.0875 | -0.6 % (18/32) | -21.1 % (32/32) | -16.6 % (32/32) | -23.0 % (32/32) |
+| KDE (4/3)σ₀ | [100, 200] | 0.0543 | +0.2 % (15/32) | -3.1 % (27/32) | -5.5 % (31/32) | -11.1 % (32/32) |
+| KDE (4/3)σ₀ | [0, 200] | 0.0986 | -0.0 % (17/32) | -13.6 % (32/32) | -10.2 % (32/32) | -13.4 % (32/32) |
+
+**What the curves show.** Negative control. The arms coincide up to t ≈ 20 (e$_F$ 0.15) and separate only slightly afterwards. ABF stays lowest to the end (e$_F$(T) 0.0132 against 0.0142-0.0156 for Diffusion, Linear and FR, and 0.021 for SMC-FR), matching the confirmatory 'worse' verdicts. Selection does act on the marginal: over t = 50-100 Linear, FR and SMC-FR hold e$_\xi$ 15-21 % below ABF (32 of 32 seeds; ABF-Diffusion -0.7 %), but every arm ends near the iid-uniform level 0.052 (0.055-0.058 at T). A faster-flattened marginal does not lower the free-energy error here, which is the point of the control. ABF-Diffusion tracks ABF in every panel because its frozen Laplacian scale is 0.0018 (the tuning chose almost no diffusion selection). e$_{F'}$ approaches its piecewise-constant floor 0.139 (0.147-0.158 at T).
 
 ## B3 ethane / LTA 150 K
 
@@ -162,11 +204,11 @@ e$_\xi$ (rad^-1/2)
 
 | arm | t = 4 | t = 6 | t = 15 | t = 30 | t = 60 |
 |---|---|---|---|---|---|
-| ABF | 0.41 [0.403, 0.416] | 0.372 [0.362, 0.382] | 0.212 [0.206, 0.218] | 0.168 [0.163, 0.174] | 0.168 [0.162, 0.174] |
-| ABF-Diffusion | 0.41 [0.403, 0.416] | 0.231 [0.224, 0.243] | 0.169 [0.163, 0.171] | 0.163 [0.158, 0.172] | 0.163 [0.159, 0.169] |
-| ABF-Linear | 0.409 [0.402, 0.416] | 0.175 [0.168, 0.179] | 0.168 [0.165, 0.174] | 0.166 [0.16, 0.168] | 0.164 [0.159, 0.169] |
-| ABF-FR | 0.409 [0.403, 0.416] | 0.176 [0.169, 0.183] | 0.171 [0.162, 0.175] | 0.165 [0.159, 0.172] | 0.164 [0.158, 0.172] |
-| ABF-SMC-FR | 0.409 [0.402, 0.415] | 0.16 [0.154, 0.168] | 0.165 [0.161, 0.168] | 0.164 [0.157, 0.168] | 0.163 [0.157, 0.171] |
+| ABF | 0.376 [0.368, 0.383] | 0.332 [0.323, 0.348] | 0.138 [0.128, 0.148] | 0.0564 [0.0528, 0.0624] | 0.0584 [0.0535, 0.0608] |
+| ABF-Diffusion | 0.376 [0.368, 0.383] | 0.165 [0.16, 0.184] | 0.0547 [0.0481, 0.0585] | 0.0489 [0.0465, 0.0516] | 0.0482 [0.0432, 0.0535] |
+| ABF-Linear | 0.376 [0.368, 0.383] | 0.0723 [0.0629, 0.0807] | 0.0575 [0.0506, 0.0675] | 0.0505 [0.0448, 0.0543] | 0.0455 [0.042, 0.0548] |
+| ABF-FR | 0.376 [0.368, 0.383] | 0.0764 [0.0676, 0.0814] | 0.0558 [0.0481, 0.0665] | 0.0523 [0.0454, 0.0579] | 0.0494 [0.0442, 0.0536] |
+| ABF-SMC-FR | 0.375 [0.367, 0.382] | 0.0383 [0.0359, 0.044] | 0.0376 [0.0349, 0.0402] | 0.0381 [0.0339, 0.0434] | 0.036 [0.0338, 0.039] |
 
 **Crossing times of the median e$_F$ (exploratory).** Levels: Experiment II thresholds (configs/paper_campaign/wallclock_*.json): loose 0.5, mid 0.13, strict 0.03.
 
@@ -178,7 +220,28 @@ e$_\xi$ (rad^-1/2)
 | ABF-FR | 3.9 / 4.8 | 7.8 / 7.8 | never / never |
 | ABF-SMC-FR | 3.9 / 4.5 | 8.1 / 8.1 | never / never |
 
-**What the curves show.** Before t = 4 the arms are identical (shared ABF warm-up, no selection; the validation checks this bit for bit): e$_F$ rises from 6.6 to 8.0 kJ/mol at t ≈ 0.25 and falls to 0.45 at t = 3.9. At t = 4 every arm spikes to 1.81 kJ/mol (e$_{F'}$ 7.0 kJ/mol/rad) because the reported estimator switches to the production accumulators, which hold almost no samples at that save. Selection then flattens the marginal within about one time unit (e$_\xi$ stays below 0.18 from t = 4.8 for SMC-FR, 5.7 Linear and FR, 7.5 Diffusion; ABF 19.8), and the free-energy error follows: at t = 15 the selection arms are at 0.060-0.098 kJ/mol against 0.456 for ABF, and at T = 60 at 0.031-0.047 against 0.140 (confirmatory). On the median curve no arm reaches the strict Experiment II level 0.03 within the horizon, and ABF does not reach the mid level 0.13. The R2 online-stop block (supplementary) shows the same ordering, with final e$_F$ 0.024-0.032 kJ/mol for the selection arms.
+**Panel (c) estimator sensitivity (exploratory).** Median over seeds of the paired change of the window-mean e$_\xi$ against ABF (seeds below ABF / n); windows [t0, T/4], [T/4, T/2], [T/2, T], [t0, T] (CHECK_FRAC). Read-outs: raw histogram, KDE at (2/3)σ$_0$, σ$_0$ = 0.1 (panel c) and (4/3)σ$_0$; iid-uniform levels raw histogram 0.167, KDE (2/3)σ₀ 0.0631, KDE σ₀ (panel c) 0.051, KDE (4/3)σ₀ 0.0437.
+
+| read-out | window | ABF median | ABF-Diffusion | ABF-Linear | ABF-FR | ABF-SMC-FR |
+|---|---|---|---|---|---|---|
+| raw histogram | [4, 15] | 0.302 | -33.2 % (32/32) | -38.8 % (32/32) | -38.7 % (32/32) | -44.2 % (32/32) |
+| raw histogram | [15, 30] | 0.178 | -5.9 % (32/32) | -5.7 % (32/32) | -5.9 % (32/32) | -9.2 % (32/32) |
+| raw histogram | [30, 60] | 0.171 | -2.6 % (31/32) | -2.6 % (31/32) | -2.6 % (31/32) | -5.3 % (32/32) |
+| raw histogram | [4, 60] | 0.199 | -12.8 % (32/32) | -14.4 % (32/32) | -14.1 % (32/32) | -17.8 % (32/32) |
+| KDE (2/3)σ₀ | [4, 15] | 0.256 | -54.5 % (32/32) | -63.1 % (32/32) | -63.1 % (32/32) | -76.0 % (32/32) |
+| KDE (2/3)σ₀ | [15, 30] | 0.0863 | -25.7 % (32/32) | -24.4 % (32/32) | -24.5 % (32/32) | -40.6 % (32/32) |
+| KDE (2/3)σ₀ | [30, 60] | 0.0727 | -15.0 % (32/32) | -14.5 % (32/32) | -15.2 % (32/32) | -29.4 % (32/32) |
+| KDE (2/3)σ₀ | [4, 60] | 0.112 | -35.3 % (32/32) | -39.0 % (32/32) | -38.9 % (32/32) | -52.9 % (32/32) |
+| KDE σ₀ (panel c) | [4, 15] | 0.252 | -57.3 % (32/32) | -66.3 % (32/32) | -66.4 % (32/32) | -80.6 % (32/32) |
+| KDE σ₀ (panel c) | [15, 30] | 0.0767 | -31.8 % (32/32) | -30.2 % (32/32) | -30.6 % (32/32) | -51.0 % (32/32) |
+| KDE σ₀ (panel c) | [30, 60] | 0.0622 | -20.8 % (32/32) | -20.2 % (32/32) | -21.3 % (32/32) | -39.6 % (32/32) |
+| KDE σ₀ (panel c) | [4, 60] | 0.103 | -41.0 % (32/32) | -45.1 % (32/32) | -44.9 % (32/32) | -61.8 % (32/32) |
+| KDE (4/3)σ₀ | [4, 15] | 0.249 | -59.0 % (32/32) | -68.4 % (32/32) | -68.3 % (32/32) | -83.4 % (32/32) |
+| KDE (4/3)σ₀ | [15, 30] | 0.0712 | -37.0 % (32/32) | -34.5 % (32/32) | -35.0 % (32/32) | -58.5 % (32/32) |
+| KDE (4/3)σ₀ | [30, 60] | 0.0559 | -25.7 % (32/32) | -25.2 % (32/32) | -26.6 % (32/32) | -47.9 % (32/32) |
+| KDE (4/3)σ₀ | [4, 60] | 0.0978 | -45.1 % (32/32) | -49.5 % (32/32) | -49.1 % (32/32) | -67.8 % (32/32) |
+
+**What the curves show.** Before t = 4 the arms are identical (shared ABF warm-up, no selection; the validation checks this bit for bit): e$_F$ rises from 6.6 to 8.0 kJ/mol at t ≈ 0.25 and falls to 0.45 at t = 3.9. At t = 4 every arm spikes to 1.81 kJ/mol (e$_{F'}$ 7.0 kJ/mol/rad) because the reported estimator switches to the production accumulators, which hold almost no samples at that save. Selection then flattens the marginal within a few time units (at t = 5, e$_\xi$ is 0.042 for SMC-FR, 0.11 for Linear and FR and 0.26 for Diffusion, against 0.35 for ABF; the median stays below 1.25 times the iid-uniform level 0.051 from t = 4.8 for SMC-FR, 11.7-14.1 for the other selection arms and 54.9 for ABF), and the free-energy error follows: at t = 15 the selection arms are at 0.060-0.098 kJ/mol against 0.456 for ABF, and at T = 60 at 0.031-0.047 against 0.140 (confirmatory). On the median curve no arm reaches the strict Experiment II level 0.03 within the horizon, and ABF does not reach the mid level 0.13. The R2 online-stop block (supplementary) shows the same ordering, with final e$_F$ 0.024-0.032 kJ/mol for the selection arms.
 
 ## B4 alanine dipeptide, ξ = φ
 
@@ -220,11 +283,11 @@ e$_\xi$ (rad^-1/2)
 
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
-| ABF | 0.86 [0.851, 0.879] | 0.583 [0.574, 0.602] | 0.261 [0.254, 0.266] | 0.0991 [0.0945, 0.103] | 0.0941 [0.0872, 0.0987] |
-| ABF-Diffusion | 0.84 [0.833, 0.854] | 0.565 [0.539, 0.574] | 0.244 [0.239, 0.251] | 0.113 [0.106, 0.119] | 0.0935 [0.0897, 0.0984] |
-| ABF-Linear | 0.847 [0.84, 0.86] | 0.558 [0.54, 0.568] | 0.252 [0.24, 0.259] | 0.112 [0.105, 0.115] | 0.0925 [0.09, 0.0996] |
-| ABF-FR | 0.846 [0.837, 0.859] | 0.558 [0.544, 0.573] | 0.244 [0.238, 0.251] | 0.109 [0.102, 0.115] | 0.0918 [0.0876, 0.097] |
-| ABF-SMC-FR | 0.845 [0.834, 0.86] | 0.557 [0.533, 0.568] | 0.247 [0.241, 0.254] | 0.113 [0.103, 0.12] | 0.0905 [0.0854, 0.095] |
+| ABF | 0.74 [0.733, 0.753] | 0.56 [0.55, 0.578] | 0.242 [0.236, 0.249] | 0.0521 [0.0473, 0.0616] | 0.0403 [0.0355, 0.0439] |
+| ABF-Diffusion | 0.721 [0.716, 0.733] | 0.541 [0.517, 0.551] | 0.227 [0.22, 0.232] | 0.0746 [0.0678, 0.0809] | 0.0483 [0.04, 0.0509] |
+| ABF-Linear | 0.726 [0.722, 0.739] | 0.535 [0.516, 0.545] | 0.234 [0.223, 0.238] | 0.073 [0.0691, 0.0786] | 0.0461 [0.039, 0.0505] |
+| ABF-FR | 0.727 [0.721, 0.739] | 0.535 [0.523, 0.548] | 0.226 [0.22, 0.234] | 0.0689 [0.0647, 0.078] | 0.0412 [0.037, 0.0482] |
+| ABF-SMC-FR | 0.728 [0.72, 0.739] | 0.532 [0.51, 0.543] | 0.228 [0.222, 0.237] | 0.075 [0.0667, 0.0829] | 0.0445 [0.041, 0.0486] |
 
 **Crossing times of the median e$_F$ (exploratory).** Levels: Experiment II thresholds (configs/paper_campaign/wallclock_*.json): loose 1, mid 0.5, strict 0.35.
 
@@ -236,7 +299,28 @@ e$_\xi$ (rad^-1/2)
 | ABF-FR | 19 / 19 | 32 / 32 | 48 / 48 |
 | ABF-SMC-FR | 19 / 19 | 32 / 32 | 47 / 47 |
 
-**What the curves show.** e$_F$ is 1.96 kJ/mol at t = 0 (median; that save already holds the first deposit) and rises during the ABF ramp to 6.6-6.7 kJ/mol at t = 4 ps. This is consistent with the 800-sample trust rule: bins below it contribute zero force, and in the ABF run of seed 9930000 the trusted region grows from 9 of 97 bins at t = 0 to 47 at 1 ps, 86 at 4 ps and all 97 at 5 ps. e$_F$ then falls in all arms alike to 0.86-0.88 at 20 ps. From there ABF lags: it shows a shoulder at 0.71-0.76 kJ/mol between 25 and 35 ps and ends at 0.306, while the four selection arms end at 0.211-0.216 (confirmatory). The median crosses the strict level 0.35 kJ/mol at 46-48 ps for the selection arms and at 86 ps for ABF. e$_\xi$ dips at the ramp end (0.20-0.22 at 5 ps), rebounds to 0.57-0.60 at 9 ps and settles at 0.09-0.10, just above the 0.086 floor, after about 60 ps in every arm. Between 40 and 50 ps ABF's marginal is flatter than the selection arms' (0.099-0.108 against 0.109-0.132), so a flat marginal is not what separates the arms here. The uniform-weight e$_F^u$ (supplementary) reverses the ranking: at 100 ps ABF has 0.329, against 0.396-0.408 kJ/mol for the selection arms.
+**Panel (c) estimator sensitivity (exploratory).** Median over seeds of the paired change of the window-mean e$_\xi$ against ABF (seeds below ABF / n); windows [t0, T/4], [T/4, T/2], [T/2, T], [t0, T] (CHECK_FRAC). Read-outs: raw histogram, KDE at (2/3)σ$_0$, σ$_0$ = 0.15 (panel c) and (4/3)σ$_0$; iid-uniform levels raw histogram 0.0864, KDE (2/3)σ₀ 0.0361, KDE σ₀ (panel c) 0.029, KDE (4/3)σ₀ 0.0247.
+
+| read-out | window | ABF median | ABF-Diffusion | ABF-Linear | ABF-FR | ABF-SMC-FR |
+|---|---|---|---|---|---|---|
+| raw histogram | [1, 25] | 0.473 | -6.0 % (32/32) | -5.5 % (32/32) | -6.6 % (32/32) | -6.7 % (32/32) |
+| raw histogram | [25, 50] | 0.138 | +10.6 % (1/32) | +11.8 % (0/32) | +9.2 % (0/32) | +12.6 % (0/32) |
+| raw histogram | [50, 100] | 0.0946 | +6.0 % (5/32) | +4.0 % (6/32) | +3.5 % (2/32) | +3.8 % (4/32) |
+| raw histogram | [1, 100] | 0.197 | -0.5 % (20/32) | -0.0 % (17/32) | -0.7 % (21/32) | -0.5 % (20/32) |
+| KDE (2/3)σ₀ | [1, 25] | 0.457 | -6.2 % (32/32) | -5.9 % (32/32) | -6.8 % (32/32) | -7.1 % (32/32) |
+| KDE (2/3)σ₀ | [25, 50] | 0.109 | +18.1 % (1/32) | +19.7 % (0/32) | +15.8 % (0/32) | +21.3 % (0/32) |
+| KDE (2/3)σ₀ | [50, 100] | 0.0521 | +14.9 % (5/32) | +11.5 % (6/32) | +11.7 % (3/32) | +13.5 % (3/32) |
+| KDE (2/3)σ₀ | [1, 100] | 0.164 | +1.3 % (13/32) | +1.7 % (12/32) | +0.7 % (12/32) | +1.7 % (8/32) |
+| KDE σ₀ (panel c) | [1, 25] | 0.446 | -6.3 % (32/32) | -5.9 % (32/32) | -6.9 % (32/32) | -7.2 % (32/32) |
+| KDE σ₀ (panel c) | [25, 50] | 0.105 | +19.4 % (1/32) | +20.7 % (0/32) | +16.9 % (0/32) | +23.0 % (0/32) |
+| KDE σ₀ (panel c) | [50, 100] | 0.0467 | +18.1 % (5/32) | +13.2 % (6/32) | +14.8 % (2/32) | +16.8 % (3/32) |
+| KDE σ₀ (panel c) | [1, 100] | 0.158 | +1.6 % (10/32) | +2.1 % (12/32) | +1.2 % (10/32) | +2.2 % (7/32) |
+| KDE (4/3)σ₀ | [1, 25] | 0.434 | -6.2 % (32/32) | -6.0 % (32/32) | -6.9 % (32/32) | -7.2 % (32/32) |
+| KDE (4/3)σ₀ | [25, 50] | 0.102 | +20.2 % (0/32) | +21.3 % (0/32) | +17.6 % (0/32) | +24.0 % (0/32) |
+| KDE (4/3)σ₀ | [50, 100] | 0.0432 | +20.5 % (5/32) | +15.2 % (6/32) | +17.1 % (2/32) | +19.7 % (2/32) |
+| KDE (4/3)σ₀ | [1, 100] | 0.152 | +1.9 % (10/32) | +2.5 % (12/32) | +1.6 % (10/32) | +2.6 % (7/32) |
+
+**What the curves show.** e$_F$ is 1.96 kJ/mol at t = 0 (median; that save already holds the first deposit) and rises during the ABF ramp to 6.6-6.7 kJ/mol at t = 4 ps. This is consistent with the 800-sample trust rule: bins below it contribute zero force, and in the ABF run of seed 9930000 the trusted region grows from 9 of 97 bins at t = 0 to 47 at 1 ps, 86 at 4 ps and all 97 at 5 ps. e$_F$ then falls in all arms alike to 0.86-0.88 at 20 ps. From there ABF lags: it shows a shoulder at 0.71-0.76 kJ/mol between 25 and 35 ps and ends at 0.306, while the four selection arms end at 0.211-0.216 (confirmatory). The median crosses the strict level 0.35 kJ/mol at 46-48 ps for the selection arms and at 86 ps for ABF. e$_\xi$ dips at the ramp end (0.18-0.19 at 5 ps), rebounds to 0.54-0.57 at 9 ps and falls until 25 ps slightly faster under selection (window 1-25 ps: -6 to -7 % against ABF, 32 of 32 seeds). From about 30 ps the order reverses: ABF's marginal is the flattest (0.070 at 40 ps against 0.098-0.103; window 25-50 ps +17 to +23 %, 0-1 of 32 seeds below ABF; 50-100 ps +13 to +18 %), and the arms meet at 100 ps (0.040-0.048; iid-uniform level 0.029). The raw histogram shows the same reversal with a smaller amplitude (+9 to +13 % over 25-50 ps), because its sampling term 0.086 is as large as the signal. So the selection arms' lower e$_F$ does not come with a flatter marginal. docs/ALANINE_PHI_MARGINAL.md traces the reversal to the bias history that the selected walkers teach the cumulative ABF estimator: under a fixed bias, FR flattens the marginal at every stage. The uniform-weight e$_F^u$ (supplementary) reverses the ranking: at 100 ps ABF has 0.329, against 0.396-0.408 kJ/mol for the selection arms.
 
 ## B5 alanine dipeptide, ξ = ψ
 
@@ -278,11 +362,11 @@ e$_\xi$ (rad^-1/2)
 
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
-| ABF | 0.477 [0.473, 0.482] | 0.126 [0.118, 0.135] | 0.118 [0.109, 0.122] | 0.0965 [0.0899, 0.101] | 0.0991 [0.0949, 0.104] |
-| ABF-Diffusion | 0.477 [0.472, 0.482] | 0.127 [0.123, 0.134] | 0.113 [0.109, 0.12] | 0.0925 [0.0894, 0.0958] | 0.1 [0.0946, 0.105] |
-| ABF-Linear | 0.476 [0.471, 0.481] | 0.125 [0.122, 0.133] | 0.116 [0.113, 0.119] | 0.0943 [0.0891, 0.0973] | 0.0959 [0.0916, 0.102] |
-| ABF-FR | 0.477 [0.472, 0.482] | 0.127 [0.12, 0.136] | 0.117 [0.111, 0.122] | 0.0931 [0.0888, 0.0969] | 0.0967 [0.0912, 0.1] |
-| ABF-SMC-FR | 0.476 [0.473, 0.482] | 0.125 [0.12, 0.134] | 0.113 [0.108, 0.119] | 0.0918 [0.0899, 0.0948] | 0.0989 [0.0955, 0.102] |
+| ABF | 0.448 [0.442, 0.451] | 0.0961 [0.0875, 0.103] | 0.08 [0.0774, 0.0887] | 0.049 [0.0419, 0.0533] | 0.0516 [0.0496, 0.0569] |
+| ABF-Diffusion | 0.448 [0.442, 0.451] | 0.0923 [0.0889, 0.103] | 0.0797 [0.0737, 0.0855] | 0.046 [0.0421, 0.0494] | 0.0509 [0.0471, 0.0567] |
+| ABF-Linear | 0.447 [0.441, 0.45] | 0.095 [0.084, 0.103] | 0.0795 [0.0756, 0.0817] | 0.0473 [0.0423, 0.0507] | 0.0475 [0.0435, 0.0551] |
+| ABF-FR | 0.448 [0.442, 0.451] | 0.0946 [0.0864, 0.104] | 0.0823 [0.0724, 0.0863] | 0.046 [0.0422, 0.0534] | 0.0487 [0.0408, 0.0524] |
+| ABF-SMC-FR | 0.447 [0.441, 0.451] | 0.095 [0.0889, 0.1] | 0.0787 [0.0738, 0.0822] | 0.0427 [0.0407, 0.0459] | 0.0528 [0.0469, 0.0565] |
 
 **Crossing times of the median e$_F$ (exploratory).** Levels: multiples 2, 1.25, 1 of ABF's Table 1 median e_F(T) = 2.151 (rule fixed before reading the curves): loose 4.303, mid 2.689, strict 2.151.
 
@@ -294,7 +378,28 @@ e$_\xi$ (rad^-1/2)
 | ABF-FR | 0 / 0 | 0 / 0 | 0 / never |
 | ABF-SMC-FR | 0 / 0 | 0 / 0 | 0 / never |
 
-**What the curves show.** ψ hides the slow φ transition from the bias. e$_F$ rises from 1.92 to 2.48 kJ/mol during the 5 ps ramp and then decays only to 2.15 kJ/mol at 100 ps in every arm (confirmatory: all four selection arms unresolved against ABF, |median G| ≤ 0.001), far above the reference noise 0.267. The ψ marginal itself flattens quickly (e$_\xi$ 0.12-0.13 at 10 ps and 0.09-0.10, near the 0.086 floor, from about 40 ps), so the stalled e$_F$ is not a sampling failure along ψ. Instead, only 8.3-8.6 % of the walkers have reached φ > 0 by 100 ps in every arm (data_supplementary/alanine_psi_phi_pos.csv). e$_{F'}$ likewise stalls at 3.43-3.44 kJ/mol/rad. The relative crossing levels are not informative here: e$_F$ starts at 1.92, below ABF's final 2.15, so every 'first' crossing is at t = 0.
+**Panel (c) estimator sensitivity (exploratory).** Median over seeds of the paired change of the window-mean e$_\xi$ against ABF (seeds below ABF / n); windows [t0, T/4], [T/4, T/2], [T/2, T], [t0, T] (CHECK_FRAC). Read-outs: raw histogram, KDE at (2/3)σ$_0$, σ$_0$ = 0.15 (panel c) and (4/3)σ$_0$; iid-uniform levels raw histogram 0.0864, KDE (2/3)σ₀ 0.0361, KDE σ₀ (panel c) 0.029, KDE (4/3)σ₀ 0.0247.
+
+| read-out | window | ABF median | ABF-Diffusion | ABF-Linear | ABF-FR | ABF-SMC-FR |
+|---|---|---|---|---|---|---|
+| raw histogram | [1, 25] | 0.168 | -0.9 % (25/32) | -2.1 % (24/32) | -0.9 % (19/32) | -1.3 % (25/32) |
+| raw histogram | [25, 50] | 0.1 | +1.2 % (13/32) | -0.7 % (17/32) | -0.1 % (17/32) | -1.2 % (23/32) |
+| raw histogram | [50, 100] | 0.0954 | +0.2 % (14/32) | -0.7 % (20/32) | -0.0 % (16/32) | -1.1 % (22/32) |
+| raw histogram | [1, 100] | 0.115 | -0.2 % (21/32) | -1.3 % (24/32) | -0.2 % (20/32) | -1.2 % (25/32) |
+| KDE (2/3)σ₀ | [1, 25] | 0.142 | -1.5 % (24/32) | -2.3 % (24/32) | -1.9 % (21/32) | -2.0 % (25/32) |
+| KDE (2/3)σ₀ | [25, 50] | 0.0622 | +0.2 % (16/32) | -3.1 % (19/32) | -0.1 % (16/32) | -4.8 % (25/32) |
+| KDE (2/3)σ₀ | [50, 100] | 0.0526 | +1.5 % (13/32) | -2.3 % (18/32) | +0.6 % (15/32) | -1.8 % (20/32) |
+| KDE (2/3)σ₀ | [1, 100] | 0.0768 | -1.0 % (20/32) | -2.9 % (26/32) | -0.3 % (18/32) | -2.2 % (26/32) |
+| KDE σ₀ (panel c) | [1, 25] | 0.138 | -1.5 % (25/32) | -2.6 % (24/32) | -2.0 % (23/32) | -2.1 % (25/32) |
+| KDE σ₀ (panel c) | [25, 50] | 0.0575 | -0.3 % (16/32) | -3.8 % (20/32) | +0.8 % (15/32) | -5.6 % (24/32) |
+| KDE σ₀ (panel c) | [50, 100] | 0.0468 | +2.3 % (13/32) | -2.8 % (18/32) | +0.6 % (15/32) | -1.8 % (20/32) |
+| KDE σ₀ (panel c) | [1, 100] | 0.0718 | -1.1 % (21/32) | -3.3 % (26/32) | -0.4 % (18/32) | -2.4 % (26/32) |
+| KDE (4/3)σ₀ | [1, 25] | 0.134 | -1.5 % (25/32) | -2.7 % (24/32) | -2.2 % (23/32) | -2.1 % (25/32) |
+| KDE (4/3)σ₀ | [25, 50] | 0.0545 | -0.7 % (17/32) | -4.4 % (20/32) | +1.1 % (15/32) | -6.2 % (24/32) |
+| KDE (4/3)σ₀ | [50, 100] | 0.0429 | +2.8 % (14/32) | -3.2 % (18/32) | +0.4 % (15/32) | -1.9 % (20/32) |
+| KDE (4/3)σ₀ | [1, 100] | 0.0682 | -1.1 % (20/32) | -3.4 % (26/32) | -0.5 % (17/32) | -2.5 % (27/32) |
+
+**What the curves show.** ψ hides the slow φ transition from the bias. e$_F$ rises from 1.92 to 2.48 kJ/mol during the 5 ps ramp and then decays only to 2.15 kJ/mol at 100 ps in every arm (confirmatory: all four selection arms unresolved against ABF, |median G| ≤ 0.001), far above the reference noise 0.267. The ψ marginal itself flattens quickly (e$_\xi$ 0.092-0.096 at 10 ps and 0.043-0.053 from about 40 ps, against the iid-uniform level 0.029), and no arm differs from ABF by more than 6 % in any window, so the stalled e$_F$ is not a sampling failure along ψ. Instead, only 8.3-8.6 % of the walkers have reached φ > 0 by 100 ps in every arm (data_supplementary/alanine_psi_phi_pos.csv). e$_{F'}$ likewise stalls at 3.43-3.44 kJ/mol/rad. The relative crossing levels are not informative here: e$_F$ starts at 1.92, below ABF's final 2.15, so every 'first' crossing is at t = 0.
 
 ## B6 alanine dipeptide, ξ = (φ, ψ)
 
@@ -336,11 +441,11 @@ e$_\xi$ (rad^-1)
 
 | arm | t = 1 | t = 10 | t = 25 | t = 50 | t = 100 |
 |---|---|---|---|---|---|
-| ABF | 0.787 [0.777, 0.791] | 0.402 [0.397, 0.405] | 0.343 [0.341, 0.344] | 0.341 [0.34, 0.342] | 0.341 [0.339, 0.342] |
-| ABF-Diffusion | 0.784 [0.776, 0.789] | 0.403 [0.397, 0.407] | 0.344 [0.342, 0.344] | 0.341 [0.34, 0.343] | 0.34 [0.339, 0.343] |
-| ABF-Linear | 0.766 [0.759, 0.769] | 0.403 [0.397, 0.405] | 0.345 [0.344, 0.346] | 0.341 [0.339, 0.343] | 0.342 [0.341, 0.344] |
-| ABF-FR | 0.785 [0.775, 0.79] | 0.404 [0.398, 0.407] | 0.343 [0.34, 0.344] | 0.341 [0.339, 0.342] | 0.342 [0.34, 0.344] |
-| ABF-SMC-FR | 0.78 [0.771, 0.784] | 0.404 [0.4, 0.405] | 0.344 [0.342, 0.345] | 0.341 [0.34, 0.343] | 0.341 [0.339, 0.343] |
+| ABF | 0.594 [0.588, 0.595] | 0.212 [0.207, 0.217] | 0.0524 [0.0508, 0.0542] | 0.0445 [0.0421, 0.0453] | 0.0422 [0.0408, 0.0434] |
+| ABF-Diffusion | 0.592 [0.587, 0.594] | 0.214 [0.206, 0.219] | 0.0531 [0.0509, 0.0545] | 0.0435 [0.0424, 0.0447] | 0.0418 [0.041, 0.0428] |
+| ABF-Linear | 0.573 [0.567, 0.575] | 0.202 [0.192, 0.207] | 0.0545 [0.0525, 0.0557] | 0.0446 [0.0432, 0.0459] | 0.0422 [0.0407, 0.0429] |
+| ABF-FR | 0.592 [0.587, 0.594] | 0.211 [0.207, 0.217] | 0.0523 [0.0509, 0.0529] | 0.0439 [0.0429, 0.0453] | 0.0433 [0.042, 0.0443] |
+| ABF-SMC-FR | 0.587 [0.582, 0.589] | 0.211 [0.209, 0.217] | 0.0535 [0.0522, 0.0557] | 0.0437 [0.0423, 0.045] | 0.0421 [0.0411, 0.0429] |
 
 **Crossing times of the median e$_F$ (exploratory).** Levels: multiples 2, 1.25, 1 of ABF's Table 1 median e_F(T) = 0.5462 (rule fixed before reading the curves): loose 1.092, mid 0.6827, strict 0.5462.
 
@@ -352,7 +457,28 @@ e$_\xi$ (rad^-1)
 | ABF-FR | 14 / 14 | 27 / 27 | never / never |
 | ABF-SMC-FR | 14 / 14 | 26 / 26 | 91 / 91 |
 
-**What the curves show.** e$_F$ is 3.11 kJ/mol at t = 0, the same in every seed (no cell trusted yet, so the estimate is flat), peaks at 6.65-6.95 at 4-5 ps and converges smoothly in every arm: 0.68-0.70 at 25 ps, then 0.54-0.55 kJ/mol at 100 ps, at or just below the reference's own RMS standard error 0.559 (an expected level, not a bound). The arms are almost indistinguishable. ABF-Linear is slightly lower from about 20 ps on (0.538 against 0.544-0.546 at T); it is the one 'better' verdict, with G = -0.022. e$_\xi$ on the 97 x 97 grid sits at the 0.341 multinomial floor from about 20-25 ps in every arm, so the 2-D marginal is flat to within finite-N noise for most of the run. e$_{F'}$ ends at 0.79-0.80 kJ/mol/rad for ABF and the selection arms, far above its 0.208 floor.
+**Panel (c) estimator sensitivity (exploratory).** Median over seeds of the paired change of the window-mean e$_\xi$ against ABF (seeds below ABF / n); windows [t0, T/4], [T/4, T/2], [T/2, T], [t0, T] (CHECK_FRAC). Read-outs: raw histogram, KDE at (2/3)σ$_0$, σ$_0$ = 0.15 (panel c) and (4/3)σ$_0$; iid-uniform levels raw histogram 0.341, KDE (2/3)σ₀ 0.0622, KDE σ₀ (panel c) 0.0414, KDE (4/3)σ₀ 0.031.
+
+| read-out | window | ABF median | ABF-Diffusion | ABF-Linear | ABF-FR | ABF-SMC-FR |
+|---|---|---|---|---|---|---|
+| raw histogram | [1, 25] | 0.399 | +0.1 % (13/32) | -0.2 % (23/32) | -0.1 % (17/32) | -0.1 % (20/32) |
+| raw histogram | [25, 50] | 0.342 | +0.1 % (9/32) | +0.4 % (4/32) | +0.1 % (15/32) | +0.2 % (9/32) |
+| raw histogram | [50, 100] | 0.341 | +0.0 % (11/32) | +0.2 % (4/32) | +0.0 % (13/32) | +0.1 % (8/32) |
+| raw histogram | [1, 100] | 0.356 | +0.1 % (6/32) | +0.1 % (7/32) | -0.0 % (17/32) | +0.1 % (8/32) |
+| KDE (2/3)σ₀ | [1, 25] | 0.18 | +0.1 % (15/32) | -3.0 % (29/32) | -0.4 % (19/32) | -0.2 % (20/32) |
+| KDE (2/3)σ₀ | [25, 50] | 0.0658 | +0.4 % (11/32) | +1.4 % (3/32) | +0.2 % (14/32) | +0.2 % (14/32) |
+| KDE (2/3)σ₀ | [50, 100] | 0.0631 | -0.0 % (16/32) | +0.3 % (11/32) | +0.0 % (15/32) | -0.2 % (19/32) |
+| KDE (2/3)σ₀ | [1, 100] | 0.0921 | +0.1 % (14/32) | -1.3 % (27/32) | -0.1 % (18/32) | -0.2 % (17/32) |
+| KDE σ₀ (panel c) | [1, 25] | 0.165 | +0.1 % (16/32) | -3.3 % (29/32) | -0.5 % (19/32) | -0.2 % (19/32) |
+| KDE σ₀ (panel c) | [25, 50] | 0.0464 | +0.0 % (16/32) | +2.4 % (2/32) | +0.2 % (15/32) | +0.3 % (12/32) |
+| KDE σ₀ (panel c) | [50, 100] | 0.0427 | +0.1 % (15/32) | +0.5 % (9/32) | +0.1 % (12/32) | -0.3 % (20/32) |
+| KDE σ₀ (panel c) | [1, 100] | 0.0733 | +0.1 % (16/32) | -1.7 % (25/32) | -0.0 % (17/32) | -0.2 % (17/32) |
+| KDE (4/3)σ₀ | [1, 25] | 0.156 | +0.1 % (16/32) | -3.4 % (29/32) | -0.5 % (19/32) | -0.2 % (17/32) |
+| KDE (4/3)σ₀ | [25, 50] | 0.0371 | -0.0 % (16/32) | +3.4 % (3/32) | +0.2 % (15/32) | +0.3 % (13/32) |
+| KDE (4/3)σ₀ | [50, 100] | 0.0325 | +0.3 % (11/32) | +0.8 % (9/32) | +0.4 % (12/32) | -0.5 % (20/32) |
+| KDE (4/3)σ₀ | [1, 100] | 0.0635 | +0.0 % (16/32) | -1.7 % (23/32) | +0.1 % (15/32) | -0.1 % (17/32) |
+
+**What the curves show.** e$_F$ is 3.11 kJ/mol at t = 0, the same in every seed (no cell trusted yet, so the estimate is flat), peaks at 6.65-6.95 at 4-5 ps and converges smoothly in every arm: 0.68-0.70 at 25 ps, then 0.54-0.55 kJ/mol at 100 ps, at or just below the reference's own RMS standard error 0.559 (an expected level, not a bound). The arms are almost indistinguishable. ABF-Linear is slightly lower from about 20 ps on (0.538 against 0.544-0.546 at T); it is the one 'better' verdict, with G = -0.022. e$_\xi$ (KDE, h = 0.15 rad per axis) falls to 0.062-0.063 at 20 ps and 0.042-0.043 at 100 ps in every arm, at the iid-uniform level 0.041: the 2-D marginal is flat to within finite-N noise from about 30 ps. The arms differ by less than 1 % after 25 ps, except Linear (3 % lower over 1-25 ps, 2 % higher over 25-50 ps). The raw histogram on the 97 x 97 grid sat at its 0.341 floor from 20 ps and could not show this. e$_{F'}$ ends at 0.79-0.80 kJ/mol/rad for ABF and the selection arms, far above its 0.208 floor.
 
 ## Experiment II: e$_F$ against wall clock (exploratory curves)
 
@@ -431,11 +557,11 @@ Checkpoints of ABF-w10 (exploratory): median [q25, q75] across seeds; the five m
 |---|---|---|---|---|---|
 | e$_F$ (kJ/mol) | 3.23 [3.13, 3.35] | 3.95 [3.88, 4.09] | 0.658 [0.65, 0.673] | 0.338 [0.328, 0.351] | 0.233 [0.223, 0.241] |
 | e$_{F'}$ (kJ/mol/rad) | 3.49 [3.48, 3.51] | 0.765 [0.716, 0.801] | 0.538 [0.52, 0.561] | 0.384 [0.353, 0.413] | 0.22 [0.2, 0.247] |
-| e$_\xi$ (rad^-1/2) | 0.895 [0.883, 0.907] | 0.155 [0.15, 0.162] | 0.324 [0.32, 0.334] | 0.112 [0.107, 0.119] | 0.0911 [0.0868, 0.0945] |
+| e$_\xi$ (rad^-1/2) | 0.759 [0.752, 0.772] | 0.122 [0.12, 0.128] | 0.306 [0.303, 0.316] | 0.0764 [0.07, 0.0843] | 0.0361 [0.0338, 0.0406] |
 
 Crossing times of ABF-w10's median e$_F$ (first / stays; levels as in the main section): loose 1: 21 / 21; mid 0.5: 30 / 30; strict 0.35: 47 / 47.
 
-The longer ramp delays ABF-w10's e$_F$ peak (6.4 kJ/mol at 6 ps) and its descent: 3.95 at 10 ps against 2.43-2.46 for the five methods, and 1.04 at 20 ps. Afterwards it avoids ABF's shoulder and ends at 0.233 (confirmatory e$_F$(T) of the secondary arm), between ABF (0.306) and the selection methods (0.211-0.216); its median crosses the strict level 0.35 at 47 ps, like the selection methods (46-48 ps). Ī$_F$ is 3.9 % below ABF's (G -0.039, 27 of 32 seeds), and every selection method is 10.6-11.9 % below ABF-w10 (31-32 of 32). e$_\xi$ dips at its own ramp end (0.155 at 10 ps); the uniform-weight e$_F^u$ at 100 ps is 0.318 kJ/mol.
+The longer ramp delays ABF-w10's e$_F$ peak (6.4 kJ/mol at 6 ps) and its descent: 3.95 at 10 ps against 2.43-2.46 for the five methods, and 1.04 at 20 ps. Afterwards it avoids ABF's shoulder and ends at 0.233 (confirmatory e$_F$(T) of the secondary arm), between ABF (0.306) and the selection methods (0.211-0.216); its median crosses the strict level 0.35 at 47 ps, like the selection methods (46-48 ps). Ī$_F$ is 3.9 % below ABF's (G -0.039, 27 of 32 seeds), and every selection method is 10.6-11.9 % below ABF-w10 (31-32 of 32). e$_\xi$ dips at its own ramp end (0.122 at 10 ps) and ends the flattest of all arms (0.036 at 100 ps); the uniform-weight e$_F^u$ at 100 ps is 0.318 kJ/mol.
 
 ### B5 alanine dipeptide, ξ = ψ
 
@@ -455,7 +581,7 @@ Checkpoints of ABF-w10 (exploratory): median [q25, q75] across seeds; the five m
 |---|---|---|---|---|---|
 | e$_F$ (kJ/mol) | 1.85 [1.76, 1.89] | 2.34 [2.34, 2.36] | 2.25 [2.24, 2.26] | 2.2 [2.2, 2.21] | 2.16 [2.15, 2.16] |
 | e$_{F'}$ (kJ/mol/rad) | 3.21 [3.03, 3.4] | 3.89 [3.85, 3.92] | 3.68 [3.67, 3.69] | 3.55 [3.55, 3.56] | 3.44 [3.43, 3.45] |
-| e$_\xi$ (rad^-1/2) | 0.495 [0.49, 0.501] | 0.121 [0.116, 0.125] | 0.11 [0.108, 0.113] | 0.0961 [0.0932, 0.0996] | 0.0975 [0.0954, 0.101] |
+| e$_\xi$ (rad^-1/2) | 0.462 [0.456, 0.466] | 0.0884 [0.0821, 0.0922] | 0.0728 [0.0678, 0.077] | 0.0484 [0.0432, 0.0573] | 0.0497 [0.0461, 0.0534] |
 
 Crossing times of ABF-w10's median e$_F$ (first / stays; levels as in the main section): loose 4.3: 0 / 0; mid 2.69: 0 / 0; strict 2.15: 0 / never.
 
@@ -479,7 +605,7 @@ Checkpoints of ABF-w10 (exploratory): median [q25, q75] across seeds; the five m
 |---|---|---|---|---|---|
 | e$_F$ (kJ/mol) | 2.54 [2.51, 2.58] | 3.93 [3.77, 4.01] | 0.677 [0.667, 0.681] | 0.572 [0.564, 0.577] | 0.539 [0.537, 0.546] |
 | e$_{F'}$ (kJ/mol/rad) | 4.68 [4.64, 4.72] | 1.45 [1.43, 1.53] | 0.996 [0.978, 1.01] | 0.839 [0.822, 0.852] | 0.689 [0.674, 0.705] |
-| e$_\xi$ (rad^-1) | 0.826 [0.82, 0.835] | 0.351 [0.349, 0.353] | 0.342 [0.341, 0.344] | 0.341 [0.339, 0.342] | 0.341 [0.339, 0.342] |
+| e$_\xi$ (rad^-1) | 0.621 [0.615, 0.625] | 0.0892 [0.086, 0.0904] | 0.0514 [0.049, 0.0538] | 0.0438 [0.0422, 0.045] | 0.0413 [0.0405, 0.043] |
 
 Crossing times of ABF-w10's median e$_F$ (first / stays; levels as in the main section): loose 1.09: 15 / 15; mid 0.683: 25 / 25; strict 0.546: 84 / 86.
 

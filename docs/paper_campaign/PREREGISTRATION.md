@@ -380,6 +380,32 @@ exceeded in production) are reported next to the result they qualify.
      * ABF-w10 still enters the alanine wall-clock allocation as before.
    * **Reason.** ABF is the baseline the campaign's questions name. ABF-w10 changes the ramp as well as the method,
      so its contrasts with the selection methods are not matched.
+4. **Reporting: the reaction-coordinate marginal error is read out with a KDE** (user decision, 2026-12-17, after
+   every run and every analysis was complete; exploratory metric, no confirmatory statistic involved).
+   * **Change.** Convergence panel (c) and Figure 2 column 3 show e_ξ(t) = ‖p̂_t − u‖_{L²}, where p̂_t is the binned
+     Gaussian KDE of the walkers' instantaneous histogram (exact heat kernel of the domain at the cell centres:
+     periodic images on the circle, their product on the torus, Neumann images on the reflecting intervals). The
+     evaluation bandwidth is the benchmark's calibration anchor σ₀ (`benchmarks.json` `selection_anchor.sigma0`:
+     B1, B2, B3 0.1; alanine 0.15 rad), the same for every arm. Code: `scripts/paper_campaign/marginal.py`.
+     * Before: panel (c) used the raw-histogram L2 (97 bins on alanine, 97 × 97 in 2-D), and Figure 2 column 3 the
+       coarse-cell TV of the raw histogram.
+     * Both are kept: the raw-histogram L2 as `exi_hist` (and the TV as `tv`) in the supplementary data, together
+       with the KDE at (2/3)σ₀ and (4/3)σ₀ (`exi_kde_lo`, `exi_kde_hi`) and a supplementary figure that shows all
+       four read-outs (`convergence/figures/supplementary/exi_estimators`).
+   * **Unchanged.** Every run, Ī_F, e_F(T), every Table 1 statistic, every Experiment II quantity, and e_F, e_F′
+     and the TV curves. No frozen calibration decision, confirmatory statistic or wall-clock quantity reads a
+     marginal metric (checked in the code).
+   * **Reason.** The raw-histogram estimator's sampling term (1 − 1/K)/(N w) is as large as the signal at the
+     campaign's N and cell widths: 0.086 on alanine φ / ψ (N = 2048, 97 bins) and 0.341 on the 97 × 97 grid, against
+     final medians of 0.09–0.10 and 0.341. The KDE's iid-uniform level at σ₀ is 0.029 (1-D) and 0.041 (2-D). The FR,
+     Linear and Diffusion arms also act on a binned KDE; on B4 the FR arm's own selection bandwidth is σ₀, so there
+     its selection estimator and the read-out coincide.
+   * **Order of decisions (disclosed).** The KDE was proposed by the user. Before the rule was fixed, B4 and B5 were
+     looked at under h ∈ {0.10, 0.15, 0.20, 0.67} rad: the sign of every comparison with ABF was the same at every h.
+     The σ₀ rule was then fixed, before B1–B3, B6 and the supplementary blocks were computed under any KDE.
+   * **Reference level.** The dotted line is the exact RMS of e_ξ for N independent uniform walkers under the same
+     estimator (`marginal.iid_level`). It is not a bound: walkers that share ancestry after selection are not
+     independent.
 
 ## 9. Freeze record
 

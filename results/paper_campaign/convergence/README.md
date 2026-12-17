@@ -6,9 +6,16 @@ curves. Each Experiment I figure has three panels:
 
 * (a) the free-energy error e_F(t);
 * (b) the mean-force error e_F′(t);
-* (c) the reaction-coordinate marginal error e_ξ(t) = ‖p_t − u‖_{L²}, measured against the **uniform** density u.
-  This is the UROPS 2026 definition. The campaign's Figure 2 used total variation (TV) instead; TV is kept here only as
-  a supplementary CSV.
+* (c) the reaction-coordinate marginal error e_ξ(t) = ‖p̂_t − u‖_{L²}, measured against the **uniform** density u.
+  p̂_t is the **binned Gaussian KDE** of the walkers' instantaneous histogram, with one evaluation bandwidth per
+  benchmark for every arm: the calibration anchor σ₀ (B1, B2, B3 0.1; alanine 0.15 rad;
+  `scripts/paper_campaign/marginal.py`). The dotted line is the estimator's exact RMS for N independent uniform
+  walkers (0.029 on alanine φ / ψ, 0.041 on the 2-D grid).
+  * Until 2026-12-17 this panel used the raw histogram (the UROPS 2026 definition). Its sampling term is as large as
+    the signal at the campaign's N and cell widths (alanine: 0.086 on 97 bins, 0.341 on 97 × 97), so it hid most of
+    the differences between arms (PREREGISTRATION §8 item 4). It is kept as `exi_hist` in the supplementary data,
+    together with the KDE at (2/3)σ₀ and (4/3)σ₀ (`exi_kde_lo`, `exi_kde_hi`) and the coarse-cell TV (`tv`);
+    `figures/supplementary/exi_estimators` draws all four e_ξ read-outs side by side.
 
 All five campaign methods are drawn on the same 32 paired seeds: ABF, ABF-Diffusion, ABF-Linear, ABF-FR and
 ABF-SMC-FR. ABF is the only baseline: no main figure, CSV, per-seed file or meta contains anything else. Colours are
@@ -44,12 +51,12 @@ checkpoint table and crossing time in this package is exploratory.
 | path | what |
 |---|---|
 | `figures/<bench>.{pdf,png}` | the six three-panel figures (vector PDF, 200 dpi PNG) |
-| `figures/supplementary/` | `b2_leftwell`, `lta_r2` (three panels each); `gateway_eFp_floor_removed` (e_F′ with and without its within-bin floor); `alanine_eF_uniform_weight` (uniform-weight e_F^u, B4–B6, five methods); `alanine_{phi,psi,2d}_with_abf_w10` (the main panels with ABF-w10 added) |
+| `figures/supplementary/` | `b2_leftwell`, `lta_r2` (three panels each); `gateway_eFp_floor_removed` (e_F′ with and without its within-bin floor); `alanine_eF_uniform_weight` (uniform-weight e_F^u, B4–B6, five methods); `exi_estimators` (panel (c) of B1–B6 under the raw histogram and the KDE at (2/3)σ₀, σ₀, (4/3)σ₀); `alanine_{phi,psi,2d}_with_abf_w10` (the main panels with ABF-w10 added) |
 | `data/<bench>_{eF,eFp,exi}.csv` | **the 18 figure CSVs**: `t,<arm>_median,<arm>_q25,<arm>_q75,…` |
-| `data_supplementary/` | the B2 left-well and LTA R2 blocks (`b2_leftwell_*`, `lta_r2_*`, three metrics each); TV (`<bench>_tv`); alanine e_F^u (`alanine_*_eF_u`) and the walker fraction at φ > 0 (`alanine_*_phi_pos`); gateway `gateway_eFp_stat` (e_F′ without its floor); **ABF-w10**: `alanine_*_<metric>_abf_w10.csv` for the three panel metrics and eF_u, tv, phi_pos (same 4-column format, one arm) |
+| `data_supplementary/` | the B2 left-well and LTA R2 blocks (`b2_leftwell_*`, `lta_r2_*`, three metrics each); the other e_ξ read-outs (`<bench>_exi_hist` raw histogram, `<bench>_exi_kde_lo` / `_hi` KDE at (2/3)σ₀ / (4/3)σ₀); TV (`<bench>_tv`); alanine e_F^u (`alanine_*_eF_u`) and the walker fraction at φ > 0 (`alanine_*_phi_pos`); gateway `gateway_eFp_stat` (e_F′ without its floor); **ABF-w10**: `alanine_*_<metric>_abf_w10.csv` for the three panel metrics and eF_u, tv, phi_pos and the e_ξ read-outs (same 4-column format, one arm) |
 | `per_seed/<bench>_<metric>_<arm>.csv` | per-seed curves behind every figure CSV: `t, seed_<id>…` (the unit of inference) |
 | `per_seed_supplementary/` | the same for every supplementary CSV, and every ABF-w10 per-seed file |
-| `meta/<bench>.json` | configuration, frozen knobs per arm, schedule, provenance (commits, engine sha256, config hashes, PBS job, every raw file with its sha256), reference files and sha256, definitions and units, marginal type, floors, the time grid, reproduced Table 1 statistics, crossing levels and checkpoints |
+| `meta/<bench>.json` | configuration, frozen knobs per arm, schedule, provenance (commits, engine sha256, config hashes, PBS job, every raw file with its sha256), reference files and sha256, definitions and units, marginal estimator (KDE bandwidth and rule, the arms' own selection bandwidths, the estimator-sensitivity table), floors and iid-uniform levels, the time grid, reproduced Table 1 statistics, crossing levels and checkpoints |
 | `meta/supplementary/alanine_*_abf_w10.json` | the same for ABF-w10, plus its `strong_abf` configuration and table1.json's secondary comparisons (`<block>_vs_w10`) reproduced |
 | `meta/_export/<block>.json` | the exporter's raw record per block (save times, window, floors, checks, per-seed scorer summaries). It keeps every exported arm, ABF-w10 included: it is the export record, not a figure meta |
 | `wallclock/` | Experiment II: `figures/<system>`, `data/` (quartile CSVs), `per_seed/`, `meta/<system>.json` (see below); ABF-w10 in `figures/supplementary/`, `data_supplementary/`, `per_seed_supplementary/`, `meta/supplementary/alanine_phi_abf_w10.json` |
@@ -125,6 +132,13 @@ The raw run files (`*.npz`) are git-ignored and live in the main checkout on NSC
    PYTHONPATH=src python -s scripts/paper_campaign/convergence.py export --data /scratch/users/nus/e1297740/ABF-Fisher-Rao --procs 16 --commit <sha>
    PYTHONPATH=src python -s scripts/paper_campaign/convergence.py wallclock --data /scratch/users/nus/e1297740/ABF-Fisher-Rao --commit <sha>
    ```
+
+   The e_ξ read-outs (panel (c), `exi_hist`, `exi_kde_lo`, `exi_kde_hi`) and Figure 2's column 3 come from
+   `scripts/paper_campaign/marginal.py`. Its change of 2026-12-17 was applied by one PBS job that re-ran
+   `analyze.py` and this export over the unchanged raw files (`nscc/tasks/kde_reexport.sh`, job 26568412, about
+   5 min on 16 cores). Only the e_ξ files changed: every e_F, e_F′ and TV per-seed file, `summaries/per_seed.json`
+   and `verify.json` came out byte-identical, and the new `exi_hist` files equal the old `exi` files exactly.
+   Self-test of the estimator: `python scripts/paper_campaign/marginal.py --selftest`.
 
 2. Build and validate, on the login node (about 20 s each):
 

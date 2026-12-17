@@ -310,22 +310,22 @@
   },
   "exporter": {
    "script": "scripts/paper_campaign/convergence.py export",
-   "commit": "92c56f04",
+   "commit": "dde8eb6d",
    "data_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao",
-   "host": "x1001c0s0b0n0",
+   "host": "x1001c2s2b0n1",
    "cpu": "AMD EPYC 7713 64-Core Processor",
    "procs": 16,
-   "pbs_job": "26484933.pbs101",
+   "pbs_job": "26568412.pbs101",
    "python": "3.12.15",
    "numpy": "2.5.4",
    "mini": false,
-   "pool_wall_s": 53.73616147041321,
-   "started_utc": "2026-12-13T09:26:24Z"
+   "pool_wall_s": 26.66819477081299,
+   "started_utc": "2026-12-17T04:29:41Z"
   },
   "build": {
    "script": "scripts/paper_campaign/convergence.py build",
-   "commit": "9cb15126951902a480b9c925df6f26a6ce79846e",
-   "utc": "2026-12-13T14:19:35Z"
+   "commit": "dde8eb6d7bc8460449a71a5406fd34cc31ad907d",
+   "utc": "2026-12-17T04:43:36Z"
   },
   "table1": "results/paper_campaign/analysis/prod/table1.json",
   "table1_sha256": "db44f7628e92a2cf20fea4793c6473b9525425582a76a059dcd324c3a774727a"
@@ -333,7 +333,9 @@
  "definitions": {
   "e_F": "free-energy error per save: gateway / LTA / B2 the accepted scorers of metrics.errors (gateway RMS on the 151 eval nodes of [-1.5, 1.5] after centring; LTA RMS over 180 bins after removing the mean difference; B2 centred domain-RMS on [-2.5, 2.5]); alanine aligned L2 against the MBAR reference (calibrate_alanine._refs / summarise), equilibrium weight (8 kT mask) and, as e_F_u, uniform weight",
   "e_Fp": "mean-force error per save: gateway / LTA / B2 the scorers' e_F' (gateway function-space RMS with the hard within-bin floor 0.0323; LTA RMS of Gamma - gamma_ref over 180 bins; B2 domain-RMS of Gamma - F'_ref including the piecewise-constant floor); alanine 1-D: the engine's bin mean force (= cumulative acc_fs / acc_cs), centred, against the centred campaign reference mean force (mean_force_ref.npz, frozen-bias runs, window [10, 100] ps), RMS with the normalised equilibrium weight; alanine 2-D: the spectral gradient of the PMF estimate (the applied, projected field) against the campaign 2-D reference bin mean force, vector RMS with the normalised equilibrium weight on the 8 kT mask (analyze_alanine_burnin.errors, with the campaign references)",
-  "e_xi": "e_xi(t) = ||p_t - u||_{L2(domain)} = sqrt(sum_k (c_k / (N w) - 1/|D|)^2 w), from the walkers' INSTANTANEOUS histogram c_k at the save (counts of the N current replicas on the K equal cells of width [area] w covering the domain D of measure |D|), against the UNIFORM density u = 1/|D| (the selection target of every method); the UROPS 2026 definition (deliverables/UROPS_2026/scripts/common.l2_to_uniform). Raw counts, no smoothing; ABF arms included (they do not select).",
+  "e_xi": "e_xi(t) = ||p_hat_t - u||_{L2(D)}: p_hat_t is the binned Gaussian KDE of the N walkers' INSTANTANEOUS histogram at the save (engine counts on the K equal cells; exact heat kernel of the domain evaluated at the cell centres: periodic image sum on the circle, its product on the torus, Neumann images on a reflecting interval; each cell's kernel normalised to unit mass), u = 1/|D| the UNIFORM density (the selection target of every method). Evaluation bandwidth h = sigma0, the benchmark's calibration anchor (benchmarks.json selection_anchor.sigma0: gateway / B2 / LTA 0.1, alanine 0.15 rad), the same for every arm (scripts/paper_campaign/marginal.py). Sensitivity: exi_kde_lo / exi_kde_hi at 2/3 and 4/3 sigma0; exi_hist = the raw histogram (no smoothing; the definition used until 2026-12-17).",
+  "e_xi_hist": "exi_hist (supplementary; panel (c) until 2026-12-17): ||c / (N w) - u||_{L2} = sqrt(sum_k (c_k / (N w) - 1/|D|)^2 w) of the raw INSTANTANEOUS histogram c_k (counts of the N current replicas on the K equal cells of width [area] w covering the domain D of measure |D|); the UROPS 2026 definition (deliverables/UROPS_2026/scripts/common.l2_to_uniform). Its sampling term (1 - 1/K)/(N w) is as large as the signal at the campaign's N and K, which is why panel (c) now uses the KDE.",
+  "e_xi_level": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
   "I_F": "(T - t0)^-1 int_t0^T e_F dt, trapezoid over the saves in the primary window (metrics.integrated / calibrate_alanine._integ): exactly the Table 1 statistic",
   "statistics": "median and 25th / 75th percentiles ACROSS SEEDS of the per-seed error at every saved checkpoint (numpy percentile, linear interpolation); not confidence bounds",
   "tv": "marginal diagnostic: total variation 0.5 sum_k |p_k - q_k| of the instantaneous walker histogram of xi on coarse cells against the uniform target (the selection target of every method): gateway, LTA 18 cells of 10 ABF bins, B2 12 cells of 10 bins (eqb_metrics.coarse_bins / tv_to_uniform; floor = exact E[TV] of N iid uniform draws, eqb_metrics.tv_floor); alanine 24 cells of ~15 deg (1-D) and 12 x 12 cells (2-D) (analyze_alanine_burnin.tv_uniform, floor by its normal approximation)",
@@ -347,7 +349,19 @@
   "exi": "rad^-1/2"
  },
  "marginal": {
-  "type": "instantaneous replica histogram (raw counts of the N current walkers at the save; no smoothing, not interval-averaged)",
+  "type": "binned Gaussian KDE of the instantaneous replica histogram (counts of the N current walkers at the save, not interval-averaged), exact heat kernel of the domain at the cell centres",
+  "estimator": "scripts/paper_campaign/marginal.py (l2_uniform, iid_level)",
+  "kernel": "periodic",
+  "bandwidth_rule": "h = sigma0 = benchmarks.json selection_anchor.sigma0 of 'alanine' (the calibration anchor, fixed at the freeze), the same for every arm",
+  "bandwidth": 0.15,
+  "sensitivity_bandwidths": {
+   "exi_kde_lo": 0.09999999999999999,
+   "exi_kde_hi": 0.19999999999999998
+  },
+  "raw_histogram_metric": "exi_hist",
+  "sensitivity": null,
+  "selection_bandwidths_of_the_arms": {},
+  "selection_note": "SMC-FR selects on coarse histogram cells (smc_bins), ABF does not select",
   "cells": 97,
   "cell_width": 0.06477510625958337,
   "domain": "psi on the circle [-pi, pi), 97 equal bins",
@@ -357,15 +371,69 @@
   "source": "marg_hist (engine: counts / N stored as float32; reconstructed counts rint(p N) are integers to 0.0e+00 and sum to N)"
  },
  "floors": {
-  "exi": [
+  "exi_kde_lo": [
    {
-    "value": 0.08637353736783387,
-    "label": "finite-N floor",
-    "kind": "finite-N multinomial floor: sqrt((1 - 1/K) / (N w)) = RMS of ||p_hat - u|| for N independent exactly-uniform walkers on the K equal cells (not a hard bound: a selection method that equalises occupancy can sit slightly below it)",
+    "value": 0.036051402206702714,
+    "h": 0.09999999999999999,
     "N": 2048,
     "K": 97,
     "w": 0.06477510625958337,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
     "drawn": true
+   }
+  ],
+  "exi": [
+   {
+    "value": 0.028992498036831356,
+    "h": 0.15,
+    "N": 2048,
+    "K": 97,
+    "w": 0.06477510625958337,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
+    "drawn": true
+   }
+  ],
+  "exi_kde_hi": [
+   {
+    "value": 0.02471832545243721,
+    "h": 0.19999999999999998,
+    "N": 2048,
+    "K": 97,
+    "w": 0.06477510625958337,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
+    "drawn": true
+   }
+  ],
+  "exi_hist": [
+   {
+    "value": 0.08637353736783387,
+    "h": 0.0,
+    "N": 2048,
+    "K": 97,
+    "w": 0.06477510625958337,
+    "kind": "iid-uniform level: exact RMS of e_xi for N independent walkers drawn from the uniform law (multinomial counts on the K cells) under the same estimator (marginal.iid_level); at h -> 0 the multinomial floor sqrt((1 - 1/K)/(N w)). A reference level, not a bound: walkers that share ancestry after selection are not independent, and a method that equalises occupancy can sit below it",
+    "domain": [
+     -3.141592653589793,
+     3.141592653589793
+    ],
+    "label": "iid-uniform level",
+    "drawn": true,
+    "check_multinomial": 0.08637353736783387
    }
   ],
   "eF": [
@@ -389,6 +457,8 @@
  },
  "checks": {
   "marg_hist_count_max_dev": 0.0,
+  "exi_vs_analyze_max_abs_dev": 0.0,
+  "exi_hist_vs_l2_uniform_max_rel_dev": 3.335054981516034e-16,
   "reference_1d_psi_F_max_dev_after_shift": 8.698654625929061e-16,
   "reference_1d_psi_eq_weight_max_dev": 6.938893903907228e-18,
   "reference_1d_psi_mask_equal": true
@@ -413,7 +483,10 @@
   "exi": "results/paper_campaign/convergence/data_supplementary/alanine_psi_exi_abf_w10.csv",
   "eF_u": "results/paper_campaign/convergence/data_supplementary/alanine_psi_eF_u_abf_w10.csv",
   "tv": "results/paper_campaign/convergence/data_supplementary/alanine_psi_tv_abf_w10.csv",
-  "phi_pos": "results/paper_campaign/convergence/data_supplementary/alanine_psi_phi_pos_abf_w10.csv"
+  "phi_pos": "results/paper_campaign/convergence/data_supplementary/alanine_psi_phi_pos_abf_w10.csv",
+  "exi_hist": "results/paper_campaign/convergence/data_supplementary/alanine_psi_exi_hist_abf_w10.csv",
+  "exi_kde_lo": "results/paper_campaign/convergence/data_supplementary/alanine_psi_exi_kde_lo_abf_w10.csv",
+  "exi_kde_hi": "results/paper_campaign/convergence/data_supplementary/alanine_psi_exi_kde_hi_abf_w10.csv"
  },
  "figures": [
   "results/paper_campaign/convergence/figures/supplementary/alanine_psi_with_abf_w10.pdf",
@@ -642,33 +715,33 @@
     "abf_w10": [
      {
       "t": 1.0,
-      "median": 0.4954264992,
-      "q25": 0.4898528278,
-      "q75": 0.5008811953
+      "median": 0.4622040819,
+      "q25": 0.4561194484,
+      "q75": 0.4659436883
      },
      {
       "t": 10.0,
-      "median": 0.1211511125,
-      "q25": 0.1160861243,
-      "q75": 0.1250238702
+      "median": 0.08843793743,
+      "q25": 0.08208477996,
+      "q75": 0.09220058347
      },
      {
       "t": 25.0,
-      "median": 0.1100726678,
-      "q25": 0.1076552219,
-      "q75": 0.1127392104
+      "median": 0.07281634036,
+      "q25": 0.06776994522,
+      "q75": 0.07703980016
      },
      {
       "t": 50.0,
-      "median": 0.0960553828,
-      "q25": 0.09319631625,
-      "q75": 0.0996181912
+      "median": 0.04836748832,
+      "q25": 0.04322313019,
+      "q75": 0.0573261592
      },
      {
       "t": 100.0,
-      "median": 0.09751931205,
-      "q25": 0.09541952552,
-      "q75": 0.1012688997
+      "median": 0.04974779157,
+      "q25": 0.04607142555,
+      "q75": 0.05341785479
      }
     ]
    }

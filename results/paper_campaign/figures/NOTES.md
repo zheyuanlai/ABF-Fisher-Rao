@@ -69,15 +69,25 @@ The figure has 6 rows (B1–B6) × 3 columns, with n = 32 per arm.
     and 0.208 (B6) kJ/mol/rad.
   * A per-run check confirms the orientation of the 2-D reference: e_F′(T) ≈ 0.8 as drawn, against ≈ 21 with the
     components swapped.
-* **Column 3, TV.** The total-variation distance of the instantaneous walker histogram of ξ to the uniform target.
-  * Cells: 18 coarse cells on B1 and B3, 12 on B2, and 24 cells of about 15° on B4 and B5. B6 uses 12 × 12 cells.
-  * The dotted line is the finite-N floor, E[TV] for N iid uniform draws.
-  * B4–B6 use `analyze_alanine_burnin.tv_uniform` with its normal-approximation floor.
+* **Column 3, e_ξ.** The L² distance to the uniform target of the binned Gaussian KDE of the instantaneous walker
+  histogram of ξ (`scripts/paper_campaign/marginal.py`; the same estimator as convergence panel (c)).
+  * One bandwidth per benchmark for every arm: the calibration anchor σ₀ (B1–B3 0.1, alanine 0.15 rad). Exact heat
+    kernel of the domain (periodic images, their product on the torus, Neumann images on the B1 / B2 intervals).
+  * The dotted line is the iid-uniform level: the exact RMS of e_ξ for N independent uniform walkers under the same
+    estimator (B1 0.036, B2 0.052, B3 0.051, B4 / B5 0.029, B6 0.041). Not a bound: selection can push occupancy
+    below it.
+  * Until 2026-12-17 this column was the coarse-cell TV of the raw histogram (18 / 12 / 24 / 12 × 12 cells); it is
+    still in `summaries/curves.json` (`tv`) and `convergence/data_supplementary/<bench>_tv.csv`
+    (PREREGISTRATION §8 item 4).
 * **Log axes.** All y axes are log scale, except panel (m) (B5 e_F), which spans less than a factor of 3 and is
   linear. The B1 and B3 time axes are log scale.
 * **Reading the figure.**
   * **B5.** All arms coincide: e_F ≈ 2.15 kJ/mol and e_F′ ≈ 3.43 at T. See Figure 4g.
-  * **B3.** SMC-FR reaches the lowest TV (0.036), but its e_F at T (0.047) is higher than FR's (0.033).
+  * **B3.** SMC-FR reaches the flattest marginal (e_ξ 0.036 at T, against 0.045–0.049 for the other selection
+    arms), but its e_F at T (0.047) is higher than FR's (0.033).
+  * **B4.** The selection arms' marginal is the flatter one up to about 25 ps; from about 30 ps ABF's is (window
+    25–50 ps: +17 to +23 %, 0–1 of 32 seeds below ABF), and the arms meet at 100 ps. Their lower e_F therefore does
+    not come with a flatter marginal (`docs/ALANINE_PHI_MARGINAL.md` §9).
 * A strong-ABF configuration with a 10 ps ramp (ABF-w10) is reported in the supplementary material.
 
 ## Figure 3: free-energy reconstruction

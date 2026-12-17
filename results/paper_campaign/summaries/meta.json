@@ -1,16 +1,16 @@
 {
  "generator": "scripts/paper_campaign/analyze.py",
- "commit": "b643cf63",
+ "commit": "dde8eb6d",
  "data_root": "/scratch/users/nus/e1297740/ABF-Fisher-Rao",
- "host": "x1001c3s2b0n0",
+ "host": "x1001c2s2b0n1",
  "cpu": "AMD EPYC 7713 64-Core Processor",
  "procs": 16,
- "pbs_job": "26481989.pbs101",
+ "pbs_job": "26568412.pbs101",
  "python": "3.12.15",
  "numpy": "2.5.4",
  "mini": false,
- "started_utc": "2026-12-13T07:28:33Z",
- "pool_wall_s": 54.849071979522705,
+ "started_utc": "2026-12-17T04:28:37Z",
+ "pool_wall_s": 36.61273145675659,
  "profile_times": {
   "gateway": [
    0.5,
@@ -46,7 +46,7 @@
   "lta": 18,
   "b2": 12
  },
- "alanine_reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/results/alanine/reference/reference.npz",
+ "alanine_reference": "/scratch/users/nus/e1297740/ABF-Fisher-Rao/scripts/../results/alanine/reference/reference.npz",
  "verify": {
   "max_rel_dev_quartiles": 0.0,
   "max_abs_dev_median_G": 1.1102230246251565e-16,
@@ -118,6 +118,7 @@
   "e_Fp": "mean-force error per save: gateway / LTA / B2 the scorers' e_F' (gateway function-space RMS with the hard within-bin floor 0.0323; LTA RMS of Gamma - gamma_ref over 180 bins; B2 domain-RMS of Gamma - F'_ref including the piecewise-constant floor); alanine 1-D: the engine's bin mean force (= cumulative acc_fs / acc_cs), centred, against the centred campaign reference mean force (mean_force_ref.npz, frozen-bias runs, window [10, 100] ps), RMS with the normalised equilibrium weight; alanine 2-D: the spectral gradient of the PMF estimate (the applied, projected field) against the campaign 2-D reference bin mean force, vector RMS with the normalised equilibrium weight on the 8 kT mask (analyze_alanine_burnin.errors, with the campaign references)",
   "e_Fp_stat": "gateway only: e_F' without its within-bin floor (eqb_metrics.GatewayScorer.stat_error), so e_Fp^2 = e_Fp_stat^2 + 0.0323^2",
   "tv": "marginal diagnostic: total variation 0.5 sum_k |p_k - q_k| of the instantaneous walker histogram of xi on coarse cells against the uniform target (the selection target of every method): gateway, LTA 18 cells of 10 ABF bins, B2 12 cells of 10 bins (eqb_metrics.coarse_bins / tv_to_uniform; floor = exact E[TV] of N iid uniform draws, eqb_metrics.tv_floor); alanine 24 cells of ~15 deg (1-D) and 12 x 12 cells (2-D) (analyze_alanine_burnin.tv_uniform, floor by its normal approximation)",
+  "exi": "marginal error e_xi = ||p_hat_t - u||_L2 of the binned Gaussian KDE of the instantaneous walker histogram against the uniform target, evaluation bandwidth = the benchmark's calibration anchor sigma0 (gateway, B2, LTA 0.1; alanine 0.15 rad), the same for every arm; floor = its exact iid-uniform RMS (scripts/paper_campaign/marginal.py; reporting change of 2026-12-17, PREREGISTRATION \u00a78 item 4)",
   "representative seed": "per (block, arm) the seed whose I_F is the lower median (rank (n - 1) // 2 of n)",
   "aligned error profile D": "estimate minus reference after removing the scorer's own offset: gateway mean over the eval nodes, LTA mean over bins, B2 domain mean, alanine equilibrium-weighted mean over the 8 kT mask (NaN outside the mask)",
   "far fraction": "gateway: instantaneous fraction of walkers in the right well x > 0.5 (target 0.361 under the uniform marginal); LTA: fraction in the window |z| < 1.5 A (target 0.252); establishment = first save after which the fraction stays >= half the target (eqb_metrics' rule)",
