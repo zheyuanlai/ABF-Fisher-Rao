@@ -138,7 +138,9 @@ discovered. It does not pay off when the bottleneck is a slow coordinate orthogo
     * it is a shape shared by all seeds, not noise, and SMC-FR's own 24 cells show it too;
     * the selection arms' walkers are half as far from their bias's equilibrium as ABF's (25–50 ps, 32/32), but that
       equilibrium is 56 % further from uniform;
-    * e_ξ tracks the uniform-weighted free-energy error (r = 0.99), not the equilibrium-weighted one (r = −0.71).
+    * to first order the bias equilibrium's distance from uniform is the uniform-weighted free-energy error divided
+      by kT √(2π) (measured ratio 0.88–1.02). The selection arms' walkers sit on that equilibrium, so their e_ξ follows
+      e_F^u (r = 0.89–0.96 across seeds), which selection raises on B4 (§1.6).
   * **B5, B6:** within ±6 % of ABF in every window. The 2-D marginal stays within 25 % of the iid-uniform level (0.041)
     from 26–28 ps in every arm.
   * **Estimator.** The KDE at (2/3)σ₀ and (4/3)σ₀ gives the same sign as σ₀ in every window where the σ₀ change

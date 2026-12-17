@@ -6,7 +6,7 @@ Sources (all 1-D, N = 2048 walkers, saves every 1 ps unless stated):
   campaign   production B4, 32 paired seeds, ABF / Diffusion / Linear / FR / SMC-FR (+ ABF-w10), via
              results/paper_campaign/convergence/meta/_export/alanine_phi.json;
   pilots     calibration pilots, 8 seeds paired with the pilot ABF: FR / Linear / Diffusion at selection bandwidth
-             0.15 / 0.67 / 1.18 rad and rate multipliers 1/64 .. 16 (results/paper_campaign/alanine/pilot_phi_*);
+             0.15 / 0.67 / 1.18 rad and rate multipliers 1/64 .. 4 (results/paper_campaign/alanine/pilot_phi_*);
   study      the 2026-12-09 mechanism study (docs/ALANINE_PHI_MARGINAL.md), 16 seeds: cumulative and forgetting ABF
              +- FR (L_*), the prescribed-bias replay 2 x 2 (P00, P01, P10, P11, donors D_*), the exact-bias arms
              (O_*, saves every 0.05 ps).
@@ -366,6 +366,18 @@ def a3_a4_bias(C, boot, rng):
     out["corr_eFu_b_25_100_pooled"] = float(np.corrcoef(np.concatenate(xs), np.concatenate(ys))[0, 1])
     xs = [window_mean(t, d["_eF"], 25.0, 100.0) for d in C.values()]
     out["corr_eF_b_25_100_pooled"] = float(np.corrcoef(np.concatenate(xs), np.concatenate(ys))[0, 1])
+    # first-order identity: psi_eq = u (1 - delta / kT) => ||psi_eq - u||_L2 = e_F^u / (kT sqrt(2 pi)); and how
+    # closely the WALKERS' e_xi follows e_F^u, per arm across seeds (window means, 25-100 ps)
+    lin = {}
+    for arm, d in C.items():
+        fu = window_mean(t, d["_eFu"], 25.0, 100.0)
+        bb = window_mean(t, d["_dec"]["b"], 25.0, 100.0)
+        ee = window_mean(t, d["_dec"]["e"], 25.0, 100.0)
+        pred = fu / (R["kT"] * math.sqrt(TWO_PI))
+        lin[arm] = dict(b_over_linear_prediction_median=float(np.median(bb / pred)),
+                        corr_b_eFu=float(np.corrcoef(bb, fu)[0, 1]), corr_exi_eFu=float(np.corrcoef(ee, fu)[0, 1]),
+                        exi_over_linear_prediction_median=float(np.median(ee / pred)))
+    out["linear_identity_25_100"] = lin
     return out
 
 
@@ -590,7 +602,15 @@ def report(out, res):
           f"Largest untrusted-bin fraction after 25 ps: {res['bias']['untrusted_frac_after_25ps']}.",
           f"Across seeds (25–100 ps), corr(‖ψ_eq − u‖, e_ξ): {res['bias']['corr_b_e_25_100_across_seeds']}.",
           f"Pooled over arms and seeds (25–100 ps): corr(e_F uniform weight, ‖ψ_eq − u‖) = {res['bias']['corr_eFu_b_25_100_pooled']:.2f};"
-          f" corr(e_F equilibrium weight, ‖ψ_eq − u‖) = {res['bias']['corr_eF_b_25_100_pooled']:.2f}.", ""]
+          f" corr(e_F equilibrium weight, ‖ψ_eq − u‖) = {res['bias']['corr_eF_b_25_100_pooled']:.2f} (a between-arm"
+          " contrast, not a relation).", "",
+          "First-order identity ‖ψ_eq − u‖ ≈ e_F^u / (kT √(2π)) and the walkers' e_ξ against e_F^u, per arm across seeds"
+          " (window means 25–100 ps):", "",
+          "| arm | ‖ψ_eq − u‖ / prediction (median) | corr(‖ψ_eq − u‖, e_F^u) | e_ξ / prediction (median) | corr(e_ξ, e_F^u) |",
+          "|---|---|---|---|---|"] + [
+          f"| {ARM_NAME[a]} | {v['b_over_linear_prediction_median']:.2f} | {v['corr_b_eFu']:.2f} | "
+          f"{v['exi_over_linear_prediction_median']:.2f} | {v['corr_exi_eFu']:.2f} |"
+          for a, v in res["bias"]["linear_identity_25_100"].items()] + [""]
     for win, rows in res["bias"]["decomposition"].items():
         L += [f"### window {win} ps (seed medians of window means; paired changes vs ABF)", "",
               "| arm | e_ξ | ‖ψ_eq − u‖ (bias) | ‖p − ψ_eq‖ (lag) | 2⟨r, b⟩ | e_F | e_F uniform w. | Δe_ξ | Δ bias | Δ lag | Δ cross (abs) | Δe_F | Δe_F^u |",

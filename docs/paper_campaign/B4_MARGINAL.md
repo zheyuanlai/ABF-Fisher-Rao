@@ -19,13 +19,18 @@ same in every seed. Its cause is the ABF bias, not the selection step:
   over 25–50 ps, 32/32 seeds.
 * But that equilibrium is further from uniform: +56 % for FR over 25–50 ps, 0/32 seeds below ABF.
 * The bias is the cumulative ABF estimate. On B4 it keeps the error that the 0–10 ps flood into the island left
-  behind. ABF's own lagging walkers partly cancel that error; the selection arms' walkers do not.
+  behind. The 2026-12-09 study attributes the difference between the arms to ABF's lagging walkers, whose later
+  barrier samples partly cancel that error (§2.4; not re-tested here).
 * Under the same bias, FR flattens the marginal in every experiment and at every bandwidth.
 
-The marginal at quasi-equilibrium is a **uniform-weighted** measure of the free-energy error. Across arms and seeds,
-the distance of the bias equilibrium from uniform correlates with the uniform-weighted e_F at r = 0.99, and with the
-paper's primary equilibrium-weighted e_F at r = −0.71. On B4 selection lowers the equilibrium-weighted error
-(−35 %) and raises the uniform-weighted one (+34 %; Table 3 / RESULTS §1.6). Panel (c) shows the second.
+Once the walkers sit at the equilibrium of their bias, **panel (c) is panel (a) with uniform weight**.
+* To first order, the bias equilibrium's distance from uniform is ‖ψ_eq − u‖ = e_F^u / (kT √(2π)), where e_F^u is
+  the uniform-weighted free-energy error. Measured: ratio 0.88–1.02, correlation 0.99–1.00 across seeds in every
+  arm.
+* The selection arms' walkers sit close to their bias equilibrium, so their e_ξ follows e_F^u across seeds
+  (r = 0.89–0.96). ABF's walkers lag (r = 0.52).
+* On B4 selection lowers the equilibrium-weighted error and raises the uniform-weighted one: −35 % and +34 % over
+  25–50 ps; −14 % and +8 to +10 % over the whole run (RESULTS §1.6). Panel (c) shows the second.
 
 ## 2. Evidence
 
@@ -39,8 +44,8 @@ paper's primary equilibrium-weighted e_F at r = −0.71. On B4 selection lowers 
     ratio.
 * **Fourier modes** (§2, panel c). The KDE multiplies the power in mode m by λ_m² ≈ e^(−h²m²) > 0. The identity
   e_ξ² = (1/π) Σ_m λ_m² |a_m|² is checked to 5e−14, so a read-out can only re-weight the modes.
-  * Modes 1–3 carry the whole difference: 3.37e−3 of FR's 3.38e−3 excess in e_ξ² over 25–50 ps. Large h keeps
-    exactly those modes, which is why the gap grows with h.
+  * Modes 1–3 carry the whole difference: FR's excess in e_ξ² over 25–50 ps is 3.37e−3, and modes 1–3 give
+    3.37e−3 of it. Large h keeps exactly those modes, which is why the gap grows with h.
 * **Systematic, not noise.**
   * The seed-pooled power Q_m = |E a_m|² contains no within-seed sampling noise, clone correlation included. FR /
     ABF ratio of that systematic e_ξ²: 1.27 ± 0.03 over 25–50 ps and 1.55 ± 0.09 over 50–100 ps at σ₀ (jackknife
@@ -57,8 +62,9 @@ paper's primary equilibrium-weighted e_F at r = −0.71. On B4 selection lowers 
 
 ### 2.2 The selection kernel (calibration pilots, 8 seeds each, paired with the pilot ABF)
 
-FR, Linear and Diffusion were piloted at selection bandwidth 0.15, 0.67 and 1.18 rad and rate multipliers 1/64 to 16
-(`REPORT.md` §5, `b4_pilots.png`).
+FR, Linear and Diffusion were piloted at selection bandwidth 0.15, 0.67 and 1.18 rad and rate multipliers 1/64 to 4
+(`REPORT.md` §5, `b4_pilots.png`). No pilot goes below 0.15 rad. At the narrow end, SMC-FR, which selects on cells
+with no kernel, shows the same deficit (§2.1).
 
 * At the calibrated rate, every bandwidth gives the deficit. FR over 25–50 ps: +23 % (0.15), +13 % (0.67),
   +11 % (1.18).
@@ -108,10 +114,13 @@ Linear, Diffusion and SMC-FR are within 8 percentage points of FR in every colum
 * ABF's bias equilibrium is flatter there (+0.048). ABF's walkers sit above it: they are still draining the island
   from the 0–10 ps flood.
 
-`docs/ALANINE_PHI_MARGINAL.md` §9 explains why the bias differs. The flood leaves ±12 kJ/mol errors at the two barriers
-around the island, and the cumulative estimator dilutes them only as 1/t. ABF's lagging walkers sample those
-barriers in a biased way that happens to cancel part of the error. The selection arms drain the island directly, so
-their later samples are nearly unbiased and do not cancel it.
+Why the bias differs is the 2026-12-09 study's account (`docs/ALANINE_PHI_MARGINAL.md` §9), not re-tested here:
+* The flood leaves ±12 kJ/mol errors at the two barriers around the island, and the cumulative estimator dilutes
+  them only as 1/t.
+* ABF's lagging walkers sample those barriers in a biased way that happens to cancel part of the error. The
+  selection arms drain the island directly, so their later samples are nearly unbiased and do not cancel it.
+* The campaign data do not separate this step: the cross term 2⟨r, b⟩ over 25–50 ps is −0.0035 (ABF) and −0.0042
+  (FR).
 
 ## 3. What this means for the paper (options; the user decides)
 
@@ -125,9 +134,10 @@ their later samples are nearly unbiased and do not cancel it.
   1. Keep panel (c). State the reversal and its cause in one sentence, and cite a supplementary figure (panels d–f of
      `b4_marginal_diagnosis.png`). Quote B4 by sub-window, never by its 1–100 ps average: that average changes sign
      between read-outs.
-  2. Name the weighting. e_ξ tracks the uniform-weighted free-energy error (r = 0.99), Table 1 the
-     equilibrium-weighted one (r = −0.71). Selection improves the latter and worsens the former on B4 (RESULTS
-     §1.6 already co-reports e_F^u). This makes claim (a) and claim (c) consistent rather than contradictory.
+  2. Name the weighting. Once walkers sit on their bias, e_ξ is the uniform-weighted free-energy error up to the
+     factor kT √(2π) (§1), while Table 1 is equilibrium-weighted. Selection improves the latter and worsens the
+     former on B4 (RESULTS §1.6 already co-reports e_F^u). This makes claim (a) and claim (c) consistent rather than
+     contradictory.
   3. Add the decomposition as a supplementary panel: lag ‖p − ψ_eq‖ (what selection controls; −50 % over 25–50 ps,
      32/32) and bias distance ‖ψ_eq − u‖ (what the estimator controls).
   4. Report the replay 2 × 2 as the causal test of claim (a): FR flattens the marginal under a fixed bias history
