@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Off-site copy of the paper campaign's raw results (scratch is purged) in a PRIVATE Hugging Face dataset repo.
 
-    python scripts/paper_campaign/hf_upload.py manifest --label L          # sizes + sha256 -> raw_manifest/L.jsonl
+    python scripts/paper_campaign/hf_upload.py manifest --label L [--tree T] # sizes + sha256 -> raw_manifest/L.jsonl
     python scripts/paper_campaign/hf_upload.py upload --repo USER/NAME --label L
     python scripts/paper_campaign/hf_upload.py verify --repo USER/NAME --label L
 
 Run in the env of scripts/paper_campaign/nscc/setup_hfup_env.sh, in a CPU job (scripts/paper_campaign/nscc/tasks/
 hf_upload.sh), not on the login node.  The repo mirrors results/paper_campaign/<set>/... with paths unchanged; files
 are uploaded byte for byte (no recompression), so the sha256 in the manifest is the one the run records refer to.
+--tree alanine_marginal copies results/alanine_marginal/ (the 2026-12-09 mechanism study, docs/ALANINE_PHI_MARGINAL.md)
+to alanine_marginal/ in the same repo; its manifest records the tree, so upload and verify need no --tree.
 The manifest (results/paper_campaign/raw_manifest/<label>.jsonl) is committed to git: it is how a later session
 knows what the Hub holds.  The token is read from HF_TOKEN_PATH (default ~/.cache/huggingface/token), which the user
 writes in their own terminal; this script never prints it.  `upload` refuses a repo that is not private.
@@ -27,6 +29,8 @@ BASE = os.path.join(ROOT, "results", "paper_campaign")
 SETS = ("alanine", "pilot", "prod", "smoke", "wallclock", "validation")
 EXCLUDE = ("*/claims/*", "*/.stale_*", "*/__pycache__/*", "*.pyc", "*/.cache/*", "raw_manifest/*")
 MANIFEST_DIR = os.path.join(BASE, "raw_manifest")
+# other trees: local folder -> folder in the repo (paths in their manifests carry the folder prefix)
+TREES = {"alanine_marginal": (os.path.join(ROOT, "results", "alanine_marginal"), "alanine_marginal/")}
 
 
 def excluded(rel):
@@ -43,6 +47,32 @@ def walk(sets, extra=()):
                 if (not excluded(rel) and not any(fnmatch.fnmatch(rel, p) for p in extra)
                         and os.path.isfile(os.path.join(d, f))):
                     yield rel
+
+
+def walk_tree(tree, extra=()):
+    """Every file of an extra tree, as repo paths (prefix + path relative to the tree's folder)."""
+    top, prefix = TREES[tree]
+    for d, dirs, files in os.walk(top):
+        dirs[:] = sorted(x for x in dirs if not excluded(os.path.relpath(os.path.join(d, x), top) + "/x"))
+        for f in sorted(files):
+            rel = os.path.relpath(os.path.join(d, f), top)
+            if not excluded(rel) and not any(fnmatch.fnmatch(rel, p) for p in extra) and os.path.isfile(os.path.join(d, f)):
+                yield prefix + rel
+
+
+def local_path(rel, tree):
+    if tree == "paper_campaign":
+        return os.path.join(BASE, rel)
+    top, prefix = TREES[tree]
+    return os.path.join(top, rel[len(prefix):])
+
+
+def manifest_tree(label):
+    try:
+        with open(manifest_path(label)[:-6] + ".meta.json") as f:
+            return json.load(f).get("tree", "paper_campaign")
+    except OSError:
+        return "paper_campaign"
 
 
 def sha256(path, bs=1 << 22):
@@ -81,8 +111,9 @@ def cmd_manifest(a):
     t0, n, tot = time.time(), 0, 0
     out = manifest_path(a.label)
     with open(out + ".tmp", "w") as f:
-        for rel in walk(a.sets, a.exclude):
-            p = os.path.join(BASE, rel)
+        rels = walk(a.sets, a.exclude) if a.tree == "paper_campaign" else walk_tree(a.tree, a.exclude)
+        for rel in rels:
+            p = local_path(rel, a.tree)
             st = os.stat(p)
             f.write(json.dumps(dict(path=rel, size=st.st_size, sha256=sha256(p)), sort_keys=True) + "\n")
             n += 1
@@ -90,7 +121,8 @@ def cmd_manifest(a):
     os.replace(out + ".tmp", out)
     head = git_head()
     with open(manifest_path(a.label)[:-6] + ".meta.json", "w") as f:
-        json.dump(dict(label=a.label, sets=a.sets, exclude=list(EXCLUDE) + list(a.exclude), files=n, bytes=tot,
+        json.dump(dict(label=a.label, tree=a.tree, sets=a.sets if a.tree == "paper_campaign" else None,
+                       exclude=list(EXCLUDE) + list(a.exclude), files=n, bytes=tot,
                        git_commit=head, utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())), f, indent=1)
         f.write("\n")
     print(f"manifest {os.path.relpath(out, ROOT)}: {n} files, {tot / 1e9:.3f} GB, {time.time() - t0:.0f} s")
@@ -119,10 +151,22 @@ def cmd_upload(a):
     man = load_manifest(a.label)
     t0 = time.time()
     esc = lambda p: "".join("[" + c + "]" if c in "[]*?" else c for c in p)   # exact-path fnmatch patterns
-    ci = A.upload_folder(repo_id=a.repo, repo_type="dataset", folder_path=BASE,
-                         allow_patterns=[esc(m["path"]) for m in man]
-                         + [f"raw_manifest/{a.label}.jsonl", f"raw_manifest/{a.label}.meta.json"],
-                         commit_message=f"paper campaign raw results, manifest {a.label} ({len(man)} files)")
+    tree = manifest_tree(a.label)
+    if tree == "paper_campaign":
+        ci = A.upload_folder(repo_id=a.repo, repo_type="dataset", folder_path=BASE,
+                             allow_patterns=[esc(m["path"]) for m in man]
+                             + [f"raw_manifest/{a.label}.jsonl", f"raw_manifest/{a.label}.meta.json"],
+                             commit_message=f"paper campaign raw results, manifest {a.label} ({len(man)} files)")
+    else:
+        top, prefix = TREES[tree]
+        if not all(m["path"].startswith(prefix) for m in man):
+            raise SystemExit(f"manifest {a.label}: a path lacks the tree prefix {prefix}")
+        ci = A.upload_folder(repo_id=a.repo, repo_type="dataset", folder_path=top, path_in_repo=prefix.rstrip("/"),
+                             allow_patterns=[esc(m["path"][len(prefix):]) for m in man],
+                             commit_message=f"{tree} raw results, manifest {a.label} ({len(man)} files)")
+        for ext in (".jsonl", ".meta.json"):
+            A.upload_file(path_or_fileobj=manifest_path(a.label)[:-6] + ext, path_in_repo=f"raw_manifest/{a.label}{ext}",
+                          repo_id=a.repo, repo_type="dataset", commit_message=f"manifest {a.label}")
     print(f"uploaded {len(man)} files of manifest {a.label} to dataset {a.repo} in {time.time() - t0:.0f} s: {ci}")
 
 
@@ -156,6 +200,8 @@ def main(argv=None):
     m = sp.add_parser("manifest")
     m.add_argument("--label", required=True)
     m.add_argument("--sets", nargs="+", default=list(SETS), choices=SETS)
+    m.add_argument("--tree", default="paper_campaign", choices=["paper_campaign"] + sorted(TREES),
+                   help="paper_campaign (default: results/paper_campaign/<sets>) or another tree of TREES")
     m.add_argument("--exclude", nargs="*", default=[], help="extra fnmatch patterns on paths relative to "
                    "results/paper_campaign, e.g. 'alanine/prod_*' while production still writes there")
     for name in ("upload", "verify"):
