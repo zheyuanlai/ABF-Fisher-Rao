@@ -36,7 +36,13 @@ cost 3.18 / 3.19 ms (ABF / SMC) against 3.32 / 3.20 in the original eight seeds.
 | all 32 | 166 s [118, 265] | 50 k | 133 s [111, 161] | 40 k |
 
 The drop of ABF at K = 16 is not reproduced.  On new seeds ABF needs 235 s, which is in the range of its other rungs
-(209-240 s at K = 64-2048).  The first eight seeds were a fast draw for ABF and a slow one for SMC.
+(209-240 s at K = 64-2048).  The first eight seeds were a fast draw for ABF; for SMC the two blocks are not
+distinguishable (Mann-Whitney p = 0.14 on steps to ε).
+
+**Checks.**  All 64 K = 16 records (8 + 24 seeds, ABF and SMC) share the job settings, force-field hash, budget, e_flat and
+runner version; SMC makes 0.147 replacements per 1000 steps (median) against 0.143 in the first eight seeds.  The new
+initial ensembles have the original metadata settings and φ, ψ distributions.  One of the 384 new walkers starts in C7ax
+(seed 662013, φ = 63°, ψ = -30°); the seed is kept, as planned.  Without it the medians are 216 s (ABF) and 131 s (SMC).
 
 **3 and 4. Each method at its own best K** (ratio to ABF's best, unpaired bootstrap; rungs other than 16 keep 8 seeds)
 
@@ -61,5 +67,7 @@ of 0.01 from `ALANINE_FIVE_METHODS.md`.)
 
 **Seeding flaw, noted while checking the code.** `init_c7eq` (20 ps thermalisation) and the production engine both create a
 generator with `manual_seed(run seed)` and draw the same number of normals per step, so production starts by replaying the
-velocities and noise of the thermalisation.  It holds for every arm, K and seed of this study, so it does not explain the
-K = 16 result; its effect on the absolute times was not measured.
+velocities and noise of the thermalisation.  Established by reading the code and by comparing the draws of two generators
+on a CPU, not on the GPU runs.  The replay covers the first 20 ps (20 k steps), which is not short against the 24-232 k
+steps to ε.  It holds for every arm, K and seed of this study, so it does not explain the K = 16 result, but its effect on
+the times was not measured: open item.
