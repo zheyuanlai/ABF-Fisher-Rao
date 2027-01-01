@@ -151,7 +151,7 @@ def main():
                 if not same:
                     ax.axvline(s["q"][1], color=COL[m], ls=":", lw=0.9, zorder=2.5)
                 v = f"{s['q'][1]:.0f}" + (f" ({s['cens']}/{s['n']} cens.)" if s["cens"] else "")
-                v += " (= ABF)" if same else ""
+                v = "= ABF" if same else v
             else:
                 v = f"cens. {s['cens']}/{s['n']}"
             rows.append((m, v, best[m][1] == K and math.isfinite(s["q"][1])))
