@@ -10,6 +10,7 @@ hf_upload.sh), not on the login node.  The repo mirrors results/paper_campaign/<
 are uploaded byte for byte (no recompression), so the sha256 in the manifest is the one the run records refer to.
 --tree alanine_marginal copies results/alanine_marginal/ (the 2026-12-09 mechanism study, docs/ALANINE_PHI_MARGINAL.md)
 to alanine_marginal/ in the same repo; its manifest records the tree, so upload and verify need no --tree.
+--tree nscc_a100_alanine_sel / nscc_a100_alanine_k16: the A100 alanine wall-clock arms and K = 16 seeds of 2027-01-01.
 The manifest (results/paper_campaign/raw_manifest/<label>.jsonl) is committed to git: it is how a later session
 knows what the Hub holds.  The token is read from HF_TOKEN_PATH (default ~/.cache/huggingface/token), which the user
 writes in their own terminal; this script never prints it.  `upload` refuses a repo that is not private.
@@ -30,7 +31,8 @@ SETS = ("alanine", "pilot", "prod", "smoke", "wallclock", "validation")
 EXCLUDE = ("*/claims/*", "*/.stale_*", "*/__pycache__/*", "*.pyc", "*/.cache/*", "raw_manifest/*")
 MANIFEST_DIR = os.path.join(BASE, "raw_manifest")
 # other trees: local folder -> folder in the repo (paths in their manifests carry the folder prefix)
-TREES = {"alanine_marginal": (os.path.join(ROOT, "results", "alanine_marginal"), "alanine_marginal/")}
+TREES = {t: (os.path.join(ROOT, "results", t), t + "/")
+         for t in ("alanine_marginal", "nscc_a100_alanine_sel", "nscc_a100_alanine_k16")}
 
 
 def excluded(rel):
