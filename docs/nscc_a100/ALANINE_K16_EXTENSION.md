@@ -71,3 +71,6 @@ velocities and noise of the thermalisation.  Established by reading the code and
 on a CPU, not on the GPU runs.  The replay covers the first 20 ps (20 k steps), which is not short against the 24-232 k
 steps to ε.  It holds for every arm, K and seed of this study, so it does not explain the K = 16 result, but its effect on
 the times was not measured: open item.
+
+**Figure.** By the user's decision (2027-01-01, after these results) `figures/nscc_a100_alanine_sel/wallclock_alanine.*`
+shows all 32 seeds at K = 16; the eight-seed figure is kept in `eight_seeds/` next to it.

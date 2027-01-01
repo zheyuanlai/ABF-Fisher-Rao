@@ -5,14 +5,18 @@ rerun).  Same protocol: one NVIDIA A100-SXM4-40GB + 2 pinned cores of an AMD EPY
 KT = 204.8 ns, 900 s cap, seeds 662000-662007 and their cached initial ensembles, timed clock (initialisation excluded).
 
 * Figure, CSV: `figures/nscc_a100_alanine_sel/wallclock_alanine.{pdf,png,csv}`; script
-  `scripts/nscc_a100_alanine_sel/figure.py` (recomputes every number from the 320 run records).
+  `scripts/nscc_a100_alanine_sel/figure.py` (recomputes every number from the run records).  K = 16 uses all 32 seeds
+  (user decision, 2027-01-01), every other K eight.  The planned eight-seed figure is kept in
+  `figures/nscc_a100_alanine_sel/eight_seeds/` (`figure.py --eight`).
 * New runs: `scripts/nscc_a100_alanine_sel/`, records `results/nscc_a100_alanine_sel/prod/`; job ids in `docs/experiments.md`.
 * Selection knobs: frozen `alanine_phi` values, read from `frozen.json`; not retuned per K.
 
 > **Update, same day: the K = 16 column rests on a fast ABF draw.**  24 new seeds (`ALANINE_K16_EXTENSION.md`, plan fixed
 > before the runs) give ABF 235 s [136, 336] and SMC 127 s [102, 136] at K = 16; all 32 seeds give 166 and 133 s.  With all
-> 32 seeds at K = 16 the best-K ratios to ABF are 0.65-0.73, with intervals that still reach 1.  The figure and the
-> tables below are the eight-seed study as planned and are unchanged.
+> 32 seeds at K = 16 the best-K ratios to ABF are 0.65-0.73, with intervals that still reach 1.  The figure now uses
+> the 32 seeds at K = 16.  The tables and text below are the eight-seed study as planned (`eight_seeds/`); in the 32-seed
+> figure only the K = 16 row and the best-K results differ: K = 16 reads ABF 166, diffusion / linear / birth-death 166 (ABF's runs), SMC 133;
+> best K is ABF 166 (16), diffusion 108 (256), linear 116 (256), birth-death 122 (2048), SMC 119 (64).
 
 ## Runs
 
@@ -67,7 +71,7 @@ Bold: smallest median of the method over K.  Quartiles and per-seed values are i
 * **The 108 s is correct for these seeds and is a fast draw** (24 new seeds: 235 s).  The hardware does not explain it: the step costs
   more here (3.3 against 2.5 ms), and the gap is in the number of steps.  On a common 4000-step save grid and 480 s
   horizon the 28 other seeds need a median of 60 k steps against 34 k (two-sided Mann-Whitney p = 0.008, post hoc).
-* The figure uses only seeds 662000-07.  Nothing was pooled, replaced or dropped.
+* The tables of this note use only seeds 662000-07.  No other campaign's runs are pooled in either figure.
 
 ## Corrections to the manuscript
 
@@ -82,9 +86,10 @@ Bold: smallest median of the method over K.  Quartiles and per-seed values are i
 ## Caption
 
 > Free-energy error e_F against wall-clock time for alanine dipeptide (ξ = φ) at a fixed aggregate budget KT = 204.8 ns
-> on one NVIDIA A100-SXM4-40GB with two host cores (AMD EPYC 7713).  Lines: median over eight seeds; shading:
-> interquartile range; curves end at the first run to end (budget or 900 s cap).  Dashed: ε = 0.5 kJ/mol.  Dotted and
-> tabulated: median over seeds of the first save after which e_F stays below ε (it need not coincide with the crossing of
-> the median curve); bold: the smallest over K for that method; "cens. 7/8": seven of
-> eight runs do not reach ε, so the median is censored.  At K = 16 the replacement cap ⌊0.05K⌋ is zero, so diffusion,
-> linear and birth-death selection coincide with ABF.
+> on one NVIDIA A100-SXM4-40GB with two host cores (AMD EPYC 7713).  Lines: median over eight seeds, 32 at K = 16;
+> shading: interquartile range; curves end at the first run to end (budget or 900 s cap).  Dashed: ε = 0.5 kJ/mol.
+> Dotted and tabulated: median over seeds of the first save after which e_F stays below ε (it need not coincide with the
+> crossing of the median curve); bold: the smallest over K for that method; "cens. 7/8": seven of eight runs do not reach
+> ε, so the median is censored.  At K = 16 the replacement cap ⌊0.05K⌋ is zero: diffusion, linear and birth-death
+> selection make no replacement and coincide with ABF, whose 32 runs are shown for them.  The 24 additional seeds at
+> K = 16 were added after the eight-seed results were known, with their number and analysis fixed before they were run.
