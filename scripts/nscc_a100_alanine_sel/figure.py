@@ -146,9 +146,9 @@ def main():
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(3, 1100)
-    ax.set_ylim(0.11, 9)
+    ax.set_ylim(0.045, 9)
     ax.xaxis.set_major_locator(FixedLocator([10, 100, 1000]))
-    ax.yaxis.set_major_locator(FixedLocator([0.2, 0.5, 1, 2, 5]))
+    ax.yaxis.set_major_locator(FixedLocator([0.1, 0.2, 0.5, 1, 2, 5]))
     for a in (ax.xaxis, ax.yaxis):
         a.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
         a.set_minor_formatter(NullFormatter())

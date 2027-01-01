@@ -1,0 +1,80 @@
+# Alanine dipeptide, ξ = φ: the five-method wall-clock figure (2027-01-01)
+
+Adds diffusion and linear selection to the A100 study of `ALANINE_RESULTS.md` (ABF, birth-death, SMC; unchanged, not
+rerun).  Same protocol: one NVIDIA A100-SXM4-40GB + 2 pinned cores of an AMD EPYC 7713 per run, torch 2.6.0 (`deca26`),
+KT = 204.8 ns, 900 s cap, seeds 662000-662007 and their cached initial ensembles, timed clock (initialisation excluded).
+
+* Figure, CSV: `figures/nscc_a100_alanine_sel/wallclock_alanine.{pdf,png,csv}`; script
+  `scripts/nscc_a100_alanine_sel/figure.py` (recomputes every number from the 320 run records).
+* New runs: `scripts/nscc_a100_alanine_sel/`, records `results/nscc_a100_alanine_sel/prod/`; job ids in `docs/experiments.md`.
+* Selection knobs: frozen `alanine_phi` values, read from `frozen.json`; not retuned per K.
+
+## Runs
+
+128 of 128 completed, 0 failed, 0 censored at ε = 0.5 kJ/mol (80 stopped at the 900 s cap, all at K ≤ 512, as in the
+original study).  17 cards on 15 nodes.  27.4 A100 GPU-hours allocated including the smoke (26.8 inside runs), about
+1,756 SU at 64 SU per GPU-hour.  Of all 320 runs, 7 are censored: ABF at K = 4096.
+
+## Median time to persistent e_F ≤ 0.5 kJ/mol (s), 8 seeds
+
+| K | ABF | Diffusion | Linear | Logarithmic (birth-death) | Logarithmic (SMC) |
+|---|---|---|---|---|---|
+| 4096 | censored (7/8) | 154 | 153 | 156 | 158 |
+| 2048 | 224 | 120 | 123 | 122 | 128 |
+| 1024 | 225 | 123 | 120 | 128 | 122 |
+| 512 | 224 | 116 | 120 | 125 | 127 |
+| 256 | 209 | **108** | 116 | 132 | 125 |
+| 128 | 240 | 123 | 135 | 163 | 132 |
+| 64 | 219 | 145 | 120 | 133 | **119** |
+| 16 | **108** | 111 | **109** | **109** | 183 |
+| ratio to ABF, K = 64-2048 | 1 | 0.51-0.66 | 0.53-0.56 | 0.55-0.68 | 0.54-0.60 |
+| best K: ratio to ABF's best [95 % bootstrap] | 1 | 1.00 [0.72, 1.43] | 1.01 [0.71, 1.39] | 1.01 [0.72, 1.47] | 1.11 [0.71, 1.53] |
+
+Bold: smallest median of the method over K.  Quartiles and per-seed values are in the CSV.
+
+## What it says
+
+* **At its own best K, logarithmic selection is not faster than ABF** (109 and 119 s against 108 s), nor is any other
+  selection method.  The intervals are wide (8 seeds, K chosen on the same seeds): a tie, not evidence of equality.
+* **At K = 16 birth-death, diffusion and linear selection are ABF**: the cap ⌊0.05 K⌋ is 0, no replacement happens, and
+  e_F equals ABF's at every save of every seed.  Their K = 16 times differ from ABF's only by timing noise.
+* **At equal K from 64 to 2048 every selection method needs about half to two thirds of ABF's time**, and at K = 4096
+  ABF reaches ε in 1 of 8 runs, the selection methods in all.  The four selection methods are not separated from one another by these data.
+* The new runs were 2-5 % cheaper per step than the originals at most K (0-5 %; other nodes, same card model and driver).
+  Differences of that size between the new and the old arms mean nothing.
+
+## The K = 16 ABF median: 108 s here, about 160 s in the existing figure
+
+`scripts/nscc_a100_alanine_sel/k16_provenance.py` recomputes every campaign on disk:
+
+| campaign | hardware | seeds | ABF, K = 16 | steps to ε | grid of K |
+|---|---|---|---|---|---|
+| this study | A100 | 662000-07 (8) | 108 s | 34 k | all 8 |
+| Vanda study | **A40** | 652000-07 (8) | **157.7 s** | 62 k | all 8 |
+| paper campaign, pilot | A100 | 9940200-03 (4) | 163.5 s | 52 k | 16, 128, 1024, 2048 |
+| paper campaign, confirmation | A100 | 9940300-15 (16) | 188 s | 60 k | 16, 2048 |
+
+* **Likely source: the A40 records.**  Only that campaign gives about 160 s and has every K of the figure.  The manuscript
+  PDF is not on NSCC, so this is inferred.  Check: the A40 ABF medians are 254 / 193 / 180 / 165 / 157 / 164 / 158 s at
+  K = 2048 ... 16; the A100's are 224 / 225 / 224 / 209 / 240 / 219 / 108 s.
+* **The 108 s is correct for these seeds and is probably a fast draw.**  The hardware does not explain it: the step costs
+  more here (3.3 against 2.5 ms), and the gap is in the number of steps.  On a common 4000-step save grid and 480 s
+  horizon the 28 other seeds need a median of 60 k steps against 34 k (two-sided Mann-Whitney p = 0.008, post hoc).
+* The figure uses only seeds 662000-07.  Nothing was pooled, replaced or dropped.
+
+## Corrections to the manuscript
+
+1. Any statement that logarithmic selection beats ABF on alanine when each uses its optimal K is not supported by this
+   figure; state the equal-K result and the best-K tie.
+2. If the current figure is the A40 one, the caption, the hardware statement and every number taken from it change.
+3. State that at K = 16 the capped methods make no replacement, so their bold times there are ABF's.
+4. ABF's optimum at K = 16 rests on 8 seeds and is not reproduced by the 16-seed A100 block (188 s).
+
+## Caption
+
+> Free-energy error e_F against wall-clock time for alanine dipeptide (ξ = φ) at a fixed aggregate budget KT = 204.8 ns
+> on one NVIDIA A100-SXM4-40GB with two host cores (AMD EPYC 7713).  Lines: median over eight seeds; shading:
+> interquartile range; curves end at the first run to end (budget or 900 s cap).  Dashed: ε = 0.5 kJ/mol.  Dotted and
+> tabulated: median time after which e_F stays below ε; bold: the smallest over K for that method; "cens. 7/8": seven of
+> eight runs do not reach ε, so the median is censored.  At K = 16 the replacement cap ⌊0.05K⌋ is zero, so diffusion,
+> linear and birth-death selection coincide with ABF.
