@@ -9,6 +9,11 @@ KT = 204.8 ns, 900 s cap, seeds 662000-662007 and their cached initial ensembles
 * New runs: `scripts/nscc_a100_alanine_sel/`, records `results/nscc_a100_alanine_sel/prod/`; job ids in `docs/experiments.md`.
 * Selection knobs: frozen `alanine_phi` values, read from `frozen.json`; not retuned per K.
 
+> **Update, same day: the K = 16 column rests on a fast ABF draw.**  24 new seeds (`ALANINE_K16_EXTENSION.md`, plan fixed
+> before the runs) give ABF 235 s [136, 336] and SMC 127 s [102, 136] at K = 16; all 32 seeds give 166 and 133 s.  With all
+> 32 seeds at K = 16 the best-K ratios to ABF are 0.65-0.73, with intervals that still reach 1.  The figure and the
+> tables below are the eight-seed study as planned and are unchanged.
+
 ## Runs
 
 128 of 128 completed, 0 failed, 0 censored at ε = 0.5 kJ/mol (80 stopped at the 900 s cap, all at K ≤ 512, as in the
@@ -36,6 +41,7 @@ Bold: smallest median of the method over K.  Quartiles and per-seed values are i
 
 * **At its own best K, logarithmic selection is not faster than ABF** (109 and 119 s against 108 s), nor is any other
   selection method.  The intervals are wide (8 seeds, K chosen on the same seeds): a tie, not evidence of equality.
+  The tie depends on ABF's eight K = 16 seeds and does not survive the extension (see the update above).
 * **At K = 16 birth-death, diffusion and linear selection are ABF**: the cap ⌊0.05 K⌋ is 0, no replacement happens, and
   e_F equals ABF's at every save of every seed.  Their K = 16 times differ from ABF's only by timing noise.
 * **At equal K from 64 to 2048 every selection method needs about half to two thirds of ABF's time**, and at K = 4096
@@ -58,18 +64,20 @@ Bold: smallest median of the method over K.  Quartiles and per-seed values are i
 * **Likely source: the A40 records.**  Only that campaign gives about 160 s and has every K of the figure.  The manuscript
   PDF is not on NSCC, so this is inferred.  Check: the A40 ABF medians are 254 / 193 / 180 / 165 / 157 / 164 / 158 s at
   K = 2048 ... 16; the A100's are 224 / 225 / 224 / 209 / 240 / 219 / 108 s.
-* **The 108 s is correct for these seeds and is probably a fast draw.**  The hardware does not explain it: the step costs
+* **The 108 s is correct for these seeds and is a fast draw** (24 new seeds: 235 s).  The hardware does not explain it: the step costs
   more here (3.3 against 2.5 ms), and the gap is in the number of steps.  On a common 4000-step save grid and 480 s
   horizon the 28 other seeds need a median of 60 k steps against 34 k (two-sided Mann-Whitney p = 0.008, post hoc).
 * The figure uses only seeds 662000-07.  Nothing was pooled, replaced or dropped.
 
 ## Corrections to the manuscript
 
-1. Any statement that logarithmic selection beats ABF on alanine when each uses its optimal K is not supported by this
-   figure; state the equal-K result and the best-K tie.
+1. Do not claim that logarithmic selection beats ABF on alanine when each uses its optimal K, nor that they tie: with 32
+   seeds at K = 16 the medians are 0.73 [0.46, 1.04] (birth-death) and 0.72 [0.41, 1.17] (SMC) of ABF's.  The supported
+   statement is the equal-K one.
 2. If the current figure is the A40 one, the caption, the hardware statement and every number taken from it change.
 3. State that at K = 16 the capped methods make no replacement, so their bold times there are ABF's.
-4. ABF's optimum at K = 16 rests on 8 seeds and is not reproduced by the 16-seed A100 block (188 s).
+4. Do not describe K = 16 as a clear optimum of ABF: 108 s with the study's 8 seeds, 235 s with 24 new ones, 188 s in the
+   16-seed A100 block of the paper campaign.
 
 ## Caption
 
