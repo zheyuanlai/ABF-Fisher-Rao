@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Mac -> NSCC source sync (tar over the shared ssh connection; source only, ~6 MB).
+# ponytail: macOS openrsync breaks against the cluster's GNU rsync; tar is dumb but works.
+# Files deleted locally are NOT removed remotely.  Usage: ./scripts/nscc-sync
+set -euo pipefail
+cd "$(dirname "$0")/.."
+REMOTE_DIR=/scratch/users/nus/e1297740/ABF-Fisher-Rao
+COPYFILE_DISABLE=1 tar czf - --no-xattrs --no-mac-metadata \
+  --exclude='./.git' --exclude='./.claude' --exclude='__pycache__' --exclude='.pytest_cache' \
+  --exclude='./.venv' --exclude='./venv' --exclude='*.ipynb' --exclude='.DS_Store' \
+  --exclude='./results' --exclude='./cache' --exclude='./report' --exclude='./fig' --exclude='*.npz' \
+  --exclude='./logs' . \
+  | ssh nscc "mkdir -p $REMOTE_DIR && tar xzf - -C $REMOTE_DIR"
+echo "synced -> nscc:$REMOTE_DIR"

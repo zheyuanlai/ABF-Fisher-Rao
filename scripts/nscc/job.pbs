@@ -1,0 +1,14 @@
+#!/bin/bash
+#PBS -q ai
+#PBS -l select=1:ngpus=1
+#PBS -j oe
+# Generic single-GPU job. Submit with scripts/nscc/submit.sh (passes CMD, name, walltime, project).
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+module load miniforge3
+conda activate /scratch/users/nus/e1297740/envs/abffr
+export PYTHONUNBUFFERED=1
+echo "host=$(hostname) job=$PBS_JOBID CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset} start=$(date)"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv || true
+eval "$CMD"
+echo "end=$(date)"
