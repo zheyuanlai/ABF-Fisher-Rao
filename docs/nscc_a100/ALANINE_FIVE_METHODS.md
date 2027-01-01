@@ -13,7 +13,7 @@ KT = 204.8 ns, 900 s cap, seeds 662000-662007 and their cached initial ensembles
 
 128 of 128 completed, 0 failed, 0 censored at ε = 0.5 kJ/mol (80 stopped at the 900 s cap, all at K ≤ 512, as in the
 original study).  17 cards on 15 nodes.  27.4 A100 GPU-hours allocated including the smoke (26.8 inside runs), about
-1,756 SU at 64 SU per GPU-hour.  Of all 320 runs, 7 are censored: ABF at K = 4096.
+1,756 SU at 64 SU per GPU-hour (estimate; the project ledger had not posted the jobs when this was written).  Of all 320 runs, 7 are censored: ABF at K = 4096.
 
 ## Median time to persistent e_F ≤ 0.5 kJ/mol (s), 8 seeds
 
@@ -41,7 +41,8 @@ Bold: smallest median of the method over K.  Quartiles and per-seed values are i
 * **At equal K from 64 to 2048 every selection method needs about half to two thirds of ABF's time**, and at K = 4096
   ABF reaches ε in 1 of 8 runs, the selection methods in all.  The four selection methods are not separated from one another by these data.
 * The new runs were 2-5 % cheaper per step than the originals at most K (0-5 %; other nodes, same card model and driver).
-  Differences of that size between the new and the old arms mean nothing.
+  Differences of that size between the new and the old arms mean nothing; in particular 107.8 s
+  (diffusion, K = 256) against 108.0 s (ABF, K = 16) is a tie.
 
 ## The K = 16 ABF median: 108 s here, about 160 s in the existing figure
 
@@ -75,6 +76,7 @@ Bold: smallest median of the method over K.  Quartiles and per-seed values are i
 > Free-energy error e_F against wall-clock time for alanine dipeptide (ξ = φ) at a fixed aggregate budget KT = 204.8 ns
 > on one NVIDIA A100-SXM4-40GB with two host cores (AMD EPYC 7713).  Lines: median over eight seeds; shading:
 > interquartile range; curves end at the first run to end (budget or 900 s cap).  Dashed: ε = 0.5 kJ/mol.  Dotted and
-> tabulated: median time after which e_F stays below ε; bold: the smallest over K for that method; "cens. 7/8": seven of
+> tabulated: median over seeds of the first save after which e_F stays below ε (it need not coincide with the crossing of
+> the median curve); bold: the smallest over K for that method; "cens. 7/8": seven of
 > eight runs do not reach ε, so the median is censored.  At K = 16 the replacement cap ⌊0.05K⌋ is zero, so diffusion,
 > linear and birth-death selection coincide with ABF.
